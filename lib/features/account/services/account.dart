@@ -8,7 +8,7 @@ import 'package:guildwars2_companion/features/account/models/token_entry.dart';
 import 'package:guildwars2_companion/features/account/models/token_info.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_migration/sqflite_migration.dart';
+import 'package:guildwars2_companion/core/services/database_migration.dart';
 
 class AccountService {
   List<TokenEntry> _tokenEntries;

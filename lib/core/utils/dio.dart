@@ -21,26 +21,35 @@ class DioUtil {
         baseUrl: Urls.baseUrl,
         followRedirects: false,
         validateStatus: (status) => status < 500,
-        connectTimeout: 7500,
+        connectTimeout: Duration(milliseconds: 7500),
       ),
     );
 
     dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (RequestOptions options) {
+      onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
         if (configurationService.language != 'en') {
           options.headers.addAll({'Accept-Language': configurationService.language});
         }
 
-        return options;
+        handler.next(options);
       }
     ));
 
     if (includeTokenInterceptor) {
       dio.interceptors.add(InterceptorsWrapper(
-        onRequest: (RequestOptions options) async {
-          return options..headers.addAll({
-            'Authorization': 'Bearer ${await tokenService.getToken()}',
-          });
+        onRequest: (RequestOptions options, RequestInterceptorHandler handler) async {
+          try {
+            options.headers.addAll({
+              'Authorization': 'Bearer ${await tokenService.getToken()}',
+            });
+            handler.next(options);
+          } catch (error, stackTrace) {
+            handler.reject(DioException(
+              requestOptions: options,
+              error: error,
+              stackTrace: stackTrace,
+            ));
+          }
         }
       ));
     }

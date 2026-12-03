@@ -10,12 +10,12 @@ import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
+import 'package:guildwars2_companion/core/widgets/second_ticker.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
 import 'package:guildwars2_companion/features/event/pages/event.dart';
 import 'package:guildwars2_companion/features/world_boss/bloc/world_boss_bloc.dart';
 import 'package:guildwars2_companion/features/world_boss/models/world_boss.dart';
 import 'package:intl/intl.dart';
-import 'package:timer_builder/timer_builder.dart';
 
 class WorldBossesPage extends StatefulWidget {
   @override
@@ -146,7 +146,7 @@ class _Row extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
-            TimerBuilder.periodic(Duration(seconds: 1),
+            SecondTicker(
               builder: (context) {
                 DateTime now = DateTime.now();
 

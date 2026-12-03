@@ -5,7 +5,7 @@ import 'package:guildwars2_companion/features/event/database_configurations/noti
 import 'package:guildwars2_companion/features/event/models/notification.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_migration/sqflite_migration.dart';
+import 'package:guildwars2_companion/core/services/database_migration.dart';
 
 class NotificationService {
   FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;

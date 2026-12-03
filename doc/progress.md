@@ -15,7 +15,7 @@ Use the step IDs in [modernization-plan.md](modernization-plan.md). Mark a step 
 
 The individual step checkboxes and phase exit criteria are in the plan; update both documents when a phase changes status.
 
-**In progress:** Phase 1. The initial environment and package inventory is in [android-baseline.md](android-baseline.md). Toolchain compatibility, package choices, test account and upgrade verification remain open.
+**In progress:** Phase 1 baseline verification and phase 2 Android build migration. The environment and package inventory is in [android-baseline.md](android-baseline.md). Modern toolchain compatibility, package choices, test account and real-device upgrade verification remain open.
 
 ## Decisions
 
@@ -45,6 +45,14 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | 2026-12-03 | Queried Flutter release metadata, current Play policy and dependency metadata. | Candidate toolchain and incompatible dependencies recorded in the baseline; no upgrade or compatibility build has been performed. |
 | 2026-12-03 | Checked the existing Flutter 2.10.5 environment and attempted dependency resolution in an isolated scratch project. | Offline resolution lacked cached packages. Online resolution failed when Git rejected the legacy dependency's bare cache repository; its locked manifest was verified on GitHub. No project files or shared SDK were changed. |
 | 2026-12-03 | User reviewed Android SDK licenses; `flutter doctor -v` was rerun. | All Android licenses are accepted. |
+| 2026-12-03 | Installed Flutter 3.50.1 / Dart 3.14.0 in a separate Puro environment. | Verified the version; the existing default Flutter environment was not changed. The app has not yet been migrated to it. |
+| 2026-12-03 | Replaced `sqflite_migration` with a local helper, upgraded SQLite and test dependencies, and resolved packages under Flutter 2.10.5. | The Git dependency is no longer needed. SQLite integration tests preserve sample token rows, upgrade a sample old cache and check fresh creation. |
+| 2026-12-03 | `puro --no-update-check -e f210 flutter test --no-pub --reporter expanded`. | All 13 tests passed using Flutter 2.10.5. This is not a modern Flutter build or a signed-device upgrade test. |
+| 2026-12-03 | Replaced the three `timer_builder` uses with a shared second-aligned ticker. | Timer updates and disposal are covered by a widget test. The complete legacy Flutter suite passed with 14 tests; modern Flutter and Android runtime verification remain open. |
+| 2026-12-03 | Tried resolving `package_info_plus` with existing dependencies on Flutter 2.10.5. | The compatible older plugin conflicts with Dio 3's `http_parser` constraint, and newer plugin versions require a newer SDK. Kept `package_info` unchanged; upgrade it together with Dio and Flutter. |
+| 2026-12-03 | Upgraded Dio to 5 and migrated the request interceptors. | `puro --no-update-check -e f210 flutter test --no-pub --reporter expanded`: all 18 tests passed. Request tests cover language and token headers, client/server status handling and token retrieval failures. Modern Flutter and Android networking remain unverified. |
+| 2026-12-03 | Retried `package_info_plus` after the Dio upgrade. | Resolution still fails: the compatible plugin conflicts with the current notification plugin's `plugin_platform_interface`, while newer versions require a newer SDK. `package_info` remains unchanged. |
+| 2026-12-03 | `puro --no-update-check -e f210 flutter analyze --no-pub`. | Reported 41 existing informational lint/deprecation findings and returned nonzero; targeted Dart analysis of the Dio changes reported no issues. |
 
 ## Open decisions and blockers
 
@@ -62,3 +70,6 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | 2026-12-03 | Assessment | Initial inventory and plan created; implementation has not started. |
 | 2026-12-03 | Clone verification | Rechecked the clone and retained the plan; no phase branch created and no changes pushed. |
 | 2026-12-03 | 1.1-1.3 | Started environment and dependency inventory; recorded proposed toolchain, package migration risks and outstanding verification in `android-baseline.md`. |
+| 2026-12-03 | 2.2 | Created local `phase-2-android-build` branch and began dependency migration. Database migration replacement is implemented; the broader Dart/Flutter and Android migration remains open. |
+| 2026-12-03 | 2.2 | Removed `timer_builder`; deferred `package_info` until the related Dio/Flutter upgrade. |
+| 2026-12-03 | 2.2 | Upgraded Dio; `package_info` remains deferred until the Flutter and notification plugin migrations. |

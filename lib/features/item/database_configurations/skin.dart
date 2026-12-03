@@ -1,4 +1,4 @@
-import 'package:sqflite_migration/sqflite_migration.dart';
+import 'package:guildwars2_companion/core/services/database_migration.dart';
 
 import '../../../core/database_configurations/base.dart';
 

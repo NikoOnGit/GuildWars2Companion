@@ -6,7 +6,7 @@ import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:intl/intl.dart';
 import 'package:meta/meta.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_migration/sqflite_migration.dart';
+import 'package:guildwars2_companion/core/services/database_migration.dart';
 
 class CacheService<T> {
   List<T> _data;

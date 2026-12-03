@@ -12,7 +12,7 @@ import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
-import 'package:timer_builder/timer_builder.dart';
+import 'package:guildwars2_companion/core/widgets/second_ticker.dart';
 
 import 'meta_event.dart';
 
@@ -145,7 +145,7 @@ class _MasteryCategoryButton extends StatelessWidget {
         child: Column(
           children: sequences
             .where((s) => s.region == region)
-            .map((sequence) => TimerBuilder.periodic(Duration(seconds: 1),
+            .map((sequence) => SecondTicker(
               builder: (context) {
                 DateTime now = DateTime.now();
             
