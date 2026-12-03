@@ -15,6 +15,8 @@ Use the step IDs in [modernization-plan.md](modernization-plan.md). Mark a step 
 
 The individual step checkboxes and phase exit criteria are in the plan; update both documents when a phase changes status.
 
+**In progress:** Phase 1. The initial environment and package inventory is in [android-baseline.md](android-baseline.md). Toolchain compatibility, package choices, test account and upgrade verification remain open.
+
 ## Decisions
 
 | Date | Decision | Reason |
@@ -23,6 +25,9 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | 2026-12-03 | Restore and repair existing functionality before adding new features. | User preference. |
 | 2026-12-03 | Keep project documentation in the `doc` folder. | User preference. |
 | 2026-12-03 | Use a separate named branch for each phase in the existing checkout, without worktrees. Push progress only when explicitly requested. | User preference. |
+| 2026-12-03 | Ask the user before every push. | User preference. |
+| 2026-12-03 | Preserve the original application's update path and user data; the intended eventual contribution is an upstream pull request. | User preference. |
+| 2026-12-03 | Raising the Android minimum is acceptable, including Android 11/API 30 if needed; prefer broader support where feasible. | User preference. Flutter 3.50 supports Android 7/API 24 and newer. |
 
 ## Assessment and verification
 
@@ -35,6 +40,11 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | 2026-12-03 | Inspected Android/iOS build files, dependency manifest, CI, existing tests, data assets and relevant feature code. | Findings and work items recorded in the plan. No app build, test suite, device run or authenticated smoke test was performed. |
 | 2026-12-03 | Rechecked the clone at `NikoOnGit/GuildWars2Companion`, branch `master`. | Local HEAD matches the remote `master` at `c943217`; both documents are present but untracked. The recorded Dart, Android, iOS, CI and legacy daily findings still apply. |
 | 2026-12-03 | Checked GitHub access. | The active GitHub CLI account can read the fork but reports no push permission. No push was attempted. |
+| 2026-12-03 | Pushed the initial documents on `phase-1-android-baseline`. | Git Credential Manager authenticated the push as `NikoOnGit`; the repository-specific Git author uses the personal no-reply address. GitHub CLI account selection remains separate. |
+| 2026-12-03 | `flutter doctor -v`, `flutter emulators`, `adb devices` and installed SDK inspection. | Android SDK and four AVD configurations found; no device connected, emulator launch not verified, and some SDK licenses require user review. Flutter selects Android Studio JDK 21 even though `java` on PATH is JDK 11. |
+| 2026-12-03 | Queried Flutter release metadata, current Play policy and dependency metadata. | Candidate toolchain and incompatible dependencies recorded in the baseline; no upgrade or compatibility build has been performed. |
+| 2026-12-03 | Checked the existing Flutter 2.10.5 environment and attempted dependency resolution in an isolated scratch project. | Offline resolution lacked cached packages. Online resolution failed when Git rejected the legacy dependency's bare cache repository; its locked manifest was verified on GitHub. No project files or shared SDK were changed. |
+| 2026-12-03 | User reviewed Android SDK licenses; `flutter doctor -v` was rerun. | All Android licenses are accepted. |
 
 ## Open decisions and blockers
 
@@ -42,7 +52,8 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 - Determine availability of an Android device/emulator, representative test account, and an existing signed build/key for upgrade testing. Never record the key or API token here.
 - Verify API coverage and intended UI for festival/fractal dailies, tomorrow's view and new encounter clears before promising those features.
 - iOS verification requires access to a Mac with Xcode and CocoaPods.
-- GitHub pushes require an authenticated account with write access to the fork, plus explicit user instruction to upload.
+- A real in-place update test requires an old installation and compatible signing identity. Access to the original release signing process is not established; do not share signing keys.
+- An eventual upstream pull request is intended, but has not been requested or created. Ask before every push.
 
 ## Work log
 
@@ -50,3 +61,4 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | --- | --- | --- |
 | 2026-12-03 | Assessment | Initial inventory and plan created; implementation has not started. |
 | 2026-12-03 | Clone verification | Rechecked the clone and retained the plan; no phase branch created and no changes pushed. |
+| 2026-12-03 | 1.1-1.3 | Started environment and dependency inventory; recorded proposed toolchain, package migration risks and outstanding verification in `android-baseline.md`. |

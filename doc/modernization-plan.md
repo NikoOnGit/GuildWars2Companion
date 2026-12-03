@@ -6,6 +6,8 @@ Last updated: 2026-12-03
 
 Restore a working Android app and repair its existing features before adding new game content. Keep iOS in scope, but perform its platform migration later. This is a plan, not a claim that the listed changes have been implemented. Track execution and decisions in [progress.md](progress.md).
 
+Phase 1 environment and dependency findings are in [android-baseline.md](android-baseline.md). The intended eventual contribution is an upstream pull request; preserve the original app's update and data compatibility.
+
 ## Current state
 
 | Area | Evidence and consequence |
