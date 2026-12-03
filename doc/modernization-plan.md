@@ -1,0 +1,80 @@
+# Modernization plan
+
+Last updated: 2026-12-03
+
+## Goal and order
+
+Restore a working Android app and repair its existing features before adding new game content. Keep iOS in scope, but perform its platform migration later. This is a plan, not a claim that the listed changes have been implemented. Track execution and decisions in [progress.md](progress.md).
+
+## Current state
+
+| Area | Evidence and consequence |
+| --- | --- |
+| Dart and Flutter | `pubspec.yaml` requires Dart `>=2.8.0 <3.0.0` and uses pre-null-safety code. With the installed Flutter 3.41.6 / Dart 3.11.4, `dart pub get --dry-run --offline` fails because Dart 3 requires null safety. Updating the constraint alone is insufficient. |
+| Dependencies | The app uses Dio, Flutter Bloc, SQLite, shared preferences, notifications, QR scanning and other older plugins. `sqflite_migration` is a Git dependency. Each needs compatibility and migration review. |
+| Android | `android/build.gradle` uses AGP 3.5.0 and Kotlin 1.3.50; the wrapper is Gradle 5.6.2. `android/app/build.gradle` uses compile/target SDK 30, minimum SDK 21 and Flutter's old imperative Gradle integration. Installed Java is 11; the eventual compatible JDK depends on the selected toolchain. |
+| iOS | The Xcode project targets iOS 9.0; the Podfile has its iOS platform declaration commented out. iOS builds require a Mac with Xcode and CocoaPods and have not been tested here. |
+| CI and tests | `.github/workflows/testing.yml` pins Flutter 2.2.1 and Java 12. Two test files cover event timers and token permissions, but have not been run under the current SDK. |
+| Achievements and dailies | `lib/features/achievement/repositories/achievement.dart` loads both legacy daily endpoints together with general achievements. Both public daily URLs returned HTTP 503 during inspection; the [GW2 Wiki](https://wiki.guildwars2.com/wiki/API:2/achievements/daily) marks the old system historical. An endpoint failure can therefore block the broader achievement load. |
+| Game data | Bundled meta-event schedules in `assets/data/event_timers/meta_events.json` reach End of Dragons/Cantha; `assets/data/raids.json` contains seven raid wings. There is a raid tracker and legacy fractal daily view, but no dedicated strike or fractal-clear tracker found in `lib/features`. |
+| Masteries and wallet | Masteries and currencies are fetched from the API, rather than solely from hardcoded lists. Mastery region names, colors and images have older mappings and fallbacks; wallet rendering of new API data needs verification rather than a presumed rewrite. |
+| Local data | Account tokens are stored in SQLite (`tokens.db`), the selected token and preferences in shared preferences, and scheduled notifications in SQLite. Preserve and test upgrade paths. |
+
+HTTP 503 is a point-in-time observation, not proof that every response or remaining daily/festival/fractal feature is permanently unavailable. No authenticated API call, Android build, app run, or iOS build was performed during this assessment.
+
+## Phase 1: establish an Android baseline
+
+- [ ] **1.1 Inventory and preserve:** record installed Flutter, Android SDK, JDK, devices and signing requirements; back up test data. Check whether an existing release signing key and app identity must be preserved; do not put credentials in the project.
+- [ ] **1.2 Choose a compatible toolchain:** select and document a mutually compatible stable Flutter/Dart, JDK, Gradle, AGP, Kotlin and Android SDK set. Verify current Android/Play target requirements at implementation time rather than assuming a specific API level.
+- [ ] **1.3 Map dependencies:** identify maintained null-safe versions or replacements, including the Git-hosted SQLite migration package, QR scanner, notifications, `package_info`, Bloc and Dio. Record breaking changes, licenses and minimum platform support before choosing replacements.
+- [ ] **1.4 Establish verification:** define reproducible commands and an Android emulator or device. Identify a safe test account with appropriate API permissions; never store its API key in documentation, logs or fixtures.
+
+**Exit:** toolchain and dependency decisions are documented, the initial blocker is reproducible, and a safe test environment is available.
+
+## Phase 2: make Android build and launch
+
+- [ ] **2.1 Migrate Dart:** convert application and tests to sound null safety, including nullable API fields and plugin interfaces. Resolve removed Flutter APIs and Bloc/Dio breaking changes without changing intended behavior.
+- [ ] **2.2 Upgrade dependencies:** migrate packages in compatible groups; replace unmaintained packages only where required. Preserve existing database schemas, token selection, preferences and notification records or add explicit migrations.
+- [ ] **2.3 Modernize Android:** migrate to Flutter's supported Gradle plugin layout and compatible wrapper/AGP/Kotlin/JDK; set namespace and supported SDK levels, remove obsolete repositories and update manifest/plugin configuration. Keep application ID unless an explicit decision changes it.
+- [ ] **2.4 Restore quality gates:** update CI to the selected toolchain; run dependency resolution, static analysis, existing tests and a debug Android build. Fix regressions introduced by the migration.
+- [ ] **2.5 Launch and upgrade check:** run on an emulator/device, verify startup and navigation, then test upgrade from an existing install when an old signed build and suitable device are available. Confirm saved accounts, settings, favorites and notifications remain usable.
+
+**Exit:** a reproducible Android debug build starts, automated checks pass, and local-data migration is verified or its remaining blocker recorded.
+
+## Phase 3: repair existing functionality
+
+- [ ] **3.1 Separate achievement loading:** prevent legacy daily endpoint failures from taking down general achievements/masteries; show a meaningful unavailable state instead of fabricated empty success. Exercise network errors and partial availability.
+- [ ] **3.2 Restore current dailies:** design an account-specific Wizard's Vault view using [daily](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/daily), [weekly](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/weekly), and [special](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/special) endpoints as appropriate. The daily endpoint documents `account` and `progression` permissions. Handle missing permissions, invalid keys, empty results and outages; confirm each endpoint's requirements.
+- [ ] **3.3 Resolve legacy behavior:** separately investigate current festival and fractal daily sources and the existing tomorrow view. Do not equate public objective definitions with an account's assigned objectives or promise a tomorrow view without API support. Decide and document the UX for unsupported functionality.
+- [ ] **3.4 Verify account features:** exercise token management and permission-dependent navigation, characters/builds/equipment, bank/materials, wallet, trading post, PvP, achievements and masteries against representative API responses. Add focused regression tests for failures and missing/unknown fields.
+- [ ] **3.5 Verify existing timers and notifications:** check bundled schedules against an authoritative source, UTC/local conversion, reset boundaries, offsets, repeating/single notifications, permissions, reboot and time-zone/DST behavior. Follow current Android notification and exact-alarm requirements where applicable; do not silently promise exact delivery.
+- [ ] **3.6 Verify progression:** check existing world-boss, raid and dungeon clear matching against live API identifiers, including an API outage or insufficient permissions. Avoid labeling unavailable data as completed or incomplete.
+- [ ] **3.7 Make current API data robust:** verify mastery names, icons and region mappings for newer regions and safe unknown-region handling; verify currency names/icons and unmatched wallet entries. Include representative fixtures, not real account data.
+
+**Exit:** existing supported features work on Android or explicitly explain why unavailable; tests cover repaired behaviors and an authenticated smoke test is documented without secrets.
+
+## Phase 4: add newer game content
+
+- [ ] **4.1 Inventory current releases:** compare the game and API with the app at implementation time, including Secrets of the Obscure, Janthir Wilds, Visions of Eternity and any later releases. Record sources and dates rather than assuming this list stays complete.
+- [ ] **4.2 Expand timers:** research each proposed Skywatch Archipelago, Amnytas, Inner Nayos, Lowland Shore, Janthir Syntri and Convergence schedule individually. Add only events with verified timing and a suitable schedule model; record source, time zone and refresh process.
+- [ ] **4.3 Expand encounter tracking:** inventory newer raid wings, strike missions and fractals; verify which clears are exposed by the API, their identifiers and reset rules before designing trackers. Where the API lacks data, describe the limitation instead of inferring clears.
+- [ ] **4.4 Update mastery and currency presentation:** add verified mappings or data-driven presentation for new releases, keeping a safe fallback for future API additions.
+- [ ] **4.5 Validate content:** test each added schedule, reset boundary and supported progression mapping with source-backed fixtures; review images and attribution/licensing.
+
+**Exit:** each shipped addition has verified source data, a maintainable update path and explicit API limitations.
+
+## Phase 5: iOS and release readiness
+
+- [ ] **5.1 Prepare iOS:** on a Mac, select a supported minimum deployment target from the chosen Flutter/plugins, update Xcode/Podfile/CocoaPods settings and resolve plugin migrations.
+- [ ] **5.2 Verify iOS:** build and run, verify API permissions, storage upgrades and notification behavior on simulator/device; document any platform differences.
+- [ ] **5.3 Prepare release:** test Android release build and signing separately from debug, verify current store policies and iOS signing if releasing there, and update development and release documentation. Do not assume access to existing store accounts or signing keys.
+
+**Exit:** platforms chosen for release have passing builds and documented smoke checks; unresolved store/signing dependencies are visible.
+
+## References
+
+- [Flutter Android Gradle plugin migration](https://docs.flutter.dev/release/breaking-changes/flutter-gradle-plugin-apply)
+- [Dart null safety](https://dart.dev/null-safety)
+- [GW2 API: legacy dailies](https://wiki.guildwars2.com/wiki/API:2/achievements/daily)
+- [GW2 API: Wizard's Vault daily](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/daily) and [public objective definitions](https://wiki.guildwars2.com/wiki/API:2/wizardsvault/objectives)
+- [GW2 Wiki event timer](https://wiki.guildwars2.com/wiki/Event_timers) and the existing attribution in `assets/data/event_timers/README.md`
