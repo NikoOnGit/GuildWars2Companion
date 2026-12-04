@@ -15,7 +15,7 @@ dependencies:
   dio: ^5.4.3
   flutter_bloc: ^6.1.0
   flutter_local_notifications: ^5.0.0+2
-  flutter_speed_dial: ^1.2.5
+  flutter_speed_dial: ^6.2.0
   font_awesome_flutter: ^8.7.0
   intl: ^0.16.1
   meta: ^1.2.4
