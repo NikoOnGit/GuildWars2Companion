@@ -15,6 +15,8 @@ Use the step IDs in [modernization-plan.md](modernization-plan.md). Mark a step 
 
 The individual step checkboxes and phase exit criteria are in the plan; update both documents when a phase changes status.
 
+Plan steps 2.1 and 2.2 remain separate checkboxes, but are worked on together and related changes are committed together.
+
 **In progress:** Phase 1 baseline verification and phase 2 Android build migration. The environment and package inventory is in [android-baseline.md](android-baseline.md). Modern toolchain compatibility, package choices, test account and real-device upgrade verification remain open.
 
 ## Decisions
@@ -28,6 +30,7 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | 2026-12-03 | Ask the user before every push. | User preference. |
 | 2026-12-03 | Preserve the original application's update path and user data; the intended eventual contribution is an upstream pull request. | User preference. |
 | 2026-12-03 | Raising the Android minimum is acceptable, including Android 11/API 30 if needed; prefer broader support where feasible. | User preference. Flutter 3.50 supports Android 7/API 24 and newer. |
+| 2026-12-04 | Work on and commit related changes for steps 2.1 and 2.2 together, while tracking them separately. | User preference; the work overlaps. |
 
 ## Assessment and verification
 
@@ -56,6 +59,13 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | 2026-12-04 | Began step 2.1 by opting the database migration helper, ticker, HTTP client, URL utility, token service and configuration service into null safety individually. | The rest of the app still uses legacy Dart. Tests run in mixed/unsound mode with Flutter 2.10.5; this is not yet a Dart 3 or fully sound-null-safe build. Preserve existing token and preference keys. |
 | 2026-12-04 | `puro --no-update-check -e f210 flutter test --no-pub --reporter expanded`. | All 19 tests passed, including a new test for existing token and configuration preference keys. This uses mock preferences, not a real-device upgrade. |
 | 2026-12-04 | Attempted to upgrade `shared_preferences` and `url_launcher` while retaining the legacy notification plugin. | Dependency resolution failed because the newer URL plugin and old notification plugin require incompatible `plugin_platform_interface` versions. Kept the original plugin versions; migrate these together with notifications. |
+| 2026-12-04 | Migrated the shared database configuration class and all eight database configurations to null safety. | SQLite integration tests check that existing token and scheduled-notification rows remain intact and that the item cache upgrades. This does not verify operating-system notification delivery or a real-device upgrade. |
+| 2026-12-04 | `puro --no-update-check -e f210 flutter test --no-pub --reporter expanded`. | All 20 tests passed after the database configuration migration, using the legacy mixed-mode environment. |
+| 2026-12-04 | Upgraded `flutter_local_notifications`, `shared_preferences` and `url_launcher` together to transitional Flutter 2.10-compatible versions. | Tests exercise existing preference keys, URL launch behavior, and single/daily notification channel calls and storage. The notification APIs remain deprecated and the plugin still requires Dart `<3.0.0`; no native delivery or old-install upgrade was verified. |
+| 2026-12-04 | `puro --no-update-check -e f210 flutter test --no-pub --reporter expanded`. | All 26 tests passed after the plugin migration; tests run in mixed/unsound mode. |
+| 2026-12-04 | Retried `package_info_plus` with upgraded dependencies. | Resolution succeeded, but Flutter rejected its Android v2-only plugin while the manifest uses the v1 application. The existing QR plugin uses v1 registration; keep `package_info` until the scanner and Android embedding migrate. |
+| 2026-12-04 | `puro --no-update-check -e f210 flutter build apk --debug --no-pub`. | Failed because the project uses the deprecated Android v1 embedding. |
+| 2026-12-04 | `puro --no-update-check -e f210 flutter build apk --debug --no-pub --ignore-deprecation`. | Reached Gradle but failed evaluating `android/app/build.gradle`: release signing configuration calls `file()` with a missing store path even for a debug build. Android build configuration needs correction in 2.3; no signing credentials were requested. |
 
 ## Open decisions and blockers
 
@@ -77,3 +87,6 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | 2026-12-03 | 2.2 | Removed `timer_builder`; deferred `package_info` until the related Dio/Flutter upgrade. |
 | 2026-12-03 | 2.2 | Upgraded Dio; `package_info` remains deferred until the Flutter and notification plugin migrations. |
 | 2026-12-04 | 2.1 | Started incremental null-safety migration for six shared services/utilities. Added a preference compatibility test; remaining application files, tests and legacy plugins still need migration before raising the SDK constraint. |
+| 2026-12-04 | 2.1 | Migrated database configurations; the wider null-safety and Android migrations remain open. |
+| 2026-12-04 | 2.1-2.2 | Agreed to work on and commit related Dart and dependency changes together; the plan retains separate steps. |
+| 2026-12-04 | 2.1-2.2 | Migrated the notification, preferences and URL plugin group to intermediate versions; modern Flutter compatibility and real-device behavior remain open. |

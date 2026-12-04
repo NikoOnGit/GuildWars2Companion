@@ -1,3 +1,5 @@
+// @dart=2.12
+
 import 'package:guildwars2_companion/core/services/database_migration.dart';
 
 class TokenConfiguration {

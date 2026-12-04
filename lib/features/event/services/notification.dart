@@ -13,13 +13,15 @@ class NotificationService {
 
   List<ScheduledNotification> _scheduledNotifications = [];
 
-  Future<void> initializeNotifications() async {
-    _flutterLocalNotificationsPlugin = new FlutterLocalNotificationsPlugin();
+  NotificationService({FlutterLocalNotificationsPlugin plugin})
+      : _flutterLocalNotificationsPlugin =
+            plugin ?? FlutterLocalNotificationsPlugin();
 
+  Future<void> initializeNotifications() async {
     await _flutterLocalNotificationsPlugin.initialize(
       InitializationSettings(
-        AndroidInitializationSettings("ic_notification"),
-        IOSInitializationSettings(
+        android: AndroidInitializationSettings("ic_notification"),
+        iOS: IOSInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
           requestSoundPermission: false,
@@ -28,14 +30,14 @@ class NotificationService {
     );
 
     _defaultNotificationDetails = NotificationDetails(
-      AndroidNotificationDetails(
+      android: AndroidNotificationDetails(
         'event_notifications',
         'World bosses and Meta events',
         'Notifications for upcoming World bosses and Meta events',
         largeIcon: DrawableResourceAndroidBitmap("ic_notification_large"),
         color: Colors.red
       ),
-      IOSNotificationDetails(
+      iOS: IOSNotificationDetails(
         presentAlert: true,
         presentBadge: false,
         presentSound: true

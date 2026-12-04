@@ -1,6 +1,7 @@
 // @dart=2.12
 
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart' as url_launcher;
 
 class Urls {
   static final String repositoryUrl = 'https://github.com/DanielScholte/GuildWars2Companion';
@@ -81,8 +82,14 @@ class Urls {
   }
 
   static Future<void> launchUrl(String url) async {
-    if (await canLaunch(url)) {
-      await launch(url);
+    final uri = Uri.parse(url);
+    if (await url_launcher.canLaunchUrl(uri)) {
+      await url_launcher.launchUrl(
+        uri,
+        mode: defaultTargetPlatform == TargetPlatform.android
+            ? url_launcher.LaunchMode.externalApplication
+            : url_launcher.LaunchMode.platformDefault,
+      );
     } else {
       throw 'Could not launch $url';
     }

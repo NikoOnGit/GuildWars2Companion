@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/core/services/database_migration.dart';
 import 'package:guildwars2_companion/features/account/database_configurations/token.dart';
+import 'package:guildwars2_companion/features/event/database_configurations/notification.dart';
 import 'package:guildwars2_companion/features/item/database_configurations/item.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart' as sqflite;
@@ -57,6 +58,35 @@ void main() {
           'date': '2020-01-01'
         },
       ]);
+    });
+
+    test('preserves existing scheduled notification records', () async {
+      database = await sqflite.openDatabase(
+        databasePath,
+        version: 1,
+        onCreate: (db, version) => db.execute(
+          'CREATE TABLE notifications(id INTEGER PRIMARY KEY, type INTEGER, '
+          'event_id TEXT, event_name TEXT, date_time INTEGER, '
+          'spawn_date_time INTEGER, offset INTEGER)',
+        ),
+      );
+      final record = {
+        'id': 42,
+        'type': 1,
+        'event_id': 'example-event',
+        'event_name': 'Test event',
+        'date_time': 30000000,
+        'spawn_date_time': 30000010,
+        'offset': 10,
+      };
+      await database.insert('notifications', record);
+      await database.close();
+
+      database = await openDatabaseWithMigration(
+          databasePath, NotificationConfiguration.config);
+
+      expect(await database.getVersion(), 1);
+      expect(await database.query('notifications'), [record]);
     });
 
     test('upgrades an old cache schema without losing its rows', () async {
