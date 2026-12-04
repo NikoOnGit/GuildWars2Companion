@@ -1,6 +1,6 @@
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/features/changelog/models/changelog.dart';
-import 'package:package_info/package_info.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChangelogService {

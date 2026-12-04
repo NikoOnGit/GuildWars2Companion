@@ -1,3 +1,7 @@
+// @dart=2.12
+
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -12,7 +16,8 @@ class QrCodePage extends StatefulWidget {
 class _QrCodePageState extends State<QrCodePage> {
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
 
-  QRViewController controller;
+  QRViewController? controller;
+  StreamSubscription<Barcode>? _scanSubscription;
 
   String lastQrScanned = "";
   bool canScan = true;
@@ -25,21 +30,26 @@ class _QrCodePageState extends State<QrCodePage> {
         color: Colors.red,
       ),
       body: BlocListener<AccountBloc, AccountState>(
-        listenWhen: (previous, current) => current is UnauthenticatedState || current is LoadingAccountState,
+        listenWhen: (previous, current) =>
+            current is UnauthenticatedState || current is LoadingAccountState,
         listener: (context, state) {
           canScan = !(state is LoadingAccountState);
 
           if (state is UnauthenticatedState && state.tokenAdded) {
             Navigator.of(context).pop();
-            return; 
+            return;
           }
 
-          if (state is UnauthenticatedState && !state.tokenAdded && state.message != null) {
+          if (state is UnauthenticatedState &&
+              !state.tokenAdded &&
+              state.message != null) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(
-                state.message,
-                style: Theme.of(context).textTheme.headline2.copyWith(color: Colors.white)
-              ),
+              content: Text(state.message,
+                  style: Theme.of(context)
+                          .textTheme
+                          .headline2
+                          ?.copyWith(color: Colors.white) ??
+                      const TextStyle(color: Colors.white)),
               backgroundColor: Colors.red,
             ));
           }
@@ -63,17 +73,32 @@ class _QrCodePageState extends State<QrCodePage> {
             QRView(
               key: qrKey,
               onQRViewCreated: (controller) {
+                if (!mounted) {
+                  controller.dispose();
+                  return;
+                }
+                _scanSubscription?.cancel();
+                if (!identical(this.controller, controller)) {
+                  this.controller?.dispose();
+                }
                 this.controller = controller;
-                controller.scannedDataStream.listen((scanData) {
-                  if (!canScan) {
+                _scanSubscription =
+                    controller.scannedDataStream.listen((scanData) {
+                  final String? code = scanData.code;
+                  if (!mounted ||
+                      !canScan ||
+                      BlocProvider.of<AccountBloc>(context).state
+                          is LoadingAccountState ||
+                      code == null ||
+                      code.isEmpty ||
+                      code == lastQrScanned) {
                     return;
                   }
 
-                  if (scanData != lastQrScanned) {
-                    BlocProvider.of<AccountBloc>(context).add(AddTokenEvent(scanData));
-                  }
-
-                  lastQrScanned = scanData;
+                  lastQrScanned = code;
+                  canScan = false;
+                  BlocProvider.of<AccountBloc>(context)
+                      .add(AddTokenEvent(code));
                 });
               },
             ),
@@ -93,9 +118,11 @@ class _QrCodePageState extends State<QrCodePage> {
                           padding: const EdgeInsets.all(8.0),
                           child: Text(
                             'Checking Api Key...',
-                            style: Theme.of(context).textTheme.headline2.copyWith(
-                              color: Colors.white
-                            ),
+                            style: Theme.of(context)
+                                    .textTheme
+                                    .headline2
+                                    ?.copyWith(color: Colors.white) ??
+                                const TextStyle(color: Colors.white),
                           ),
                         )
                       ],
@@ -114,6 +141,7 @@ class _QrCodePageState extends State<QrCodePage> {
 
   @override
   void dispose() {
+    _scanSubscription?.cancel();
     controller?.dispose();
     super.dispose();
   }

@@ -19,9 +19,9 @@ dependencies:
   font_awesome_flutter: ^8.7.0
   intl: ^0.16.1
   meta: ^1.2.4
-  package_info: ^0.4.0+17
+  package_info_plus: ^1.4.2
   path: ^1.6.4
-  qr_code_scanner: ^0.0.12
+  qr_code_scanner: ^0.4.0
   shared_preferences: ^2.0.15
   sqflite: ^2.0.2
   url_launcher: ^6.1.5

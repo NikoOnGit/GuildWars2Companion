@@ -9,7 +9,7 @@ import 'package:guildwars2_companion/core/widgets/header.dart';
 import 'package:guildwars2_companion/features/changelog/pages/changelog.dart';
 import 'package:guildwars2_companion/features/configuration/pages/theme.dart';
 import 'package:guildwars2_companion/features/configuration/pages/time.dart';
-import 'package:package_info/package_info.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'caching.dart';
 import 'faq.dart';
