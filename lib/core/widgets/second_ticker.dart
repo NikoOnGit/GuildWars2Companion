@@ -1,3 +1,5 @@
+// @dart=2.12
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -5,14 +7,14 @@ import 'package:flutter/widgets.dart';
 class SecondTicker extends StatefulWidget {
   final WidgetBuilder builder;
 
-  const SecondTicker({Key key, @required this.builder}) : super(key: key);
+  const SecondTicker({Key? key, required this.builder}) : super(key: key);
 
   @override
   _SecondTickerState createState() => _SecondTickerState();
 }
 
 class _SecondTickerState extends State<SecondTicker> {
-  Timer _timer;
+  late Timer _timer;
 
   @override
   void initState() {

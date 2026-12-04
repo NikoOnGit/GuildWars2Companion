@@ -1,6 +1,6 @@
 # Modernization plan
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 ## Goal and order
 
@@ -12,7 +12,7 @@ Phase 1 environment and dependency findings are in [android-baseline.md](android
 
 | Area | Evidence and consequence |
 | --- | --- |
-| Dart and Flutter | `pubspec.yaml` requires Dart `>=2.8.0 <3.0.0` and uses pre-null-safety code. With the installed Flutter 3.41.6 / Dart 3.11.4, `dart pub get --dry-run --offline` fails because Dart 3 requires null safety. Updating the constraint alone is insufficient. |
+| Dart and Flutter | `pubspec.yaml` requires Dart `>=2.8.0 <3.0.0` and most code is pre-null-safety. Six shared service/utility files have been opted into null safety individually; the app still runs in mixed/unsound mode. With the installed Flutter 3.41.6 / Dart 3.11.4, `dart pub get --dry-run --offline` fails because the project opts out of null safety. Updating the constraint alone is insufficient. |
 | Dependencies | The app uses Dio, Flutter Bloc, SQLite, shared preferences, notifications, QR scanning and other older plugins. The former Git-hosted SQLite migration dependency and `timer_builder` have been replaced locally; the remaining packages need compatibility and migration review. |
 | Android | `android/build.gradle` uses AGP 3.5.0 and Kotlin 1.3.50; the wrapper is Gradle 5.6.2. `android/app/build.gradle` uses compile/target SDK 30, minimum SDK 21 and Flutter's old imperative Gradle integration. Installed Java is 11; the eventual compatible JDK depends on the selected toolchain. |
 | iOS | The Xcode project targets iOS 9.0; the Podfile has its iOS platform declaration commented out. iOS builds require a Mac with Xcode and CocoaPods and have not been tested here. |

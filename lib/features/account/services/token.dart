@@ -1,3 +1,5 @@
+// @dart=2.12
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TokenService {
@@ -6,7 +8,7 @@ class TokenService {
     return prefs.containsKey("token");
   }
 
-  Future<String> getToken() async {
+  Future<String?> getToken() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     return prefs.getString("token");
   }

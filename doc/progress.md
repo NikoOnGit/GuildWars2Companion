@@ -1,6 +1,6 @@
 # Modernization progress
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 Use the step IDs in [modernization-plan.md](modernization-plan.md). Mark a step complete only after its exit criteria and relevant verification are met. Record decisions, blockers and dates here as work progresses; do not include API keys, signing secrets or personal account data.
 
@@ -53,6 +53,9 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | 2026-12-03 | Upgraded Dio to 5 and migrated the request interceptors. | `puro --no-update-check -e f210 flutter test --no-pub --reporter expanded`: all 18 tests passed. Request tests cover language and token headers, client/server status handling and token retrieval failures. Modern Flutter and Android networking remain unverified. |
 | 2026-12-03 | Retried `package_info_plus` after the Dio upgrade. | Resolution still fails: the compatible plugin conflicts with the current notification plugin's `plugin_platform_interface`, while newer versions require a newer SDK. `package_info` remains unchanged. |
 | 2026-12-03 | `puro --no-update-check -e f210 flutter analyze --no-pub`. | Reported 41 existing informational lint/deprecation findings and returned nonzero; targeted Dart analysis of the Dio changes reported no issues. |
+| 2026-12-04 | Began step 2.1 by opting the database migration helper, ticker, HTTP client, URL utility, token service and configuration service into null safety individually. | The rest of the app still uses legacy Dart. Tests run in mixed/unsound mode with Flutter 2.10.5; this is not yet a Dart 3 or fully sound-null-safe build. Preserve existing token and preference keys. |
+| 2026-12-04 | `puro --no-update-check -e f210 flutter test --no-pub --reporter expanded`. | All 19 tests passed, including a new test for existing token and configuration preference keys. This uses mock preferences, not a real-device upgrade. |
+| 2026-12-04 | Attempted to upgrade `shared_preferences` and `url_launcher` while retaining the legacy notification plugin. | Dependency resolution failed because the newer URL plugin and old notification plugin require incompatible `plugin_platform_interface` versions. Kept the original plugin versions; migrate these together with notifications. |
 
 ## Open decisions and blockers
 
@@ -73,3 +76,4 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 | 2026-12-03 | 2.2 | Created local `phase-2-android-build` branch and began dependency migration. Database migration replacement is implemented; the broader Dart/Flutter and Android migration remains open. |
 | 2026-12-03 | 2.2 | Removed `timer_builder`; deferred `package_info` until the related Dio/Flutter upgrade. |
 | 2026-12-03 | 2.2 | Upgraded Dio; `package_info` remains deferred until the Flutter and notification plugin migrations. |
+| 2026-12-04 | 2.1 | Started incremental null-safety migration for six shared services/utilities. Added a preference compatibility test; remaining application files, tests and legacy plugins still need migration before raising the SDK constraint. |

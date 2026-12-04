@@ -1,12 +1,15 @@
+// @dart=2.12
+
 import 'package:sqflite/sqflite.dart';
 
 class MigrationConfig {
   final List<String> initializationScript;
   final List<String> migrationScripts;
 
-  MigrationConfig({this.initializationScript, this.migrationScripts})
-      : assert(initializationScript != null),
-        assert(migrationScripts != null);
+  MigrationConfig({
+    required this.initializationScript,
+    required this.migrationScripts,
+  });
 
   int get version => migrationScripts.length + 1;
 

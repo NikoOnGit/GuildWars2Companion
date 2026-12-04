@@ -1,3 +1,5 @@
+// @dart=2.12
+
 import 'package:url_launcher/url_launcher.dart';
 
 class Urls {

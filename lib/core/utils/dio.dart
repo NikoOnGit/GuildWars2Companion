@@ -1,16 +1,17 @@
+// @dart=2.12
+
 import 'package:dio/dio.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
 import 'package:guildwars2_companion/features/account/services/token.dart';
-import 'package:meta/meta.dart';
 
 class DioUtil {
   final TokenService tokenService;
   final ConfigurationService configurationService;
 
   DioUtil({
-    @required this.tokenService,
-    @required this.configurationService
+    required this.tokenService,
+    required this.configurationService
   });
 
   Dio getDioInstance({
@@ -20,7 +21,7 @@ class DioUtil {
       BaseOptions(
         baseUrl: Urls.baseUrl,
         followRedirects: false,
-        validateStatus: (status) => status < 500,
+        validateStatus: (status) => status != null && status < 500,
         connectTimeout: Duration(milliseconds: 7500),
       ),
     );
