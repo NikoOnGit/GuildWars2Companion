@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   bubble_bottom_bar: ^1.2.0
-  cached_network_image: ^2.0.0
+  cached_network_image: ^3.2.0
   cupertino_icons: ^0.1.2
   dio: ^5.4.3
   flutter_bloc: ^6.1.0
@@ -29,7 +29,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_cache_manager: ^3.3.0
   mockito: ^5.2.0
+  path_provider_platform_interface: ^2.0.5
   platform: ^3.1.0
   sqflite_common_ffi: ^2.1.1
   url_launcher_platform_interface: ^2.1.0
