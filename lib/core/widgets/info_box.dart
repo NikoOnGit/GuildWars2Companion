@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 class CompanionInfoBox extends StatelessWidget {
   final String header;
   final String text;
-  final Widget widget;
+  final Widget? widget;
   final Color borderColor;
   final Color textColor;
   final double width;
@@ -36,10 +36,7 @@ class CompanionInfoBox extends StatelessWidget {
         children: <Widget>[
           Text(
             header,
-            style: TextStyle(
-              color: textColor,
-              fontSize: 12.0
-            ),
+            style: TextStyle(color: textColor, fontSize: 12.0),
             textAlign: TextAlign.center,
           ),
           if (loading)
@@ -49,7 +46,7 @@ class CompanionInfoBox extends StatelessWidget {
               child: CircularProgressIndicator(
                 strokeWidth: 2.0,
                 color: borderColor,
-              )
+              ),
             ),
           if (!loading && widget == null)
             Text(
@@ -57,11 +54,10 @@ class CompanionInfoBox extends StatelessWidget {
               style: TextStyle(
                 color: textColor,
                 fontSize: 20.0,
-                fontWeight: FontWeight.w600
+                fontWeight: FontWeight.w600,
               ),
             ),
-          if (!loading)
-            widget
+          if (!loading && widget != null) widget!,
         ],
       ),
     );

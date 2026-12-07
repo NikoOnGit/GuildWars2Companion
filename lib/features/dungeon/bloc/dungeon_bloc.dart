@@ -10,22 +10,30 @@ part 'dungeon_state.dart';
 class DungeonBloc extends Bloc<DungeonEvent, DungeonState> {
   final DungeonRepository dungeonRepository;
 
-  DungeonBloc({
-    this.dungeonRepository
-  }): super(LoadingDungeonsState());
+  DungeonBloc({required this.dungeonRepository})
+    : super(LoadingDungeonsState()) {
+    on<LoadDungeonsEvent>(
+      _load,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
+    );
+  }
 
-  @override
-  Stream<DungeonState> mapEventToState(
-    DungeonEvent event,
-  ) async* {
-    if (event is LoadDungeonsEvent) {
-      try {
-        yield LoadingDungeonsState();
+  Future<void> _load(
+    LoadDungeonsEvent event,
+    Emitter<DungeonState> emit,
+  ) async {
+    try {
+      emit(LoadingDungeonsState());
 
-        yield LoadedDungeonsState(await dungeonRepository.getDungeons(event.includeProgress), event.includeProgress);
-      } catch(_) {
-        yield ErrorDungeonsState(event.includeProgress);
-      }
+      emit(
+        LoadedDungeonsState(
+          await dungeonRepository.getDungeons(event.includeProgress),
+          event.includeProgress,
+        ),
+      );
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      emit(ErrorDungeonsState(event.includeProgress));
     }
   }
 }

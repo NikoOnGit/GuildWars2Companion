@@ -82,7 +82,7 @@ class _RaidRow extends StatelessWidget {
           child: Row(
             children: <Widget>[
               if (c.completed)
-                Icon(
+                FaIcon(
                   FontAwesomeIcons.check,
                   color: Colors.white,
                   size: 20.0,
@@ -90,7 +90,7 @@ class _RaidRow extends StatelessWidget {
               else
                 Container(
                   width: 20.0,
-                  child: Icon(
+                  child: FaIcon(
                     FontAwesomeIcons.solidCircle,
                     color: Colors.white,
                     size: 6.0,
@@ -101,7 +101,7 @@ class _RaidRow extends StatelessWidget {
                   padding: EdgeInsets.only(left: 4.0),
                   child: Text(
                     c.name,
-                    style: Theme.of(context).textTheme.bodyLarge.copyWith(
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: Colors.white
                     ),
                     maxLines: 1,

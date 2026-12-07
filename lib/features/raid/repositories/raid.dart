@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/features/raid/models/raid.dart';
 import 'package:guildwars2_companion/features/raid/services/raid.dart';
 

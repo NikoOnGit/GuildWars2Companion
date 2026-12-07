@@ -108,7 +108,7 @@ class _Header extends StatelessWidget {
           ),
           Text(
             dungeon.location,
-            style: Theme.of(context).textTheme.bodyLarge.copyWith(
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Colors.white
             ),
             textAlign: TextAlign.center,

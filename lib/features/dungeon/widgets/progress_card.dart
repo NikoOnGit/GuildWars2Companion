@@ -21,14 +21,14 @@ class DungeonProgressCard extends StatelessWidget {
         .map((p) => Row(
           children: <Widget>[
             if (p.completed)
-              Icon(
+              FaIcon(
                 FontAwesomeIcons.check,
                 size: 20.0,
               )
             else
               Container(
                 width: 20.0,
-                child: Icon(
+                child: FaIcon(
                   FontAwesomeIcons.solidCircle,
                   size: 6.0,
                 ),

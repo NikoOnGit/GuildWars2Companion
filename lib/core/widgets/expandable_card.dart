@@ -4,7 +4,7 @@ import 'package:guildwars2_companion/core/widgets/animated_elevation.dart';
 
 class CompanionExpandableCard extends StatelessWidget {
   final String title;
-  final Widget trailing;
+  final Widget? trailing;
   final Widget child;
   final Color background;
   final Color foreground;
@@ -36,7 +36,7 @@ class CompanionExpandableCard extends StatelessWidget {
             foreground: foreground,
             title: title,
             trailing: trailing,
-          )
+          ),
         ),
       ),
     );
@@ -45,7 +45,7 @@ class CompanionExpandableCard extends StatelessWidget {
 
 class _Body extends StatefulWidget {
   final String title;
-  final Widget trailing;
+  final Widget? trailing;
   final Widget child;
   final Color foreground;
   final Duration duration;
@@ -55,7 +55,7 @@ class _Body extends StatefulWidget {
     required this.foreground,
     required this.duration,
     required this.child,
-    this.trailing
+    this.trailing,
   });
 
   @override
@@ -63,7 +63,7 @@ class _Body extends StatefulWidget {
 }
 
 class __BodyState extends State<_Body> with TickerProviderStateMixin {
-  AnimationController _rotationController;
+  late AnimationController _rotationController;
   bool _expanded = false;
 
   @override
@@ -92,11 +92,11 @@ class __BodyState extends State<_Body> with TickerProviderStateMixin {
               color: Colors.transparent,
               child: InkWell(
                 borderRadius: _expanded
-                 ? BorderRadius.only(
-                   topLeft: Radius.circular(12.0),
-                   topRight: Radius.circular(12.0)
-                 )
-                 : BorderRadius.circular(12.0),
+                    ? BorderRadius.only(
+                        topLeft: Radius.circular(12.0),
+                        topRight: Radius.circular(12.0),
+                      )
+                    : BorderRadius.circular(12.0),
                 onTap: () => setState(() {
                   _expanded = !_expanded;
                   _rotationController.animateTo(_expanded ? 1.0 : 0.0);
@@ -110,17 +110,20 @@ class __BodyState extends State<_Body> with TickerProviderStateMixin {
                           widget.title,
                           style: TextStyle(
                             fontSize: 18.0,
-                            color: widget.foreground
+                            color: widget.foreground,
                           ),
                         ),
                       ),
-                      widget.trailing,
+                      if (widget.trailing != null) widget.trailing!,
                       RotationTransition(
-                        turns: Tween(begin: 0.0, end: 0.5).animate(_rotationController),
-                        child: Icon(
+                        turns: Tween(
+                          begin: 0.0,
+                          end: 0.5,
+                        ).animate(_rotationController),
+                        child: FaIcon(
                           FontAwesomeIcons.chevronDown,
                           size: 18.0,
-                          color: widget.foreground
+                          color: widget.foreground,
                         ),
                       ),
                     ],
@@ -129,8 +132,7 @@ class __BodyState extends State<_Body> with TickerProviderStateMixin {
               ),
             ),
           ),
-          if (_expanded)
-            widget.child
+          if (_expanded) widget.child,
         ],
       ),
       alignment: Alignment.topCenter,

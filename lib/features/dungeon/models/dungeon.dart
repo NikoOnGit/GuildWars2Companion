@@ -8,29 +8,26 @@ class Dungeon {
   List<DungeonPath> paths;
 
   Dungeon({
-    this.name,
-    this.id,
-    this.color,
-    this.paths,
-    this.location,
+    required this.name,
+    required this.id,
+    required this.color,
+    required this.paths,
+    required this.location,
   });
 
-  Dungeon.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    location = json['location'];
-    color = Color.fromARGB(
-      json['color']['a'],
-      json['color']['r'],
-      json['color']['g'],
-      json['color']['b']
-    );
-    if (json['paths'] != null) {
+  Dungeon.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      location = json['location'] as String,
+      color = Color.fromARGB(
+        json['color']['a'],
+        json['color']['r'],
+        json['color']['g'],
+        json['color']['b'],
+      ),
       paths = (json['paths'] as List)
-        .map((j) => DungeonPath.fromJson(j))
-        .toList();
-    }
-  }
+          .map((j) => DungeonPath.fromJson(j))
+          .toList();
 }
 
 class DungeonPath {
@@ -41,18 +38,17 @@ class DungeonPath {
   bool completed;
 
   DungeonPath({
-    this.id,
-    this.name,
-    this.coin,
-    this.level,
+    required this.id,
+    required this.name,
+    required this.coin,
+    required this.level,
     this.completed = false,
   });
 
-  DungeonPath.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    coin = json['coin'];
-    level = json['level'];
-    completed = false;
-  }
+  DungeonPath.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      coin = json['coin'] as int,
+      level = json['level'] as int,
+      completed = false;
 }

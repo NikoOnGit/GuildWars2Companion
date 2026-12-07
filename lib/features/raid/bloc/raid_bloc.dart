@@ -11,22 +11,26 @@ part 'raid_state.dart';
 class RaidBloc extends Bloc<RaidEvent, RaidState> {
   final RaidRepository raidRepository;
 
-  RaidBloc({
-    this.raidRepository,
-  }): super(LoadingRaidsState());
+  RaidBloc({required this.raidRepository}) : super(LoadingRaidsState()) {
+    on<LoadRaidsEvent>(
+      _load,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
+    );
+  }
 
-  @override
-  Stream<RaidState> mapEventToState(
-    RaidEvent event,
-  ) async* {
-    if (event is LoadRaidsEvent) {
-      try {
-        yield LoadingRaidsState();
+  Future<void> _load(LoadRaidsEvent event, Emitter<RaidState> emit) async {
+    try {
+      emit(LoadingRaidsState());
 
-        yield LoadedRaidsState(await raidRepository.getRaids(event.includeProgress), event.includeProgress);
-      } catch(_) {
-        yield ErrorRaidsState(event.includeProgress);
-      }
+      emit(
+        LoadedRaidsState(
+          await raidRepository.getRaids(event.includeProgress),
+          event.includeProgress,
+        ),
+      );
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      emit(ErrorRaidsState(event.includeProgress));
     }
   }
 }

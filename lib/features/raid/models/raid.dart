@@ -5,22 +5,19 @@ class Raid {
   List<RaidCheckpoint> checkpoints;
 
   Raid({
-    this.name,
-    this.id,
-    this.region,
-    this.checkpoints,
+    required this.name,
+    required this.id,
+    required this.region,
+    required this.checkpoints,
   });
 
-  Raid.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    region = json['region'];
-    if (json['checkpoints'] != null) {
+  Raid.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      region = json['region'] as String,
       checkpoints = (json['checkpoints'] as List)
-        .map((j) => RaidCheckpoint.fromJson(j))
-        .toList();
-    }
-  }
+          .map((j) => RaidCheckpoint.fromJson(j))
+          .toList();
 }
 
 class RaidCheckpoint {
@@ -29,14 +26,13 @@ class RaidCheckpoint {
   bool completed;
 
   RaidCheckpoint({
-    this.id,
-    this.name,
+    required this.id,
+    required this.name,
     this.completed = false,
   });
 
-  RaidCheckpoint.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    completed = false;
-  }
+  RaidCheckpoint.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      completed = false;
 }

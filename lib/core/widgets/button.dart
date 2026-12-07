@@ -10,7 +10,7 @@ class CompanionButton extends StatelessWidget {
   final List<String>? subtitles;
   final List<Widget>? subtitleWidgets;
   final VoidCallback? onTap;
-  final double height;
+  final double? height;
   final Color color;
   final Color foregroundColor;
   final String? hero;
@@ -161,7 +161,7 @@ class _Title extends StatelessWidget {
 
 class _Leading extends StatelessWidget {
   final Widget? child;
-  final double height;
+  final double? height;
   final bool loading;
   final String? hero;
 
@@ -175,7 +175,7 @@ class _Leading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: height,
+      width: height ?? 80.0,
       height: height,
       color: Colors.black12,
       margin: EdgeInsets.only(right: 12.0),
