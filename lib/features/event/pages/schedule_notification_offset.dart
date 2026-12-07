@@ -85,11 +85,18 @@ class _ScheduleNotificationOffsetPageState
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () {
+            final id = widget.segment.id;
+            final name = widget.segment.name;
+            if (id == null || name == null) {
+              throw StateError(
+                'Cannot schedule a notification for an unnamed event',
+              );
+            }
             BlocProvider.of<NotificationBloc>(context).add(
               ScheduleNotificationEvent(
                 ScheduledNotification(
-                  eventId: widget.segment.id,
-                  eventName: widget.segment.name,
+                  eventId: id,
+                  eventName: name,
                   eventType: widget.segment.type,
                   type: widget.notificationType,
                   spawnDateTime: widget.spawnDateTime,

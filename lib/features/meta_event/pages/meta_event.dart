@@ -25,15 +25,18 @@ class MetaEventPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CompanionAccent(
-      lightColor: GuildWarsUtil.regionColor(metaEventSequence.region),
+      lightColor: GuildWarsUtil.regionColor(metaEventSequence.region!),
       child: Scaffold(
         appBar: CompanionAppBar(
           title: metaEventSequence.name,
-          color: GuildWarsUtil.regionColor(metaEventSequence.region),
+          color: GuildWarsUtil.regionColor(metaEventSequence.region!),
         ),
         body: BlocBuilder<ConfigurationBloc, ConfigurationState>(
           builder: (context, configurationState) {
-            final DateFormat timeFormat = configurationState.configuration.timeNotation24Hours ? DateFormat.Hm() : DateFormat.jm();
+            final DateFormat timeFormat =
+                configurationState.configuration.timeNotation24Hours
+                ? DateFormat.Hm()
+                : DateFormat.jm();
 
             return BlocBuilder<MetaEventBloc, MetaEventState>(
               builder: (context, state) {
@@ -41,41 +44,46 @@ class MetaEventPage extends StatelessWidget {
                   return Center(
                     child: CompanionError(
                       title: 'the meta event',
-                      onTryAgain: () =>
-                        BlocProvider.of<MetaEventBloc>(context).add(LoadMetaEventsEvent()),
+                      onTryAgain: () => BlocProvider.of<MetaEventBloc>(
+                        context,
+                      ).add(LoadMetaEventsEvent()),
                     ),
                   );
                 }
 
                 if (state is LoadedMetaEventsState) {
-                  MetaEventSequence _sequence = state.events.firstWhere((e) => e.id == metaEventSequence.id);
+                  MetaEventSequence _sequence = state.events.firstWhere(
+                    (e) => e.id == metaEventSequence.id,
+                  );
 
                   return RefreshIndicator(
                     backgroundColor: Theme.of(context).colorScheme.secondary,
                     color: Theme.of(context).cardColor,
                     onRefresh: () async {
-                      BlocProvider.of<MetaEventBloc>(context).add(LoadMetaEventsEvent());
+                      BlocProvider.of<MetaEventBloc>(
+                        context,
+                      ).add(LoadMetaEventsEvent());
                       await Future.delayed(Duration(milliseconds: 200), () {});
                     },
                     child: CompanionListView(
                       children: _sequence.segments
-                        .where((s) => s.name != null)
-                        .map((segment) => _EventButton(
-                          segment: segment,
-                          sequence: metaEventSequence,
-                          timeFormat: timeFormat,
-                        ))
-                        .toList(),
+                          .where((s) => s.name != null)
+                          .map(
+                            (segment) => _EventButton(
+                              segment: segment,
+                              sequence: metaEventSequence,
+                              timeFormat: timeFormat,
+                            ),
+                          )
+                          .toList(),
                     ),
                   );
                 }
 
-                return Center(
-                  child: CircularProgressIndicator(),
-                );
+                return Center(child: CircularProgressIndicator());
               },
             );
-          }
+          },
         ),
       ),
     );
@@ -90,14 +98,14 @@ class _EventButton extends StatelessWidget {
   _EventButton({
     required this.segment,
     required this.sequence,
-    required this.timeFormat
+    required this.timeFormat,
   });
 
   @override
   Widget build(BuildContext context) {
     return CompanionButton(
       color: Colors.orange,
-      title: segment.name,
+      title: segment.name!,
       height: 64.0,
       hero: segment.name,
       leading: Image.asset(
@@ -115,39 +123,40 @@ class _EventButton extends StatelessWidget {
               builder: (context) {
                 DateTime now = DateTime.now();
 
-                if (segment.time.isBefore(now)) {
+                if (segment.time!.isBefore(now)) {
                   return Text(
                     'Active',
-                    style: Theme.of(context).textTheme.displayMedium.copyWith(
-                      color: Colors.white,
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.displayMedium?.copyWith(color: Colors.white),
                   );
                 }
-                  
+
                 return Text(
-                  GuildWarsUtil.durationToString(segment.time.difference(DateTime.now())),
-                  style: Theme.of(context).textTheme.displayMedium.copyWith(
-                    color: Colors.white
+                  GuildWarsUtil.durationToString(
+                    segment.time!.difference(DateTime.now()),
                   ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.displayMedium?.copyWith(color: Colors.white),
                 );
               },
             ),
             Text(
-              timeFormat.format(segment.time),
-              style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                color: Colors.white
-              ),
-            )
+              timeFormat.format(segment.time!),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(color: Colors.white),
+            ),
           ],
         ),
       ),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        settings: RouteSettings(name: '/event'),
-        builder: (context) => EventPage(
-          segment: segment,
-          sequence: sequence,
-        )
-      )),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          settings: RouteSettings(name: '/event'),
+          builder: (context) => EventPage(segment: segment, sequence: sequence),
+        ),
+      ),
     );
   }
 }

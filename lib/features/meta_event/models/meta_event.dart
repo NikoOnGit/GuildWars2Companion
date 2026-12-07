@@ -1,39 +1,26 @@
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
 
 class MetaEventSequence {
-  String id;
+  String? id;
   String name;
-  String region;
+  String? region;
   Duration offset;
   List<MetaEventSegment> segments;
 
   MetaEventSequence({
     this.id,
-    this.name,
+    required this.name,
     this.region,
     required this.segments,
     this.offset = Duration.zero,
   });
 
-  MetaEventSequence.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    region = json['region'];
-    offset = Duration(minutes: json['offsetInMinutes']);
-    if (json['segments'] != null) {
+  MetaEventSequence.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String?,
+      name = json['name'] as String,
+      region = json['region'] as String?,
+      offset = Duration(minutes: json['offsetInMinutes'] as int),
       segments = (json['segments'] as List)
-        .map((j) => MetaEventSegment.fromJson(j))
-        .toList();
-    }
-  }
-
-  MetaEventSequence.copy(MetaEventSequence metaEventSequence) {
-    id = metaEventSequence.id;
-    name = metaEventSequence.name;
-    region = metaEventSequence.region;
-    offset = metaEventSequence.offset;
-    segments = List.of(metaEventSequence.segments);
-  }
+          .map((j) => MetaEventSegment.fromJson(j))
+          .toList();
 }
-

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
 
 class WorldBoss {
@@ -9,26 +8,24 @@ class WorldBoss {
   int level;
   bool hardDifficulty;
   bool completed;
-  MetaEventSegment segment;
+  late MetaEventSegment segment;
 
   WorldBoss({
     required this.name,
     required this.location,
-    this.id,
+    required this.id,
     this.completed = false,
-    this.hardDifficulty,
-    this.level,
-    this.waypoint,
-    this.segment
+    required this.hardDifficulty,
+    required this.level,
+    required this.waypoint,
   });
 
-  WorldBoss.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    location = json['location'];
-    waypoint = json['waypoint'];
-    level = json['level'];
-    hardDifficulty = json['hardDifficulty'];
-    completed = false;
-  }
+  WorldBoss.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      location = json['location'] as String,
+      waypoint = json['waypoint'] as String,
+      level = json['level'] as int,
+      hardDifficulty = json['hardDifficulty'] as bool,
+      completed = false;
 }

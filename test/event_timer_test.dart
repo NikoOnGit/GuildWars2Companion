@@ -1,58 +1,58 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
 import 'package:guildwars2_companion/features/meta_event/models/meta_event.dart';
 import 'package:guildwars2_companion/features/meta_event/repositories/event.dart';
-import 'package:mockito/mockito.dart';
+import 'package:guildwars2_companion/features/meta_event/services/event.dart';
 
-import 'mocks/services.dart';
+class _EventService extends EventService {
+  _EventService(this.events);
+  final List<MetaEventSequence> events;
+
+  @override
+  Future<List<MetaEventSequence>> getMetaEvents() async => events;
+}
 
 main() {
   group('Event Timers', () {
     test('Meta requested', () async {
-      final eventService = MockEventService();
+      final eventService = _EventService([
+        MetaEventSequence(
+          id: 'test',
+          name: 'Test Meta Event',
+          region: 'test',
+          segments: [
+            MetaEventSegment(
+              duration: Duration(hours: 1),
+              id: 'test_event',
+              name: 'Test Event',
+            ),
+            MetaEventSegment(
+              duration: Duration(hours: 1),
+              id: 'test_event_2',
+              name: 'Test Event2',
+            ),
+          ],
+        ),
+        MetaEventSequence(
+          id: 'test2',
+          name: 'Test Meta Event2',
+          region: 'test',
+          segments: [
+            MetaEventSegment(
+              duration: Duration(hours: 1),
+              id: 'test_2_event',
+              name: 'Test Event',
+            ),
+            MetaEventSegment(
+              duration: Duration(hours: 1),
+              id: 'test_2_event_2',
+              name: 'Test Event2',
+            ),
+          ],
+        ),
+      ]);
 
-      when(eventService.getMetaEvents())
-        .thenAnswer((_) async => [
-          MetaEventSequence(
-            id: 'test',
-            name: 'Test Meta Event',
-            region: 'test',
-            segments: [
-              MetaEventSegment(
-                duration: Duration(hours: 1),
-                id: 'test_event',
-                name: 'Test Event'
-              ),
-              MetaEventSegment(
-                duration: Duration(hours: 1),
-                id: 'test_event_2',
-                name: 'Test Event2'
-              ),
-            ],
-          ),
-          MetaEventSequence(
-            id: 'test2',
-            name: 'Test Meta Event2',
-            region: 'test',
-            segments: [
-              MetaEventSegment(
-                duration: Duration(hours: 1),
-                id: 'test_2_event',
-                name: 'Test Event'
-              ),
-              MetaEventSegment(
-                duration: Duration(hours: 1),
-                id: 'test_2_event_2',
-                name: 'Test Event2'
-              ),
-            ],
-          ),
-        ]);
-
-      final eventRepository = MetaEventRepository(
-        eventService: eventService
-      );
+      final eventRepository = MetaEventRepository(eventService: eventService);
 
       final metaEventSequences = await eventRepository.getMetaEvents();
 
@@ -60,7 +60,7 @@ main() {
 
       for (MetaEventSequence sequence in metaEventSequences) {
         expect(sequence.segments, hasLength(2));
-        
+
         for (MetaEventSegment segment in sequence.segments) {
           expect(segment.times, hasLength(12));
           expect(segment.time, isNotNull);
@@ -69,28 +69,23 @@ main() {
     });
 
     test('Removes offset times', () async {
-      final eventService = MockEventService();
+      final eventService = _EventService([
+        MetaEventSequence(
+          id: 'test',
+          name: 'Test Meta Event',
+          region: 'test',
+          offset: Duration(hours: 3),
+          segments: [
+            MetaEventSegment(
+              duration: Duration(hours: 1),
+              id: 'test_event',
+              name: 'Test Event',
+            ),
+          ],
+        ),
+      ]);
 
-      when(eventService.getMetaEvents())
-        .thenAnswer((_) async => [
-          MetaEventSequence(
-            id: 'test',
-            name: 'Test Meta Event',
-            region: 'test',
-            offset: Duration(hours: 3),
-            segments: [
-              MetaEventSegment(
-                duration: Duration(hours: 1),
-                id: 'test_event',
-                name: 'Test Event'
-              ),
-            ],
-          ),
-        ]);
-
-      final eventRepository = MetaEventRepository(
-        eventService: eventService
-      );
+      final eventRepository = MetaEventRepository(eventService: eventService);
 
       final metaEventSequences = await eventRepository.getMetaEvents();
 

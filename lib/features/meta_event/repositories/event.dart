@@ -5,9 +5,7 @@ import 'package:guildwars2_companion/features/meta_event/services/event.dart';
 class MetaEventRepository {
   final EventService eventService;
 
-  MetaEventRepository({
-    this.eventService,
-  });
+  MetaEventRepository({required this.eventService});
 
   Future<List<MetaEventSequence>> getMetaEvents() async {
     List<MetaEventSequence> events = await eventService.getMetaEvents();
@@ -25,15 +23,23 @@ class MetaEventRepository {
   }
 
   void processMetaEventSequence(MetaEventSequence sequence) {
+    if (sequence.segments.isEmpty ||
+        sequence.segments.any((segment) => segment.duration <= Duration.zero)) {
+      throw StateError('Invalid event schedule: ${sequence.name}');
+    }
     sequence.segments.forEach((segment) {
       segment.time = null;
       segment.times = [];
     });
 
     DateTime now = DateTime.now().toUtc();
-    DateTime offset = DateTime.utc(now.year, now.month, now.day).subtract(sequence.offset);
+    DateTime offset = DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(sequence.offset);
 
-    while(_getDayValue(offset) <= _getDayValue(now)) {
+    while (_getDayValue(offset) <= _getDayValue(now)) {
       sequence.segments.forEach((segment) {
         if (_getDayValue(offset) > _getDayValue(now)) {
           return;
@@ -49,13 +55,14 @@ class MetaEventRepository {
         return;
       }
 
-      List<MetaEventSegment> duplicates = 
-        sequence.segments
-          .where((s) => 
-            s.id == segment.id
-            && s != segment
-            && s.duration.inMinutes == segment.duration.inMinutes
-          ).toList();
+      List<MetaEventSegment> duplicates = sequence.segments
+          .where(
+            (s) =>
+                s.id == segment.id &&
+                s != segment &&
+                s.duration.inMinutes == segment.duration.inMinutes,
+          )
+          .toList();
 
       if (duplicates.isNotEmpty) {
         duplicates.forEach((d) {
@@ -66,22 +73,29 @@ class MetaEventRepository {
         segment.times.sort((a, b) => a.compareTo(b));
       }
 
-      segment.time = segment.times
-        .firstWhere((t) => t.add(segment.duration).isAfter(now), orElse: () => segment.times[0].add(Duration(days: 1)));
+      segment.time = segment.times.firstWhere(
+        (t) => t.add(segment.duration).isAfter(now),
+        orElse: () => segment.times[0].add(Duration(days: 1)),
+      );
     });
 
     sequence.segments.removeWhere((s) => s.times.isEmpty);
 
-    sequence.segments.sort((a, b) => a.time.compareTo(b.time));
+    sequence.segments.sort((a, b) => a.time!.compareTo(b.time!));
 
     sequence.segments.forEach((s) {
       s.times.removeWhere((t) => t.day != now.day);
-      s.time = s.time.toLocal();
+      s.time = s.time!.toLocal();
       s.times = s.times.map((s) => s.toLocal()).toList();
     });
   }
 
   int _getDayValue(DateTime date) {
-    return DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/ 86400000;
+    return DateTime.utc(
+          date.year,
+          date.month,
+          date.day,
+        ).millisecondsSinceEpoch ~/
+        86400000;
   }
 }

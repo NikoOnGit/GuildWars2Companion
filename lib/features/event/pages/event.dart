@@ -14,44 +14,44 @@ import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/world_boss/widgets/stats_card.dart';
 
 class EventPage extends StatelessWidget {
-  final MetaEventSequence sequence;
+  final MetaEventSequence? sequence;
   final MetaEventSegment segment;
-  final WorldBoss worldBoss;
+  final WorldBoss? worldBoss;
 
-  EventPage({
-    required this.segment,
-    this.sequence,
-    this.worldBoss,
-  });
+  EventPage({required this.segment, this.sequence, this.worldBoss});
 
   @override
   Widget build(BuildContext context) {
+    final sequence = this.sequence;
+    final worldBoss = this.worldBoss;
+    if ((sequence == null) == (worldBoss == null) ||
+        segment.id == null ||
+        segment.name == null) {
+      throw StateError(
+        'Event details require a named, identified event and one source',
+      );
+    }
+    final color = worldBoss == null
+        ? Colors.orange
+        : GuildWarsUtil.getWorldBossColor(
+            hardDifficulty: worldBoss.hardDifficulty,
+          );
     return CompanionAccent(
-      lightColor: GuildWarsUtil.getWorldBossColor(hardDifficulty: worldBoss.hardDifficulty),
+      lightColor: color,
       child: Scaffold(
         body: Column(
           children: <Widget>[
-            _EventHeader(
-              segment: segment,
-              sequence: sequence,
-            ),
-            _WorldBossHeader(
-              segment: segment,
-              worldBoss: worldBoss,
-            ),
+            if (sequence != null)
+              _EventHeader(segment: segment, sequence: sequence),
+            if (worldBoss != null)
+              _WorldBossHeader(segment: segment, worldBoss: worldBoss),
             Expanded(
               child: CompanionListView(
                 children: <Widget>[
-                  WorldBossStatsCard(
-                    worldBoss: worldBoss,
-                  ),
-                  EventTimesCard(
-                    segment: segment,
-                    timeColor: GuildWarsUtil.getWorldBossColor(hardDifficulty: worldBoss.hardDifficulty),
-                  ),
-                  EventNotificationListCard(
-                    eventId: segment.id,
-                  )
+                  if (worldBoss != null)
+                    WorldBossStatsCard(worldBoss: worldBoss),
+                  EventTimesCard(segment: segment, timeColor: color),
+                  EventNotificationListCard(eventId: segment.id),
                 ],
               ),
             ),
@@ -66,11 +66,8 @@ class _EventHeader extends StatelessWidget {
   final MetaEventSegment segment;
   final MetaEventSequence sequence;
 
-  const _EventHeader({
-    required this.segment,
-    required this.sequence,
-  });
-  
+  const _EventHeader({required this.segment, required this.sequence});
+
   @override
   Widget build(BuildContext context) {
     return CompanionHeader(
@@ -82,7 +79,7 @@ class _EventHeader extends StatelessWidget {
       child: Column(
         children: <Widget>[
           Hero(
-            tag: segment.name,
+            tag: segment.name!,
             child: Image.asset(
               Assets.buttonHeaderEventIcon,
               height: 48.0,
@@ -92,16 +89,16 @@ class _EventHeader extends StatelessWidget {
           Padding(
             padding: EdgeInsets.all(4.0),
             child: Text(
-              segment.name,
+              segment.name!,
               style: Theme.of(context).textTheme.displayLarge,
               textAlign: TextAlign.center,
             ),
           ),
           Text(
             sequence.name,
-            style: Theme.of(context).textTheme.bodyLarge.copyWith(
-              color: Colors.white
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: Colors.white),
             textAlign: TextAlign.center,
           ),
         ],
@@ -114,15 +111,14 @@ class _WorldBossHeader extends StatelessWidget {
   final WorldBoss worldBoss;
   final MetaEventSegment segment;
 
-  const _WorldBossHeader({
-    required this.worldBoss,
-    required this.segment,
-  });
+  const _WorldBossHeader({required this.worldBoss, required this.segment});
 
   @override
   Widget build(BuildContext context) {
     return CompanionHeader(
-      color: GuildWarsUtil.getWorldBossColor(hardDifficulty: worldBoss.hardDifficulty),
+      color: GuildWarsUtil.getWorldBossColor(
+        hardDifficulty: worldBoss.hardDifficulty,
+      ),
       wikiName: worldBoss.name,
       wikiRequiresEnglish: true,
       includeBack: true,
@@ -156,9 +152,9 @@ class _WorldBossHeader extends StatelessWidget {
           ),
           Text(
             worldBoss.location,
-            style: Theme.of(context).textTheme.bodyLarge.copyWith(
-              color: Colors.white
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: Colors.white),
             textAlign: TextAlign.center,
           ),
         ],

@@ -9,10 +9,7 @@ class EventTimesCard extends StatelessWidget {
   final MetaEventSegment segment;
   final Color timeColor;
 
-  EventTimesCard({
-    required this.segment,
-    required this.timeColor
-  });
+  EventTimesCard({required this.segment, required this.timeColor});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +18,9 @@ class EventTimesCard extends StatelessWidget {
 
     return BlocBuilder<ConfigurationBloc, ConfigurationState>(
       builder: (context, state) {
-        final DateFormat timeFormat = state.configuration.timeNotation24Hours ? DateFormat.Hm() : DateFormat.jm();
+        final DateFormat timeFormat = state.configuration.timeNotation24Hours
+            ? DateFormat.Hm()
+            : DateFormat.jm();
 
         return CompanionInfoCard(
           title: 'Spawn Times',
@@ -30,16 +29,21 @@ class EventTimesCard extends StatelessWidget {
             spacing: 16.0,
             runSpacing: 4.0,
             children: times
-              .map((t) => Chip(
-                backgroundColor: Theme.of(context).brightness == Brightness.light ? timeColor : Colors.white12,
-                label: Text(
-                  timeFormat.format(t),
-                  style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                    color: Colors.white
+                .map(
+                  (t) => Chip(
+                    backgroundColor:
+                        Theme.of(context).brightness == Brightness.light
+                        ? timeColor
+                        : Colors.white12,
+                    label: Text(
+                      timeFormat.format(t),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge?.copyWith(color: Colors.white),
+                    ),
                   ),
-                ),
-              ))
-              .toList()
+                )
+                .toList(),
           ),
         );
       },

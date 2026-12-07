@@ -23,12 +23,12 @@ class WorldBossesPage extends StatefulWidget {
 }
 
 class _WorldBossesPageState extends State<WorldBossesPage> {
-  Timer _timer;
+  Timer? _timer;
   bool _canRefresh = true;
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -43,7 +43,10 @@ class _WorldBossesPageState extends State<WorldBossesPage> {
         ),
         body: BlocBuilder<ConfigurationBloc, ConfigurationState>(
           builder: (context, configurationState) {
-            final DateFormat timeFormat = configurationState.configuration.timeNotation24Hours ? DateFormat.Hm() : DateFormat.jm();
+            final DateFormat timeFormat =
+                configurationState.configuration.timeNotation24Hours
+                ? DateFormat.Hm()
+                : DateFormat.jm();
 
             return BlocBuilder<WorldBossBloc, WorldBossState>(
               builder: (context, state) {
@@ -51,8 +54,9 @@ class _WorldBossesPageState extends State<WorldBossesPage> {
                   return Center(
                     child: CompanionError(
                       title: 'the world bosses',
-                      onTryAgain: () =>
-                        BlocProvider.of<WorldBossBloc>(context).add(LoadWorldbossesEvent(true, null)),
+                      onTryAgain: () => BlocProvider.of<WorldBossBloc>(
+                        context,
+                      ).add(LoadWorldbossesEvent(true, null)),
                     ),
                   );
                 }
@@ -62,39 +66,43 @@ class _WorldBossesPageState extends State<WorldBossesPage> {
                     backgroundColor: Theme.of(context).colorScheme.secondary,
                     color: Theme.of(context).cardColor,
                     onRefresh: () async {
-                      BlocProvider.of<WorldBossBloc>(context).add(LoadWorldbossesEvent(true, null));
+                      BlocProvider.of<WorldBossBloc>(
+                        context,
+                      ).add(LoadWorldbossesEvent(true, null));
                       await Future.delayed(Duration(milliseconds: 200), () {});
                     },
                     child: CompanionListView(
                       children: state.worldBosses
-                        .map((w) => _Row(
-                          worldBoss: w,
-                          timeFormat: timeFormat,
-                          onRequiresRefresh: () {
-                            if (!_canRefresh) {
-                              return;
-                            }
+                          .map(
+                            (w) => _Row(
+                              worldBoss: w,
+                              timeFormat: timeFormat,
+                              onRequiresRefresh: () {
+                                if (!_canRefresh) {
+                                  return;
+                                }
 
-                            _canRefresh = false;
-                            _timer = Timer(
-                              Duration(seconds: 30),	
-                              () => _canRefresh = true	
-                            );
+                                _canRefresh = false;
+                                _timer = Timer(
+                                  Duration(seconds: 30),
+                                  () => _canRefresh = true,
+                                );
 
-                            BlocProvider.of<WorldBossBloc>(context).add(LoadWorldbossesEvent(false, null));
-                          },
-                        ))
-                        .toList(),
+                                BlocProvider.of<WorldBossBloc>(
+                                  context,
+                                ).add(LoadWorldbossesEvent(false, null));
+                              },
+                            ),
+                          )
+                          .toList(),
                     ),
                   );
                 }
 
-                return Center(
-                  child: CircularProgressIndicator(),
-                );
+                return Center(child: CircularProgressIndicator());
               },
             );
-          }
+          },
         ),
       ),
     );
@@ -109,15 +117,17 @@ class _Row extends StatelessWidget {
   _Row({
     required this.worldBoss,
     required this.timeFormat,
-    required this.onRequiresRefresh
+    required this.onRequiresRefresh,
   });
 
   @override
   Widget build(BuildContext context) {
-    DateTime time = worldBoss.segment.time;
+    DateTime time = worldBoss.segment.time!;
 
     return CompanionButton(
-      color: GuildWarsUtil.getWorldBossColor(hardDifficulty: worldBoss.hardDifficulty),
+      color: GuildWarsUtil.getWorldBossColor(
+        hardDifficulty: worldBoss.hardDifficulty,
+      ),
       title: worldBoss.name,
       hero: worldBoss.id,
       leading: Stack(
@@ -129,7 +139,7 @@ class _Row extends StatelessWidget {
               height: double.infinity,
               color: Colors.white60,
               alignment: Alignment.center,
-              child: Icon(
+              child: FaIcon(
                 FontAwesomeIcons.check,
                 color: Colors.black87,
                 size: 38.0,
@@ -137,9 +147,7 @@ class _Row extends StatelessWidget {
             ),
         ],
       ),
-      subtitles: [
-        worldBoss.location,
-      ],
+      subtitles: [worldBoss.location],
       trailing: Padding(
         padding: EdgeInsets.only(left: 8.0),
         child: Column(
@@ -159,36 +167,38 @@ class _Row extends StatelessWidget {
                 if (isActive) {
                   return Text(
                     'Active',
-                    style: Theme.of(context).textTheme.displayMedium.copyWith(
-                      color: Colors.white
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.displayMedium?.copyWith(color: Colors.white),
                   );
                 }
-                  
+
                 return Text(
-                  GuildWarsUtil.durationToString(time.difference(DateTime.now())),
-                  style: Theme.of(context).textTheme.displayMedium.copyWith(
-                    color: Colors.white
+                  GuildWarsUtil.durationToString(
+                    time.difference(DateTime.now()),
                   ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.displayMedium?.copyWith(color: Colors.white),
                 );
               },
             ),
             Text(
               timeFormat.format(time),
-              style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                color: Colors.white
-              ),
-            )
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(color: Colors.white),
+            ),
           ],
         ),
       ),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        settings: RouteSettings(name: '/event'),
-        builder: (context) => EventPage(
-          segment: worldBoss.segment,
-          worldBoss: worldBoss,
-        )
-      )),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          settings: RouteSettings(name: '/event'),
+          builder: (context) =>
+              EventPage(segment: worldBoss.segment, worldBoss: worldBoss),
+        ),
+      ),
     );
   }
 }

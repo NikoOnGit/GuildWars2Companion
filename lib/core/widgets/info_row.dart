@@ -39,7 +39,10 @@ class CompanionInfoRow extends StatelessWidget {
               ),
             ],
           ),
-          if (widget != null) widget! else if (text != null) Text(text!),
+          if (widget != null)
+            widget!
+          else if (text != null)
+            Flexible(child: Text(text!, textAlign: TextAlign.end)),
         ],
       ),
     );

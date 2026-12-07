@@ -8,9 +8,7 @@ class LoadingMetaEventsState extends MetaEventState {}
 class LoadedMetaEventsState extends MetaEventState {
   final List<MetaEventSequence> events;
 
-  LoadedMetaEventsState({
-    this.events,
-  });
+  LoadedMetaEventsState({required this.events});
 }
 
 class ErrorMetaEventsState extends MetaEventState {}

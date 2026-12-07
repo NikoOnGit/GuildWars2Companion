@@ -11,24 +11,27 @@ part 'event_state.dart';
 class MetaEventBloc extends Bloc<MetaEventEvent, MetaEventState> {
   final MetaEventRepository eventRepository;
 
-  MetaEventBloc({
-    required this.eventRepository,
-  }): super(LoadingMetaEventsState());
+  MetaEventBloc({required this.eventRepository})
+    : super(LoadingMetaEventsState()) {
+    on<LoadMetaEventsEvent>(
+      _load,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
+    );
+  }
 
-  @override
-  Stream<MetaEventState> mapEventToState(
-    MetaEventEvent event,
-  ) async* {
-    if (event is LoadMetaEventsEvent) {
-      try {
-        yield LoadingMetaEventsState();
+  Future<void> _load(
+    LoadMetaEventsEvent event,
+    Emitter<MetaEventState> emit,
+  ) async {
+    try {
+      emit(LoadingMetaEventsState());
 
-        yield LoadedMetaEventsState(
-          events: await eventRepository.getMetaEvents()
-        );
-      } catch (_) {
-        yield ErrorMetaEventsState();
-      }
+      emit(
+        LoadedMetaEventsState(events: await eventRepository.getMetaEvents()),
+      );
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      emit(ErrorMetaEventsState());
     }
   }
 }
