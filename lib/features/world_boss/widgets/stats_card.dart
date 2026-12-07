@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/widgets/info_card.dart';
 import 'package:guildwars2_companion/core/widgets/info_row.dart';
 import 'package:guildwars2_companion/features/world_boss/models/world_boss.dart';
@@ -8,7 +8,7 @@ class WorldBossStatsCard extends StatelessWidget {
 
   const WorldBossStatsCard({
     Key key,
-    @required this.worldBoss,
+    required this.worldBoss,
   }) : super(key: key);
 
   @override

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/cached_image.dart';
@@ -8,7 +8,7 @@ import 'package:guildwars2_companion/features/achievement/pages/achievements.dar
 class AchievementCategoryButton extends StatelessWidget {
   final AchievementCategory category;
 
-  AchievementCategoryButton({@required this.category});
+  AchievementCategoryButton({required this.category});
 
   @override
   Widget build(BuildContext context) {
@@ -37,46 +37,44 @@ class AchievementCategoryButton extends StatelessWidget {
 class _AchievementCategoryLeading extends StatelessWidget {
   final AchievementCategory category;
 
-  _AchievementCategoryLeading({@required this.category});
+  _AchievementCategoryLeading({required this.category});
 
   @override
   Widget build(BuildContext context) {
-    if (category.completedAchievements != null) {
-      double ratio = category.completedAchievements / category.achievementsInfo.length;
+    double ratio = category.completedAchievements / category.achievementsInfo.length;
 
-      return Stack(
-        alignment: Alignment.center,
-        children: <Widget>[
-          Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              CompanionCachedImage(
-                height: 40.0,
-                imageUrl: category.icon,
-                color: Colors.black,
-                iconSize: 28,
-                fit: BoxFit.fill,
-              ),
-              Column(
-                children: <Widget>[
-                  Text(
-                    '${(ratio * 100).round()}%',
-                    style: TextStyle(
-                      color: Theme.of(context).brightness == Brightness.light ? Colors.black : Colors.white,
-                    ),
-                  ),
-                  LinearProgressIndicator(
-                    value: ratio,
+    return Stack(
+      alignment: Alignment.center,
+      children: <Widget>[
+        Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            CompanionCachedImage(
+              height: 40.0,
+              imageUrl: category.icon,
+              color: Colors.black,
+              iconSize: 28,
+              fit: BoxFit.fill,
+            ),
+            Column(
+              children: <Widget>[
+                Text(
+                  '${(ratio * 100).round()}%',
+                  style: TextStyle(
                     color: Theme.of(context).brightness == Brightness.light ? Colors.black : Colors.white,
-                    backgroundColor: Colors.transparent,
-                  )
-                ],
-              )
-            ],
-          )
-        ],
-      );
-    }
+                  ),
+                ),
+                LinearProgressIndicator(
+                  value: ratio,
+                  color: Theme.of(context).brightness == Brightness.light ? Colors.black : Colors.white,
+                  backgroundColor: Colors.transparent,
+                )
+              ],
+            )
+          ],
+        )
+      ],
+    );
 
     return CompanionCachedImage(
       height: 48.0,

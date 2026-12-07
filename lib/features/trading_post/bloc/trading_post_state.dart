@@ -16,11 +16,11 @@ class LoadedTradingPostState extends TradingPostState {
   final bool hasError;
 
   LoadedTradingPostState({
-    @required this.buying,
-    @required this.selling,
-    @required this.bought,
-    @required this.sold,
-    @required this.tradingPostDelivery,
+    required this.buying,
+    required this.selling,
+    required this.bought,
+    required this.sold,
+    required this.tradingPostDelivery,
     this.hasError = false
   });
 }

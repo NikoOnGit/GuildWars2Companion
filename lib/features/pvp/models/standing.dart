@@ -17,12 +17,8 @@ class PvpStanding {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.current != null) {
-      data['current'] = this.current.toJson();
-    }
-    if (this.best != null) {
-      data['best'] = this.best.toJson();
-    }
+    data['current'] = this.current.toJson();
+    data['best'] = this.best.toJson();
     data['season_id'] = this.seasonId;
     return data;
   }

@@ -39,9 +39,7 @@ class Mastery {
     data['order'] = this.order;
     data['background'] = this.background;
     data['region'] = this.region;
-    if (this.levels != null) {
-      data['levels'] = this.levels.map((v) => v.toJson()).toList();
-    }
+    data['levels'] = this.levels.map((v) => v.toJson()).toList();
     return data;
   }
 }

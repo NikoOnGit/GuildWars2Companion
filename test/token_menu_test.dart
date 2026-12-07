@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -8,12 +9,21 @@ import 'package:guildwars2_companion/features/account/models/token_entry.dart';
 import 'package:guildwars2_companion/features/account/pages/qr_code.dart';
 import 'package:guildwars2_companion/features/account/pages/token.dart';
 import 'package:guildwars2_companion/features/account/repositories/account.dart';
+import 'package:guildwars2_companion/features/account/services/account.dart';
+import 'package:guildwars2_companion/features/account/services/token.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'support/account_fixture.dart';
+import 'support/fake_mobile_scanner_platform.dart';
 
 class _AccountRepository extends AccountRepository {
   final requested = <String>[];
   final saved = <TokenEntry>[];
 
-  _AccountRepository() : super(accountService: null, tokenService: null);
+  _AccountRepository()
+    : super(
+        accountService: AccountService(dio: Dio()),
+        tokenService: TokenService(),
+      );
 
   @override
   Future<bool> tokenPresent() async => false;
@@ -24,7 +34,7 @@ class _AccountRepository extends AccountRepository {
   @override
   Future<Account> getAccount(String token) async {
     requested.add(token);
-    return Account(name: 'Test account');
+    return createTestAccount();
   }
 
   @override
@@ -34,14 +44,17 @@ class _AccountRepository extends AccountRepository {
 }
 
 void main() {
-  testWidgets('menu retains all actions and adds a manually entered key',
-      (tester) async {
+  testWidgets('menu retains all actions and adds a manually entered key', (
+    tester,
+  ) async {
     final repository = _AccountRepository();
     final bloc = AccountBloc(accountRepository: repository);
-    await tester.pumpWidget(BlocProvider<AccountBloc>.value(
-      value: bloc,
-      child: MaterialApp(home: TokenPage()),
-    ));
+    await tester.pumpWidget(
+      BlocProvider<AccountBloc>.value(
+        value: bloc,
+        child: MaterialApp(home: TokenPage()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(AnimatedIcon));
@@ -65,11 +78,17 @@ void main() {
   });
 
   testWidgets('QR action opens the scanner', (tester) async {
+    final previousPlatform = MobileScannerPlatform.instance;
+    MobileScannerPlatform.instance = FakeMobileScannerPlatform();
+    addTearDown(() => MobileScannerPlatform.instance = previousPlatform);
+
     final bloc = AccountBloc(accountRepository: _AccountRepository());
-    await tester.pumpWidget(BlocProvider<AccountBloc>.value(
-      value: bloc,
-      child: MaterialApp(home: TokenPage()),
-    ));
+    await tester.pumpWidget(
+      BlocProvider<AccountBloc>.value(
+        value: bloc,
+        child: MaterialApp(home: TokenPage()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(AnimatedIcon));

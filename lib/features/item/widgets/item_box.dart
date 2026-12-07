@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/utils/shadow.dart';
@@ -9,25 +9,25 @@ import 'package:guildwars2_companion/features/item/models/skin.dart';
 import 'package:guildwars2_companion/features/item/pages/item.dart';
 
 class ItemBox extends StatelessWidget {
-  final Item item;
-  final Skin skin;
+  final Item? item;
+  final Skin? skin;
   final int quantity;
   final bool displayEmpty;
   final bool markCompleted;
   final bool includeMargin;
   final double size;
   final bool enablePopup;
-  final List<Item> upgradesInfo;
-  final List<Item> infusionsInfo;
-  final String hero;
+  final List<Item>? upgradesInfo;
+  final List<Item>? infusionsInfo;
+  final String? hero;
   final ItemSection section;
 
   ItemBox({
-    @required this.item,
+    required this.item,
     this.skin,
     this.quantity = 1,
     this.upgradesInfo,
-    this.infusionsInfo, 
+    this.infusionsInfo,
     this.size = 55.0,
     this.displayEmpty = false,
     this.includeMargin = false,
@@ -38,11 +38,9 @@ class ItemBox extends StatelessWidget {
   });
 
   Widget build(BuildContext context) {
+    final item = this.item;
     if (item == null && !displayEmpty) {
-      return _Empty(
-        size: size,
-        includeMargin: includeMargin
-      );
+      return _Empty(size: size, includeMargin: includeMargin);
     }
 
     return _Hero(
@@ -56,11 +54,13 @@ class ItemBox extends StatelessWidget {
           borderRadius: BorderRadius.circular(6.0),
           boxShadow: [
             if (Theme.of(context).brightness == Brightness.light)
-              ShadowUtil.getMaterialShadow()
+              ShadowUtil.getMaterialShadow(),
           ],
           border: Border.all(
-            color: GuildWarsUtil.getRarityColor(displayEmpty ? 'Basic' : item.rarity),
-            width: 2.0
+            color: GuildWarsUtil.getRarityColor(
+              displayEmpty || item == null ? 'Basic' : item.rarity,
+            ),
+            width: 2.0,
           ),
         ),
         child: ClipRRect(
@@ -72,26 +72,23 @@ class ItemBox extends StatelessWidget {
                 size: size,
                 skin: skin,
                 item: item,
-                displayEmpty: displayEmpty
+                displayEmpty: displayEmpty,
               ),
-              if (quantity > 1)
-                _Quantity(quantity: quantity),
-              if (quantity == 0)
-                _GreyOverlay(),
-              if (markCompleted)
-                _Completed(),
-              if (enablePopup && !displayEmpty)
+              if (quantity > 1) _Quantity(quantity: quantity),
+              if (quantity == 0) _GreyOverlay(),
+              if (markCompleted) _Completed(),
+              if (enablePopup && !displayEmpty && item != null)
                 _Inkwell(
                   item: item,
                   skin: skin,
                   hero: hero,
-                  upgradesInfo: upgradesInfo,
-                  infusionsInfo: infusionsInfo,
-                  section: section
+                  upgradesInfo: upgradesInfo ?? const [],
+                  infusionsInfo: infusionsInfo ?? const [],
+                  section: section,
                 ),
             ],
           ),
-        )
+        ),
       ),
     );
   }
@@ -99,19 +96,19 @@ class ItemBox extends StatelessWidget {
 
 class _Inkwell extends StatelessWidget {
   final Item item;
-  final Skin skin;
-  final String hero;
+  final Skin? skin;
+  final String? hero;
   final List<Item> upgradesInfo;
   final List<Item> infusionsInfo;
   final ItemSection section;
 
   _Inkwell({
-    @required this.item,
-    @required this.skin,
-    @required this.hero,
-    @required this.upgradesInfo,
-    @required this.infusionsInfo,
-    @required this.section,
+    required this.item,
+    required this.skin,
+    required this.hero,
+    required this.upgradesInfo,
+    required this.infusionsInfo,
+    required this.section,
   });
 
   @override
@@ -120,16 +117,18 @@ class _Inkwell extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (context) => ItemPage(
-              item: item,
-              skin: skin,
-              hero: hero,
-              upgradesInfo: upgradesInfo,
-              infusionsInfo: infusionsInfo,
-              section: section,
-            )
-          ))
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => ItemPage(
+                item: item,
+                skin: skin,
+                hero: hero,
+                upgradesInfo: upgradesInfo,
+                infusionsInfo: infusionsInfo,
+                section: section,
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -138,15 +137,15 @@ class _Inkwell extends StatelessWidget {
 
 class _Image extends StatelessWidget {
   final double size;
-  final Skin skin;
-  final Item item;
+  final Skin? skin;
+  final Item? item;
   final bool displayEmpty;
 
   _Image({
-    @required this.size,
-    @required this.skin,
-    @required this.item,
-    @required this.displayEmpty
+    required this.size,
+    required this.skin,
+    required this.item,
+    required this.displayEmpty,
   });
 
   @override
@@ -158,7 +157,7 @@ class _Image extends StatelessWidget {
     return CompanionCachedImage(
       height: size,
       width: size,
-      imageUrl: skin != null ? skin.icon : item.icon,
+      imageUrl: skin?.icon ?? item?.icon,
       iconSize: size / 1.5,
       color: Colors.white,
       fit: BoxFit.cover,
@@ -169,9 +168,7 @@ class _Image extends StatelessWidget {
 class _Quantity extends StatelessWidget {
   final int quantity;
 
-  _Quantity({
-    @required this.quantity,
-  });
+  _Quantity({required this.quantity});
 
   @override
   Widget build(BuildContext context) {
@@ -185,18 +182,9 @@ class _Quantity extends StatelessWidget {
             color: Color(0xFFe3e0b5),
             fontSize: 16.0,
             shadows: [
-              BoxShadow(
-                color: Colors.black,
-                blurRadius: 6.0,
-              ),
-              BoxShadow(
-                color: Colors.black,
-                blurRadius: 2.0,
-              ),
-              BoxShadow(
-                color: Colors.black,
-                blurRadius: 4.0,
-              ),
+              BoxShadow(color: Colors.black, blurRadius: 6.0),
+              BoxShadow(color: Colors.black, blurRadius: 2.0),
+              BoxShadow(color: Colors.black, blurRadius: 4.0),
             ],
           ),
         ),
@@ -224,11 +212,7 @@ class _Completed extends StatelessWidget {
       height: double.infinity,
       color: Colors.white60,
       alignment: Alignment.center,
-      child: Icon(
-        FontAwesomeIcons.check,
-        size: 20.0,
-        color: Colors.black,
-      ),
+      child: FaIcon(FontAwesomeIcons.check, size: 20.0, color: Colors.black),
     );
   }
 }
@@ -237,10 +221,7 @@ class _Empty extends StatelessWidget {
   final double size;
   final bool includeMargin;
 
-  _Empty({
-    @required this.size,
-    @required this.includeMargin,
-  });
+  _Empty({required this.size, required this.includeMargin});
 
   @override
   Widget build(BuildContext context) {
@@ -253,30 +234,27 @@ class _Empty extends StatelessWidget {
         borderRadius: BorderRadius.circular(6.0),
         boxShadow: [
           if (Theme.of(context).brightness == Brightness.light)
-            ShadowUtil.getMaterialShadow()
+            ShadowUtil.getMaterialShadow(),
         ],
         border: Border.all(
           color: GuildWarsUtil.getRarityColor('Basic'),
-          width: 2.0
+          width: 2.0,
         ),
       ),
-      child: Icon(
-        FontAwesomeIcons.dizzy,
+      child: FaIcon(
+        FontAwesomeIcons.faceDizzy,
         size: this.size / 1.5,
         color: Colors.white,
-      )
+      ),
     );
   }
 }
 
 class _Hero extends StatelessWidget {
-  final String hero;
+  final String? hero;
   final Widget child;
 
-  _Hero({
-    @required this.child,
-    this.hero
-  });
+  _Hero({required this.child, this.hero});
 
   @override
   Widget build(BuildContext context) {
@@ -284,9 +262,6 @@ class _Hero extends StatelessWidget {
       return child;
     }
 
-    return Hero(
-      tag: hero,
-      child: child,
-    );
+    return Hero(tag: hero!, child: child);
   }
 }

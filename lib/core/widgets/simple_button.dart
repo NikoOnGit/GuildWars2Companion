@@ -1,13 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CompanionSimpleButton extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
-  CompanionSimpleButton({
-    @required this.text,
-    @required this.onPressed,
-  });
+  CompanionSimpleButton({required this.text, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -16,14 +13,14 @@ class CompanionSimpleButton extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 8.0),
       child: ElevatedButton(
         style: ButtonStyle(
-          shape: MaterialStateProperty.all(RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
-          )),
-          backgroundColor: MaterialStateProperty.all(
+          shape: WidgetStateProperty.all(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+          ),
+          backgroundColor: WidgetStateProperty.all(
             Theme.of(context).brightness == Brightness.light
-              ? Theme.of(context).accentColor
-              : Theme.of(context).cardColor
-          )
+                ? Theme.of(context).colorScheme.secondary
+                : Theme.of(context).cardColor,
+          ),
         ),
         child: Text(
           text,
@@ -34,7 +31,7 @@ class CompanionSimpleButton extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        onPressed: () => onPressed(),
+        onPressed: onPressed,
       ),
     );
   }

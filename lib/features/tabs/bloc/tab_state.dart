@@ -10,7 +10,7 @@ class TabInitializedState extends TabState {
   final List<TabEntry> tabs;
 
   TabInitializedState({
-    @required this.index,
-    @required this.tabs
+    required this.index,
+    required this.tabs
   });
 }

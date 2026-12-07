@@ -6,7 +6,7 @@ class ChangelogRepository {
   final ChangelogService changelogService;
 
   ChangelogRepository({
-    @required this.changelogService,
+    required this.changelogService,
   });
 
   Future<void> saveNewFeaturesSeen() => changelogService.saveNewFeaturesSeen();

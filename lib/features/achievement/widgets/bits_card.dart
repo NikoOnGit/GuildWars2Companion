@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/widgets/cached_image.dart';
 import 'package:guildwars2_companion/core/widgets/card.dart';
@@ -10,8 +10,8 @@ class AchievementBitsCard extends StatelessWidget {
   final bool includeProgression;
 
   AchievementBitsCard({
-    @required this.achievement,
-    @required this.includeProgression
+    required this.achievement,
+    required this.includeProgression
   });
 
   @override
@@ -24,7 +24,7 @@ class AchievementBitsCard extends StatelessWidget {
               padding: EdgeInsets.only(bottom: 8.0),
               child: Text(
                 'Objectives',
-                style: Theme.of(context).textTheme.headline2,
+                style: Theme.of(context).textTheme.displayMedium,
               ),
             ),
             Column(
@@ -32,9 +32,7 @@ class AchievementBitsCard extends StatelessWidget {
                 .map((i) => Row(
                   children: <Widget>[
                     if (includeProgression &&
-                      achievement.progress != null &&
-                      ((achievement.progress.bits != null &&
-                      achievement.progress.bits.contains(achievement.bits.indexOf(i)))
+                      ((achievement.progress.bits.contains(achievement.bits.indexOf(i)))
                       || achievement.progress.done))
                       Icon(
                         FontAwesomeIcons.check,
@@ -53,7 +51,7 @@ class AchievementBitsCard extends StatelessWidget {
                         padding: EdgeInsets.all(4.0),
                         child: Text(
                           i.text,
-                          style: Theme.of(context).textTheme.bodyText1,
+                          style: Theme.of(context).textTheme.bodyLarge,
                           textAlign: TextAlign.left,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -75,7 +73,7 @@ class AchievementBitsCard extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 8.0),
             child: Text(
               'Collection',
-              style: Theme.of(context).textTheme.headline2,
+              style: Theme.of(context).textTheme.displayMedium,
             ),
           ),
           Column(
@@ -115,25 +113,14 @@ class _ItemBit extends StatelessWidget {
   final int bitIndex;
 
   _ItemBit({
-    @required this.achievement,
-    @required this.bit,
-    @required this.includeProgress,
-    @required this.bitIndex
+    required this.achievement,
+    required this.bit,
+    required this.includeProgress,
+    required this.bitIndex
   });
 
   @override
   Widget build(BuildContext context) {
-    if (bit.item == null) {
-      return Row(
-        children: <Widget>[
-          Text(
-            'Unknown item',
-            style: Theme.of(context).textTheme.bodyText1,
-          ),
-        ],
-      );
-    }
-
     return Padding(
       padding: const EdgeInsets.all(2.0),
       child: Row(
@@ -143,9 +130,7 @@ class _ItemBit extends StatelessWidget {
             size: 40.0,
             hero: '${bit.id} $bitIndex',
             markCompleted: includeProgress &&
-              achievement.progress != null &&
-              ((achievement.progress.bits != null &&
-              achievement.progress.bits.contains(achievement.bits.indexOf(bit))
+              ((achievement.progress.bits.contains(achievement.bits.indexOf(bit))
               || achievement.progress.done)),
           ),
           Expanded(
@@ -153,7 +138,7 @@ class _ItemBit extends StatelessWidget {
               padding: EdgeInsets.all(4.0),
               child: Text(
                 bit.item.name,
-                style: Theme.of(context).textTheme.bodyText1,
+                style: Theme.of(context).textTheme.bodyLarge,
                 textAlign: TextAlign.left,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -171,9 +156,9 @@ class _SkinItemBit extends StatelessWidget {
   final bool includeProgress;
 
   _SkinItemBit({
-    @required this.achievement,
-    @required this.bit,
-    @required this.includeProgress,
+    required this.achievement,
+    required this.bit,
+    required this.includeProgress,
   });
 
   @override
@@ -196,9 +181,7 @@ class _SkinItemBit extends StatelessWidget {
                     fit: BoxFit.fill,
                   ),
                   if (includeProgress &&
-                    achievement.progress != null &&
-                    ((achievement.progress.bits != null &&
-                    achievement.progress.bits.contains(achievement.bits.indexOf(bit)))
+                    ((achievement.progress.bits.contains(achievement.bits.indexOf(bit)))
                     || achievement.progress.done))
                     Container(
                       width: double.infinity,
@@ -219,7 +202,7 @@ class _SkinItemBit extends StatelessWidget {
               padding: EdgeInsets.all(4.0),
               child: Text(
                 bit.type == 'Skin' ? bit.skin.name : bit.mini.name,
-                style: Theme.of(context).textTheme.bodyText1,
+                style: Theme.of(context).textTheme.bodyLarge,
                 textAlign: TextAlign.left,
                 overflow: TextOverflow.ellipsis,
               ),

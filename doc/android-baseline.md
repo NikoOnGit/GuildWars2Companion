@@ -37,7 +37,7 @@ Versions below are pub.dev latest releases observed on 2026-12-03, not selected 
 
 | Dependency | Observation | Migration focus |
 | --- | --- | --- |
-| `bubble_bottom_bar` | Latest 2.0.0 requires Dart `<3.0.0`. | Replace or otherwise migrate bottom navigation while preserving tab ordering, permissions and interaction. |
+| `bubble_bottom_bar` | Latest 2.0.0 requires Dart `<3.0.0`. | Removed the package and replaced it with a small app-owned widget that preserves the selected colored pill, animated label and existing permission-driven tabs. The tab model and replacement widget are null-safe; tests cover tab selection and all-permissions layout. |
 | `qr_code_scanner` | Latest 1.0.1 requires Dart `<3.0.0`. The former 0.0.12 Android plugin used only v1 registration. | Transitional 0.4.0 supports embedding v2 and supplies barcode objects; widget tests cover token handling, loading, deduplication and disposal. On an API 36 emulator, permission was granted and the camera preview displayed; scanning a QR code and iOS remain unverified. It still requires Dart `<3.0.0`; evaluate `mobile_scanner` or another maintained Dart 3-compatible replacement. |
 | `package_info` | Latest 2.0.2 requires Dart `<3.0.0`. | Replaced with transitional `package_info_plus` 1.4.2 and migrated the Android manifest to embedding v2. Settings displayed version 1.6.1 and build 46 on an Android emulator; iOS remains unverified. |
 | `timer_builder` | Latest 2.0.0 requires Dart `<3.0.0`. | Replaced the three one-second builders with a local widget aligned to wall-clock seconds and cancelling its timer on disposal. A widget test exercises updates and disposal; Android runtime verification remains. |

@@ -5,7 +5,7 @@ class ChangelogState {
   final List<String> allChanges;
 
   ChangelogState({
-    @required this.changelogs,
-    @required this.allChanges
+    required this.changelogs,
+    required this.allChanges
   });
 }

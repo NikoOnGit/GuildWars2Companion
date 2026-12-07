@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CompanionInfoBox extends StatelessWidget {
   final String header;
@@ -11,7 +11,7 @@ class CompanionInfoBox extends StatelessWidget {
   final bool loading;
 
   CompanionInfoBox({
-    @required this.header,
+    required this.header,
     this.text = '?',
     this.loading = true,
     this.borderColor = Colors.white,
@@ -60,7 +60,7 @@ class CompanionInfoBox extends StatelessWidget {
                 fontWeight: FontWeight.w600
               ),
             ),
-          if (!loading && widget != null)
+          if (!loading)
             widget
         ],
       ),

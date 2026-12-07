@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/widgets/content_elevation.dart';
@@ -39,24 +39,22 @@ class DungeonPage extends StatelessWidget {
                   if (state is LoadedDungeonsState) {
                     Dungeon _dungeon = state.dungeons.firstWhere((d) => d.id == dungeon.id);
 
-                    if (_dungeon != null) {
-                      return RefreshIndicator(
-                        backgroundColor: Theme.of(context).accentColor,
-                        color: Theme.of(context).cardColor,
-                        onRefresh: () async {
-                          BlocProvider.of<DungeonBloc>(context).add(LoadDungeonsEvent(state.includeProgress));
-                          await Future.delayed(Duration(milliseconds: 200), () {});
-                        },
-                        child: CompanionListView(
-                          children: [
-                            DungeonProgressCard(
-                              dungeon: _dungeon,
-                              includeProgress: state.includeProgress,
-                            )
-                          ],
-                        ),
-                      );
-                    }
+                    return RefreshIndicator(
+                      backgroundColor: Theme.of(context).colorScheme.secondary,
+                      color: Theme.of(context).cardColor,
+                      onRefresh: () async {
+                        BlocProvider.of<DungeonBloc>(context).add(LoadDungeonsEvent(state.includeProgress));
+                        await Future.delayed(Duration(milliseconds: 200), () {});
+                      },
+                      child: CompanionListView(
+                        children: [
+                          DungeonProgressCard(
+                            dungeon: _dungeon,
+                            includeProgress: state.includeProgress,
+                          )
+                        ],
+                      ),
+                    );
                   }
 
                   return Center(
@@ -75,7 +73,7 @@ class DungeonPage extends StatelessWidget {
 class _Header extends StatelessWidget {
   final Dungeon dungeon;
 
-  _Header({@required this.dungeon});
+  _Header({required this.dungeon});
 
   @override
   Widget build(BuildContext context) {
@@ -104,13 +102,13 @@ class _Header extends StatelessWidget {
             padding: EdgeInsets.all(4.0),
             child: Text(
               dungeon.name,
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
               textAlign: TextAlign.center,
             ),
           ),
           Text(
             dungeon.location,
-            style: Theme.of(context).textTheme.bodyText1.copyWith(
+            style: Theme.of(context).textTheme.bodyLarge.copyWith(
               color: Colors.white
             ),
             textAlign: TextAlign.center,

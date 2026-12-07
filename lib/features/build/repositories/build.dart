@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/features/build/models/build.dart';
 import 'package:guildwars2_companion/features/build/models/skill_trait.dart';
 import 'package:guildwars2_companion/features/build/models/specialization.dart';
@@ -7,9 +6,7 @@ import 'package:guildwars2_companion/features/build/services/build.dart';
 class BuildRepository {
   final BuildService buildService;
 
-  BuildRepository({
-    @required this.buildService
-  });
+  BuildRepository({required this.buildService});
 
   Future<List<Build>> getBuildStorage() async {
     List networkResults = await Future.wait([
@@ -25,41 +22,39 @@ class BuildRepository {
     return builds;
   }
 
-  Future<void> fillBuildInformation(List<Build> builds, { List<Specialization> fetchedSpecializations }) async {
-    List<Specialization> specializations = fetchedSpecializations != null ? fetchedSpecializations : await buildService.getSpecializations();
+  Future<void> fillBuildInformation(
+    List<Build> builds, {
+    List<Specialization>? fetchedSpecializations,
+  }) async {
+    final specializations =
+        fetchedSpecializations ?? await buildService.getSpecializations();
 
     List<int> traitIds = [];
     List<int> skillIds = [];
+    final buildSpecializations = <BuildSpecialization>[];
 
     builds.forEach((build) {
-      if (build.specializations != null) {
-        build.specializations.forEach((specialization) {
-          specialization.specializationDetails = specializations.firstWhere((s) => s.id == specialization.id, orElse: () => null);
+      (build.specializations ?? []).forEach((specialization) {
+        specialization.specializationDetails = _requireSpecialization(
+          specializations,
+          specialization.id,
+        );
+        buildSpecializations.add(specialization);
 
-          if (specialization.specializationDetails != null) {
-            traitIds.addAll(specialization.specializationDetails.minorTraits);
-            traitIds.addAll(specialization.specializationDetails.majorTraits);
-          }
-        });
-      }
+        traitIds.addAll(specialization.specializationDetails.minorTraits);
+        traitIds.addAll(specialization.specializationDetails.majorTraits);
+      });
 
-      [
+      <BuildSkillset?>[
         build.skills,
-        build.aquaticSkills
-      ] .where((skills) => skills != null)
-        .forEach((skills) {
-          if (skills.heal != null) {
-            skillIds.add(skills.heal);
-          }
+        build.aquaticSkills,
+      ].whereType<BuildSkillset>().forEach((skills) {
+        skillIds.add(skills.heal);
 
-          if (skills.elite != null) {
-            skillIds.add(skills.elite);
-          }
+        skillIds.add(skills.elite);
 
-          if (skills.utilities != null) {
-            skillIds.addAll(skills.utilities.where((u) => u != null).toList());
-          }
-        });
+        skillIds.addAll(skills.utilities);
+      });
     });
 
     traitIds = traitIds.toSet().toList();
@@ -73,43 +68,59 @@ class BuildRepository {
     List<SkillTrait> traits = skillTraitNetworkResults[0];
     List<SkillTrait> skills = skillTraitNetworkResults[1];
 
-    specializations.forEach((specialization) {
+    buildSpecializations.forEach((buildSpecialization) {
+      final specialization = buildSpecialization.specializationDetails;
       specialization.minorTraitDetails = specialization.minorTraits
-        .where((id) => id != null)
-        .map((id) => traits.firstWhere((t) => t.id == id, orElse: () => null))
-        .where((t) => t != null)
-        .toList();
-      
+          .map((id) => _requireSkillTrait(traits, id))
+          .toList();
+
       specialization.majorTraitDetails = specialization.majorTraits
-        .where((id) => id != null)
-        .map((id) => traits.firstWhere((t) => t.id == id, orElse: () => null))
-        .where((t) => t != null)
-        .toList();
+          .map((id) => _requireSkillTrait(traits, id))
+          .toList();
     });
 
     builds.forEach((build) {
-      [
+      <BuildSkillset?>[
         build.skills,
-        build.aquaticSkills
-      ] .where((skills) => skills != null)
-        .forEach((selectedSkills) {
-          if (selectedSkills.heal != null) {
-            selectedSkills.healDetails = skills.firstWhere((s) => s.id == selectedSkills.heal, orElse: () => null);
-          }
+        build.aquaticSkills,
+      ].whereType<BuildSkillset>().forEach((selectedSkills) {
+        selectedSkills.healDetails = _requireSkillTrait(
+          skills,
+          selectedSkills.heal,
+        );
+        selectedSkills.eliteDetails = _requireSkillTrait(
+          skills,
+          selectedSkills.elite,
+        );
 
-          if (selectedSkills.elite != null) {
-            selectedSkills.eliteDetails = skills.firstWhere((s) => s.id == selectedSkills.elite, orElse: () => null);
-          }
-
-          if (selectedSkills.utilities != null) {
-            selectedSkills.utilityDetails = selectedSkills.utilities
-              .where((id) => id != null)
-              .map((id) => skills.firstWhere((s) => s.id == id, orElse: () => null))
-              .where((s) => s != null)
-              .toList();
-          }
-        });
+        selectedSkills.utilityDetails = selectedSkills.utilities
+            .map((id) => _requireSkillTrait(skills, id))
+            .toList();
+      });
     });
+  }
+
+  SkillTrait _requireSkillTrait(List<SkillTrait> skills, int id) {
+    for (final skill in skills) {
+      if (skill.id == id) {
+        return skill;
+      }
+    }
+
+    throw StateError('GW2 API did not return skill or trait $id.');
+  }
+
+  Specialization _requireSpecialization(
+    List<Specialization> specializations,
+    int id,
+  ) {
+    for (final specialization in specializations) {
+      if (specialization.id == id) {
+        return specialization;
+      }
+    }
+
+    throw StateError('GW2 API did not return specialization $id.');
   }
 
   Future<int> getCachedSkillsCount() => buildService.getCachedSkillsCount();

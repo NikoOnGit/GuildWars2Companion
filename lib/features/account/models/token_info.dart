@@ -1,21 +1,17 @@
 class TokenInfo {
-  String id;
-  String name;
-  List<String> permissions;
+  final String? id;
+  final String? name;
+  final List<String> permissions;
 
-  TokenInfo({this.id, this.name, this.permissions});
+  TokenInfo({this.id, this.name, required this.permissions});
 
-  TokenInfo.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    permissions = json['permissions'].cast<String>();
-  }
+  factory TokenInfo.fromJson(Map<String, dynamic> json) => TokenInfo(
+    id: json['id'] as String?,
+    name: json['name'] as String?,
+    permissions: List<String>.from(json['permissions'] as List),
+  );
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['name'] = this.name;
-    data['permissions'] = this.permissions;
-    return data;
+    return {'id': id, 'name': name, 'permissions': permissions};
   }
 }

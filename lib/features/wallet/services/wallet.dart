@@ -8,7 +8,7 @@ class WalletService {
   Dio dio;
 
   WalletService({
-    @required this.dio,
+    required this.dio,
   });
 
   Future<List<Currency>> getCurrency() async {

@@ -4,12 +4,17 @@ part of 'account_bloc.dart';
 abstract class AccountState {}
 
 class UnauthenticatedState extends AccountState {
-  final String message;
+  final String? message;
   final List<TokenEntry> tokens;
   final bool tokenAdded;
   final bool tokenRemoved;
 
-  UnauthenticatedState(this.tokens, this.message, this.tokenAdded, this.tokenRemoved);
+  UnauthenticatedState({
+    required this.tokens,
+    required this.message,
+    required this.tokenAdded,
+    required this.tokenRemoved,
+  });
 }
 
 class LoadingAccountState extends AccountState {}

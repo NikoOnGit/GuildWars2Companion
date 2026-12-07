@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/widgets/card.dart';
 
 class CompanionInfoCard extends StatelessWidget {
@@ -8,7 +8,7 @@ class CompanionInfoCard extends StatelessWidget {
   final EdgeInsets childPadding;
 
   CompanionInfoCard({
-    @required this.title,
+    required this.title,
     this.childPadding = const EdgeInsets.only(left: 8.0, right: 8.0, bottom: 8.0),
     this.text,
     this.child,
@@ -24,22 +24,20 @@ class CompanionInfoCard extends StatelessWidget {
             padding: EdgeInsets.all(8.0),
             child: Text(
               title,
-              style: Theme.of(context).textTheme.headline2,
+              style: Theme.of(context).textTheme.displayMedium,
             ),
           ),
-          if (text != null)
-            Padding(
-              padding: childPadding,
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.bodyText1,
-              ),
+          Padding(
+            padding: childPadding,
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
-          if (child != null)
-            Padding(
-              padding: childPadding,
-              child: child,
-            )
+          ),
+          Padding(
+            padding: childPadding,
+            child: child,
+          )
         ],
       ),
     );

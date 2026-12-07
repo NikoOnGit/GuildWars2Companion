@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/info_box.dart';
 import 'package:guildwars2_companion/factory.dart';
-import 'package:guildwars2_companion/features/account/models/account.dart';
 import 'package:guildwars2_companion/features/account/models/token_info.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/profession.dart';
 import 'package:guildwars2_companion/features/tabs/pages/tab.dart';
+import 'support/account_fixture.dart';
 import 'package:guildwars2_companion/main.dart';
 import 'package:mockito/mockito.dart';
 
@@ -23,19 +23,16 @@ main() {
 
       companionFactory.configurationService.themeMode = ThemeMode.dark;
 
-      when(companionFactory.tokenService.tokenPresent())
-        .thenAnswer((_) async => true);
+      when(
+        companionFactory.tokenService.tokenPresent(),
+      ).thenAnswer((_) async => true);
 
-      when(companionFactory.accountService.getAccount(any))
-        .thenAnswer((_) async => Account(
-          name: 'Unit Test Account',
-          age: 10000,
-          dailyAp: 0,
-          monthlyAp: 0,
-        ));
-      
-      when(companionFactory.characterService.getCharacters())
-        .thenAnswer((_) async => [
+      when(
+        companionFactory.accountService.getAccount(any),
+      ).thenAnswer((_) async => createTestAccount(name: 'Unit Test Account'));
+
+      when(companionFactory.characterService.getCharacters()).thenAnswer(
+        (_) async => [
           Character(
             name: 'Unit Test Character',
             level: 80,
@@ -44,21 +41,19 @@ main() {
             age: 10000,
             title: 0,
           ),
-        ]);
-      when(companionFactory.characterService.getProfessions())
-        .thenAnswer((_) async => [
-          Profession(
-            id: 'Guardian',
-            name: 'Guardian',
-          ),
-        ]);
-      when(companionFactory.characterService.getTitles())
-        .thenAnswer((_) async => []);
+        ],
+      );
+      when(
+        companionFactory.characterService.getProfessions(),
+      ).thenAnswer((_) async => [Profession(id: 'Guardian', name: 'Guardian')]);
+      when(
+        companionFactory.characterService.getTitles(),
+      ).thenAnswer((_) async => []);
     });
 
     testWidgets('All permissions', (WidgetTester tester) async {
-      when(companionFactory.accountService.getTokenInfo(any))
-        .thenAnswer((_) async => TokenInfo(
+      when(companionFactory.accountService.getTokenInfo(any)).thenAnswer(
+        (_) async => TokenInfo(
           permissions: [
             'account',
             'builds',
@@ -71,24 +66,42 @@ main() {
             'unlocks',
             'wallet',
           ],
-        ));
+        ),
+      );
 
-      await tester.pumpWidget(GuildWars2Companion(
-        companionFactory: companionFactory,
-        page: TabPage(),
-      ));
+      await tester.pumpWidget(
+        GuildWars2Companion(
+          companionFactory: companionFactory,
+          page: TabPage(),
+        ),
+      );
 
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(CompanionInfoBox, 'Playtime'), findsOneWidget);
-      expect(find.widgetWithText(CompanionInfoBox, 'Mastery level'), findsOneWidget);
-      expect(find.widgetWithText(CompanionInfoBox, 'Achievements'), findsOneWidget);
+      expect(
+        find.widgetWithText(CompanionInfoBox, 'Mastery level'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(CompanionInfoBox, 'Achievements'),
+        findsOneWidget,
+      );
 
       expect(find.widgetWithText(CompanionButton, 'Wallet'), findsOneWidget);
-      expect(find.widgetWithText(CompanionButton, 'World bosses'), findsOneWidget);
-      expect(find.widgetWithText(CompanionButton, 'Meta Events'), findsOneWidget);
-      
-      await tester.drag(find.widgetWithText(ListView, 'Meta Events'), Offset(0.0, -500));
+      expect(
+        find.widgetWithText(CompanionButton, 'World bosses'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(CompanionButton, 'Meta Events'),
+        findsOneWidget,
+      );
+
+      await tester.drag(
+        find.widgetWithText(ListView, 'Meta Events'),
+        Offset(0.0, -500),
+      );
 
       await tester.pumpAndSettle();
 
@@ -106,9 +119,14 @@ main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(CompanionButton, 'Unit Test Character'), findsOneWidget);
+      expect(
+        find.widgetWithText(CompanionButton, 'Unit Test Character'),
+        findsOneWidget,
+      );
 
-      await tester.tap(find.widgetWithText(CompanionButton, 'Unit Test Character'));
+      await tester.tap(
+        find.widgetWithText(CompanionButton, 'Unit Test Character'),
+      );
 
       await tester.pumpAndSettle();
 
@@ -117,8 +135,8 @@ main() {
     });
 
     testWidgets('No builds & inventory', (WidgetTester tester) async {
-      when(companionFactory.accountService.getTokenInfo(any))
-        .thenAnswer((_) async => TokenInfo(
+      when(companionFactory.accountService.getTokenInfo(any)).thenAnswer(
+        (_) async => TokenInfo(
           permissions: [
             'account',
             'characters',
@@ -129,24 +147,42 @@ main() {
             'unlocks',
             'wallet',
           ],
-        ));
+        ),
+      );
 
-      await tester.pumpWidget(GuildWars2Companion(
-        companionFactory: companionFactory,
-        page: TabPage(),
-      ));
+      await tester.pumpWidget(
+        GuildWars2Companion(
+          companionFactory: companionFactory,
+          page: TabPage(),
+        ),
+      );
 
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(CompanionInfoBox, 'Playtime'), findsOneWidget);
-      expect(find.widgetWithText(CompanionInfoBox, 'Mastery level'), findsOneWidget);
-      expect(find.widgetWithText(CompanionInfoBox, 'Achievements'), findsOneWidget);
+      expect(
+        find.widgetWithText(CompanionInfoBox, 'Mastery level'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(CompanionInfoBox, 'Achievements'),
+        findsOneWidget,
+      );
 
       expect(find.widgetWithText(CompanionButton, 'Wallet'), findsOneWidget);
-      expect(find.widgetWithText(CompanionButton, 'World bosses'), findsOneWidget);
-      expect(find.widgetWithText(CompanionButton, 'Meta Events'), findsOneWidget);
-      
-      await tester.drag(find.widgetWithText(ListView, 'Meta Events'), Offset(0.0, -500));
+      expect(
+        find.widgetWithText(CompanionButton, 'World bosses'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(CompanionButton, 'Meta Events'),
+        findsOneWidget,
+      );
+
+      await tester.drag(
+        find.widgetWithText(ListView, 'Meta Events'),
+        Offset(0.0, -500),
+      );
 
       await tester.pumpAndSettle();
 
@@ -164,9 +200,14 @@ main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(CompanionButton, 'Unit Test Character'), findsOneWidget);
+      expect(
+        find.widgetWithText(CompanionButton, 'Unit Test Character'),
+        findsOneWidget,
+      );
 
-      await tester.tap(find.widgetWithText(CompanionButton, 'Unit Test Character'));
+      await tester.tap(
+        find.widgetWithText(CompanionButton, 'Unit Test Character'),
+      );
 
       await tester.pumpAndSettle();
 
@@ -175,29 +216,43 @@ main() {
     });
 
     testWidgets('No permissions', (WidgetTester tester) async {
-      when(companionFactory.accountService.getTokenInfo(any))
-        .thenAnswer((_) async => TokenInfo(
-          permissions: [
-            'account',
-          ],
-        ));
+      when(
+        companionFactory.accountService.getTokenInfo(any),
+      ).thenAnswer((_) async => TokenInfo(permissions: ['account']));
 
-      await tester.pumpWidget(GuildWars2Companion(
-        companionFactory: companionFactory,
-        page: TabPage(),
-      ));
+      await tester.pumpWidget(
+        GuildWars2Companion(
+          companionFactory: companionFactory,
+          page: TabPage(),
+        ),
+      );
 
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(CompanionInfoBox, 'Playtime'), findsOneWidget);
-      expect(find.widgetWithText(CompanionInfoBox, 'Mastery level'), findsNothing);
-      expect(find.widgetWithText(CompanionInfoBox, 'Achievements'), findsNothing);
+      expect(
+        find.widgetWithText(CompanionInfoBox, 'Mastery level'),
+        findsNothing,
+      );
+      expect(
+        find.widgetWithText(CompanionInfoBox, 'Achievements'),
+        findsNothing,
+      );
 
       expect(find.widgetWithText(CompanionButton, 'Wallet'), findsNothing);
-      expect(find.widgetWithText(CompanionButton, 'World bosses'), findsOneWidget);
-      expect(find.widgetWithText(CompanionButton, 'Meta Events'), findsOneWidget);
-      
-      await tester.drag(find.widgetWithText(ListView, 'Meta Events'), Offset(0.0, -500));
+      expect(
+        find.widgetWithText(CompanionButton, 'World bosses'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(CompanionButton, 'Meta Events'),
+        findsOneWidget,
+      );
+
+      await tester.drag(
+        find.widgetWithText(ListView, 'Meta Events'),
+        Offset(0.0, -500),
+      );
 
       await tester.pumpAndSettle();
 

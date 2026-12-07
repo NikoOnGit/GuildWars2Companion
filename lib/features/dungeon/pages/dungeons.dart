@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
@@ -36,7 +36,7 @@ class DungeonsPage extends StatelessWidget {
 
             if (state is LoadedDungeonsState) {
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<DungeonBloc>(context).add(LoadDungeonsEvent(state.includeProgress));
@@ -63,7 +63,7 @@ class DungeonsPage extends StatelessWidget {
 class _DungeonRow extends StatelessWidget {
   final Dungeon dungeon;
 
-  _DungeonRow({@required this.dungeon});
+  _DungeonRow({required this.dungeon});
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +100,7 @@ class _DungeonRow extends StatelessWidget {
                   padding: EdgeInsets.only(left: 4.0),
                   child: Text(
                     p.name,
-                    style: Theme.of(context).textTheme.bodyText1.copyWith(
+                    style: Theme.of(context).textTheme.bodyLarge.copyWith(
                       color: Colors.white
                     ),
                     maxLines: 1,

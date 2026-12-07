@@ -1,12 +1,8 @@
-// @dart=2.12
-
-import 'dart:async';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 class QrCodePage extends StatefulWidget {
   @override
@@ -14,21 +10,13 @@ class QrCodePage extends StatefulWidget {
 }
 
 class _QrCodePageState extends State<QrCodePage> {
-  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
-
-  QRViewController? controller;
-  StreamSubscription<Barcode>? _scanSubscription;
-
-  String lastQrScanned = "";
+  String? lastQrScanned;
   bool canScan = true;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CompanionAppBar(
-        title: 'Scan your Qr Code',
-        color: Colors.red,
-      ),
+      appBar: CompanionAppBar(title: 'Scan your Qr Code', color: Colors.red),
       body: BlocListener<AccountBloc, AccountState>(
         listenWhen: (previous, current) =>
             current is UnauthenticatedState || current is LoadingAccountState,
@@ -43,64 +31,52 @@ class _QrCodePageState extends State<QrCodePage> {
           if (state is UnauthenticatedState &&
               !state.tokenAdded &&
               state.message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(state.message,
-                  style: Theme.of(context)
-                          .textTheme
-                          .headline2
-                          ?.copyWith(color: Colors.white) ??
-                      const TextStyle(color: Colors.white)),
-              backgroundColor: Colors.red,
-            ));
+            final message = state.message!;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  message,
+                  style:
+                      Theme.of(context).textTheme.displayMedium?.copyWith(
+                        color: Colors.white,
+                      ) ??
+                      const TextStyle(color: Colors.white),
+                ),
+                backgroundColor: Colors.red,
+              ),
+            );
           }
         },
         child: Stack(
           children: <Widget>[
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                CircularProgressIndicator(),
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text(
-                    'Taking too long? The app might not have permission to use the camera.',
-                    style: Theme.of(context).textTheme.headline2,
-                    textAlign: TextAlign.center,
+            MobileScanner(
+              key: const Key('AccountQrScanner'),
+              onDetect: _onDetect,
+              placeholderBuilder: (context) => Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircularProgressIndicator(),
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
+                      'Taking too long? The app might not have permission to use the camera.',
+                      style: Theme.of(context).textTheme.displayMedium,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                )
-              ],
-            ),
-            QRView(
-              key: qrKey,
-              onQRViewCreated: (controller) {
-                if (!mounted) {
-                  controller.dispose();
-                  return;
-                }
-                _scanSubscription?.cancel();
-                if (!identical(this.controller, controller)) {
-                  this.controller?.dispose();
-                }
-                this.controller = controller;
-                _scanSubscription =
-                    controller.scannedDataStream.listen((scanData) {
-                  final String? code = scanData.code;
-                  if (!mounted ||
-                      !canScan ||
-                      BlocProvider.of<AccountBloc>(context).state
-                          is LoadingAccountState ||
-                      code == null ||
-                      code.isEmpty ||
-                      code == lastQrScanned) {
-                    return;
-                  }
-
-                  lastQrScanned = code;
-                  canScan = false;
-                  BlocProvider.of<AccountBloc>(context)
-                      .add(AddTokenEvent(code));
-                });
-              },
+                ],
+              ),
+              errorBuilder: (context, error) => Center(
+                child: Text(
+                  'Camera unavailable. Check camera permission and try again.',
+                  style:
+                      Theme.of(context).textTheme.displayMedium?.copyWith(
+                        color: Colors.white,
+                      ) ??
+                      const TextStyle(color: Colors.white),
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
             BlocBuilder<AccountBloc, AccountState>(
               builder: (context, state) {
@@ -118,13 +94,12 @@ class _QrCodePageState extends State<QrCodePage> {
                           padding: const EdgeInsets.all(8.0),
                           child: Text(
                             'Checking Api Key...',
-                            style: Theme.of(context)
-                                    .textTheme
-                                    .headline2
+                            style:
+                                Theme.of(context).textTheme.displayMedium
                                     ?.copyWith(color: Colors.white) ??
                                 const TextStyle(color: Colors.white),
                           ),
-                        )
+                        ),
                       ],
                     ),
                   );
@@ -139,10 +114,31 @@ class _QrCodePageState extends State<QrCodePage> {
     );
   }
 
+  void _onDetect(BarcodeCapture capture) {
+    if (!mounted ||
+        !canScan ||
+        BlocProvider.of<AccountBloc>(context).state is LoadingAccountState) {
+      return;
+    }
+
+    for (final barcode in capture.barcodes) {
+      final code = barcode.rawValue;
+      if (barcode.format != BarcodeFormat.qrCode ||
+          code == null ||
+          code.isEmpty ||
+          code == lastQrScanned) {
+        continue;
+      }
+
+      lastQrScanned = code;
+      canScan = false;
+      BlocProvider.of<AccountBloc>(context).add(AddTokenEvent(code));
+      return;
+    }
+  }
+
   @override
   void dispose() {
-    _scanSubscription?.cancel();
-    controller?.dispose();
     super.dispose();
   }
 }

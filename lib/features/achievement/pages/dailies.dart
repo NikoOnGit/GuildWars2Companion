@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
@@ -138,16 +138,16 @@ class _DailyTab extends StatelessWidget {
   final bool includeProgression;
 
   _DailyTab({
-    @required this.category,
-    @required this.dailies,
-    @required this.prefix,
-    @required this.includeProgression
+    required this.category,
+    required this.dailies,
+    required this.prefix,
+    required this.includeProgression
   });
 
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      backgroundColor: Theme.of(context).accentColor,
+      backgroundColor: Theme.of(context).colorScheme.secondary,
       color: Theme.of(context).cardColor,
       onRefresh: () async {
         BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(

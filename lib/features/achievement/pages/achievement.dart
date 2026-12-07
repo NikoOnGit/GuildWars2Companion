@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
@@ -69,24 +69,7 @@ class AchievementPage extends StatelessWidget {
             if (state is LoadedAchievementsState) {
               Achievement _achievement = state.achievements.firstWhere((a) => a.id == achievement.id);
 
-              if (_achievement == null) {
-                return _AchievementPageLayout(
-                  achievement: achievement,
-                  categoryIcon: categoryIcon,
-                  hero: hero,
-                  child: Center(
-                    child: CompanionError(
-                      title: 'the achievement',
-                      onTryAgain: () =>
-                        BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                          includeProgress: state.includesProgress
-                        )),
-                    ),
-                  ),
-                );
-              }
-
-              if (_achievement != null && _achievement.loaded) {
+              if (_achievement.loaded) {
                 if (state.includesProgress) {
                   return _AchievementPageLayout(
                     achievement: _achievement,
@@ -94,7 +77,7 @@ class AchievementPage extends StatelessWidget {
                     hero: hero,
                     displayFavorite: true,
                     child: RefreshIndicator(
-                      backgroundColor: Theme.of(context).accentColor,
+                      backgroundColor: Theme.of(context).colorScheme.secondary,
                       color: Theme.of(context).cardColor,
                       onRefresh: () async {
                         BlocProvider.of<AchievementBloc>(context).add(RefreshAchievementProgressEvent(
@@ -146,10 +129,10 @@ class _AchievementPageLayout extends StatelessWidget {
   final bool displayFavorite;
 
   _AchievementPageLayout({
-    @required this.achievement,
-    @required this.categoryIcon,
-    @required this.hero,
-    @required this.child,
+    required this.achievement,
+    required this.categoryIcon,
+    required this.hero,
+    required this.child,
     this.displayFavorite = false
   });
 
@@ -170,7 +153,7 @@ class _AchievementPageLayout extends StatelessWidget {
           color: Colors.blueGrey,
           child: Column(
             children: <Widget>[
-              if (achievement.icon == null && categoryIcon != null && categoryIcon.contains('assets'))
+              if (achievement.icon == null && categoryIcon.contains('assets'))
                 Hero(
                   tag: hero,
                   child: Image.asset(categoryIcon, height: 42.0,)
@@ -180,83 +163,78 @@ class _AchievementPageLayout extends StatelessWidget {
                   tag: hero,
                   child: CompanionCachedImage(
                     height: 42.0,
-                    imageUrl: achievement.icon != null ? achievement.icon : categoryIcon,
+                    imageUrl: achievement.icon,
                     color: Colors.white,
                     iconSize: 28,
                     fit: BoxFit.fill,
                   ),
                 ),
-              if (achievement.progress != null)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      '${achievement.progress.points} / ${achievement.maxPoints}',
-                      style: Theme.of(context).textTheme.bodyText1.copyWith(
-                        color: Colors.white
-                      ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    '${achievement.progress.points} / ${achievement.maxPoints}',
+                    style: Theme.of(context).textTheme.bodyLarge.copyWith(
+                      color: Colors.white
                     ),
-                    Container(width: 4.0,),
-                    Image.asset(
-                      Assets.progressionAp,
-                      height: 16.0,
-                    )
-                  ],
-                ),
-              if (achievement.progress != null && achievement.progress.current != null && achievement.progress.max != null)
-                Builder(
-                  builder: (context) {
-                    double progress = achievement.progress.repeated != null
-                      ? achievement.progress.points / achievement.maxPoints
-                      : achievement.progress.current / achievement.progress.max;
+                  ),
+                  Container(width: 4.0,),
+                  Image.asset(
+                    Assets.progressionAp,
+                    height: 16.0,
+                  )
+                ],
+              ),
+              Builder(
+                builder: (context) {
+                  double progress = achievement.progress.points / achievement.maxPoints;
 
-                    return Padding(
-                      padding: EdgeInsets.only(top: 4.0),
-                      child: Column(
-                        children: <Widget>[
-                          Text(
-                            '${(progress * 100).round()}%',
-                            style: Theme.of(context).textTheme.bodyText1.copyWith(
-                              color: Colors.white
+                  return Padding(
+                    padding: EdgeInsets.only(top: 4.0),
+                    child: Column(
+                      children: <Widget>[
+                        Text(
+                          '${(progress * 100).round()}%',
+                          style: Theme.of(context).textTheme.bodyLarge.copyWith(
+                            color: Colors.white
+                          ),
+                        ),
+                        Container(
+                          margin: EdgeInsets.all(4.0),
+                          width: 128.0,
+                          height: 8.0,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4.0),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              color: Colors.white,
+                              backgroundColor: Colors.white24
                             ),
                           ),
-                          Container(
-                            margin: EdgeInsets.all(4.0),
-                            width: 128.0,
-                            height: 8.0,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4.0),
-                              child: LinearProgressIndicator(
-                                value: progress,
-                                color: Colors.white,
-                                backgroundColor: Colors.white24
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
-                    );
-                  }
-                ),
+                        )
+                      ],
+                    ),
+                  );
+                }
+              ),
               Padding(
                 padding: EdgeInsets.only(top: 4.0),
                 child: Text(
                   achievement.name,
-                  style: Theme.of(context).textTheme.headline1,
+                  style: Theme.of(context).textTheme.displayLarge,
                   textAlign: TextAlign.center,
                 ),
               ),
-              if (achievement.categoryName != null)
-                Padding(
-                  padding: EdgeInsets.only(top: 4.0),
-                  child: Text(
-                    achievement.categoryName,
-                    style: Theme.of(context).textTheme.bodyText1.copyWith(
-                      color: Colors.white
-                    ),
-                    textAlign: TextAlign.center,
+              Padding(
+                padding: EdgeInsets.only(top: 4.0),
+                child: Text(
+                  achievement.categoryName,
+                  style: Theme.of(context).textTheme.bodyLarge.copyWith(
+                    color: Colors.white
                   ),
+                  textAlign: TextAlign.center,
                 ),
+              ),
             ],
           ),
         ),
@@ -273,25 +251,25 @@ class _AchievementPageContent extends StatelessWidget {
   final bool includeProgression;
 
   _AchievementPageContent({
-    @required this.achievement,
-    @required this.includeProgression
+    required this.achievement,
+    required this.includeProgression
   });
 
   @override
   Widget build(BuildContext context) {
     return CompanionListView(
       children: <Widget>[
-        if (achievement.description != null && achievement.description.isNotEmpty)
+        if (achievement.description.isNotEmpty)
           CompanionInfoCard(title: 'Description', text: GuildWarsUtil.removeOnlyHtml(achievement.description)),
-        if (achievement.lockedText != null && achievement.lockedText.isNotEmpty)
+        if (achievement.lockedText.isNotEmpty)
           CompanionInfoCard(title: 'Locked description', text: GuildWarsUtil.removeOnlyHtml(achievement.lockedText)),
-        if (achievement.requirement != null && achievement.requirement.isNotEmpty)
+        if (achievement.requirement.isNotEmpty)
           CompanionInfoCard(title: 'Requirement', text: GuildWarsUtil.removeOnlyHtml(achievement.requirement)),
-        if (achievement.rewards != null && achievement.rewards.isNotEmpty)
+        if (achievement.rewards.isNotEmpty)
           AchievementRewardsCard(achievement: achievement),
-        if (achievement.prerequisitesInfo != null && achievement.prerequisitesInfo.isNotEmpty)
+        if (achievement.prerequisitesInfo.isNotEmpty)
           AchievementPrerequisitesCard(achievement: achievement, includeProgression: includeProgression),
-        if (achievement.bits != null && achievement.bits.isNotEmpty)
+        if (achievement.bits.isNotEmpty)
           AchievementBitsCard(achievement: achievement, includeProgression: includeProgression)
       ],
     );

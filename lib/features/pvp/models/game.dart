@@ -54,9 +54,7 @@ class PvpGame {
     data['rating_type'] = this.ratingType;
     data['rating_change'] = this.ratingChange;
     data['season'] = this.season;
-    if (this.scores != null) {
-      data['scores'] = this.scores.toJson();
-    }
+    data['scores'] = this.scores.toJson();
     return data;
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
@@ -12,7 +12,7 @@ class ScheduleNotificationTypePage extends StatefulWidget {
   final MetaEventSegment segment;
 
   ScheduleNotificationTypePage({
-    @required this.segment
+    required this.segment
   });
 
   @override
@@ -41,11 +41,11 @@ class _ScheduleNotificationTypePageState extends State<ScheduleNotificationTypeP
                     value: e,
                     title: Text(
                       e == NotificationType.DAILY ? 'Daily notification' : 'One-time notification',
-                      style: Theme.of(context).textTheme.headline2,
+                      style: Theme.of(context).textTheme.displayMedium,
                     ),
                     subtitle: Text(
                       e == NotificationType.DAILY ? 'Receive a daily notification at the selected time' : 'Receive a single notification at the selected date and time',
-                      style: Theme.of(context).textTheme.bodyText1,
+                      style: Theme.of(context).textTheme.bodyLarge,
                     ),
                     onChanged: (t) => setState(() => _notificationType = t),
                   ))

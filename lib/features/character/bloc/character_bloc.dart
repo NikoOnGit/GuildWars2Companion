@@ -15,8 +15,8 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
   List<Character> _characters;
 
   CharacterBloc({
-    @required this.buildRepository,
-    @required this.characterRepository,
+    required this.buildRepository,
+    required this.characterRepository,
   }): super(LoadingCharactersState());
 
   @override

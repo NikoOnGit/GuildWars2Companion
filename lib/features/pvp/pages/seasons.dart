@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/features/pvp/bloc/pvp_bloc.dart';
 import 'package:guildwars2_companion/features/pvp/models/season.dart';
@@ -40,7 +40,7 @@ class SeasonsPage extends StatelessWidget {
               return Center(
                 child: Text(
                   'No ranked seasons with participation found',
-                  style: Theme.of(context).textTheme.headline2,
+                  style: Theme.of(context).textTheme.displayMedium,
                 ),
               );
             }
@@ -51,7 +51,7 @@ class SeasonsPage extends StatelessWidget {
                   .map((s) {
                     PvpSeasonRank rank = s.season.ranks
                       .lastWhere((r) => 
-                        s.current.rating != null && r.tiers.any((t) => t.rating <= s.current.rating),
+                        r.tiers.any((t) => t.rating <= s.current.rating),
                         orElse: () => s.season.ranks.first
                       );
                     return CompanionButton(
@@ -62,7 +62,7 @@ class SeasonsPage extends StatelessWidget {
                       ),
                       subtitles: [
                         _dateFormat.format(DateTime.parse(s.season.start)) +
-                          (s.season.end != null ? ' - ' + _dateFormat.format(DateTime.parse(s.season.end)) : '')
+                          (' - ' + _dateFormat.format(DateTime.parse(s.season.end)))
                       ],
                       color: Colors.blueGrey,
                       title: s.season.name,

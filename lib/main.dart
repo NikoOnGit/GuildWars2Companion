@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/themes/dark.dart';
@@ -39,8 +39,8 @@ class GuildWars2Companion extends StatelessWidget {
   final Widget page;
 
   const GuildWars2Companion({
-    @required this.companionFactory,
-    @required this.page
+    required this.companionFactory,
+    required this.page
   });
 
   @override

@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/core/services/cache.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
@@ -15,19 +14,17 @@ import 'package:guildwars2_companion/features/item/models/skin.dart';
 class ItemService {
   final Dio dio;
 
-  CacheService<Item> _itemCacheService;
-  CacheService<Skin> _skinCacheService;
-  CacheService<Mini> _miniCacheService;
+  late final CacheService<Item> _itemCacheService;
+  late final CacheService<Skin> _skinCacheService;
+  late final CacheService<Mini> _miniCacheService;
 
-  ItemService({
-    @required this.dio,
-  }) {
+  ItemService({required this.dio}) {
     this._itemCacheService = CacheService<Item>(
       databaseConfiguration: ItemConfiguration(),
       fromJson: (json) => Item.fromJson(json),
       fromMap: (map) => Item.fromDb(map),
       toMap: (item) => item.toDb(),
-      findById: (items, id) => items.firstWhere((a) => a.id == id, orElse: () => null),
+      idOf: (item) => item.id,
       url: Urls.itemsUrl,
       dio: dio,
     );
@@ -37,7 +34,7 @@ class ItemService {
       fromJson: (json) => Skin.fromJson(json),
       fromMap: (map) => Skin.fromDb(map),
       toMap: (skin) => skin.toDb(),
-      findById: (skins, id) => skins.firstWhere((a) => a.id == id, orElse: () => null),
+      idOf: (skin) => skin.id,
       url: Urls.skinsUrl,
       dio: dio,
     );
@@ -47,7 +44,7 @@ class ItemService {
       fromJson: (json) => Mini.fromJson(json),
       fromMap: (map) => Mini.fromDb(map),
       toMap: (mini) => mini.toDb(),
-      findById: (minis, id) => minis.firstWhere((a) => a.id == id, orElse: () => null),
+      idOf: (mini) => mini.id,
       url: Urls.minisUrl,
       dio: dio,
     );
@@ -71,23 +68,30 @@ class ItemService {
 
   Future<int> getCachedMinisCount() => _miniCacheService.count();
 
-  Future<List<Item>> getItems(List<int> itemIds) => _itemCacheService.getData(itemIds);
+  Future<List<Item>> getItems(List<int> itemIds) =>
+      _itemCacheService.getData(itemIds);
 
-  Future<List<Skin>> getSkins(List<int> skinIds) => _skinCacheService.getData(skinIds);
+  Future<List<Skin>> getSkins(List<int> skinIds) =>
+      _skinCacheService.getData(skinIds);
 
-  Future<List<Mini>> getMinis(List<int> miniIds) => _miniCacheService.getData(miniIds);
+  Future<List<Mini>> getMinis(List<int> miniIds) =>
+      _miniCacheService.getData(miniIds);
 
   List<ItemDetail> getItemDetails(Item item) {
-    List<ItemDetail> details = [
-      ItemDetail('Rarity', item.rarity)
-    ];
+    List<ItemDetail> details = [ItemDetail('Rarity', item.rarity)];
 
     switch (item.type) {
       case 'Armor':
         details.addAll([
           ItemDetail('Type', GuildWarsUtil.itemTypeToName(item.type)),
-          ItemDetail('Weight Class', GuildWarsUtil.itemTypeToName(item.details.weightClass)),
-          ItemDetail('Defense', GuildWarsUtil.intToString(item.details.defense)),
+          ItemDetail(
+            'Weight Class',
+            GuildWarsUtil.itemTypeToName(item.details.weightClass),
+          ),
+          ItemDetail(
+            'Defense',
+            GuildWarsUtil.intToString(item.details.defense),
+          ),
         ]);
         break;
       case 'Bag':
@@ -98,30 +102,42 @@ class ItemService {
       case 'Consumable':
         details.addAll([
           ItemDetail('Type', GuildWarsUtil.itemTypeToName(item.type)),
-          if (item.details.durationMs != null)
-            ItemDetail('Duration', GuildWarsUtil.durationToTextString(Duration(milliseconds: item.details.durationMs))),
-          if (item.details.name != null)
-            ItemDetail('Effect Type', item.details.name)
+          ItemDetail(
+            'Duration',
+            GuildWarsUtil.durationToTextString(
+              Duration(milliseconds: item.details.durationMs),
+            ),
+          ),
+          ItemDetail('Effect Type', item.details.name),
         ]);
         break;
       case 'Gathering':
       case 'Trinket':
       case 'UpgradeComponent':
         details.addAll([
-          ItemDetail('Type', GuildWarsUtil.itemTypeToName(item.type))
+          ItemDetail('Type', GuildWarsUtil.itemTypeToName(item.type)),
         ]);
         break;
       case 'Tool':
         details.addAll([
-          ItemDetail('Charges', GuildWarsUtil.intToString(item.details.charges))
+          ItemDetail(
+            'Charges',
+            GuildWarsUtil.intToString(item.details.charges),
+          ),
         ]);
         break;
       case 'Weapon':
         details.addAll([
           ItemDetail('Type', GuildWarsUtil.itemTypeToName(item.type)),
-          ItemDetail('Weapon Strength', '${GuildWarsUtil.intToString(item.details.minPower)} - ${GuildWarsUtil.intToString(item.details.maxPower)}'),
-          if (item.details.defense != null && item.details.defense > 0)
-            ItemDetail('Defense', GuildWarsUtil.intToString(item.details.defense)),
+          ItemDetail(
+            'Weapon Strength',
+            '${GuildWarsUtil.intToString(item.details.minPower)} - ${GuildWarsUtil.intToString(item.details.maxPower)}',
+          ),
+          if (item.details.defense > 0)
+            ItemDetail(
+              'Defense',
+              GuildWarsUtil.intToString(item.details.defense),
+            ),
         ]);
         break;
     }
@@ -130,8 +146,6 @@ class ItemService {
   }
 
   List<String> getFilteredFlags(List<String> flags, ItemSection section) {
-    if (flags == null) return [];
-
     List<String> filteredFlags = flags.where((f) {
       if (f.isEmpty) {
         return false;
@@ -142,16 +156,17 @@ class ItemService {
           if (f == 'HideSuffix') return false;
           return true;
         case ItemSection.BANK:
-          if (f == 'NoUnderwater' || f == 'DeleteWarning' || f == 'HideSuffix') return false;
+          if (f == 'NoUnderwater' || f == 'DeleteWarning' || f == 'HideSuffix')
+            return false;
           return true;
         case ItemSection.INVENTORY:
           if (f == 'HideSuffix') return false;
           return true;
         case ItemSection.MATERIAL:
-          return f != 'NoUnderwater'
-              && f != 'HideSuffix';
+          return f != 'NoUnderwater' && f != 'HideSuffix';
         case ItemSection.TRADING_POST:
-        default: return f != 'HideSuffix';
+        default:
+          return f != 'HideSuffix';
       }
     }).toList();
 
@@ -170,7 +185,9 @@ class ItemService {
         filteredFlags.add("AccountBound");
       }
     }
-    if (filteredFlags.contains('AccountBound') && filteredFlags.contains('AccountBindOnUse') && section == ItemSection.INVENTORY) {
+    if (filteredFlags.contains('AccountBound') &&
+        filteredFlags.contains('AccountBindOnUse') &&
+        section == ItemSection.INVENTORY) {
       filteredFlags.remove('AccountBindOnUse');
     }
 

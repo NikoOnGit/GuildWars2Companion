@@ -5,11 +5,11 @@ class PermissionRepository {
   final PermissionService permissionService;
 
   PermissionRepository({
-    @required this.permissionService
+    required this.permissionService
   });
 
   void loadBlocsWithPermissions({
-    @required BuildContext context,
-    @required List<String> permissions
+    required BuildContext context,
+    required List<String> permissions
   }) => permissionService.loadBlocsWithPermissions(context, permissions);
 }

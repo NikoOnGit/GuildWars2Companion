@@ -6,7 +6,7 @@ class NotificationRepository {
   final NotificationService notificationService;
 
   NotificationRepository({
-    @required this.notificationService
+    required this.notificationService
   });
 
   List<ScheduledNotification> getScheduledNotifications() => notificationService.getScheduledNotifications();

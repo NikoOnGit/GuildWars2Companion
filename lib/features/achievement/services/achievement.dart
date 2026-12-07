@@ -9,22 +9,19 @@ import 'package:guildwars2_companion/features/achievement/models/achievement_pro
 import 'package:guildwars2_companion/features/achievement/models/daily.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery_progress.dart';
-import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AchievementService {
   final Dio dio;
-  CacheService<Achievement> _cacheService;
+  late final CacheService<Achievement> _cacheService;
 
-  AchievementService({
-    @required this.dio
-  }) {
+  AchievementService({required this.dio}) {
     this._cacheService = CacheService<Achievement>(
       databaseConfiguration: AchievementConfiguration(),
       fromJson: (json) => Achievement.fromJson(json),
       fromMap: (map) => Achievement.fromDb(map),
       toMap: (achievement) => achievement.toDb(),
-      findById: (achievements, id) => achievements.firstWhere((a) => a.id == id, orElse: () => null),
+      idOf: (achievement) => achievement.id,
       url: Urls.achievementsUrl,
       dio: dio,
     );
@@ -36,14 +33,18 @@ class AchievementService {
 
   Future<int> getCachedAchievementsCount() => _cacheService.count();
 
-  Future<List<Achievement>> getAchievements(List<int> achievementIds) => _cacheService.getData(achievementIds);
+  Future<List<Achievement>> getAchievements(List<int> achievementIds) =>
+      _cacheService.getData(achievementIds);
 
   Future<List<AchievementProgress>> getAchievementProgress() async {
     final response = await dio.get(Urls.achievementProgressUrl);
 
     if (response.statusCode == 200) {
       List progress = response.data;
-      return progress.where((a) => a != null).map((a) => AchievementProgress.fromJson(a)).toList();
+      return progress
+          .where((a) => a != null)
+          .map((a) => AchievementProgress.fromJson(a))
+          .toList();
     }
 
     throw Exception();
@@ -54,7 +55,10 @@ class AchievementService {
 
     if (response.statusCode == 200) {
       List categories = response.data;
-      return categories.where((a) => a != null).map((a) => AchievementCategory.fromJson(a)).toList();
+      return categories
+          .where((a) => a != null)
+          .map((a) => AchievementCategory.fromJson(a))
+          .toList();
     }
 
     throw Exception();
@@ -65,14 +69,19 @@ class AchievementService {
 
     if (response.statusCode == 200) {
       List groups = response.data;
-      return groups.where((a) => a != null).map((a) => AchievementGroup.fromJson(a)).toList();
+      return groups
+          .where((a) => a != null)
+          .map((a) => AchievementGroup.fromJson(a))
+          .toList();
     }
 
     throw Exception();
   }
 
   Future<DailyGroup> getDailies({bool tomorrow = false}) async {
-    final response = await dio.get(tomorrow ? Urls.dailiesTomorrowUrl : Urls.dailiesUrl);
+    final response = await dio.get(
+      tomorrow ? Urls.dailiesTomorrowUrl : Urls.dailiesUrl,
+    );
 
     if (response.statusCode == 200) {
       return DailyGroup.fromJson(response.data);
@@ -92,7 +101,7 @@ class AchievementService {
     throw Exception();
   }
 
-  Future<List<MasteryProgress>> getMasteryProgress() async {
+  Future<List<MasteryProgress>?> getMasteryProgress() async {
     final response = await dio.get(Urls.masteryProgressUrl);
 
     if (response.statusCode == 200) {
@@ -100,25 +109,28 @@ class AchievementService {
       return masteries.map((a) => MasteryProgress.fromJson(a)).toList();
     }
 
-    if (response.statusCode == 400
-      && response.data != null
-      && response.data['text'] == 'endpoint broken') {
-        return null;
-      }
+    if (response.statusCode == 400 &&
+        response.data != null &&
+        response.data['text'] == 'endpoint broken') {
+      return null;
+    }
 
     throw Exception();
   }
 
   Future<void> _setFavoriteAchievements(List<int> ids) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('favorite_achievements', ids.map((i) => i.toString()).toList());
+    await prefs.setStringList(
+      'favorite_achievements',
+      ids.map((i) => i.toString()).toList(),
+    );
   }
 
   Future<List<int>> getFavoriteAchievements() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     return (prefs.getStringList('favorite_achievements') ?? [])
-      .map((i) => int.parse(i))
-      .toList();
+        .map((i) => int.parse(i))
+        .toList();
   }
 
   Future<void> setFavoriteAchievement(int id) async {

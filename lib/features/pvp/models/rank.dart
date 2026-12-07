@@ -38,9 +38,7 @@ class PvpRank {
     data['icon'] = this.icon;
     data['min_rank'] = this.minRank;
     data['max_rank'] = this.maxRank;
-    if (this.levels != null) {
-      data['levels'] = this.levels.map((v) => v.toJson()).toList();
-    }
+    data['levels'] = this.levels.map((v) => v.toJson()).toList();
     return data;
   }
 }

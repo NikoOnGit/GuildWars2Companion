@@ -77,12 +77,8 @@ class Item {
     data['vendor_value'] = this.vendorValue;
     data['id'] = this.id;
     data['icon'] = this.icon;
-    if (this.details != null) {
-      data['details'] = this.details.toJson();
-    }
-    if (this.flags != null) {
-      data['flags'] = this.flags.join(';');
-    }
+    data['details'] = this.details.toJson();
+    data['flags'] = this.flags.join(';');
     return data;
   }
 
@@ -97,34 +93,18 @@ class Item {
     data['id'] = this.id;
     data['icon'] = this.icon;
 
-    if (this.details != null) {
-      data['details_type'] = details.type;
-      data['details_weightClass'] = details.weightClass;
-      data['details_unlockType'] = details.unlockType;
-      data['details_name'] = details.name;
-      data['details_description'] = details.description;
-      data['details_defense'] = details.defense;
-      data['details_size'] = details.size;
-      data['details_durationMs'] = details.durationMs;
-      data['details_charges'] = details.charges;
-      data['details_minPower'] = details.minPower;
-      data['details_maxPower'] = details.maxPower;
-    } else {
-      data['details_type'] = null;
-      data['details_weightClass'] = null;
-      data['details_unlockType'] = null;
-      data['details_name'] = null;
-      data['details_description'] = null;
-      data['details_defense'] = null;
-      data['details_size'] = null;
-      data['details_durationMs'] = null;
-      data['details_charges'] = null;
-      data['details_minPower'] = null;
-      data['details_maxPower'] = null;
-    }
-    if (this.flags != null) {
-      data['flags'] = flags.join(';');
-    }
+    data['details_type'] = details.type;
+    data['details_weightClass'] = details.weightClass;
+    data['details_unlockType'] = details.unlockType;
+    data['details_name'] = details.name;
+    data['details_description'] = details.description;
+    data['details_defense'] = details.defense;
+    data['details_size'] = details.size;
+    data['details_durationMs'] = details.durationMs;
+    data['details_charges'] = details.charges;
+    data['details_minPower'] = details.minPower;
+    data['details_maxPower'] = details.maxPower;
+    data['flags'] = flags.join(';');
     return data;
   }
 }

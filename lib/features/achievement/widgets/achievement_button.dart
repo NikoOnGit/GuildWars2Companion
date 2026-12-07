@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
@@ -17,7 +17,7 @@ class AchievementButton extends StatelessWidget {
   final String hero;
 
   AchievementButton({
-    @required this.achievement,
+    required this.achievement,
     this.includeProgression = true,
     this.categoryIcon,
     this.levels,
@@ -41,7 +41,7 @@ class AchievementButton extends StatelessWidget {
           builder: (context) => AchievementPage(
             achievement: achievement,
             categoryIcon: categoryIcon,
-            hero: hero != null ? hero : achievement.id.toString(),
+            hero: hero,
           )
         ));
       },
@@ -52,9 +52,7 @@ class AchievementButton extends StatelessWidget {
         hero: hero,
       ),
       trailing: _Trailing(achievement: achievement),
-      subtitles: this.levels != null
-        ? [this.levels]
-        : null,
+      subtitles: [this.levels],
     );
   }
 }
@@ -63,7 +61,7 @@ class _Trailing extends StatelessWidget {
   final Achievement achievement;
 
   _Trailing({
-    @required this.achievement
+    required this.achievement
   });
 
   @override
@@ -71,33 +69,29 @@ class _Trailing extends StatelessWidget {
     int points = 0;
     achievement.tiers.forEach((t) => points += t.points);
 
-    if (achievement.maxPoints != null) {
-      points = achievement.maxPoints;
-    }
+    points = achievement.maxPoints;
 
     int coin = 0;
     bool item = false;
     String region;
     bool title = false;
 
-    if (achievement.rewards != null) {
-      achievement.rewards.forEach((reward) {
-        switch(reward.type) {
-          case 'Coins':
-            coin = reward.count;
-            return;
-          case 'Item':
-            item = true;
-            return;
-          case 'Mastery':
-            region = reward.region;
-            return;
-          case 'Title':
-            title = true;
-            return;
-        }
-      });
-    }
+    achievement.rewards.forEach((reward) {
+      switch(reward.type) {
+        case 'Coins':
+          coin = reward.count;
+          return;
+        case 'Item':
+          item = true;
+          return;
+        case 'Mastery':
+          region = reward.region;
+          return;
+        case 'Title':
+          title = true;
+          return;
+      }
+    });
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -110,7 +104,7 @@ class _Trailing extends StatelessWidget {
             children: <Widget>[
               Text(
                 points.toString(),
-                style: Theme.of(context).textTheme.bodyText1.copyWith(
+                style: Theme.of(context).textTheme.bodyLarge.copyWith(
                   color: Colors.white
                 ),
               ),
@@ -126,15 +120,14 @@ class _Trailing extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              if (region != null)
-                Image.asset(
-                  Assets.getMasteryAsset(region),
-                  height: 16.0,
-                  width: 16.0,
-                ),
+              Image.asset(
+                Assets.getMasteryAsset(region),
+                height: 16.0,
+                width: 16.0,
+              ),
               if (item)
                 Padding(
-                  padding: region != null ? EdgeInsets.only(left: 4.0) : EdgeInsets.zero,
+                  padding: EdgeInsets.only(left: 4.0),
                   child: Image.asset(
                     Assets.progressionChest,
                     height: 16.0,
@@ -170,9 +163,9 @@ class _Leading extends StatelessWidget {
   final String hero;
 
   _Leading({
-    @required this.achievement,
-    @required this.includeProgression,
-    @required this.categoryIcon,
+    required this.achievement,
+    required this.includeProgression,
+    required this.categoryIcon,
     this.hero
   });
 
@@ -194,10 +187,10 @@ class _Leading extends StatelessWidget {
       children: <Widget>[
         Column(
           mainAxisAlignment: 
-            achievement.progress != null && !achievement.progress.done
+            !achievement.progress.done
             ? MainAxisAlignment.spaceBetween : MainAxisAlignment.spaceEvenly,
           children: <Widget>[
-            if (achievement.progress != null && achievement.progress.unlocked != null && !achievement.progress.unlocked)
+            if (!achievement.progress.unlocked)
               Icon(
                 FontAwesomeIcons.lock,
                 color: Colors.black87,
@@ -210,35 +203,31 @@ class _Leading extends StatelessWidget {
                 hero: hero,
                 height: 40.0
               ),
-            if (achievement.progress != null && achievement.progress.current != null && achievement.progress.max != null)
-              Builder(
-                builder: (context) {
-                  double progress = achievement.progress.repeated != null
-                    ? achievement.progress.points / achievement.maxPoints
-                    : achievement.progress.current / achievement.progress.max;
+            Builder(
+              builder: (context) {
+                double progress = achievement.progress.points / achievement.maxPoints;
 
-                  return Column(
-                    children: <Widget>[
-                      Text(
-                        '${(progress * 100).round()}%',
-                        style: TextStyle(
-                          color: Colors.white,
-                        ),
-                      ),
-                      LinearProgressIndicator(
-                        value: progress,
+                return Column(
+                  children: <Widget>[
+                    Text(
+                      '${(progress * 100).round()}%',
+                      style: TextStyle(
                         color: Colors.white,
-                        backgroundColor: Colors.transparent,
-                      )
-                    ],
-                  );
-                },
-              )
+                      ),
+                    ),
+                    LinearProgressIndicator(
+                      value: progress,
+                      color: Colors.white,
+                      backgroundColor: Colors.transparent,
+                    )
+                  ],
+                );
+              },
+            )
           ],
         ),
-        if (achievement.progress != null && achievement.progress.done || (
-          achievement.maxPoints != null && achievement.progress != null &&
-          achievement.progress.repeated != null && achievement.progress.points >= achievement.maxPoints
+        if (achievement.progress.done || (
+          achievement.progress.points >= achievement.maxPoints
         ))
           Container(
             width: double.infinity,
@@ -263,27 +252,27 @@ class _Icon extends StatelessWidget {
   final double height;
 
   _Icon({
-    @required this.achievement,
-    @required this.categoryIcon,
+    required this.achievement,
+    required this.categoryIcon,
     this.height = 48.0,
     this.hero,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (achievement.icon == null && categoryIcon != null && categoryIcon.contains('assets')) {
+    if (achievement.icon == null && categoryIcon.contains('assets')) {
       return Hero(
-        tag: hero != null ? hero : achievement.id.toString(),
+        tag: hero,
         child: Image.asset(categoryIcon, height: height,),
       );
     }
 
     if (achievement.icon != null || categoryIcon != null) {
       return Hero(
-        tag: hero != null ? hero : achievement.id.toString(),
+        tag: hero,
         child: CompanionCachedImage(
           height: height,
-          imageUrl: achievement.icon != null ? achievement.icon : categoryIcon,
+          imageUrl: achievement.icon,
           color: Colors.white,
           iconSize: 28,
           fit: BoxFit.fill,

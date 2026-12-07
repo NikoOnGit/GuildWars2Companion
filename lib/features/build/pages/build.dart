@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -19,7 +19,7 @@ class BuildPage extends StatelessWidget {
       lightColor: singular ? Colors.purple : GuildWarsUtil.getProfessionColor(_build.profession),
       child: Scaffold(
         appBar: CompanionAppBar(
-          title: _build.name != null && _build.name.isNotEmpty ? _build.name : 'Nameless build',
+          title: _build.name.isNotEmpty ? _build.name : 'Nameless build',
           color: singular ? Colors.purple : GuildWarsUtil.getProfessionColor(_build.profession),
         ),
         body: CompanionListView(

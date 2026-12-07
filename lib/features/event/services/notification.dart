@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:guildwars2_companion/features/event/database_configurations/notification.dart';
 import 'package:guildwars2_companion/features/event/models/notification.dart';
@@ -132,7 +132,7 @@ class NotificationService {
   }
 
   Future<void> _loadNotifications({ Database useConnection }) async {
-    Database notificationDatabase = useConnection != null ? useConnection : await _getDatabase();
+    Database notificationDatabase = useConnection;
 
     await notificationDatabase.delete(
       'notifications',

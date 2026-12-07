@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/widgets/content_elevation.dart';
 
 class CompanionCard extends StatelessWidget {
@@ -8,7 +8,7 @@ class CompanionCard extends StatelessWidget {
   final Color backgroundColor;
 
   CompanionCard({
-    @required this.child,
+    required this.child,
     this.padding = const EdgeInsets.all(8.0),
     this.borderRadius = 12.0,
     this.backgroundColor,
@@ -24,7 +24,7 @@ class CompanionCard extends StatelessWidget {
           padding: padding,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(borderRadius),
-            color: backgroundColor != null ? backgroundColor : Theme.of(context).cardColor,
+            color: backgroundColor,
           ),
           child: child
         ),

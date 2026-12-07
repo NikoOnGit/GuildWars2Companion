@@ -19,12 +19,8 @@ class TradingPostPrice {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['id'] = this.id;
     data['whitelisted'] = this.whitelisted;
-    if (this.buys != null) {
-      data['buys'] = this.buys.toJson();
-    }
-    if (this.sells != null) {
-      data['sells'] = this.sells.toJson();
-    }
+    data['buys'] = this.buys.toJson();
+    data['sells'] = this.sells.toJson();
     return data;
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -23,7 +23,7 @@ class EquipmentPage extends StatelessWidget {
       lightColor: singular ? Colors.teal : _character.professionColor,
       child: Scaffold(
         appBar: CompanionAppBar(
-          title: _equipmentTab.name != null && _equipmentTab.name.isNotEmpty ? _equipmentTab.name : 'Nameless equipment build',
+          title: _equipmentTab.name.isNotEmpty ? _equipmentTab.name : 'Nameless equipment build',
           color: singular ? Colors.teal : _character.professionColor,
         ),
         body: BlocConsumer<CharacterBloc, CharacterState>(
@@ -52,16 +52,6 @@ class EquipmentPage extends StatelessWidget {
 
             if (state is LoadedCharactersState && state.detailsLoaded) {
               Character character = state.characters.firstWhere((c) => c.name == _character.name);
-
-              if (character == null) {
-                return Center(
-                  child: CompanionError(
-                    title: 'the character',
-                    onTryAgain: () =>
-                      BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent()),
-                  ),
-                );
-              }
 
               return CompanionListView(
                 children: [
@@ -151,17 +141,10 @@ class EquipmentPage extends StatelessWidget {
     );
 
     if (['Sickle', 'Axe', 'Pick'].contains(name)) {
-      if (equipment == null) {
-        return _character.equipment.firstWhere(
-          (e) => e.slot == name,
-          orElse: () => null
-        );
-      }
-
       return equipment;
     }
 
-    if (equipment != null && equipment.itemInfo != null && equipment.itemInfo.rarity != "Legendary") { 
+    if (equipment.itemInfo.rarity != "Legendary") {
       // Due to current legendary equipmenttab bug.
       // Grab the correct index. Important when using two of the same weapon, like two identical daggers with different upgrades.
       // Wrapped in a try catch to prevent potential errors, and use the equipment without upgrades instead.
@@ -174,7 +157,6 @@ class EquipmentPage extends StatelessWidget {
         List<Equipment> alternatives = _character.equipment
           .where((e) => e.id == equipment.id
             && e.skin == equipment.skin
-            && e.tabs != null
             && e.tabs.contains(_equipmentTab.tab))
           .toList();
 
@@ -205,16 +187,6 @@ class _EquipmentSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (_equipment ==  null) {
-      return ItemBox(
-        size: small ? 45.0 : 55.0,
-        item: null,
-        displayEmpty: true,
-        includeMargin: true,
-        section: ItemSection.EQUIPMENT,
-      );
-    }
-
     return ItemBox(
       size: small ? 45.0 : 55.0,
       item: _equipment.itemInfo,

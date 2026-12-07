@@ -10,7 +10,7 @@ class TradingPostService {
   Dio dio;
 
   TradingPostService({
-    @required this.dio,
+    required this.dio,
   });
 
   Future<TradingPostPrice> getItemPrice(int itemId) async {

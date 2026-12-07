@@ -18,9 +18,7 @@ class TradingPostDelivery {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['coins'] = this.coins;
-    if (this.items != null) {
-      data['items'] = this.items.map((v) => v.toJson()).toList();
-    }
+    data['items'] = this.items.map((v) => v.toJson()).toList();
     return data;
   }
 }

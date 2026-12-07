@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/pvp/bloc/pvp_bloc.dart';
@@ -58,7 +58,7 @@ class PvpPage extends StatelessWidget {
 class _Placeholder extends StatelessWidget {
   final Widget child;
 
-  _Placeholder({@required this.child});
+  _Placeholder({required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -78,9 +78,9 @@ class _Body extends StatelessWidget {
   final List<PvpGame> pvpGames;
 
   _Body({
-    @required this.pvpStats,
-    @required this.pvpStandings,
-    @required this.pvpGames
+    required this.pvpStats,
+    required this.pvpStandings,
+    required this.pvpGames
   });
 
   @override
@@ -108,9 +108,9 @@ class _Body extends StatelessWidget {
                 ),
                 Text(
                   'Rank ${pvpStats.pvpRank}',
-                  style: Theme.of(context).textTheme.headline1,
+                  style: Theme.of(context).textTheme.displayLarge,
                 ),
-                if (pvpStats.pvpRankPointsNeeded != null && pvpStats.pvpRank < 80)
+                if (pvpStats.pvpRank < 80)
                   Container(
                     margin: EdgeInsets.all(4.0),
                     width: 128.0,
@@ -131,14 +131,12 @@ class _Body extends StatelessWidget {
                     alignment: WrapAlignment.spaceEvenly,
                     runSpacing: 16.0,
                     children: <Widget>[
-                      if (pvpStats.ladders != null && pvpStats.ladders.unranked != null
-                        && pvpStats.ladders.unranked.wins + pvpStats.ladders.unranked.losses != 0)
+                      if (pvpStats.ladders.unranked.wins + pvpStats.ladders.unranked.losses != 0)
                         _WinRateInfoBox(
                           header: 'Unranked\nwinrate',
                           winLoss: pvpStats.ladders.unranked,
                         ),
-                      if (pvpStats.ladders != null && pvpStats.ladders.ranked != null
-                        && pvpStats.ladders.ranked.wins + pvpStats.ladders.ranked.losses != 0)
+                      if (pvpStats.ladders.ranked.wins + pvpStats.ladders.ranked.losses != 0)
                         _WinRateInfoBox(
                           header: 'Ranked\nwinrate',
                           winLoss: pvpStats.ladders.ranked,
@@ -151,7 +149,7 @@ class _Body extends StatelessWidget {
           ),
           Expanded(
             child: RefreshIndicator(
-              backgroundColor: Theme.of(context).accentColor,
+              backgroundColor: Theme.of(context).colorScheme.secondary,
               color: Theme.of(context).cardColor,
               onRefresh: () async {
                 BlocProvider.of<PvpBloc>(context).add(LoadPvpEvent());
@@ -198,8 +196,8 @@ class _WinRateInfoBox extends StatelessWidget {
   final PvpWinLoss winLoss;
 
   _WinRateInfoBox({
-    @required this.header,
-    @required this.winLoss
+    required this.header,
+    required this.winLoss
   });
 
   @override

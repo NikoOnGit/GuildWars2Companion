@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/coin.dart';
@@ -12,9 +12,9 @@ class TradingPostExpandableDelivery extends StatefulWidget {
   final Function onExpand;
 
   TradingPostExpandableDelivery({
-    @required this.tradingPostDelivery,
-    @required this.expanded,
-    @required this.onExpand
+    required this.tradingPostDelivery,
+    required this.expanded,
+    required this.onExpand
   });
 
   @override
@@ -99,7 +99,7 @@ class _TradingPostExpandableDeliveryState extends State<TradingPostExpandableDel
                             RichText(
                               text: TextSpan(
                                 text: 'Items: ',
-                                style: Theme.of(context).textTheme.bodyText1.copyWith(
+                                style: Theme.of(context).textTheme.bodyLarge.copyWith(
                                   fontWeight: FontWeight.w500
                                 ),
                                 children: [
@@ -116,7 +116,7 @@ class _TradingPostExpandableDeliveryState extends State<TradingPostExpandableDel
                               children: <Widget>[
                                 Text(
                                   'Funds: ',
-                                  style: Theme.of(context).textTheme.bodyText1.copyWith(
+                                  style: Theme.of(context).textTheme.bodyLarge.copyWith(
                                     fontWeight: FontWeight.w500
                                   ),
                                 ),
@@ -147,7 +147,7 @@ class _TradingPostExpandableDeliveryState extends State<TradingPostExpandableDel
                     child: Center(
                       child: Text(
                         'No items found',
-                        style: Theme.of(context).textTheme.headline2,
+                        style: Theme.of(context).textTheme.displayMedium,
                       ),
                     ),
                   );

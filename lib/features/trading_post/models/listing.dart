@@ -24,12 +24,8 @@ class TradingPostListing {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['id'] = this.id;
-    if (this.buys != null) {
-      data['buys'] = this.buys.map((v) => v.toJson()).toList();
-    }
-    if (this.sells != null) {
-      data['sells'] = this.sells.map((v) => v.toJson()).toList();
-    }
+    data['buys'] = this.buys.map((v) => v.toJson()).toList();
+    data['sells'] = this.sells.map((v) => v.toJson()).toList();
     return data;
   }
 }

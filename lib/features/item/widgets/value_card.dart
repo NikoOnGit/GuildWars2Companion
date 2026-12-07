@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/coin.dart';
 import 'package:guildwars2_companion/core/widgets/info_card.dart';
@@ -10,7 +10,7 @@ import 'package:guildwars2_companion/features/trading_post/repositories/trading_
 class ItemValueCard extends StatelessWidget {
   final Item item;
 
-  ItemValueCard({@required this.item});
+  ItemValueCard({required this.item});
 
   @override
   Widget build(BuildContext context) {

@@ -1,17 +1,13 @@
+// @dart=2.12
+
 import 'package:flutter/widgets.dart';
 
 class TabEntry {
-  Widget widget;
-  String title;
-  IconData icon;
-  double iconSize;
-  Color color;
+  final Widget widget;
+  final String title;
+  final IconData icon;
+  final double iconSize;
+  final Color color;
 
-  TabEntry(Widget widget, String title, IconData icon, double iconSize, Color color) {
-    this.widget = widget;
-    this.title = title;
-    this.icon = icon;
-    this.iconSize = iconSize;
-    this.color = color;
-  }
+  TabEntry(this.widget, this.title, this.icon, this.iconSize, this.color);
 }

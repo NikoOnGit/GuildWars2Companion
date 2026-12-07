@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/features/pvp/models/season.dart';
 import 'package:guildwars2_companion/features/pvp/models/standing.dart';
 import 'package:guildwars2_companion/core/widgets/cached_image.dart';
@@ -8,8 +8,8 @@ class PvpSeasonRankBadge extends StatelessWidget {
   final PvpStanding standing;
 
   PvpSeasonRankBadge({
-    @required this.rank,
-    @required this.standing
+    required this.rank,
+    required this.standing
   });
 
   @override
@@ -27,22 +27,21 @@ class PvpSeasonRankBadge extends StatelessWidget {
             iconSize: 20,
             fit: null,
           ),
-          if (standing.current.rating != null)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: rank.tiers
-                .map((r) => Container(
-                  height: 12.0,
-                  width: 12.0,
-                  margin: EdgeInsets.symmetric(horizontal: 2.0),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(9.0),
-                    border: Border.all(color: Colors.white, width: 2.0),
-                    color: standing.current.rating >= r.rating ? Colors.white : null,
-                  ),
-                ))
-                .toList(),
-            )
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: rank.tiers
+              .map((r) => Container(
+                height: 12.0,
+                width: 12.0,
+                margin: EdgeInsets.symmetric(horizontal: 2.0),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9.0),
+                  border: Border.all(color: Colors.white, width: 2.0),
+                  color: standing.current.rating >= r.rating ? Colors.white : null,
+                ),
+              ))
+              .toList(),
+          )
         ],
       ),
     );

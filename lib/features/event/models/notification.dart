@@ -11,12 +11,12 @@ class ScheduledNotification {
   Duration offset;
 
   ScheduledNotification({
-    @required this.type,
-    @required this.eventId,
-    @required this.eventName,
-    @required this.eventType,
-    @required this.spawnDateTime,
-    @required this.offset
+    required this.type,
+    required this.eventId,
+    required this.eventName,
+    required this.eventType,
+    required this.spawnDateTime,
+    required this.offset
   });
 
   ScheduledNotification.fromDb(Map<String, dynamic> db) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
@@ -13,9 +13,9 @@ class ScheduleNotificationOffsetPage extends StatefulWidget {
   final DateTime spawnDateTime;
 
   ScheduleNotificationOffsetPage({
-    @required this.segment,
-    @required this.notificationType,
-    @required this.spawnDateTime,
+    required this.segment,
+    required this.notificationType,
+    required this.spawnDateTime,
   });
 
   @override
@@ -66,7 +66,7 @@ class _ScheduleNotificationOffsetPageState extends State<ScheduleNotificationOff
                     value: d,
                     title: Text(
                       d.inMinutes == 0 ? 'At spawn time' : '${d.inMinutes} minutes before spawning',
-                      style: Theme.of(context).textTheme.headline2,
+                      style: Theme.of(context).textTheme.displayMedium,
                     ),
                     onChanged: (d) => setState(() => _offset = d),
                   ))

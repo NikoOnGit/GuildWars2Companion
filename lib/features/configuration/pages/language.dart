@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
@@ -34,7 +34,7 @@ class LanguageConfigurationPage extends StatelessWidget {
                   value: language.value,
                   title: Text(
                     language.name,
-                    style: Theme.of(context).textTheme.bodyText1,
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   onChanged: (lang) => _changeLanguageDialog(
                     context: context,
@@ -53,11 +53,11 @@ class LanguageConfigurationPage extends StatelessWidget {
   }
 
   _changeLanguageDialog({
-    @required BuildContext context,
-    @required AchievementRepository achievementRepository,
-    @required ItemRepository itemRepository,
-    @required BuildRepository buildRepository,
-    @required String lang,
+    required BuildContext context,
+    required AchievementRepository achievementRepository,
+    required ItemRepository itemRepository,
+    required BuildRepository buildRepository,
+    required String lang,
   }) async {
     return showDialog(
       context: context,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -51,18 +51,8 @@ class EquipmentSelectionPage extends StatelessWidget {
             if (state is LoadedCharactersState && state.detailsLoaded) {
               Character character = state.characters.firstWhere((c) => c.name == _character.name);
 
-              if (character == null) {
-                return Center(
-                  child: CompanionError(
-                    title: 'the character',
-                    onTryAgain: () =>
-                      BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent()),
-                  ),
-                );
-              }
-
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent());
@@ -70,10 +60,10 @@ class EquipmentSelectionPage extends StatelessWidget {
                 },
                 child: CompanionListView(
                   children: character.equipmentTabs
-                    .where((e) => e.equipment != null && e.equipment.length > 0)
+                    .where((e) => e.equipment.length > 0)
                     .map((e) => CompanionButton(
                       color: character.professionColor,
-                      title: e.name != null && e.name.isNotEmpty ? e.name : 'Nameless equipment build',
+                      title: e.name.isNotEmpty ? e.name : 'Nameless equipment build',
                       height: 64,
                       subtitles: [
                         if (e.isActive)

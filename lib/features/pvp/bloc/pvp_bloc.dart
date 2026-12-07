@@ -15,7 +15,7 @@ class PvpBloc extends Bloc<PvpEvent, PvpState> {
   final PvpRepository pvpRepository;
 
   PvpBloc({
-    @required this.pvpRepository,
+    required this.pvpRepository,
   }): super(LoadingPvpState());
 
   @override

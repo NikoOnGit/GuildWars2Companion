@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/features/wallet/models/currency.dart';
@@ -28,9 +28,9 @@ class CompanionCoin extends StatelessWidget {
             children: <Widget>[
               Text(
                 GuildWarsUtil.intToString(c.value),
-                style: Theme.of(context).brightness == Brightness.light ? Theme.of(context).textTheme.bodyText1.copyWith(
+                style: Theme.of(context).brightness == Brightness.light ? Theme.of(context).textTheme.bodyLarge.copyWith(
                   color: color
-                ) : Theme.of(context).textTheme.bodyText1,
+                ) : Theme.of(context).textTheme.bodyLarge,
               ),
               Container(
                 width: 16.0,

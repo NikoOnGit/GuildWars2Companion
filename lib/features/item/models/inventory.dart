@@ -17,10 +17,6 @@ class InventoryItem {
 	InventoryItem({this.id, this.count, this.binding, this.charges, this.skin});
 
 	InventoryItem.fromJson(Map<String, dynamic> json) {
-    if (json == null) {
-      id = -1;
-      return;
-    }
     if (json.containsKey('upgrades')) {
       upgrades = json['upgrades'].cast<int>();
     }

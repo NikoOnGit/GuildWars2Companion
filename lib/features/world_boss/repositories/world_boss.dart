@@ -7,7 +7,7 @@ class WorldBossRepository {
   final WorldBossService worldBossService;
 
   WorldBossRepository({
-    @required this.worldBossService
+    required this.worldBossService
   });
 
   Future<List<WorldBoss>> getWorldBosses(bool includeProgress) async {

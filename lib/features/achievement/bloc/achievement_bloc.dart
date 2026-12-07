@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc/bloc.dart';
 import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
@@ -16,94 +14,132 @@ part 'achievement_state.dart';
 class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
   final AchievementRepository achievementRepository;
 
-  AchievementData _achievementData;
-  MasteryData _masteryData;
-  bool _includeProgress;
+  late AchievementData _achievementData;
+  late MasteryData _masteryData;
+  bool _includeProgress = false;
+  bool _hasLoadedData = false;
 
-  AchievementBloc({
-    @required this.achievementRepository,
-  }): super(LoadingAchievementsState());
-
-  @override
-  Stream<AchievementState> mapEventToState(
-    AchievementEvent event,
-  ) async* {
-    if (event is LoadAchievementsEvent) {
-      yield* _loadAchievements(event.includeProgress);
-    } else if (event is LoadAchievementDetailsEvent) {
-      yield* _loadAchievementDetails(event);
-    } else if (event is RefreshAchievementProgressEvent) {
-      yield* _refreshAchievementProgress(event);
-    } else if (event is ChangeFavoriteAchievementEvent) {
-      yield* _changeFavoriteAchievement(event);
-    }
+  AchievementBloc({required this.achievementRepository})
+    : super(LoadingAchievementsState()) {
+    on<LoadAchievementsEvent>(
+      (event, emit) => _loadAchievements(event.includeProgress, emit),
+    );
+    on<LoadAchievementDetailsEvent>(
+      (event, emit) => _loadAchievementDetails(event, emit),
+    );
+    on<RefreshAchievementProgressEvent>(
+      (event, emit) => _refreshAchievementProgress(event, emit),
+    );
+    on<ChangeFavoriteAchievementEvent>(
+      (event, emit) => _changeFavoriteAchievement(event, emit),
+    );
   }
 
-  Stream<AchievementState> _loadAchievements(bool includeProgress) async* {
+  Future<void> _loadAchievements(
+    bool includeProgress,
+    Emitter<AchievementState> emit,
+  ) async {
     try {
-      yield LoadingAchievementsState();
+      emit(LoadingAchievementsState());
+      _hasLoadedData = false;
 
-      _achievementData = await achievementRepository.getAchievements(includeProgress);
+      _achievementData = await achievementRepository.getAchievements(
+        includeProgress,
+      );
       _masteryData = await achievementRepository.getMasteries(includeProgress);
       _includeProgress = includeProgress;
+      _hasLoadedData = true;
 
-      yield _getLoadedAchievementsState();
+      emit(_getLoadedAchievementsState());
     } catch (_) {
-      yield ErrorAchievementsState(includeProgress);
+      emit(ErrorAchievementsState(includeProgress));
     }
   }
 
-  Stream<AchievementState> _loadAchievementDetails(LoadAchievementDetailsEvent event) async* {
+  Future<void> _loadAchievementDetails(
+    LoadAchievementDetailsEvent event,
+    Emitter<AchievementState> emit,
+  ) async {
+    if (!_hasLoadedData) {
+      emit(ErrorAchievementsState(_includeProgress));
+      return;
+    }
+
+    final achievement = _findAchievement(event.achievementId);
+    if (achievement == null) {
+      emit(_getLoadedAchievementsState(hasError: true));
+      return;
+    }
+
     try {
-      Achievement achievement = _achievementData.achievements.firstWhere((a) => a.id == event.achievementId);
       achievement.loading = true;
 
-      yield _getLoadedAchievementsState();
+      emit(_getLoadedAchievementsState());
 
-      await achievementRepository.loadAchievementDetails(achievement, _achievementData.achievements);
+      await achievementRepository.loadAchievementDetails(
+        achievement,
+        _achievementData.achievements,
+      );
 
-      yield _getLoadedAchievementsState();
+      emit(_getLoadedAchievementsState());
     } catch (_) {
-      Achievement achievement = _achievementData.achievements.firstWhere((a) => a.id == event.achievementId, orElse: () => null);
+      achievement.loading = false;
+      achievement.loaded = false;
 
-      if (achievement != null) {
-        achievement.loading = false;
-        achievement.loaded = false;
-      }
-
-      yield _getLoadedAchievementsState(hasError: true);
+      emit(_getLoadedAchievementsState(hasError: true));
     }
   }
 
-  Stream<AchievementState> _refreshAchievementProgress(RefreshAchievementProgressEvent event) async* {
+  Future<void> _refreshAchievementProgress(
+    RefreshAchievementProgressEvent event,
+    Emitter<AchievementState> emit,
+  ) async {
+    if (!_hasLoadedData) {
+      emit(ErrorAchievementsState(_includeProgress));
+      return;
+    }
+
+    final achievement = _findAchievement(event.achievementId);
+    if (achievement == null) {
+      emit(_getLoadedAchievementsState(hasError: true));
+      return;
+    }
+
     try {
-      Achievement achievement = _achievementData.achievements.firstWhere((a) => a.id == event.achievementId);
       achievement.loading = true;
 
-      yield _getLoadedAchievementsState();
+      emit(_getLoadedAchievementsState());
 
       await achievementRepository.updateAchievementProgress(achievement);
 
-      yield _getLoadedAchievementsState();
+      emit(_getLoadedAchievementsState());
     } catch (_) {
-      Achievement achievement = _achievementData.achievements.firstWhere((a) => a.id == event.achievementId, orElse: () => null);
+      achievement.loading = false;
 
-      if (achievement != null) {
-        achievement.loading = false;
-      }
-
-      yield _getLoadedAchievementsState(hasError: true);
+      emit(_getLoadedAchievementsState(hasError: true));
     }
   }
 
-  Stream<AchievementState> _changeFavoriteAchievement(ChangeFavoriteAchievementEvent event) async* {
+  Future<void> _changeFavoriteAchievement(
+    ChangeFavoriteAchievementEvent event,
+    Emitter<AchievementState> emit,
+  ) async {
+    if (!_hasLoadedData) {
+      emit(ErrorAchievementsState(_includeProgress));
+      return;
+    }
+
     try {
-      if (event.addAchievementId != null) {
-        await achievementRepository.setFavoriteAchievement(event.addAchievementId);
+      final addAchievementId = event.addAchievementId;
+      if (addAchievementId != null) {
+        await achievementRepository.setFavoriteAchievement(addAchievementId);
       }
 
-      if (event.removeAchievementId != null) {
-        await achievementRepository.removeFavoriteAchievement(event.removeAchievementId);
+      final removeAchievementId = event.removeAchievementId;
+      if (removeAchievementId != null) {
+        await achievementRepository.removeFavoriteAchievement(
+          removeAchievementId,
+        );
       }
 
       _achievementData = AchievementData(
@@ -112,16 +148,26 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
         achievements: _achievementData.achievements,
         dailies: _achievementData.dailies,
         dailiesTomorrow: _achievementData.dailiesTomorrow,
-        favoriteAchievements: await achievementRepository.getFavoriteAchievements(_achievementData.achievements)
+        favoriteAchievements: await achievementRepository
+            .getFavoriteAchievements(_achievementData.achievements),
       );
 
-      yield _getLoadedAchievementsState();
+      emit(_getLoadedAchievementsState());
     } catch (_) {
-      yield _getLoadedAchievementsState(hasError: true);
+      emit(_getLoadedAchievementsState(hasError: true));
     }
   }
 
-  LoadedAchievementsState _getLoadedAchievementsState({ bool hasError = false }) {
+  Achievement? _findAchievement(int id) {
+    for (final achievement in _achievementData.achievements) {
+      if (achievement.id == id) {
+        return achievement;
+      }
+    }
+    return null;
+  }
+
+  LoadedAchievementsState _getLoadedAchievementsState({bool hasError = false}) {
     return LoadedAchievementsState(
       achievementGroups: _achievementData.achievementGroups,
       dailies: _achievementData.dailies,
@@ -132,7 +178,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       includesProgress: _includeProgress,
       achievementPoints: _achievementData.achievementPoints,
       masteryLevel: _masteryData.masteryLevel,
-      hasError: hasError
+      hasError: hasError,
     );
   }
 }

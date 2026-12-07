@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/widgets/card.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
@@ -8,8 +8,8 @@ class AchievementPrerequisitesCard extends StatelessWidget {
   final bool includeProgression;
 
   AchievementPrerequisitesCard({
-    @required this.achievement,
-    @required this.includeProgression
+    required this.achievement,
+    required this.includeProgression
   });
 
   @override
@@ -22,7 +22,7 @@ class AchievementPrerequisitesCard extends StatelessWidget {
             padding: EdgeInsets.only(top: 8.0, bottom: 8.0),
             child: Text(
               'Prerequisites',
-              style: Theme.of(context).textTheme.headline2,
+              style: Theme.of(context).textTheme.displayMedium,
             ),
           ),
           Column(

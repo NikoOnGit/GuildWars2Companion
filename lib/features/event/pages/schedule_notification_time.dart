@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
@@ -14,8 +14,8 @@ class ScheduleNotificationTimePage extends StatefulWidget {
   final NotificationType notificationType;
 
   ScheduleNotificationTimePage({
-    @required this.segment,
-    @required this.notificationType,
+    required this.segment,
+    required this.notificationType,
   });
 
   @override
@@ -129,8 +129,8 @@ class _DateSelector extends StatelessWidget {
   final Function(DateTime) onSelect;
 
   _DateSelector({
-    @required this.selectedDate,
-    @required this.onSelect
+    required this.selectedDate,
+    required this.onSelect
   });
 
   @override
@@ -146,9 +146,7 @@ class _DateSelector extends StatelessWidget {
           lastDate: now.add(Duration(days: 7))
         );
 
-        if (date != null) {
-          onSelect(date);
-        }
+        onSelect(date);
       },
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
@@ -159,7 +157,7 @@ class _DateSelector extends StatelessWidget {
               child: RichText(
                 text: TextSpan(
                   text: 'Date: ',
-                  style: Theme.of(context).textTheme.headline2.copyWith(
+                  style: Theme.of(context).textTheme.displayMedium.copyWith(
                     fontWeight: FontWeight.w500
                   ),
                   children: [
@@ -192,11 +190,11 @@ class _TimeSelector extends StatelessWidget {
   final Function(DateTime) onSelect;
 
   _TimeSelector({
-    @required this.selectedTime,
-    @required this.baseDate,
-    @required this.times,
-    @required this.type,
-    @required this.onSelect
+    required this.selectedTime,
+    required this.baseDate,
+    required this.times,
+    required this.type,
+    required this.onSelect
   });
 
   @override
@@ -220,7 +218,7 @@ class _TimeSelector extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
                     'Time:',
-                    style: Theme.of(context).textTheme.headline2
+                    style: Theme.of(context).textTheme.displayMedium
                   ),
                 ),
                 Wrap(
@@ -250,7 +248,7 @@ class _TimeSelector extends StatelessWidget {
                           padding: EdgeInsets.all(8.0),
                           label: Text(
                             timeFormat.format(time),
-                            style: Theme.of(context).textTheme.bodyText1.copyWith(
+                            style: Theme.of(context).textTheme.bodyLarge.copyWith(
                               color: Colors.white,
                               fontSize: 18
                             ),

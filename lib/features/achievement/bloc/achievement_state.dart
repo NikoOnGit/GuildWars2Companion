@@ -20,15 +20,15 @@ class LoadedAchievementsState extends AchievementState {
   final bool hasError;
 
   LoadedAchievementsState({
-    @required this.achievementGroups,
-    @required this.dailies,
-    @required this.dailiesTomorrow,
-    @required this.achievements,
-    @required this.favoriteAchievements,
-    @required this.masteries,
-    @required this.includesProgress,
-    @required this.achievementPoints,
-    @required this.masteryLevel,
+    required this.achievementGroups,
+    required this.dailies,
+    required this.dailiesTomorrow,
+    required this.achievements,
+    required this.favoriteAchievements,
+    required this.masteries,
+    required this.includesProgress,
+    required this.achievementPoints,
+    required this.masteryLevel,
     this.hasError = false,
   });
 }

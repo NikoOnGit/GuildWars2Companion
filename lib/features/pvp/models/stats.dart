@@ -37,15 +37,9 @@ class PvpStats {
     data['pvp_rank'] = this.pvpRank;
     data['pvp_rank_points'] = this.pvpRankPoints;
     data['pvp_rank_rollovers'] = this.pvpRankRollovers;
-    if (this.aggregate != null) {
-      data['aggregate'] = this.aggregate.toJson();
-    }
-    if (this.professions != null) {
-      data['professions'] = this.professions.toJson();
-    }
-    if (this.ladders != null) {
-      data['ladders'] = this.ladders.toJson();
-    }
+    data['aggregate'] = this.aggregate.toJson();
+    data['professions'] = this.professions.toJson();
+    data['ladders'] = this.ladders.toJson();
     return data;
   }
 }
@@ -131,24 +125,12 @@ class PvpProfessions {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.elementalist != null) {
-      data['elementalist'] = this.elementalist.toJson();
-    }
-    if (this.guardian != null) {
-      data['guardian'] = this.guardian.toJson();
-    }
-    if (this.mesmer != null) {
-      data['mesmer'] = this.mesmer.toJson();
-    }
-    if (this.revenant != null) {
-      data['revenant'] = this.revenant.toJson();
-    }
-    if (this.thief != null) {
-      data['thief'] = this.thief.toJson();
-    }
-    if (this.warrior != null) {
-      data['warrior'] = this.warrior.toJson();
-    }
+    data['elementalist'] = this.elementalist.toJson();
+    data['guardian'] = this.guardian.toJson();
+    data['mesmer'] = this.mesmer.toJson();
+    data['revenant'] = this.revenant.toJson();
+    data['thief'] = this.thief.toJson();
+    data['warrior'] = this.warrior.toJson();
     return data;
   }
 }
@@ -184,21 +166,11 @@ class PvpLadders {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.none != null) {
-      data['none'] = this.none.toJson();
-    }
-    if (this.ranked != null) {
-      data['ranked'] = this.ranked.toJson();
-    }
-    if (this.soloarenarated != null) {
-      data['soloarenarated'] = this.soloarenarated.toJson();
-    }
-    if (this.teamarenarated != null) {
-      data['teamarenarated'] = this.teamarenarated.toJson();
-    }
-    if (this.unranked != null) {
-      data['unranked'] = this.unranked.toJson();
-    }
+    data['none'] = this.none.toJson();
+    data['ranked'] = this.ranked.toJson();
+    data['soloarenarated'] = this.soloarenarated.toJson();
+    data['teamarenarated'] = this.teamarenarated.toJson();
+    data['unranked'] = this.unranked.toJson();
     return data;
   }
 }

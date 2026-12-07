@@ -4,39 +4,38 @@ import 'package:dio/dio.dart';
 import 'package:guildwars2_companion/core/database_configurations/base.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:intl/intl.dart';
-import 'package:meta/meta.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:guildwars2_companion/core/services/database_migration.dart';
 
 class CacheService<T> {
-  List<T> _data;
+  List<T> _data = [];
 
   final DatabaseConfiguration databaseConfiguration;
   final T Function(Map<String, dynamic>) fromJson;
   final T Function(Map<String, dynamic>) fromMap;
   final Map<String, dynamic> Function(T) toMap;
-  final T Function(List<T>, int) findById;
+  final int Function(T) idOf;
   final String url;
   final Dio dio;
 
   CacheService({
-    @required this.databaseConfiguration,
-    @required this.fromJson,
-    @required this.fromMap,
-    @required this.toMap,
-    @required this.findById,
-    @required this.url,
-    @required this.dio,
+    required this.databaseConfiguration,
+    required this.fromJson,
+    required this.fromMap,
+    required this.toMap,
+    required this.idOf,
+    required this.url,
+    required this.dio,
   });
 
   Future<void> load() async {
-    if (_data != null) {
-      return;
-    }
+    return;
 
     Database database = await _getDatabase(clearInvalid: true);
 
-    final List<Map<String, dynamic>> data = await database.query(databaseConfiguration.tableName);
+    final List<Map<String, dynamic>> data = await database.query(
+      databaseConfiguration.tableName,
+    );
     _data = List.generate(data.length, (i) => fromMap(data[i]));
 
     await database.close();
@@ -47,30 +46,16 @@ class CacheService<T> {
   Future<void> clear() async {
     Database database = await _getDatabase();
 
-    await database.delete(
-      databaseConfiguration.tableName,
-    );
+    await database.delete(databaseConfiguration.tableName);
 
-    _data?.clear();
+    _data.clear();
 
     await database.close();
-    
+
     return;
   }
 
   Future<int> count() async {
-    if (_data == null) {
-      Database database = await _getDatabase();
-
-      var count = await database.rawQuery(
-        'SELECT COUNT (*) from ${databaseConfiguration.tableName}',
-      );
-
-      await database.close();
-
-      return Sqflite.firstIntValue(count);
-    }
-
     return _data.length;
   }
 
@@ -79,7 +64,7 @@ class CacheService<T> {
     List<int> newIds = [];
 
     ids.forEach((id) {
-      T object = findById(_data, id);
+      final object = _findById(id);
 
       if (object != null) {
         data.add(object);
@@ -93,6 +78,16 @@ class CacheService<T> {
     }
 
     return data;
+  }
+
+  T? _findById(int id) {
+    for (final object in _data) {
+      if (idOf(object) == id) {
+        return object;
+      }
+    }
+
+    return null;
   }
 
   Future<List<T>> _getNewData(List<int> ids) async {
@@ -109,7 +104,9 @@ class CacheService<T> {
       }
 
       if (response.statusCode != 404) {
-        throw Exception("Failed to get ${databaseConfiguration.tableName} with ids $idsString");
+        throw Exception(
+          "Failed to get ${databaseConfiguration.tableName} with ids $idsString",
+        );
       }
     }
 
@@ -119,27 +116,23 @@ class CacheService<T> {
 
     Database database = await _getDatabase();
 
-    String expirationDate = DateFormat('yyyyMMdd')
-      .format(
-        DateTime
-        .now()
-        .add(Duration(days: 31))
-        .toUtc()
-      );
+    String expirationDate = DateFormat(
+      'yyyyMMdd',
+    ).format(DateTime.now().add(Duration(days: 31)).toUtc());
     int version = databaseConfiguration.migrationConfig.migrationScripts.length;
 
     Batch batch = database.batch();
 
     data.forEach((object) {
       Map<String, dynamic> map = toMap(object);
-      
+
       map['expiration_date'] = expirationDate;
       map['cache_version'] = version;
 
       batch.insert(
         databaseConfiguration.tableName,
         map,
-        conflictAlgorithm: ConflictAlgorithm.replace
+        conflictAlgorithm: ConflictAlgorithm.replace,
       );
     });
 
@@ -156,7 +149,7 @@ class CacheService<T> {
     try {
       Database database = await openDatabaseWithMigration(
         await databaseConfiguration.getPath(),
-        databaseConfiguration.migrationConfig
+        databaseConfiguration.migrationConfig,
       );
 
       if (clearInvalid) {
@@ -172,7 +165,7 @@ class CacheService<T> {
 
         Database database = await openDatabaseWithMigration(
           await databaseConfiguration.getPath(),
-          databaseConfiguration.migrationConfig
+          databaseConfiguration.migrationConfig,
         );
 
         if (clearInvalid) {
@@ -186,7 +179,7 @@ class CacheService<T> {
     }
   }
 
-  Future<void> _clearInvalidExpiredObjects({@required Database database}) async {
+  Future<void> _clearInvalidExpiredObjects({required Database database}) async {
     DateTime now = DateTime.now().toUtc();
 
     int deleted = await database.delete(
@@ -194,7 +187,7 @@ class CacheService<T> {
       where: "expiration_date <= ? OR cache_version < ?",
       whereArgs: [
         DateFormat('yyyyMMdd').format(now),
-        databaseConfiguration.migrationConfig.migrationScripts.length
+        databaseConfiguration.migrationConfig.migrationScripts.length,
       ],
     );
 

@@ -14,8 +14,8 @@ class TradingPostRepository {
   final ItemService itemService;
 
   TradingPostRepository({
-    @required this.tradingPostService,
-    @required this.itemService,
+    required this.tradingPostService,
+    required this.itemService,
   });
 
   Future<TradingPostData> getTradingPostData() async {

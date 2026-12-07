@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/features/character/models/crafting.dart';
@@ -6,7 +6,7 @@ import 'package:guildwars2_companion/features/character/models/crafting.dart';
 class CharacterCraftingCard extends StatelessWidget {
   final List<Crafting> craftingList;
 
-  CharacterCraftingCard({@required this.craftingList});
+  CharacterCraftingCard({required this.craftingList});
 
   @override
   Widget build(BuildContext context) {

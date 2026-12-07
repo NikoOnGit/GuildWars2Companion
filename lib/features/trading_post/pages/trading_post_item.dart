@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
@@ -17,7 +17,7 @@ class TradingPostItemPage extends StatelessWidget {
   final int orderValue;
 
   TradingPostItemPage({
-    @required this.item,
+    required this.item,
     this.orderValue,
   });
 
@@ -127,7 +127,7 @@ class TradingPostItemPage extends StatelessWidget {
                   if (state is LoadedTradingPostState) {
                     TradingPostTransaction tradingPostTransaction = _getTradingPostTransaction(state);
 
-                    if (tradingPostTransaction != null && !tradingPostTransaction.loading && tradingPostTransaction.listing != null) {
+                    if (!tradingPostTransaction.loading) {
                       return TabBarView(
                         children: <Widget>[
                           _ListingTab(
@@ -147,7 +147,7 @@ class TradingPostItemPage extends StatelessWidget {
                         ],
                       );
                     }
-                    
+
                   }
 
                   return Center(
@@ -170,9 +170,7 @@ class TradingPostItemPage extends StatelessWidget {
       state.bought,
       state.sold
     ].forEach((transactionList) {
-      if (transaction == null) {
-        transaction = transactionList.firstWhere((t) => t.itemId == item.id, orElse: () => null);
-      }
+
     });
 
     return transaction;
@@ -187,18 +185,18 @@ class _ListingTab extends StatelessWidget {
   final String errorMessage;
 
   _ListingTab({
-    @required this.offers,
-    @required this.item,
-    @required this.orderValue,
-    @required this.type,
-    @required this.errorMessage
+    required this.offers,
+    required this.item,
+    required this.orderValue,
+    required this.type,
+    required this.errorMessage
   });
 
   @override
   Widget build(BuildContext context) {
     if (offers.isEmpty) {
       return RefreshIndicator(
-        backgroundColor: Theme.of(context).accentColor,
+        backgroundColor: Theme.of(context).colorScheme.secondary,
         color: Theme.of(context).cardColor,
         onRefresh: () async {
           BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostListingsEvent(
@@ -213,7 +211,7 @@ class _ListingTab extends StatelessWidget {
                 padding: EdgeInsets.all(16.0),
                 child: Text(
                   errorMessage,
-                  style: Theme.of(context).textTheme.headline2,
+                  style: Theme.of(context).textTheme.displayMedium,
                 ),
               ),
             ),
@@ -223,7 +221,7 @@ class _ListingTab extends StatelessWidget {
     }
 
     return RefreshIndicator(
-      backgroundColor: Theme.of(context).accentColor,
+      backgroundColor: Theme.of(context).colorScheme.secondary,
       color: Theme.of(context).cardColor,
       onRefresh: () async {
         BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostListingsEvent(

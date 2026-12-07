@@ -23,9 +23,7 @@ class Bags {
 		final Map<String, dynamic> data = new Map<String, dynamic>();
 		data['id'] = this.id;
 		data['size'] = this.size;
-		if (this.inventory != null) {
-      data['inventory'] = this.inventory.map((v) => v.toJson()).toList();
-    }
+    data['inventory'] = this.inventory.map((v) => v.toJson()).toList();
 		return data;
 	}
 }

@@ -1,17 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CompanionInfoRow extends StatelessWidget {
-  
   final String header;
-  final String text;
-  final Widget leadingWidget;
-  final Widget widget;
+  final String? text;
+  final Widget? leadingWidget;
+  final Widget? widget;
 
   CompanionInfoRow({
-    @required this.header,
+    required this.header,
     this.text,
     this.leadingWidget,
-    this.widget
+    this.widget,
   });
 
   @override
@@ -27,30 +26,20 @@ class CompanionInfoRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              if (leadingWidget != null)
-                leadingWidget,
+              if (leadingWidget != null) leadingWidget!,
               Column(
                 children: <Widget>[
                   Text(
                     header,
-                    style: Theme.of(context).textTheme.bodyText1.copyWith(
-                      fontWeight: FontWeight.w500
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
             ],
           ),
-          if (widget != null)
-            widget
-          else
-            Expanded(
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.bodyText1,
-                textAlign: TextAlign.end,
-              ),
-            )
+          if (widget != null) widget! else if (text != null) Text(text!),
         ],
       ),
     );

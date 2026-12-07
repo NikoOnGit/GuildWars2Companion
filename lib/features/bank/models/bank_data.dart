@@ -6,5 +6,9 @@ class BankData {
   final List<InventoryItem> inventory;
   final List<MaterialCategory> materialCategories;
 
-  BankData({this.bank, this.inventory, this.materialCategories});
+  BankData({
+    required this.bank,
+    required this.inventory,
+    required this.materialCategories,
+  });
 }

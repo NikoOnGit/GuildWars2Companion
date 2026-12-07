@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
 import 'package:guildwars2_companion/core/widgets/info_card.dart';
@@ -10,8 +10,8 @@ class EventTimesCard extends StatelessWidget {
   final Color timeColor;
 
   EventTimesCard({
-    @required this.segment,
-    @required this.timeColor
+    required this.segment,
+    required this.timeColor
   });
 
   @override
@@ -34,7 +34,7 @@ class EventTimesCard extends StatelessWidget {
                 backgroundColor: Theme.of(context).brightness == Brightness.light ? timeColor : Colors.white12,
                 label: Text(
                   timeFormat.format(t),
-                  style: Theme.of(context).textTheme.bodyText1.copyWith(
+                  style: Theme.of(context).textTheme.bodyLarge.copyWith(
                     color: Colors.white
                   ),
                 ),

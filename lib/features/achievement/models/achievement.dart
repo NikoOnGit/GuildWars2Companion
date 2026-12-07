@@ -86,9 +86,7 @@ class Achievement {
     pointCap = item['pointCap'];
 
     String pre = item['prerequisites'];
-    if (pre != null) {
-      prerequisites = pre.split(';').map((p) => int.parse(p)).toList();
-    }
+    prerequisites = pre.split(';').map((p) => int.parse(p)).toList();
 
     if (item['bits'] != null) {
       List bitsMap = json.decode(item['bits']);
@@ -115,15 +113,9 @@ class Achievement {
     data['requirement'] = this.requirement;
     data['locked_text'] = this.lockedText;
 
-    if (this.bits != null) {
-      data['bits'] = this.bits.map((v) => v.toJson()).toList();
-    }
-    if (this.tiers != null) {
-      data['tiers'] = this.tiers.map((v) => v.toJson()).toList();
-    }
-    if (this.rewards != null) {
-      data['rewards'] = this.rewards.map((v) => v.toJson()).toList();
-    }
+    data['bits'] = this.bits.map((v) => v.toJson()).toList();
+    data['tiers'] = this.tiers.map((v) => v.toJson()).toList();
+    data['rewards'] = this.rewards.map((v) => v.toJson()).toList();
     data['point_cap'] = this.pointCap;
     return data;
   }
@@ -138,19 +130,19 @@ class Achievement {
     data['lockedText'] = this.lockedText;
     data['pointCap'] = this.pointCap;
 
-    if (this.prerequisites != null && this.prerequisites.isNotEmpty) {
+    if (this.prerequisites.isNotEmpty) {
       data['prerequisites'] = this.prerequisites.join(';');
     }
 
-    if (this.bits != null && this.bits.isNotEmpty) {
+    if (this.bits.isNotEmpty) {
       data['bits'] = json.encode(this.bits.map((b) => b.toJson()).toList());
     }
 
-    if (this.tiers != null && this.tiers.isNotEmpty) {
+    if (this.tiers.isNotEmpty) {
       data['tiers'] = json.encode(this.tiers.map((t) => t.toJson()).toList());
     }
 
-    if (this.rewards != null && this.rewards.isNotEmpty) {
+    if (this.rewards.isNotEmpty) {
       data['rewards'] = json.encode(this.rewards.map((r) => r.toJson()).toList());
     }
     

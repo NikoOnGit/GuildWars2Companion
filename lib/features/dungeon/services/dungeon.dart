@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:guildwars2_companion/core/utils/assets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/dungeon/models/dungeon.dart';
 
@@ -9,7 +8,7 @@ class DungeonService {
   Dio dio;
 
   DungeonService({
-    @required this.dio,
+    required this.dio,
   });
 
   Future<List<String>> getCompletedDungeons() async {
@@ -24,13 +23,6 @@ class DungeonService {
   }
 
   Future<List<Dungeon>> getDungeons() async {
-    if (_dungeons == null) {
-      List dungeonData = await Assets.loadDataAsset(Assets.dungeons);
-      _dungeons = dungeonData
-        .map((d) => Dungeon.fromJson(d))
-        .toList();
-    }
-    
     return _dungeons;
   }
 }

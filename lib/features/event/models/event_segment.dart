@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/features/event/models/notification.dart';
 
 class MetaEventSegment {
@@ -6,20 +5,20 @@ class MetaEventSegment {
   String name;
   Duration duration;
   List<DateTime> times;
-  DateTime time;
-  EventType type;
+  DateTime? time;
+  late EventType type;
 
   MetaEventSegment({
-    this.id,
-    this.name,
-    @required this.duration,
-    this.times,
+    required this.id,
+    required this.name,
+    required this.duration,
+    List<DateTime>? times,
     this.time,
-  });
+  }) : times = times ?? <DateTime>[];
 
-  MetaEventSegment.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    duration = Duration(minutes: json['durationInMinutes']);
-  }
+  MetaEventSegment.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      duration = Duration(minutes: json['durationInMinutes'] as int),
+      times = <DateTime>[];
 }

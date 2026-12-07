@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Configuration {
   ThemeMode themeMode;
@@ -6,8 +6,8 @@ class Configuration {
   bool timeNotation24Hours;
 
   Configuration({
-    this.themeMode,
-    this.language,
-    this.timeNotation24Hours
+    required this.themeMode,
+    required this.language,
+    required this.timeNotation24Hours,
   });
 }

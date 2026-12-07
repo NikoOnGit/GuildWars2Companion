@@ -6,7 +6,7 @@ class RaidRepository {
   final RaidService raidService;
 
   RaidRepository({
-    @required this.raidService,
+    required this.raidService,
   });
 
   Future<List<Raid>> getRaids(bool includeProgress) async {

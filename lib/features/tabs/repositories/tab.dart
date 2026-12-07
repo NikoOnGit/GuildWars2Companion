@@ -7,7 +7,7 @@ class TabRepository {
   final TabService tabService;
 
   TabRepository({
-    @required this.tabService
+    required this.tabService
   });
 
   List<TabEntry> getTabs(List<String> permissions) => tabService.getTabs(permissions);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -39,27 +39,25 @@ class AchievementsPage extends StatelessWidget {
             if (state is LoadedAchievementsState) {
               AchievementCategory _achievementCategory = _getAchievementsCategory(state);
 
-              if (_achievementCategory != null) {
-                return RefreshIndicator(
-                  backgroundColor: Theme.of(context).accentColor,
-                  color: Theme.of(context).cardColor,
-                  onRefresh: () async {
-                    BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                      includeProgress: state.includesProgress
-                    ));
-                    await Future.delayed(Duration(milliseconds: 200), () {});
-                  },
-                  child: CompanionListView(
-                    children: _achievementCategory.achievementsInfo
-                      .map((a) => AchievementButton(
-                        achievement: a,
-                        categoryIcon: _achievementCategory.icon,
-                        includeProgression: state.includesProgress,
-                      ))
-                      .toList(),
-                  ),
-                );
-              }
+              return RefreshIndicator(
+                backgroundColor: Theme.of(context).colorScheme.secondary,
+                color: Theme.of(context).cardColor,
+                onRefresh: () async {
+                  BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
+                    includeProgress: state.includesProgress
+                  ));
+                  await Future.delayed(Duration(milliseconds: 200), () {});
+                },
+                child: CompanionListView(
+                  children: _achievementCategory.achievementsInfo
+                    .map((a) => AchievementButton(
+                      achievement: a,
+                      categoryIcon: _achievementCategory.icon,
+                      includeProgression: state.includesProgress,
+                    ))
+                    .toList(),
+                ),
+              );
             }
 
             return Center(
@@ -75,9 +73,7 @@ class AchievementsPage extends StatelessWidget {
     AchievementCategory category;
 
     state.achievementGroups.forEach((group) {
-      if (category == null) {
-        category = group.categoriesInfo.firstWhere((t) => t.id == achievementCategory.id, orElse: () => null);
-      }
+
     });
 
     return category;

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
@@ -9,34 +9,36 @@ import 'package:guildwars2_companion/features/event/models/notification.dart';
 import 'package:intl/intl.dart';
 
 class EventNotificationList extends StatefulWidget {
-  final String eventId;
+  final String? eventId;
 
-  EventNotificationList({
-    this.eventId
-  });
+  EventNotificationList({this.eventId});
 
   @override
   _EventNotificationListState createState() => _EventNotificationListState();
 }
 
 class _EventNotificationListState extends State<EventNotificationList> {
-  Timer _timer;
+  late Timer _timer;
 
   @override
   void initState() {
     super.initState();
 
-    BlocProvider.of<NotificationBloc>(context).add(RemoveExpiredNotificationsEvent());
+    BlocProvider.of<NotificationBloc>(
+      context,
+    ).add(RemoveExpiredNotificationsEvent());
 
-    _timer = Timer.periodic(	
-      Duration(seconds: 10),	
-      (Timer timer) => BlocProvider.of<NotificationBloc>(context).add(RemoveExpiredNotificationsEvent()),
+    _timer = Timer.periodic(
+      Duration(seconds: 10),
+      (Timer timer) => BlocProvider.of<NotificationBloc>(
+        context,
+      ).add(RemoveExpiredNotificationsEvent()),
     );
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _timer.cancel();
     super.dispose();
   }
 
@@ -44,60 +46,62 @@ class _EventNotificationListState extends State<EventNotificationList> {
   Widget build(BuildContext context) {
     return BlocBuilder<ConfigurationBloc, ConfigurationState>(
       builder: (context, state) {
-        final DateFormat timeFormat = state.configuration.timeNotation24Hours ? DateFormat.Hm() : DateFormat.jm();
+        final DateFormat timeFormat = state.configuration.timeNotation24Hours
+            ? DateFormat.Hm()
+            : DateFormat.jm();
 
         return BlocBuilder<NotificationBloc, NotificationState>(
           builder: (context, state) {
             if (state is ScheduledNotificationsState) {
-              List<ScheduledNotification> scheduledNotifications = widget.eventId != null 
-                ? state.scheduledNotifications.where((n) => n.eventId == widget.eventId).toList()
-                : state.scheduledNotifications;
+              final scheduledNotifications = widget.eventId == null
+                  ? state.scheduledNotifications
+                  : state.scheduledNotifications
+                        .where((n) => n.eventId == widget.eventId)
+                        .toList();
 
-              if (scheduledNotifications.isEmpty && widget.eventId != null) {
+              if (scheduledNotifications.isEmpty) {
+                if (widget.eventId == null) {
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 8.0),
+                    child: Column(
+                      children: [
+                        FaIcon(FontAwesomeIcons.bellSlash, size: 28),
+                        Text(
+                          'No notifications scheduled',
+                          style: Theme.of(context).textTheme.displayMedium,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
                 return Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
                     'No notifications scheduled for this event',
-                    style: Theme.of(context).textTheme.bodyText1,
+                    style: Theme.of(context).textTheme.bodyLarge,
                     textAlign: TextAlign.center,
-                  ),
-                );
-              }
-
-              if (scheduledNotifications.isEmpty && widget.eventId == null) {
-                return Padding(
-                  padding: EdgeInsets.only(bottom: 8.0),
-                  child: Column(
-                    children: [
-                      Icon(
-                        FontAwesomeIcons.bellSlash,
-                        size: 28,
-                      ),
-                      Text(
-                        'No notifications scheduled',
-                        style: Theme.of(context).textTheme.headline2,
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
                   ),
                 );
               }
 
               return Column(
                 children: scheduledNotifications
-                  .map((n) => _NotificationRow(
-                    notification: n,
-                    timeFormat: timeFormat,
-                    eventId: widget.eventId,
-                  ))
-                  .toList(),
+                    .map(
+                      (n) => _NotificationRow(
+                        notification: n,
+                        timeFormat: timeFormat,
+                      ),
+                    )
+                    .toList(),
               );
             }
 
             return CircularProgressIndicator();
           },
         );
-      }
+      },
     );
   }
 }
@@ -105,19 +109,16 @@ class _EventNotificationListState extends State<EventNotificationList> {
 class _NotificationRow extends StatelessWidget {
   final ScheduledNotification notification;
   final DateFormat timeFormat;
-  final String eventId;
 
-  _NotificationRow({
-    @required this.notification,
-    @required this.timeFormat,
-    @required this.eventId,
-  });
+  _NotificationRow({required this.notification, required this.timeFormat});
 
   @override
   Widget build(BuildContext context) {
     String date = DateFormat('yyyy-MM-dd').format(notification.spawnDateTime);
 
-    String leading = notification.offset.inMinutes > 0 ? '${notification.offset.inMinutes} minutes before' : 'When spawning at';
+    String leading = notification.offset.inMinutes > 0
+        ? '${notification.offset.inMinutes} minutes before'
+        : 'When spawning at';
 
     return Material(
       color: Colors.transparent,
@@ -129,55 +130,38 @@ class _NotificationRow extends StatelessWidget {
             return AlertDialog(
               title: Text('Remove scheduled notification'),
               content: Text(
-                'Are you sure that you want to remove this scheduled notification?'
+                'Are you sure that you want to remove this scheduled notification?',
               ),
               actions: <Widget>[
                 TextButton(
-                  child: Text(
-                    'Cancel',
-                    style: TextStyle(
-                      fontSize: 18.0
-                    ),
-                  ),
+                  child: Text('Cancel', style: TextStyle(fontSize: 18.0)),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
                 TextButton(
-                  child: Text(
-                    'Remove',
-                    style: TextStyle(
-                      fontSize: 18.0
-                    ),
-                  ),
+                  child: Text('Remove', style: TextStyle(fontSize: 18.0)),
                   onPressed: () async {
                     Navigator.of(context).pop();
 
-                    BlocProvider.of<NotificationBloc>(context).add(RemoveScheduledNotificationEvent(notification.id));
+                    BlocProvider.of<NotificationBloc>(
+                      context,
+                    ).add(RemoveScheduledNotificationEvent(notification.id));
                   },
-                )
+                ),
               ],
             );
-          }
+          },
         ),
-          // 
+        //
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 12.0),
           child: Row(
             children: [
               if (notification.type == NotificationType.DAILY)
-                Container(
-                  width: 28,
-                  child: Icon(
-                    Icons.repeat,
-                    size: 28,
-                  ),
-                )
+                Container(width: 28, child: Icon(Icons.repeat, size: 28))
               else
                 Container(
                   width: 28,
-                  child: Icon(
-                    FontAwesomeIcons.solidBell,
-                    size: 20,
-                  ),
+                  child: FaIcon(FontAwesomeIcons.solidBell, size: 20),
                 ),
               Expanded(
                 child: Padding(
@@ -185,29 +169,21 @@ class _NotificationRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (eventId == null)
-                        Text(
-                          notification.eventName,
-                          style: Theme.of(context).textTheme.bodyText1,
-                        ),
                       if (notification.type == NotificationType.DAILY)
                         Text(
                           '$leading ${timeFormat.format(notification.spawnDateTime)}',
-                          style: Theme.of(context).textTheme.bodyText1,
+                          style: Theme.of(context).textTheme.bodyLarge,
                         )
                       else
                         Text(
                           '$leading $date ${timeFormat.format(notification.spawnDateTime)}',
-                          style: Theme.of(context).textTheme.bodyText1,
-                        )
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
                     ],
                   ),
                 ),
               ),
-              Icon(
-                FontAwesomeIcons.trash,
-                size: 20,
-              ),
+              FaIcon(FontAwesomeIcons.trash, size: 20),
             ],
           ),
         ),

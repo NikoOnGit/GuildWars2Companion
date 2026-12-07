@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -15,10 +15,7 @@ class MaterialBankPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.deepOrange,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Materials',
-          color: Colors.deepOrange,
-        ),
+        appBar: CompanionAppBar(title: 'Materials', color: Colors.deepOrange),
         body: BlocBuilder<BankBloc, BankState>(
           builder: (context, state) {
             if (state is ErrorBankState) {
@@ -26,30 +23,28 @@ class MaterialBankPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'the material storage',
                   onTryAgain: () =>
-                    BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
+                      BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
                 ),
               );
             }
 
             if (state is LoadedBankState) {
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<BankBloc>(context).add(LoadBankEvent());
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: state.materialCategories
-                    .map((c) => _MaterialCategoryCard(category: c))
-                    .toList(),
+                  children: (state.materialCategories ?? const [])
+                      .map((c) => _MaterialCategoryCard(category: c))
+                      .toList(),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -60,7 +55,7 @@ class MaterialBankPage extends StatelessWidget {
 class _MaterialCategoryCard extends StatelessWidget {
   final MaterialCategory category;
 
-  _MaterialCategoryCard({@required this.category});
+  _MaterialCategoryCard({required this.category});
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +67,7 @@ class _MaterialCategoryCard extends StatelessWidget {
             padding: EdgeInsets.all(8.0),
             child: Text(
               category.name,
-              style: Theme.of(context).textTheme.headline2,
+              style: Theme.of(context).textTheme.displayMedium,
             ),
           ),
           Container(
@@ -83,14 +78,16 @@ class _MaterialCategoryCard extends StatelessWidget {
               spacing: 4.0,
               runSpacing: 4.0,
               children: category.materials
-                .map((i) => ItemBox(
-                  item: i.itemInfo,
-                  quantity: i.count,
-                  hero: '${i.id} ${category.materials.indexOf(i)}',
-                  includeMargin: false,
-                  section: ItemSection.MATERIAL,
-                ))
-                .toList(),
+                  .map(
+                    (i) => ItemBox(
+                      item: i.itemInfo,
+                      quantity: i.count,
+                      hero: '${i.id} ${category.materials.indexOf(i)}',
+                      includeMargin: false,
+                      section: ItemSection.MATERIAL,
+                    ),
+                  )
+                  .toList(),
             ),
           ),
         ],

@@ -6,7 +6,7 @@ class DungeonRepository {
   final DungeonService dungeonService;
 
   DungeonRepository({
-    @required this.dungeonService
+    required this.dungeonService
   });
 
   Future<List<Dungeon>> getDungeons(bool includeProgress) async {

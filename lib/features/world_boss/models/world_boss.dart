@@ -12,8 +12,8 @@ class WorldBoss {
   MetaEventSegment segment;
 
   WorldBoss({
-    @required this.name,
-    @required this.location,
+    required this.name,
+    required this.location,
     this.id,
     this.completed = false,
     this.hardDifficulty,

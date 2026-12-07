@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/widgets/header.dart';
@@ -8,7 +8,7 @@ class TokenLayout extends StatelessWidget {
   final Widget child;
 
   TokenLayout({
-    @required this.child,
+    required this.child,
     this.darkThemeTitle = 'Api Keys'
   });
 
@@ -39,7 +39,7 @@ class _Header extends StatelessWidget {
   final String darkThemeTitle;
 
   _Header({
-    @required this.darkThemeTitle
+    required this.darkThemeTitle
   });
 
   @override
@@ -61,17 +61,16 @@ class _Header extends StatelessWidget {
               children: <Widget>[
                 Text(
                   'GW2 Companion',
-                  style: Theme.of(context).textTheme.headline1.copyWith(
+                  style: Theme.of(context).textTheme.displayLarge.copyWith(
                     fontWeight: FontWeight.w500
                   ),
                 ),
-                if (darkThemeTitle != null)
-                  Text(
-                    darkThemeTitle,
-                    style: Theme.of(context).textTheme.headline1.copyWith(
-                      fontWeight: FontWeight.w300
-                    ),
+                Text(
+                  darkThemeTitle,
+                  style: Theme.of(context).textTheme.displayLarge.copyWith(
+                    fontWeight: FontWeight.w300
                   ),
+                ),
               ],
             )
           ],

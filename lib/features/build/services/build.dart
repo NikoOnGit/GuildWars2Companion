@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/build/database_configurations/skill.dart';
 import 'package:guildwars2_companion/features/build/database_configurations/traits.dart';
@@ -11,20 +10,18 @@ import 'package:guildwars2_companion/features/build/models/specialization.dart';
 class BuildService {
   final Dio dio;
 
-  CacheService<SkillTrait> _skillCacheService;
-  CacheService<SkillTrait> _traitCacheService;
+  late final CacheService<SkillTrait> _skillCacheService;
+  late final CacheService<SkillTrait> _traitCacheService;
 
-  List<Specialization> _specializations;
+  List<Specialization> _specializations = [];
 
-  BuildService({
-    @required this.dio
-  }) {
+  BuildService({required this.dio}) {
     this._skillCacheService = CacheService<SkillTrait>(
       databaseConfiguration: SkillConfiguration(),
       fromJson: (json) => SkillTrait.fromJson(json),
       fromMap: (map) => SkillTrait.fromDb(map),
       toMap: (skilltrait) => skilltrait.toDb(),
-      findById: (skillTraits, id) => skillTraits.firstWhere((a) => a.id == id, orElse: () => null),
+      idOf: (skillTrait) => skillTrait.id,
       url: Urls.skillsUrl,
       dio: dio,
     );
@@ -34,7 +31,7 @@ class BuildService {
       fromJson: (json) => SkillTrait.fromJson(json),
       fromMap: (map) => SkillTrait.fromDb(map),
       toMap: (skilltrait) => skilltrait.toDb(),
-      findById: (skillTraits, id) => skillTraits.firstWhere((a) => a.id == id, orElse: () => null),
+      idOf: (skillTrait) => skillTrait.id,
       url: Urls.traitsUrl,
       dio: dio,
     );
@@ -55,7 +52,7 @@ class BuildService {
   Future<int> getCachedTraitsCount() => _traitCacheService.count();
 
   Future<List<Specialization>> getSpecializations() async {
-    if (_specializations != null && _specializations.isNotEmpty) {
+    if (_specializations.isNotEmpty) {
       return _specializations;
     }
 
@@ -63,7 +60,9 @@ class BuildService {
 
     if (response.statusCode == 200) {
       List specializations = response.data;
-      _specializations = specializations.map((a) => Specialization.fromJson(a)).toList();
+      _specializations = specializations
+          .map((a) => Specialization.fromJson(a))
+          .toList();
       return _specializations;
     }
 
@@ -81,7 +80,9 @@ class BuildService {
     throw Exception();
   }
 
-  Future<List<SkillTrait>> getSkills(List<int> skillIds) => _skillCacheService.getData(skillIds);
+  Future<List<SkillTrait>> getSkills(List<int> skillIds) =>
+      _skillCacheService.getData(skillIds);
 
-  Future<List<SkillTrait>> getTraits(List<int> traitIds) => _traitCacheService.getData(traitIds);
+  Future<List<SkillTrait>> getTraits(List<int> traitIds) =>
+      _traitCacheService.getData(traitIds);
 }

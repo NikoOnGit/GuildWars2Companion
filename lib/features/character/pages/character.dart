@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
@@ -58,16 +58,16 @@ class CharacterPage extends StatelessWidget {
                       ),
                       Text(
                         _character.name,
-                        style: Theme.of(context).textTheme.headline6.copyWith(
+                        style: Theme.of(context).textTheme.titleLarge.copyWith(
                           color: Colors.white
                         )
                       )
                     ],
                   ),
-                  if (_character.titleName != null && _character.titleName.isNotEmpty)
+                  if (_character.titleName.isNotEmpty)
                     Text(
                       _character.titleName,
-                      style: Theme.of(context).textTheme.bodyText1.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge.copyWith(
                         color: Colors.white
                       )
                     ),
@@ -96,7 +96,7 @@ class CharacterPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (_character.crafting != null && _character.crafting.isNotEmpty)
+                  if (_character.crafting.isNotEmpty)
                     CharacterCraftingCard(craftingList: _character.crafting)
                 ],
               ),
@@ -141,8 +141,8 @@ class _CharacterButtons extends StatelessWidget {
   final bool detailsLoaded;
  
   _CharacterButtons({
-    @required this.character,
-    @required this.detailsLoaded
+    required this.character,
+    required this.detailsLoaded
   });
 
   @override
@@ -152,7 +152,7 @@ class _CharacterButtons extends StatelessWidget {
         if (state is AuthenticatedState) {
           return Expanded(
             child: RefreshIndicator(
-              backgroundColor: Theme.of(context).accentColor,
+              backgroundColor: Theme.of(context).colorScheme.secondary,
               color: Theme.of(context).cardColor,
               onRefresh: () async {
                 BlocProvider.of<CharacterBloc>(context).add(LoadCharactersEvent());
@@ -169,13 +169,12 @@ class _CharacterButtons extends StatelessWidget {
                           BlocProvider.of<CharacterBloc>(context).add(LoadCharacterDetailsEvent());
                         }
 
-                        if (character.equipmentTabs != null &&
-                          character.equipmentTabs.where((e) => e.equipment != null && e.equipment.length > 0).length == 1) {
+                        if (character.equipmentTabs.where((e) => e.equipment.length > 0).length == 1) {
                           Navigator.of(context).push(MaterialPageRoute(
                             builder: (context) => EquipmentPage(
                               character,
                               character.equipmentTabs
-                                .where((e) => e.equipment != null && e.equipment.length > 0)
+                                .where((e) => e.equipment.length > 0)
                                 .first
                                 ..name = 'Equipment',
                               singular: true,
@@ -204,7 +203,7 @@ class _CharacterButtons extends StatelessWidget {
                           BlocProvider.of<CharacterBloc>(context).add(LoadCharacterDetailsEvent());
                         }
 
-                        if (character.buildTabs != null && character.buildTabs.length == 1) {
+                        if (character.buildTabs.length == 1) {
                           Navigator.of(context).push(MaterialPageRoute(
                             builder: (context) => BuildPage(character.buildTabs.first.build, singular: true,),
                           ));

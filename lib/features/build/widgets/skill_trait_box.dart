@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/shadow.dart';
 import 'package:guildwars2_companion/core/widgets/cached_image.dart';
 import 'package:guildwars2_companion/features/build/models/skill_trait.dart';
@@ -7,15 +7,15 @@ import 'package:guildwars2_companion/features/build/pages/skill_trait.dart';
 class BuildSkillTraitBox extends StatelessWidget {
   final SkillTrait skillTrait;
   final String hero;
-  final String skillTraitType;
+  final String? skillTraitType;
   final double size;
   final double horizontalMargin;
   final bool greyedOut;
   final bool enablePopup;
 
   BuildSkillTraitBox({
-    @required this.skillTrait,
-    @required this.hero,
+    required this.skillTrait,
+    required this.hero,
     this.skillTraitType,
     this.size = 45.0,
     this.greyedOut = false,
@@ -30,16 +30,19 @@ class BuildSkillTraitBox extends StatelessWidget {
       child: Container(
         height: size,
         width: size,
-        margin: EdgeInsets.symmetric(vertical: 4.0, horizontal: horizontalMargin),
+        margin: EdgeInsets.symmetric(
+          vertical: 4.0,
+          horizontal: horizontalMargin,
+        ),
         decoration: BoxDecoration(
-          color: skillTrait != null ? Colors.black : Colors.grey,
+          color: Colors.black,
           borderRadius: BorderRadius.circular(4.0),
           boxShadow: [
             if (Theme.of(context).brightness == Brightness.light)
-              ShadowUtil.getMaterialShadow()
+              ShadowUtil.getMaterialShadow(),
           ],
         ),
-        child: skillTrait != null ? ClipRRect(
+        child: ClipRRect(
           borderRadius: BorderRadius.circular(4.0),
           child: Stack(
             alignment: Alignment.center,
@@ -63,19 +66,21 @@ class BuildSkillTraitBox extends StatelessWidget {
                   child: Material(
                     color: Colors.transparent,
                     child: InkWell(
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => SkillTraitPage(
-                          skillTrait: skillTrait,
-                          hero: hero,
-                          slotType: skillTraitType,
-                        )
-                      ))
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => SkillTraitPage(
+                            skillTrait: skillTrait,
+                            hero: hero,
+                            slotType: skillTraitType,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
             ],
           ),
-        ) : null,
+        ),
       ),
     );
   }

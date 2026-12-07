@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/info_box.dart';
@@ -9,7 +9,7 @@ class AchievementInfoBox extends StatelessWidget {
   // To get the daily and monthy achievement points
   final Account account;
 
-  AchievementInfoBox({@required this.account});
+  AchievementInfoBox({required this.account});
 
   @override
   Widget build(BuildContext context) {

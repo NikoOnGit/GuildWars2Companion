@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -9,10 +9,7 @@ import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/models/inventory.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
 
-enum BankType {
-  BANK,
-  INVENTORY
-}
+enum BankType { BANK, INVENTORY }
 
 class GenericBankPage extends StatelessWidget {
   final BankType bankType;
@@ -33,30 +30,32 @@ class GenericBankPage extends StatelessWidget {
             if (state is ErrorBankState) {
               return Center(
                 child: CompanionError(
-                  title: bankType == BankType.BANK ? 'the bank' : 'the shared inventory',
+                  title: bankType == BankType.BANK
+                      ? 'the bank'
+                      : 'the shared inventory',
                   onTryAgain: () =>
-                    BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
+                      BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
                 ),
               );
             }
 
             if (state is LoadedBankState) {
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<BankBloc>(context).add(LoadBankEvent());
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: bankType == BankType.BANK
-                  ? _BankListView(inventory: state.bank)
-                  : _SharedInventoryListView(inventory: state.inventory),
+                    ? _BankListView(inventory: state.bank ?? const [])
+                    : _SharedInventoryListView(
+                        inventory: state.inventory ?? const [],
+                      ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -67,66 +66,61 @@ class GenericBankPage extends StatelessWidget {
 class _BankListView extends StatelessWidget {
   final List<InventoryItem> inventory;
 
-  _BankListView({@required this.inventory});
+  _BankListView({required this.inventory});
 
   @override
   Widget build(BuildContext context) {
     return CompanionListView(
-      children: Iterable
-        .generate((inventory.length / 30).ceil())
-        .map((index) {
-          List<InventoryItem> bankTab = inventory
+      children: Iterable.generate((inventory.length / 30).ceil()).map((index) {
+        List<InventoryItem> bankTab = inventory
             .skip(index * 30)
             .take(30)
             .toList();
 
-          return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Text(
-                    "${bankTab.where((i) => i.id != -1).length} / ${bankTab.length} slots",
-                    style: Theme.of(context).textTheme.headline2,
-                  ),
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Text(
+                  "${bankTab.where((i) => i.id != -1).length} / ${bankTab.length} slots",
+                  style: Theme.of(context).textTheme.displayMedium,
                 ),
-                Container(
-                  width: double.infinity,
-                  margin: EdgeInsets.only(top: 8.0),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 4.0,
-                    runSpacing: 4.0,
-                    children: bankTab
-                      .map((i) {
-                        if (i.id == -1) {
-                          return ItemBox(
-                            item: null,
-                            displayEmpty: true,
-                            includeMargin: false,
-                          );
-                        }
+              ),
+              Container(
+                width: double.infinity,
+                margin: EdgeInsets.only(top: 8.0),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 4.0,
+                  runSpacing: 4.0,
+                  children: bankTab.map((i) {
+                    if (i.id == -1) {
+                      return ItemBox(
+                        item: null,
+                        displayEmpty: true,
+                        includeMargin: false,
+                      );
+                    }
 
-                        return ItemBox(
-                          item: i.itemInfo,
-                          skin: i.skinInfo,
-                          hero: '${inventory.indexOf(i)}${i.id}',
-                          upgradesInfo: i.upgradesInfo,
-                          infusionsInfo: i.infusionsInfo,
-                          quantity: i.charges != null ? i.charges : i.count,
-                          includeMargin: false,
-                          section: ItemSection.BANK,
-                        );
-                      })
-                      .toList(),
-                  ),
+                    return ItemBox(
+                      item: i.itemInfo,
+                      skin: i.skinInfo,
+                      hero: '${inventory.indexOf(i)}${i.id}',
+                      upgradesInfo: i.upgradesInfo,
+                      infusionsInfo: i.infusionsInfo,
+                      quantity: i.charges,
+                      includeMargin: false,
+                      section: ItemSection.BANK,
+                    );
+                  }).toList(),
                 ),
-              ],
-            ),
-          );
-        })
-        .toList()
+              ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 }
@@ -134,7 +128,7 @@ class _BankListView extends StatelessWidget {
 class _SharedInventoryListView extends StatelessWidget {
   final List<InventoryItem> inventory;
 
-  _SharedInventoryListView({@required this.inventory});
+  _SharedInventoryListView({required this.inventory});
 
   @override
   Widget build(BuildContext context) {
@@ -147,21 +141,23 @@ class _SharedInventoryListView extends StatelessWidget {
             spacing: 4.0,
             runSpacing: 4.0,
             children: inventory
-              .where((i) => i.id != -1)
-              .map((i) => ItemBox(
-                item: i.itemInfo,
-                skin: i.skinInfo,
-                hero: '${inventory.indexOf(i)}${i.id}',
-                upgradesInfo: i.upgradesInfo,
-                infusionsInfo: i.infusionsInfo,
-                quantity: i.charges != null ? i.charges : i.count,
-                includeMargin: false,
-                section: ItemSection.BANK,
-              ))
-              .toList(),
+                .where((i) => i.id != -1)
+                .map(
+                  (i) => ItemBox(
+                    item: i.itemInfo,
+                    skin: i.skinInfo,
+                    hero: '${inventory.indexOf(i)}${i.id}',
+                    upgradesInfo: i.upgradesInfo,
+                    infusionsInfo: i.infusionsInfo,
+                    quantity: i.charges,
+                    includeMargin: false,
+                    section: ItemSection.BANK,
+                  ),
+                )
+                .toList(),
           ),
         ),
-      ]
+      ],
     );
   }
 }

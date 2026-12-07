@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/card.dart';
@@ -9,7 +9,7 @@ import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
 class AchievementRewardsCard extends StatelessWidget {
   final Achievement achievement;
 
-  AchievementRewardsCard({@required this.achievement});
+  AchievementRewardsCard({required this.achievement});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +20,7 @@ class AchievementRewardsCard extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 8.0),
             child: Text(
               'Rewards',
-              style: Theme.of(context).textTheme.headline2,
+              style: Theme.of(context).textTheme.displayMedium,
             ),
           ),
           Column(
@@ -50,7 +50,7 @@ class AchievementRewardsCard extends StatelessWidget {
                           padding: EdgeInsets.all(4.0),
                           child: Text(
                             r.item.name,
-                            style: Theme.of(context).textTheme.bodyText1,
+                            style: Theme.of(context).textTheme.bodyLarge,
                             textAlign: TextAlign.center,
                           ),
                         )
@@ -72,7 +72,7 @@ class AchievementRewardsCard extends StatelessWidget {
                           padding: EdgeInsets.all(4.0),
                           child: Text(
                             GuildWarsUtil.masteryName(r.region) + ' Mastery point',
-                            style: Theme.of(context).textTheme.bodyText1,
+                            style: Theme.of(context).textTheme.bodyLarge,
                             textAlign: TextAlign.center,
                           ),
                         )
@@ -93,7 +93,7 @@ class AchievementRewardsCard extends StatelessWidget {
                           padding: EdgeInsets.all(4.0),
                           child: Text(
                             r.title.name,
-                            style: Theme.of(context).textTheme.bodyText1,
+                            style: Theme.of(context).textTheme.bodyLarge,
                             textAlign: TextAlign.center,
                           ),
                         )

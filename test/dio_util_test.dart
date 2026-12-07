@@ -14,9 +14,7 @@ class TestTokenService extends TokenService {
   @override
   Future<String> getToken() async {
     calls++;
-    if (error != null) {
-      throw error;
-    }
+    throw error;
     return 'test-token';
   }
 }
@@ -58,7 +56,7 @@ void main() {
   });
 
   tearDown(() {
-    dio?.close();
+    dio.close();
   });
 
   Dio createDio({bool includeToken = true}) {

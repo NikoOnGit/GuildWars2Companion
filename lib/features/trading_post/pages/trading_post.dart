@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -151,7 +151,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
 class _TransactionTab extends StatelessWidget {
   final List<TradingPostTransaction> transactions;
 
-  _TransactionTab({@required this.transactions});
+  _TransactionTab({required this.transactions});
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +170,7 @@ class _TransactionTab extends StatelessWidget {
                 padding: EdgeInsets.all(16.0),
                 child: Text(
                   'No items found',
-                  style: Theme.of(context).textTheme.headline2,
+                  style: Theme.of(context).textTheme.displayMedium,
                 ),
               ),
             ),
@@ -244,7 +244,7 @@ class _TransactionTab extends StatelessWidget {
               Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => TradingPostItemPage(
                   item: t.itemInfo,
-                  orderValue: t.purchased == null ? t.price : null,
+                  orderValue: null,
                 ),
               ));
             },
@@ -260,8 +260,8 @@ class _DeliveryBackground extends StatelessWidget {
   final Function onTap;
 
   _DeliveryBackground({
-    @required this.display,
-    @required this.onTap
+    required this.display,
+    required this.onTap
   });
 
   @override

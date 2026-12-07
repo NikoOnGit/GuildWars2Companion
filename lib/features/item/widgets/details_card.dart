@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/info_card.dart';
 import 'package:guildwars2_companion/core/widgets/info_row.dart';
@@ -11,20 +11,10 @@ class ItemDetailsCard extends StatelessWidget {
   final Item item;
   final ItemSection section;
 
-  ItemDetailsCard({@required this.item, this.section = ItemSection.ALL});
+  ItemDetailsCard({required this.item, this.section = ItemSection.ALL});
 
   @override
   Widget build(BuildContext context) {
-    if (item.details == null) {
-      return CompanionInfoCard(
-        title: 'Stats',
-        child: CompanionInfoRow(
-          header: 'Rarity',
-          text: item.rarity
-        ),
-      );
-    }
-
     return CompanionInfoCard(
       title: 'Stats',
       child: Column(

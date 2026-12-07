@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
@@ -19,7 +19,7 @@ class EventPage extends StatelessWidget {
   final WorldBoss worldBoss;
 
   EventPage({
-    @required this.segment,
+    required this.segment,
     this.sequence,
     this.worldBoss,
   });
@@ -27,34 +27,27 @@ class EventPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CompanionAccent(
-      lightColor: worldBoss != null
-        ? GuildWarsUtil.getWorldBossColor(hardDifficulty: worldBoss.hardDifficulty)
-        : Colors.orange,
+      lightColor: GuildWarsUtil.getWorldBossColor(hardDifficulty: worldBoss.hardDifficulty),
       child: Scaffold(
         body: Column(
           children: <Widget>[
-            if (this.sequence != null)
-              _EventHeader(
-                segment: segment,
-                sequence: sequence,
-              ),
-            if (this.worldBoss != null)
-              _WorldBossHeader(
-                segment: segment,
-                worldBoss: worldBoss,
-              ),
+            _EventHeader(
+              segment: segment,
+              sequence: sequence,
+            ),
+            _WorldBossHeader(
+              segment: segment,
+              worldBoss: worldBoss,
+            ),
             Expanded(
               child: CompanionListView(
                 children: <Widget>[
-                  if (this.worldBoss != null)
-                    WorldBossStatsCard(
-                      worldBoss: worldBoss,
-                    ),
+                  WorldBossStatsCard(
+                    worldBoss: worldBoss,
+                  ),
                   EventTimesCard(
                     segment: segment,
-                    timeColor: worldBoss != null
-                      ? GuildWarsUtil.getWorldBossColor(hardDifficulty: worldBoss.hardDifficulty)
-                      : Colors.orange,
+                    timeColor: GuildWarsUtil.getWorldBossColor(hardDifficulty: worldBoss.hardDifficulty),
                   ),
                   EventNotificationListCard(
                     eventId: segment.id,
@@ -74,8 +67,8 @@ class _EventHeader extends StatelessWidget {
   final MetaEventSequence sequence;
 
   const _EventHeader({
-    @required this.segment,
-    @required this.sequence,
+    required this.segment,
+    required this.sequence,
   });
   
   @override
@@ -100,13 +93,13 @@ class _EventHeader extends StatelessWidget {
             padding: EdgeInsets.all(4.0),
             child: Text(
               segment.name,
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
               textAlign: TextAlign.center,
             ),
           ),
           Text(
             sequence.name,
-            style: Theme.of(context).textTheme.bodyText1.copyWith(
+            style: Theme.of(context).textTheme.bodyLarge.copyWith(
               color: Colors.white
             ),
             textAlign: TextAlign.center,
@@ -122,8 +115,8 @@ class _WorldBossHeader extends StatelessWidget {
   final MetaEventSegment segment;
 
   const _WorldBossHeader({
-    @required this.worldBoss,
-    @required this.segment,
+    required this.worldBoss,
+    required this.segment,
   });
 
   @override
@@ -157,13 +150,13 @@ class _WorldBossHeader extends StatelessWidget {
             padding: EdgeInsets.all(4.0),
             child: Text(
               worldBoss.name,
-              style: Theme.of(context).textTheme.headline1,
+              style: Theme.of(context).textTheme.displayLarge,
               textAlign: TextAlign.center,
             ),
           ),
           Text(
             worldBoss.location,
-            style: Theme.of(context).textTheme.bodyText1.copyWith(
+            style: Theme.of(context).textTheme.bodyLarge.copyWith(
               color: Colors.white
             ),
             textAlign: TextAlign.center,

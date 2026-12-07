@@ -1,24 +1,24 @@
 class TokenEntry {
-  int id;
-  String name;
-  String date;
-  String token;
+  int? id;
+  final String name;
+  final String date;
+  final String token;
 
-  TokenEntry({this.id, this.name, this.date, this.token});
+  TokenEntry({
+    this.id,
+    required this.name,
+    required this.date,
+    required this.token,
+  });
 
-  TokenEntry.fromDb(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    date = json['date'];
-    token = json['token'];
-  }
+  factory TokenEntry.fromDb(Map<String, dynamic> json) => TokenEntry(
+    id: json['id'] as int?,
+    name: json['name'] as String,
+    date: json['date'] as String,
+    token: json['token'] as String,
+  );
 
   Map<String, dynamic> toDb() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['name'] = this.name;
-    data['date'] = this.date;
-    data['token'] = this.token;
-    return data;
+    return {'id': id, 'name': name, 'date': date, 'token': token};
   }
 }

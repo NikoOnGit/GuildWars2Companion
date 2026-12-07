@@ -7,7 +7,7 @@ class WalletRepository {
   final WalletService walletService;
 
   WalletRepository({
-    @required this.walletService,
+    required this.walletService,
   });
 
   Future<List<Currency>> getWallet() async {
@@ -21,13 +21,9 @@ class WalletRepository {
 
     currencies.forEach((c) {
       WalletEntry walletEntry = walletEntries.firstWhere((w) => w.id == c.id, orElse: () => null);
-      if (walletEntry != null) {
-        c.value = walletEntry.value;
-      } else {
-        c.value = 0;
-      }
+      c.value = walletEntry.value;
     });
 
-    return currencies.where((c) => c.name != null && c.name.isNotEmpty).toList();
+    return currencies.where((c) => c.name.isNotEmpty).toList();
   }
 }

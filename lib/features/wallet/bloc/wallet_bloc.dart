@@ -8,7 +8,7 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
   final WalletRepository walletRepository;
 
   WalletBloc({
-    @required this.walletRepository
+    required this.walletRepository
   }): super(LoadingWalletState());
 
   @override

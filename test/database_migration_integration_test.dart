@@ -24,7 +24,7 @@ void main() {
     });
 
     tearDown(() async {
-      if (database != null && database.isOpen) {
+      if (database.isOpen) {
         await database.close();
       }
       await directory.delete(recursive: true);

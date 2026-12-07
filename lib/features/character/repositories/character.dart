@@ -15,8 +15,8 @@ class CharacterRepository {
   final ItemService itemService;
 
   CharacterRepository({
-    @required this.characterService,
-    @required this.itemService
+    required this.characterService,
+    required this.itemService
   });
 
   Future<List<Character>> getCharacters() async {
@@ -52,68 +52,52 @@ class CharacterRepository {
     List<Skin> skins = networkResults[1];
     
     characters.forEach((c) {
-      if (c.bags != null) {
-        c.bags.forEach((b) {
-          b.itemInfo = items.firstWhere((i) => i.id == b.id, orElse: () => null);
-          b.inventory.where((i) => i.id != -1).forEach((inventory) {
-            _fillInventoryItemInfo(inventory, items, skins);
-          });
+      c.bags.forEach((b) {
+        b.itemInfo = items.firstWhere((i) => i.id == b.id, orElse: () => null);
+        b.inventory.where((i) => i.id != -1).forEach((inventory) {
+          _fillInventoryItemInfo(inventory, items, skins);
         });
-      }
-      if (c.equipment != null) {
-        c.equipment.forEach((e) {
+      });
+      c.equipment.forEach((e) {
+        _fillEquipmentInfo(e, items, skins);
+      });
+      c.equipmentTabs.forEach((et) {
+        et.equipment.forEach((e) {
           _fillEquipmentInfo(e, items, skins);
         });
-      }
-      if (c.equipmentTabs != null) {
-        c.equipmentTabs.forEach((et) {
-          if (et.equipment != null) {
-            et.equipment.forEach((e) {
-              _fillEquipmentInfo(e, items, skins);
-            });
-          }
-        });
-      }
+      });
     });
   }
 
   List<int> _getItemIds(List<Character> characters) {
     List<int> itemIds = [];
     characters.forEach((c) {
-      if (c.bags != null) {
-        c.bags.forEach((b) {
-          itemIds.add(b.id);
-          b.inventory.where((i) => i.id != -1).forEach((item) {
-            itemIds.add(item.id);
+      c.bags.forEach((b) {
+        itemIds.add(b.id);
+        b.inventory.where((i) => i.id != -1).forEach((item) {
+          itemIds.add(item.id);
 
-            if (item.infusions != null && item.infusions.isNotEmpty) {
-              itemIds.addAll(item.infusions.where((inf) => inf != null).toList());
-            }
+          if (item.infusions.isNotEmpty) {
+            itemIds.addAll(item.infusions.where((inf) => inf != null).toList());
+          }
 
-            if (item.upgrades != null && item.upgrades.isNotEmpty) {
-              itemIds.addAll(item.upgrades.where((up) => up != null).toList());
-            }
-          });
-        });
-      }
-      if (c.equipment != null) {
-        itemIds.addAll(c.equipment.map((e) => e.id).toList());
-        c.equipment.where((e) => e.infusions != null && e.infusions.isNotEmpty)
-          .forEach((e) => itemIds.addAll(e.infusions.where((inf) => inf != null).toList()));
-        c.equipment.where((e) => e.upgrades != null && e.upgrades.isNotEmpty)
-          .forEach((e) => itemIds.addAll(e.upgrades.where((up) => up != null).toList()));
-      }
-      if (c.equipmentTabs != null) {
-        c.equipmentTabs.forEach((et) {
-          if (et.equipment != null) {
-            itemIds.addAll(et.equipment.map((e) => e.id).toList());
-            et.equipment.where((e) => e.infusions != null && e.infusions.isNotEmpty)
-              .forEach((e) => itemIds.addAll(e.infusions.where((inf) => inf != null).toList()));
-            et.equipment.where((e) => e.upgrades != null && e.upgrades.isNotEmpty)
-              .forEach((e) => itemIds.addAll(e.upgrades.where((up) => up != null).toList()));
+          if (item.upgrades.isNotEmpty) {
+            itemIds.addAll(item.upgrades.where((up) => up != null).toList());
           }
         });
-      }
+      });
+      itemIds.addAll(c.equipment.map((e) => e.id).toList());
+      c.equipment.where((e) => e.infusions.isNotEmpty)
+        .forEach((e) => itemIds.addAll(e.infusions.where((inf) => inf != null).toList()));
+      c.equipment.where((e) => e.upgrades.isNotEmpty)
+        .forEach((e) => itemIds.addAll(e.upgrades.where((up) => up != null).toList()));
+      c.equipmentTabs.forEach((et) {
+        itemIds.addAll(et.equipment.map((e) => e.id).toList());
+        et.equipment.where((e) => e.infusions.isNotEmpty)
+          .forEach((e) => itemIds.addAll(e.infusions.where((inf) => inf != null).toList()));
+        et.equipment.where((e) => e.upgrades.isNotEmpty)
+          .forEach((e) => itemIds.addAll(e.upgrades.where((up) => up != null).toList()));
+      });
     });
     return itemIds.toSet().toList();
   }
@@ -121,21 +105,13 @@ class CharacterRepository {
   List<int> _getSkinIds(List<Character> characters) {
     List<int> skinIds = [];
     characters.forEach((c) {
-      if (c.bags != null) {
-        c.bags.forEach((b) {
-          skinIds.addAll(b.inventory.where((i) => i.id != -1 && i.skin != null).map((i) => i.skin).toList());
-        });
-      }
-      if (c.equipment != null) {
-        skinIds.addAll(c.equipment.where((e) => e.skin != null).map((e) => e.skin).toList());
-      }
-      if (c.equipmentTabs != null) {
-        c.equipmentTabs.forEach((et) {
-          if (et.equipment != null) {
-            skinIds.addAll(et.equipment.where((e) => e.skin != null).map((e) => e.skin).toList());
-          }
-        });
-      }
+      c.bags.forEach((b) {
+        skinIds.addAll(b.inventory.where((i) => i.id != -1).map((i) => i.skin).toList());
+      });
+      skinIds.addAll(c.equipment.where((e) => e.skin != null).map((e) => e.skin).toList());
+      c.equipmentTabs.forEach((et) {
+        skinIds.addAll(et.equipment.where((e) => e.skin != null).map((e) => e.skin).toList());
+      });
     });
     return skinIds.toSet().toList();
   }
@@ -143,29 +119,23 @@ class CharacterRepository {
   void _fillInventoryItemInfo(InventoryItem inventory, List<Item> items, List<Skin> skins) {
     inventory.itemInfo = items.firstWhere((i) => i.id == inventory.id, orElse: () => null);
 
-    if (inventory.skin != null) {
-      inventory.skinInfo = skins.firstWhere((i) => i.id == inventory.skin, orElse: () => null);
-    }
+    inventory.skinInfo = skins.firstWhere((i) => i.id == inventory.skin, orElse: () => null);
 
-    if (inventory.infusions != null && inventory.infusions.isNotEmpty) {
+    if (inventory.infusions.isNotEmpty) {
       inventory.infusionsInfo = [];
       inventory.infusions.where((inf) => inf != null).forEach((inf) {
         Item infusion = items.firstWhere((i) => i.id == inf, orElse: () => null);
 
-        if (infusion != null) {
-          inventory.infusionsInfo.add(infusion);
-        }
+        inventory.infusionsInfo.add(infusion);
       });
     }
     
-    if (inventory.upgrades != null && inventory.upgrades.isNotEmpty) {
+    if (inventory.upgrades.isNotEmpty) {
       inventory.upgradesInfo = [];
       inventory.upgrades.where((up) => up != null).forEach((up) {
         Item upgrade = items.firstWhere((i) => i.id == up, orElse: () => null);
 
-        if (upgrade != null) {
-          inventory.upgradesInfo.add(upgrade);
-        }
+        inventory.upgradesInfo.add(upgrade);
       });
     }
   }
@@ -173,29 +143,23 @@ class CharacterRepository {
   void _fillEquipmentInfo(Equipment equipment, List<Item> items, List<Skin> skins) {
     equipment.itemInfo = items.firstWhere((i) => i.id == equipment.id, orElse: () => null);
 
-    if (equipment.skin != null) {
-      equipment.skinInfo = skins.firstWhere((i) => i.id == equipment.skin, orElse: () => null);
-    }
+    equipment.skinInfo = skins.firstWhere((i) => i.id == equipment.skin, orElse: () => null);
 
-    if (equipment.infusions != null && equipment.infusions.isNotEmpty) {
+    if (equipment.infusions.isNotEmpty) {
       equipment.infusionsInfo = [];
       equipment.infusions.where((inf) => inf != null).forEach((inf) {
         Item infusion = items.firstWhere((i) => i.id == inf, orElse: () => null);
 
-        if (infusion != null) {
-          equipment.infusionsInfo.add(infusion);
-        }
+        equipment.infusionsInfo.add(infusion);
       });
     }
     
-    if (equipment.upgrades != null && equipment.upgrades.isNotEmpty) {
+    if (equipment.upgrades.isNotEmpty) {
       equipment.upgradesInfo = [];
       equipment.upgrades.where((up) => up != null).forEach((up) {
         Item upgrade = items.firstWhere((i) => i.id == up, orElse: () => null);
 
-        if (upgrade != null) {
-          equipment.upgradesInfo.add(upgrade);
-        }
+        equipment.upgradesInfo.add(upgrade);
       });
     }
   }

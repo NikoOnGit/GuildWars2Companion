@@ -9,7 +9,7 @@ class BankService {
   Dio dio;
 
   BankService({
-    @required this.dio,
+    required this.dio,
   });
 
   Future<List<InventoryItem>> getInventory() async {

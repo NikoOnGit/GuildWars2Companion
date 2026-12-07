@@ -9,6 +9,6 @@ class LoadTradingPostListingsEvent extends TradingPostEvent {
   final int itemId;
 
   LoadTradingPostListingsEvent({
-    @required this.itemId,
+    required this.itemId,
   });
 }

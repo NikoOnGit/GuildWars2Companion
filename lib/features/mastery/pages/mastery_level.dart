@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/cached_image.dart';
@@ -53,7 +53,7 @@ class MasteryLevelPage extends StatelessWidget {
                       padding: EdgeInsets.only(top: 4.0),
                       child: Text(
                         'Completed',
-                        style: Theme.of(context).textTheme.bodyText1.copyWith(
+                        style: Theme.of(context).textTheme.bodyLarge.copyWith(
                           color: Colors.white
                         )
                       ),
@@ -62,7 +62,7 @@ class MasteryLevelPage extends StatelessWidget {
                     padding: EdgeInsets.only(top: 4.0),
                     child: Text(
                       level.name,
-                      style: Theme.of(context).textTheme.headline1,
+                      style: Theme.of(context).textTheme.displayLarge,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -70,7 +70,7 @@ class MasteryLevelPage extends StatelessWidget {
                     padding: EdgeInsets.only(top: 4.0),
                     child: Text(
                       mastery.name,
-                      style: Theme.of(context).textTheme.bodyText1.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge.copyWith(
                         color: Colors.white
                       ),
                       textAlign: TextAlign.center,
@@ -82,9 +82,9 @@ class MasteryLevelPage extends StatelessWidget {
             Expanded(
               child: CompanionListView(
                 children: <Widget>[
-                  if (level.description != null && level.description.isNotEmpty)
+                  if (level.description.isNotEmpty)
                     CompanionInfoCard(title: 'Description', text: level.description),
-                  if (level.instruction != null && level.instruction.isNotEmpty)
+                  if (level.instruction.isNotEmpty)
                     CompanionInfoCard(title: 'Instructions', text: level.instruction),
                   CompanionInfoCard(
                     title: 'Instructions',

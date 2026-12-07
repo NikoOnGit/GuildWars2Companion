@@ -50,21 +50,11 @@ class DailyGroup {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.pve != null) {
-      data['pve'] = this.pve.map((v) => v.toJson()).toList();
-    }
-    if (this.pvp != null) {
-      data['pvp'] = this.pvp.map((v) => v.toJson()).toList();
-    }
-    if (this.wvw != null) {
-      data['wvw'] = this.wvw.map((v) => v.toJson()).toList();
-    }
-    if (this.fractals != null) {
-      data['fractals'] = this.fractals.map((v) => v.toJson()).toList();
-    }
-    if (this.special != null) {
-      data['special'] = this.special.map((v) => v.toJson()).toList();
-    }
+    data['pve'] = this.pve.map((v) => v.toJson()).toList();
+    data['pvp'] = this.pvp.map((v) => v.toJson()).toList();
+    data['wvw'] = this.wvw.map((v) => v.toJson()).toList();
+    data['fractals'] = this.fractals.map((v) => v.toJson()).toList();
+    data['special'] = this.special.map((v) => v.toJson()).toList();
     return data;
   }
 }
@@ -86,9 +76,7 @@ class Daily {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['id'] = this.id;
-    if (this.level != null) {
-      data['level'] = this.level.toJson();
-    }
+    data['level'] = this.level.toJson();
     data['required_access'] = this.requiredAccess;
     return data;
   }

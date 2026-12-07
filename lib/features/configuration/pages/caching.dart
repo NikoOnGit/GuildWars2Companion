@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
@@ -11,32 +11,36 @@ import 'package:guildwars2_companion/features/item/repositories/item.dart';
 
 class CachingConfigurationPage extends StatefulWidget {
   @override
-  _CachingConfigurationPageState createState() => _CachingConfigurationPageState();
+  _CachingConfigurationPageState createState() =>
+      _CachingConfigurationPageState();
 }
 
 class _CachingConfigurationPageState extends State<CachingConfigurationPage> {
   bool allowClearCache = true;
 
-  AchievementRepository _achievementRepository;
-  ItemRepository _itemRepository;
-  BuildRepository _buildRepository;
+  late final AchievementRepository _achievementRepository;
+  late final ItemRepository _itemRepository;
+  late final BuildRepository _buildRepository;
 
-  Future<int> _cachedAchievementsFuture;
-  Future<int> _cachedItemsFuture;
-  Future<int> _cachedSkinsFuture;
-  Future<int> _cachedMinisFuture;
-  Future<int> _cachedSkillsFuture;
-  Future<int> _cachedTraitsFuture;
+  late Future<int> _cachedAchievementsFuture;
+  late Future<int> _cachedItemsFuture;
+  late Future<int> _cachedSkinsFuture;
+  late Future<int> _cachedMinisFuture;
+  late Future<int> _cachedSkillsFuture;
+  late Future<int> _cachedTraitsFuture;
 
   @override
   void initState() {
     super.initState();
 
-    _achievementRepository = RepositoryProvider.of<AchievementRepository>(context);
+    _achievementRepository = RepositoryProvider.of<AchievementRepository>(
+      context,
+    );
     _itemRepository = RepositoryProvider.of<ItemRepository>(context);
     _buildRepository = RepositoryProvider.of<BuildRepository>(context);
 
-    _cachedAchievementsFuture = _achievementRepository.getCachedAchievementsCount();
+    _cachedAchievementsFuture = _achievementRepository
+        .getCachedAchievementsCount();
     _cachedItemsFuture = _itemRepository.getCachedItemsCount();
     _cachedSkinsFuture = _itemRepository.getCachedSkinsCount();
     _cachedMinisFuture = _itemRepository.getCachedMinisCount();
@@ -49,45 +53,29 @@ class _CachingConfigurationPageState extends State<CachingConfigurationPage> {
     return CompanionAccent(
       lightColor: Colors.blue,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Caching',
-          color: Colors.blue,
-        ),
+        appBar: CompanionAppBar(title: 'Caching', color: Colors.blue),
         body: ListView(
           padding: EdgeInsets.all(8.0),
           children: <Widget>[
             _CachedDisplay(
               future: _cachedAchievementsFuture,
-              header: 'achievements'
+              header: 'achievements',
             ),
-            _CachedDisplay(
-              future: _cachedItemsFuture,
-              header: 'items'
-            ),
-            _CachedDisplay(
-              future: _cachedSkinsFuture,
-              header: 'skins'
-            ),
-            _CachedDisplay(
-              future: _cachedMinisFuture,
-              header: 'minis'
-            ),
-            _CachedDisplay(
-              future: _cachedSkillsFuture,
-              header: 'skills'
-            ),
-            _CachedDisplay(
-              future: _cachedTraitsFuture,
-              header: 'traits'
-            ),
+            _CachedDisplay(future: _cachedItemsFuture, header: 'items'),
+            _CachedDisplay(future: _cachedSkinsFuture, header: 'skins'),
+            _CachedDisplay(future: _cachedMinisFuture, header: 'minis'),
+            _CachedDisplay(future: _cachedSkillsFuture, header: 'skills'),
+            _CachedDisplay(future: _cachedTraitsFuture, header: 'traits'),
             CompanionSimpleButton(
               text: allowClearCache ? 'Clear cache' : 'Clearing cache...',
-              onPressed: allowClearCache ? () => _clearCacheDialog(
-                context: context,
-                achievementRepository: _achievementRepository,
-                itemRepository: _itemRepository,
-                buildRepository: _buildRepository
-              ) : null,
+              onPressed: allowClearCache
+                  ? () => _clearCacheDialog(
+                      context: context,
+                      achievementRepository: _achievementRepository,
+                      itemRepository: _itemRepository,
+                      buildRepository: _buildRepository,
+                    )
+                  : null,
             ),
             Text(
               '''
@@ -95,47 +83,35 @@ Caching allows GW2 Companion to load quicker while saving bandwidth and reducing
 Only mostly static data such as Achievements and Items are cached. Progression isn't cached.
 Experiencing issues with cached data, such as outdated information? Try clearing the cache.
               ''',
-              style: Theme.of(context).textTheme.bodyText1,
+              style: Theme.of(context).textTheme.bodyLarge,
               textAlign: TextAlign.left,
-            )
+            ),
           ],
-        )
+        ),
       ),
     );
   }
 
-  _clearCacheDialog({
-    BuildContext context,
-    AchievementRepository achievementRepository,
-    ItemRepository itemRepository,
-    BuildRepository buildRepository
+  Future<void> _clearCacheDialog({
+    required BuildContext context,
+    required AchievementRepository achievementRepository,
+    required ItemRepository itemRepository,
+    required BuildRepository buildRepository,
   }) async {
-    return showDialog(
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text('Clear cache'),
-          content: Text(
-            'Are you sure that you want to clear the cache?'
-          ),
+          content: Text('Are you sure that you want to clear the cache?'),
           actions: <Widget>[
             TextButton(
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  fontSize: 18.0
-                ),
-              ),
+              child: Text('Cancel', style: TextStyle(fontSize: 18.0)),
               onPressed: () => Navigator.of(context).pop(),
             ),
             TextButton(
-              child: Text(
-                'Clear cache',
-                style: TextStyle(
-                  fontSize: 18.0
-                ),
-              ),
+              child: Text('Clear cache', style: TextStyle(fontSize: 18.0)),
               onPressed: () async {
                 Navigator.of(context).pop();
 
@@ -150,7 +126,8 @@ Experiencing issues with cached data, such as outdated information? Try clearing
                 setState(() {
                   allowClearCache = true;
 
-                  _cachedAchievementsFuture = _achievementRepository.getCachedAchievementsCount();
+                  _cachedAchievementsFuture = _achievementRepository
+                      .getCachedAchievementsCount();
                   _cachedItemsFuture = _itemRepository.getCachedItemsCount();
                   _cachedSkinsFuture = _itemRepository.getCachedSkinsCount();
                   _cachedMinisFuture = _itemRepository.getCachedMinisCount();
@@ -158,7 +135,7 @@ Experiencing issues with cached data, such as outdated information? Try clearing
                   _cachedTraitsFuture = _buildRepository.getCachedTraitsCount();
                 });
               },
-            )
+            ),
           ],
         );
       },
@@ -170,10 +147,7 @@ class _CachedDisplay extends StatelessWidget {
   final Future<int> future;
   final String header;
 
-  _CachedDisplay({
-    @required this.future,
-    @required this.header
-  });
+  _CachedDisplay({required this.future, required this.header});
 
   @override
   Widget build(BuildContext context) {
@@ -181,23 +155,18 @@ class _CachedDisplay extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
+          return CompanionInfoRow(header: 'Cached $header', text: 'Error');
+        }
+
+        final count = snapshot.data;
+        if (count != null) {
           return CompanionInfoRow(
             header: 'Cached $header',
-            text: 'Error',
+            text: GuildWarsUtil.intToString(count),
           );
         }
 
-        if (snapshot.hasData) {
-          return CompanionInfoRow(
-            header: 'Cached $header',
-            text: GuildWarsUtil.intToString(snapshot.data),
-          );
-        }
-
-        return CompanionInfoRow(
-          header: 'Cached $header',
-          text: 'Loading...',
-        );
+        return CompanionInfoRow(header: 'Cached $header', text: 'Loading...');
       },
     );
   }

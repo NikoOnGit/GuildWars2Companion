@@ -5,26 +5,22 @@ class Changelog {
   List<String> changes;
 
   Changelog({
-    this.version,
+    required this.version,
     this.newFeatures = false,
-    this.build,
-    this.changes,
+    required this.build,
+    required this.changes,
   });
 
-  Changelog.fromJson(Map<String, dynamic> json) {
-    version = json['version'];
-    build = json['build'];
-    newFeatures = json['newFeatures'];
-    changes = json['changes'].cast<String>();
-  }
+  Changelog.fromJson(Map<String, dynamic> json)
+    : version = json['version'] as String,
+      build = json['build'] as int,
+      newFeatures = json['newFeatures'] as bool? ?? false,
+      changes = (json['changes'] as List<dynamic>).cast<String>();
 }
 
 class ChangelogData {
   List<Changelog> changelog;
   List<String> allChanges;
 
-  ChangelogData({
-    this.changelog,
-    this.allChanges
-  });
+  ChangelogData({required this.changelog, required this.allChanges});
 }

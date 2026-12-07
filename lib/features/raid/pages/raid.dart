@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
@@ -52,7 +52,7 @@ class RaidPage extends StatelessWidget {
                     padding: EdgeInsets.all(4.0),
                     child: Text(
                       raid.name,
-                      style: Theme.of(context).textTheme.headline1,
+                      style: Theme.of(context).textTheme.displayLarge,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -75,24 +75,22 @@ class RaidPage extends StatelessWidget {
                   if (state is LoadedRaidsState) {
                     Raid _raid = state.raids.firstWhere((r) => r.id == raid.id);
 
-                    if (_raid != null) {
-                      return RefreshIndicator(
-                        backgroundColor: Theme.of(context).accentColor,
-                        color: Theme.of(context).cardColor,
-                        onRefresh: () async {
-                          BlocProvider.of<RaidBloc>(context).add(LoadRaidsEvent(state.includeProgress));
-                          await Future.delayed(Duration(milliseconds: 200), () {});
-                        },
-                        child: CompanionListView(
-                          children: [
-                            _ProgressCard(
-                              raid: _raid,
-                              includeProgress: state.includeProgress,
-                            )
-                          ],
-                        ),
-                      );
-                    }
+                    return RefreshIndicator(
+                      backgroundColor: Theme.of(context).colorScheme.secondary,
+                      color: Theme.of(context).cardColor,
+                      onRefresh: () async {
+                        BlocProvider.of<RaidBloc>(context).add(LoadRaidsEvent(state.includeProgress));
+                        await Future.delayed(Duration(milliseconds: 200), () {});
+                      },
+                      child: CompanionListView(
+                        children: [
+                          _ProgressCard(
+                            raid: _raid,
+                            includeProgress: state.includeProgress,
+                          )
+                        ],
+                      ),
+                    );
                   }
 
                   return Center(
@@ -113,8 +111,8 @@ class _ProgressCard extends StatelessWidget {
   final bool includeProgress;
 
   _ProgressCard({
-    @required this.raid,
-    @required this.includeProgress
+    required this.raid,
+    required this.includeProgress
   });
 
   @override
@@ -143,7 +141,7 @@ class _ProgressCard extends StatelessWidget {
                   padding: EdgeInsets.all(4.0),
                   child: Text(
                     p.name,
-                    style: Theme.of(context).textTheme.bodyText1,
+                    style: Theme.of(context).textTheme.bodyLarge,
                     textAlign: TextAlign.left,
                     overflow: TextOverflow.ellipsis,
                   ),

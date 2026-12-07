@@ -1,6 +1,5 @@
-import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 class GuildWarsUtil {
@@ -40,7 +39,7 @@ class GuildWarsUtil {
     }
   }
 
-  static Color getWorldBossColor({@required hardDifficulty})  => hardDifficulty ? Colors.pink : Colors.green;
+  static Color getWorldBossColor({required hardDifficulty})  => hardDifficulty ? Colors.pink : Colors.green;
 
   static Color getProfessionColor(String professionId) {
     switch (professionId) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
@@ -13,16 +13,16 @@ class CompanionHeader extends StatelessWidget {
   final Color foregroundColor;
   final Widget child;
   final bool includeBack;
-  final String wikiName;
+  final String? wikiName;
   final bool wikiRequiresEnglish;
   final bool includeShadow;
   final bool enforceColor;
-  final bool isFavorite;
-  final Function onFavoriteToggle;
-  final MetaEventSegment eventSegment;
+  final bool? isFavorite;
+  final VoidCallback? onFavoriteToggle;
+  final MetaEventSegment? eventSegment;
 
   CompanionHeader({
-    @required this.child,
+    required this.child,
     this.color = Colors.red,
     this.foregroundColor = Colors.white,
     this.includeBack = false,
@@ -41,7 +41,9 @@ class CompanionHeader extends StatelessWidget {
       radius: BorderRadius.zero,
       elevation: includeShadow ? 4.0 : 0,
       child: Container(
-        color: Theme.of(context).brightness == Brightness.light || enforceColor ? color : Theme.of(context).cardColor,
+        color: Theme.of(context).brightness == Brightness.light || enforceColor
+            ? color
+            : Theme.of(context).cardColor,
         width: double.infinity,
         child: Stack(
           alignment: Alignment.topCenter,
@@ -54,14 +56,12 @@ class CompanionHeader extends StatelessWidget {
                     padding: EdgeInsets.all(4.0),
                     child: Material(
                       color: Colors.transparent,
-                      child: BackButton(
-                        color: foregroundColor,
-                      ),
+                      child: BackButton(color: foregroundColor),
                     ),
                   ),
                 ),
               ),
-            if (wikiName != null || isFavorite != null)
+            if (wikiName != null || isFavorite != null || eventSegment != null)
               SafeArea(
                 child: Align(
                   alignment: Alignment.topRight,
@@ -70,20 +70,20 @@ class CompanionHeader extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        if (isFavorite != null)
+                        if (isFavorite != null && onFavoriteToggle != null)
                           _Favorite(
-                            favorite: isFavorite,
+                            favorite: isFavorite!,
                             foregroundColor: foregroundColor,
-                            onFavoriteToggle: onFavoriteToggle,
+                            onFavoriteToggle: onFavoriteToggle!,
                           ),
                         if (eventSegment != null)
                           _Notification(
-                            eventSegment: eventSegment,
+                            eventSegment: eventSegment!,
                             foregroundColor: foregroundColor,
                           ),
                         if (wikiName != null)
                           _Wiki(
-                            wikiName: wikiName,
+                            wikiName: wikiName!,
                             wikiRequiresEnglish: wikiRequiresEnglish,
                             foregroundColor: foregroundColor,
                           ),
@@ -95,12 +95,17 @@ class CompanionHeader extends StatelessWidget {
             SafeArea(
               bottom: false,
               child: Padding(
-                padding: EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0, top: 14.0),
+                padding: EdgeInsets.only(
+                  left: 16.0,
+                  right: 16.0,
+                  bottom: 16.0,
+                  top: 14.0,
+                ),
                 child: child,
-              )
+              ),
             ),
           ],
-        )
+        ),
       ),
     );
   }
@@ -109,12 +114,12 @@ class CompanionHeader extends StatelessWidget {
 class _Favorite extends StatelessWidget {
   final bool favorite;
   final Color foregroundColor;
-  final Function onFavoriteToggle;
+  final VoidCallback onFavoriteToggle;
 
   _Favorite({
-    @required this.favorite,
-    @required this.foregroundColor,
-    @required this.onFavoriteToggle,
+    required this.favorite,
+    required this.foregroundColor,
+    required this.onFavoriteToggle,
   });
 
   @override
@@ -137,10 +142,7 @@ class _Notification extends StatelessWidget {
   final MetaEventSegment eventSegment;
   final Color foregroundColor;
 
-  _Notification({
-    @required this.eventSegment,
-    @required this.foregroundColor
-  });
+  _Notification({required this.eventSegment, required this.foregroundColor});
 
   @override
   Widget build(BuildContext context) {
@@ -150,24 +152,27 @@ class _Notification extends StatelessWidget {
           return Material(
             color: Colors.transparent,
             child: IconButton(
-              icon: Icon(
-                state.scheduledNotifications.any((n) => n.eventId == eventSegment.id)
-                ? FontAwesomeIcons.solidBell
-                : FontAwesomeIcons.bell,
+              icon: FaIcon(
+                state.scheduledNotifications.any(
+                      (n) => n.eventId == eventSegment.id,
+                    )
+                    ? FontAwesomeIcons.solidBell
+                    : FontAwesomeIcons.bell,
                 color: foregroundColor,
                 size: 20.0,
               ),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (context) => ScheduleNotificationTypePage(
-                  segment: eventSegment,
-                )
-              )),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) =>
+                      ScheduleNotificationTypePage(segment: eventSegment),
+                ),
+              ),
             ),
           );
         }
 
         return Container();
-      }
+      },
     );
   }
 }
@@ -178,9 +183,9 @@ class _Wiki extends StatelessWidget {
   final Color foregroundColor;
 
   _Wiki({
-    @required this.wikiName,
-    @required this.wikiRequiresEnglish,
-    @required this.foregroundColor
+    required this.wikiName,
+    required this.wikiRequiresEnglish,
+    required this.foregroundColor,
   });
 
   @override
@@ -198,15 +203,17 @@ class _Wiki extends StatelessWidget {
         return Material(
           color: Colors.transparent,
           child: IconButton(
-            icon: Icon(
+            icon: FaIcon(
               FontAwesomeIcons.wikipediaW,
               color: foregroundColor,
               size: 20.0,
             ),
-            onPressed: () => Urls.launchUrl('${_getWikiUrl(state.configuration.language)}${wikiName.replaceAll(' ', '+')}'),
+            onPressed: () => Urls.launchUrl(
+              '${_getWikiUrl(state.configuration.language)}${wikiName.replaceAll(' ', '+')}',
+            ),
           ),
         );
-      }
+      },
     );
   }
 

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
@@ -27,7 +27,7 @@ class _MetaEventsPageState extends State<MetaEventsPage> {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _timer.cancel();
     super.dispose();
   }
 
@@ -54,7 +54,7 @@ class _MetaEventsPageState extends State<MetaEventsPage> {
 
             if (state is LoadedMetaEventsState) {
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<MetaEventBloc>(context).add(LoadMetaEventsEvent());
@@ -128,10 +128,10 @@ class _MasteryCategoryButton extends StatelessWidget {
   final Function onRequiresRefresh;
 
   _MasteryCategoryButton({
-    @required this.name,
-    @required this.region,
-    @required this.sequences,
-    @required this.onRequiresRefresh
+    required this.name,
+    required this.region,
+    required this.sequences,
+    required this.onRequiresRefresh
   });
 
   @override

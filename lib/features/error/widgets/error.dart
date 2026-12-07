@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/widgets/simple_button.dart';
 
@@ -7,8 +7,8 @@ class CompanionError extends StatelessWidget {
   final VoidCallback onTryAgain;
 
   CompanionError({
-    @required this.title,
-    @required this.onTryAgain
+    required this.title,
+    required this.onTryAgain
   });
   
   @override
@@ -22,7 +22,7 @@ class CompanionError extends StatelessWidget {
           child: Text(
             "Something went wrong while loading $title",
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headline2,
+            style: Theme.of(context).textTheme.displayMedium,
           ),
         ),
         Padding(
@@ -30,7 +30,7 @@ class CompanionError extends StatelessWidget {
           child: Text(
             "Please check your internet connection",
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyText1,
+            style: Theme.of(context).textTheme.bodyLarge,
           ),
         ),
         Padding(

@@ -14,5 +14,5 @@ class SelectTabEvent extends TabEvent {
 class SetAvailableTabsEvent extends TabEvent {
   final List<String> permissions;
 
-  SetAvailableTabsEvent({@required this.permissions});
+  SetAvailableTabsEvent({required this.permissions});
 }

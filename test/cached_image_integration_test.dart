@@ -60,10 +60,8 @@ void main() {
   });
 
   tearDown(() async {
-    if (manager != null) {
-      await manager.dispose();
-      manager = null;
-    }
+    await manager.dispose();
+    manager = null;
     await server.close(force: true);
     PathProviderPlatform.instance = originalPathProvider;
     await directory.delete(recursive: true);

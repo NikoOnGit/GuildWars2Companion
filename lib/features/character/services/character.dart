@@ -11,7 +11,7 @@ class CharacterService {
   Dio dio;
 
   CharacterService({
-    @required this.dio,
+    required this.dio,
   });
 
   Future<List<Character>> getCharacters() async {
@@ -33,7 +33,7 @@ class CharacterService {
   }
 
   Future<List<AccountTitle>> getTitles() async {
-    if (_titles != null && _titles.isNotEmpty) {
+    if (_titles.isNotEmpty) {
       return _titles;
     }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/themes/dark.dart';
@@ -42,17 +42,17 @@ class ThemeConfigurationPage extends StatelessWidget {
   }
 
   Widget _buildThemeOption({
-    @required BuildContext context,
-    @required ThemeMode currentThemeMode,
-    @required ThemeMode themeMode,
-    @required String title
+    required BuildContext context,
+    required ThemeMode currentThemeMode,
+    required ThemeMode themeMode,
+    required String title
   }) {
     return RadioListTile(
       groupValue: currentThemeMode,
       value: themeMode,
       title: Text(
         title,
-        style: Theme.of(context).textTheme.bodyText1,
+        style: Theme.of(context).textTheme.bodyLarge,
       ),
       onChanged: (ThemeMode themeMode) {
         if (themeMode == ThemeMode.light || themeMode == ThemeMode.dark) {

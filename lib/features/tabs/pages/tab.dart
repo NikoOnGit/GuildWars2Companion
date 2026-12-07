@@ -1,7 +1,5 @@
-import 'package:bubble_bottom_bar/bubble_bottom_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/features/permissions/repositories/permission.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
@@ -11,6 +9,7 @@ import 'package:guildwars2_companion/features/account/widgets/layout.dart';
 import 'package:guildwars2_companion/features/changelog/widgets/changelog.dart';
 import 'package:guildwars2_companion/features/tabs/bloc/tab_bloc.dart';
 import 'package:guildwars2_companion/features/tabs/models/tab.dart';
+import 'package:guildwars2_companion/features/tabs/widgets/bubble_navigation_bar.dart';
 
 class TabPage extends StatelessWidget {
   @override
@@ -41,7 +40,7 @@ class TabPage extends StatelessWidget {
             ));
             return;
           }
-          
+
           Navigator.of(context).pushReplacement(
               MaterialPageRoute(builder: (BuildContext context) => TokenPage()));
         },
@@ -94,7 +93,7 @@ class TabPage extends StatelessWidget {
                           padding: EdgeInsets.all(8.0),
                           child: Text(
                             'Loading account information',
-                            style: Theme.of(context).textTheme.headline2,
+                            style: Theme.of(context).textTheme.displayMedium,
                           ),
                         )
                       ],
@@ -115,8 +114,8 @@ class _TabLayout extends StatelessWidget {
   final List<TabEntry> tabs;
 
   _TabLayout({
-    @required this.index,
-    @required this.tabs
+    required this.index,
+    required this.tabs
   });
 
   @override
@@ -126,38 +125,10 @@ class _TabLayout extends StatelessWidget {
         children: tabs.map((t) => t.widget).toList(),
         index: index,
       ),
-      bottomNavigationBar: BubbleBottomBar(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        elevation: 0,
+      bottomNavigationBar: BubbleNavigationBar(
+        tabs: tabs,
         currentIndex: index,
-        opacity: 1,
-        hasInk: true,
-        inkColor: Color.fromRGBO(0, 0, 0, .15),
         onTap: (index) => BlocProvider.of<TabBloc>(context).add(SelectTabEvent(index)),
-        items: tabs.map((t) =>
-          BubbleBottomBarItem(
-            icon: Icon(
-              t.icon,
-              key: Key('Icon_${t.title}'),
-              color: Theme.of(context).brightness == Brightness.light ? t.color : Colors.white70,
-              size: t.iconSize,
-            ),
-            activeIcon: Icon(
-              t.icon,
-              key: Key('Icon_${t.title}_Active'),
-              color: Colors.white,
-              size: t.iconSize
-            ),
-            title: Text(
-              t.title,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12.0
-              ),
-            ),
-            backgroundColor: Theme.of(context).brightness == Brightness.light ? t.color : Theme.of(context).cardColor
-          )
-        ).toList(),
       ),
     );
   }

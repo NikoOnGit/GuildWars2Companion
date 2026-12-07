@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -51,18 +51,8 @@ class CharacterBuildSelectionPage extends StatelessWidget {
             if (state is LoadedCharactersState && state.detailsLoaded) {
               Character character = state.characters.firstWhere((c) => c.name == _character.name);
 
-              if (character == null) {
-                return Center(
-                  child: CompanionError(
-                    title: 'the character',
-                    onTryAgain: () =>
-                      BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent()),
-                  ),
-                );
-              }
-
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent());
@@ -72,7 +62,7 @@ class CharacterBuildSelectionPage extends StatelessWidget {
                   children: character.buildTabs
                     .map((b) => CompanionButton(
                       color: character.professionColor,
-                      title: b.build.name != null && b.build.name.isNotEmpty ? b.build.name : 'Nameless build',
+                      title: b.build.name.isNotEmpty ? b.build.name : 'Nameless build',
                       height: 64,
                       subtitles: [
                         if (b.isActive)

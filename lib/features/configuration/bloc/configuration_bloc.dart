@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:bloc/bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/features/configuration/models/configuration.dart';
 import 'package:guildwars2_companion/features/configuration/repositories/configuration.dart';
-import 'package:meta/meta.dart';
 
 part 'configuration_event.dart';
 part 'configuration_state.dart';
@@ -12,30 +9,29 @@ part 'configuration_state.dart';
 class ConfigurationBloc extends Bloc<ConfigurationEvent, ConfigurationState> {
   final ConfigurationRepository configurationRepository;
 
-  ConfigurationBloc({
-    this.configurationRepository
-  }): super(ConfigurationState(
-    configuration: configurationRepository.getConfiguration()
-  ));
-
-  @override
-  Stream<ConfigurationState> mapEventToState(
-    ConfigurationEvent event,
-  ) async* {
-    if (event is ChangeThemeEvent) {
+  ConfigurationBloc({required this.configurationRepository})
+    : super(
+        ConfigurationState(
+          configuration: configurationRepository.getConfiguration(),
+        ),
+      ) {
+    on<ChangeThemeEvent>((event, emit) async {
       await configurationRepository.changeTheme(event.theme);
-    } else if (event is ChangeLanguageEvent) {
+      emit(getConfiguration());
+    });
+    on<ChangeLanguageEvent>((event, emit) async {
       await configurationRepository.changeLanguage(event.language);
-    } else if (event is ChangeTimeNotationEvent) {
+      emit(getConfiguration());
+    });
+    on<ChangeTimeNotationEvent>((event, emit) async {
       await configurationRepository.changeTimeNotation(event.notation24Hours);
-    }
-
-    yield this.getConfiguration();
+      emit(getConfiguration());
+    });
   }
 
   ConfigurationState getConfiguration() {
     return ConfigurationState(
-      configuration: this.configurationRepository.getConfiguration()
+      configuration: configurationRepository.getConfiguration(),
     );
   }
 }

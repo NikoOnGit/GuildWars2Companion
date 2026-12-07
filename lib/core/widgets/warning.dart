@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class CompanionWarning extends StatelessWidget {
@@ -9,7 +9,7 @@ class CompanionWarning extends StatelessWidget {
   final bool ios;
 
   CompanionWarning({
-    @required this.warning,
+    required this.warning,
     this.android = true,
     this.ios = true,
   });
@@ -36,7 +36,7 @@ class CompanionWarning extends StatelessWidget {
             child: RichText(
               text: TextSpan(
                 text: 'Warning: ',
-                style: Theme.of(context).textTheme.bodyText1.copyWith(
+                style: Theme.of(context).textTheme.bodyLarge.copyWith(
                   fontWeight: FontWeight.w500
                 ),
                 children: [

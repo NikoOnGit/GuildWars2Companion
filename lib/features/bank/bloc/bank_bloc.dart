@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/features/bank/models/bank_data.dart';
@@ -15,47 +14,43 @@ class BankBloc extends Bloc<BankEvent, BankState> {
   final BankRepository bankRepository;
   final BuildRepository buildRepository;
 
-  bool loadBank;
-  bool loadBuilds;
+  bool _loadBank = false;
+  bool _loadBuilds = false;
 
-  BankBloc({
-    @required this.bankRepository,
-    @required this.buildRepository,
-  }): super(LoadingBankState());
+  BankBloc({required this.bankRepository, required this.buildRepository})
+    : super(LoadingBankState()) {
+    on<LoadBankEvent>(_load);
+  }
 
-  @override
-  Stream<BankState> mapEventToState(
-    BankEvent event,
-  ) async* {
-    if (event is LoadBankEvent) {
-      try {
-        yield LoadingBankState();
+  Future<void> _load(LoadBankEvent event, Emitter<BankState> emit) async {
+    final loadBank = event.loadBank ?? _loadBank;
+    final loadBuilds = event.loadBuilds ?? _loadBuilds;
+    _loadBank = loadBank;
+    _loadBuilds = loadBuilds;
 
-        if (event.loadBank != null) {
-          loadBank = event.loadBank;
-          loadBuilds = event.loadBuilds;
-        }
+    emit(LoadingBankState());
+    try {
+      BankData? bankData;
+      List<Build>? builds;
 
-        BankData bankData;
-        List<Build> builds;
-
-        if (loadBank) {
-          bankData = await bankRepository.getBankData();
-        }
-
-        if (loadBuilds) {
-          builds = await buildRepository.getBuildStorage();
-        }
-
-        yield LoadedBankState(
-          bank: loadBank ? bankData.bank : null,
-          inventory: loadBank ? bankData.inventory : null,
-          materialCategories: loadBank ? bankData.materialCategories : null,
-          builds: loadBuilds ? builds : null,
-        );
-      } catch (_) {
-        yield ErrorBankState();
+      if (loadBank) {
+        bankData = await bankRepository.getBankData();
       }
+
+      if (loadBuilds) {
+        builds = await buildRepository.getBuildStorage();
+      }
+
+      emit(
+        LoadedBankState(
+          bank: bankData?.bank,
+          inventory: bankData?.inventory,
+          materialCategories: bankData?.materialCategories,
+          builds: builds,
+        ),
+      );
+    } catch (_) {
+      emit(ErrorBankState());
     }
   }
 }

@@ -13,89 +13,89 @@ part 'account_state.dart';
 class AccountBloc extends Bloc<AccountEvent, AccountState> {
   final AccountRepository accountRepository;
 
-  AccountBloc({
-    @required this.accountRepository
-  }): super(LoadingAccountState()) {
+  AccountBloc({required this.accountRepository})
+    : super(LoadingAccountState()) {
+    on<AuthenticateEvent>((event, emit) => _authenticate(event.token, emit));
+    on<SetupAccountEvent>((event, emit) => _setupAccount(emit));
+    on<AddTokenEvent>((event, emit) => _addToken(event.token, emit));
+    on<RemoveTokenEvent>((event, emit) => _removeToken(event.tokenId, emit));
+    on<UnauthenticateEvent>((event, emit) => _unauthenticate(emit));
     add(SetupAccountEvent());
   }
 
-  @override
-  Stream<AccountState> mapEventToState(
-    AccountEvent event,
-  ) async* {
-    if (event is AuthenticateEvent) {
-      yield LoadingAccountState();
-      yield* _authenticate(event.token);
-    } else if (event is SetupAccountEvent) {
-      yield LoadingAccountState();
-      if (await accountRepository.tokenPresent()) {
-        yield* _authenticate(await accountRepository.getCurrentToken());
+  Future<void> _setupAccount(Emitter<AccountState> emit) async {
+    emit(LoadingAccountState());
+    if (await accountRepository.tokenPresent()) {
+      final token = await accountRepository.getCurrentToken();
+      if (token == null) {
+        emit(await _getUnauthenticated('Stored API key is missing'));
         return;
       }
-      yield await _getUnauthenticated(null);
-    } else if (event is AddTokenEvent) {
-      yield LoadingAccountState();
-      yield* _addToken(event.token);
-    } else if (event is RemoveTokenEvent) {
-      yield LoadingAccountState();
-      yield* _removeToken(event.tokenId);
-    } else if (event is UnauthenticateEvent) {
-      await accountRepository.removeCurrentToken();
-      yield await _getUnauthenticated(null);
+      await _authenticate(token, emit);
+      return;
     }
+    emit(await _getUnauthenticated(null));
   }
 
-  Stream<AccountState> _authenticate(String token) async* {
+  Future<void> _authenticate(String token, Emitter<AccountState> emit) async {
+    emit(LoadingAccountState());
     try {
-      TokenInfo tokenInfo = await accountRepository.getTokenInfo(token);
-
-      yield AuthenticatedState(
-        await accountRepository.getAccount(token),
-        tokenInfo
+      final tokenInfo = await accountRepository.getTokenInfo(token);
+      emit(
+        AuthenticatedState(
+          await accountRepository.getAccount(token),
+          tokenInfo,
+        ),
       );
     } catch (exception) {
-      switch (exception.runtimeType) {
-        case ApiException:
-          yield await _getUnauthenticated("Api error: " + (exception as ApiException).apiMessage);
-          break;
-        default:
-          yield await _getUnauthenticated("Network error");
-      }
+      final message = exception is ApiException
+          ? 'Api error: ${exception.apiMessage}'
+          : 'Network error';
+      emit(await _getUnauthenticated(message));
     }
   }
 
-  Stream<AccountState> _addToken(String token) async* {
+  Future<void> _addToken(String token, Emitter<AccountState> emit) async {
+    emit(LoadingAccountState());
     try {
-      Account account = await accountRepository.getAccount(token);
-
-      await accountRepository.addToken(TokenEntry(
-        name: account.name,
-        date: DateTime.now().toIso8601String(),
-        token: token,
-      ));
-      yield await _getUnauthenticated("Api Key added", tokenAdded: true);
+      final account = await accountRepository.getAccount(token);
+      await accountRepository.addToken(
+        TokenEntry(
+          name: account.name,
+          date: DateTime.now().toIso8601String(),
+          token: token,
+        ),
+      );
+      emit(await _getUnauthenticated('Api Key added', tokenAdded: true));
     } catch (exception) {
-      switch (exception.runtimeType) {
-        case ApiException:
-          yield await _getUnauthenticated("Api error: " + (exception as ApiException).apiMessage);
-          break;
-        default:
-          yield await _getUnauthenticated("Network error");
-      }
+      final message = exception is ApiException
+          ? 'Api error: ${exception.apiMessage}'
+          : 'Network error';
+      emit(await _getUnauthenticated(message));
     }
   }
 
-  Stream<AccountState> _removeToken(int tokenId) async* {
+  Future<void> _removeToken(int tokenId, Emitter<AccountState> emit) async {
+    emit(LoadingAccountState());
     await accountRepository.removeToken(tokenId);
-    yield await _getUnauthenticated("Api Key removed", tokenRemoved: true);
-  }  
+    emit(await _getUnauthenticated('Api Key removed', tokenRemoved: true));
+  }
 
-  Future<UnauthenticatedState> _getUnauthenticated(String message, { bool tokenAdded = false, bool tokenRemoved = false }) async {
+  Future<void> _unauthenticate(Emitter<AccountState> emit) async {
+    await accountRepository.removeCurrentToken();
+    emit(await _getUnauthenticated(null));
+  }
+
+  Future<UnauthenticatedState> _getUnauthenticated(
+    String? message, {
+    bool tokenAdded = false,
+    bool tokenRemoved = false,
+  }) async {
     return UnauthenticatedState(
-      await accountRepository.getTokens(),
-      message,
-      tokenAdded,
-      tokenRemoved
+      tokens: await accountRepository.getTokens(),
+      message: message,
+      tokenAdded: tokenAdded,
+      tokenRemoved: tokenRemoved,
     );
   }
 }

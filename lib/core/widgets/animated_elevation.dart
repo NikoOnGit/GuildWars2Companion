@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CompanionAnimatedElevation extends StatelessWidget {
   final Widget child;
   final bool disabled;
   final Color color;
-  final BorderRadiusGeometry borderRadius;
+  final BorderRadiusGeometry? borderRadius;
 
   CompanionAnimatedElevation({
-    @required this.child,
+    required this.child,
     this.disabled = false,
     this.color = Colors.black87,
     this.borderRadius,
@@ -32,20 +32,21 @@ class _AnimatedElevation extends StatefulWidget {
   final Widget child;
   final bool disabled;
   final Color color;
-  final BorderRadiusGeometry borderRadius;
+  final BorderRadiusGeometry? borderRadius;
 
   _AnimatedElevation({
-    @required this.child,
+    required this.child,
     this.disabled = false,
     this.color = Colors.black87,
     this.borderRadius,
   });
-  
+
   @override
   _AnimatedElevationState createState() => _AnimatedElevationState();
 }
 
-class _AnimatedElevationState extends State<_AnimatedElevation> with SingleTickerProviderStateMixin {
+class _AnimatedElevationState extends State<_AnimatedElevation>
+    with SingleTickerProviderStateMixin {
   static double _defaultElevation = 2.0;
   static double _tappedElevation = 8.0;
   double _elevation = _defaultElevation;
@@ -54,7 +55,7 @@ class _AnimatedElevationState extends State<_AnimatedElevation> with SingleTicke
   Widget build(BuildContext context) {
     return Material(
       elevation: _elevation,
-      borderRadius: widget.borderRadius != null ? widget.borderRadius : BorderRadius.circular(13.0),
+      borderRadius: widget.borderRadius,
       child: GestureDetector(
         child: widget.child,
         onTapDown: (_) => _setElevation(_tappedElevation),

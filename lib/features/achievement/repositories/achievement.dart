@@ -22,9 +22,9 @@ class AchievementRepository {
   final ItemService itemService;
 
   AchievementRepository({
-    @required this.achievementService,
-    @required this.characterService,
-    @required this.itemService,
+    required this.achievementService,
+    required this.characterService,
+    required this.itemService,
   });
 
   Future<AchievementData> getAchievements(bool includeProgress) async {
@@ -67,7 +67,7 @@ class AchievementRepository {
       
       processAchievementPoints(a);
 
-      if (a.progress != null && a.progress.points > 0) {
+      if (a.progress.points > 0) {
         achievementPoints += a.progress.points;
       }
     });
@@ -79,22 +79,16 @@ class AchievementRepository {
       c.achievements.forEach((i) {
         Achievement achievement = achievements.firstWhere((a) => a.id == i);
 
-        if (achievement != null) {
-          c.achievementsInfo.add(achievement);
-          achievement.categoryName = c.name;
+        c.achievementsInfo.add(achievement);
+        achievement.categoryName = c.name;
 
-          if (achievement.icon == null) {
-            achievement.icon = c.icon;
-          }
+        if ((!achievement.progress.done)
+          && achievement.rewards.any((r) => r.type == 'Mastery')) {
+          c.regions.addAll(achievement.rewards.where((r) => r.type == 'Mastery').map((r) => r.region).toList());
+        }
 
-          if (achievement.rewards != null && (achievement.progress == null || !achievement.progress.done)
-            && achievement.rewards.any((r) => r.type == 'Mastery')) {
-            c.regions.addAll(achievement.rewards.where((r) => r.type == 'Mastery').map((r) => r.region).toList());
-          }
-
-          if (includeProgress && achievement.progress != null && achievement.progress.done) {
-            c.completedAchievements++;
-          }
+        if (includeProgress && achievement.progress.done) {
+          c.completedAchievements++;
         }
       });
       c.achievementsInfo.sort((a, b) => -_getProgressionRate(a, a.progress).compareTo(_getProgressionRate(b, b.progress)));
@@ -117,10 +111,8 @@ class AchievementRepository {
       g.categories.forEach((c) {
         AchievementCategory category = achievementCategories.firstWhere((ac) => ac.id == c, orElse: () => null);
 
-        if (category != null) {
-          g.categoriesInfo.add(category);
-          g.regions.addAll(category.regions);
-        }
+        g.categoriesInfo.add(category);
+        g.regions.addAll(category.regions);
       });
 
       g.regions = g.regions.toSet().toList();
@@ -166,22 +158,19 @@ class AchievementRepository {
     achievement.tiers.forEach((t) {
       maxPoints += t.points;
 
-      if (achievement.progress != null 
-        && ((achievement.progress.current != null && achievement.progress.current >= t.count) 
+      if (((achievement.progress.current >= t.count)
         || (achievement.progress.done && achievement.pointCap == null))) {
         achievement.progress.points += t.points;
       }
     });
 
-    if (achievement.progress != null && achievement.progress.repeated != null) {
-      achievement.progress.points += maxPoints * achievement.progress.repeated;
+    achievement.progress.points += maxPoints * achievement.progress.repeated;
 
-      if (achievement.pointCap != null && achievement.progress.points > achievement.pointCap) {
-        achievement.progress.points = achievement.pointCap;
-        achievement.progress.done = true;
-      } else if (achievement.pointCap != null && achievement.progress.points < achievement.pointCap) {
-        achievement.progress.done = false;
-      }
+    if (achievement.progress.points > achievement.pointCap) {
+      achievement.progress.points = achievement.pointCap;
+      achievement.progress.done = true;
+    } else if (achievement.progress.points < achievement.pointCap) {
+      achievement.progress.done = false;
     }
 
     achievement.maxPoints = achievement.pointCap ?? maxPoints;
@@ -205,16 +194,12 @@ class AchievementRepository {
       masteries.forEach((mastery) {
         MasteryProgress progress = masteryProgress.firstWhere((m) => m.id == mastery.id, orElse: () => null);
 
-        if (progress != null) {
-          mastery.level = progress.level + 1;
-          mastery.levels.where((l) => mastery.levels.indexOf(l) <= progress.level)
-            .forEach((l) {
-              l.done = true;
-              masteryLevel += l.pointCost;
-            });
-        } else {
-          mastery.level = 0;
-        }
+        mastery.level = progress.level + 1;
+        mastery.levels.where((l) => mastery.levels.indexOf(l) <= progress.level)
+          .forEach((l) {
+            l.done = true;
+            masteryLevel += l.pointCost;
+          });
       });
     }
 
@@ -227,78 +212,66 @@ class AchievementRepository {
   }
 
   Future<void> loadAchievementDetails(Achievement achievement, List<Achievement> achievements) async {
-    if (achievement.prerequisites != null) {
-      achievement.prerequisitesInfo = [];
-      achievement.prerequisites.forEach((id) {
-        Achievement prerequisite = achievements.firstWhere((a) => a.id == id, orElse: () => null);
+    achievement.prerequisitesInfo = [];
+    achievement.prerequisites.forEach((id) {
+      Achievement prerequisite = achievements.firstWhere((a) => a.id == id, orElse: () => null);
 
-        if (prerequisite != null) {
-          achievement.prerequisitesInfo.add(prerequisite);
-        }
-      });
-    }
+      achievement.prerequisitesInfo.add(prerequisite);
+    });
 
     List<int> itemIds = [];
     List<int> skinIds = [];
     List<int> miniIds = [];
 
-    if (achievement.bits != null) {
-      achievement.bits.forEach((bit) {
-        switch (bit.type) {
-          case 'Item':
-            itemIds.add(bit.id);
-            break;
-          case 'Skin':
-            skinIds.add(bit.id);
-            break;
-          case 'Minipet':
-            miniIds.add(bit.id);
-            break;
-        }
-      });
-    }
+    achievement.bits.forEach((bit) {
+      switch (bit.type) {
+        case 'Item':
+          itemIds.add(bit.id);
+          break;
+        case 'Skin':
+          skinIds.add(bit.id);
+          break;
+        case 'Minipet':
+          miniIds.add(bit.id);
+          break;
+      }
+    });
     
-    if (achievement.rewards != null) {
-      achievement.rewards.forEach((reward) {
-        if (reward.type == 'Item') {
-          itemIds.add(reward.id);
-        }
-      });
-    }
+    achievement.rewards.forEach((reward) {
+      if (reward.type == 'Item') {
+        itemIds.add(reward.id);
+      }
+    });
 
     List<Item> items = itemIds.isEmpty ? [] : await itemService.getItems(itemIds);
     List<Skin> skins = skinIds.isEmpty ? [] : await itemService.getSkins(skinIds);
     List<Mini> minis = miniIds.isEmpty ? [] : await itemService.getMinis(miniIds);
     List<AccountTitle> titles = await characterService.getTitles();
 
-    if (achievement.bits != null) {
-      achievement.bits.forEach((bit) {
-        switch (bit.type) {
-          case 'Item':
-            bit.item = items.firstWhere((i) => i.id == bit.id, orElse: () => null);
-            break;
-          case 'Skin':
-            bit.skin = skins.firstWhere((i) => i.id == bit.id, orElse: () => null);
-            break;
-          case 'Minipet':
-            bit.mini = minis.firstWhere((i) => i.id == bit.id, orElse: () => null);
-            break;
-        }
-      });
-    }
+    achievement.bits.forEach((bit) {
+      switch (bit.type) {
+        case 'Item':
+          bit.item = items.firstWhere((i) => i.id == bit.id, orElse: () => null);
+          break;
+        case 'Skin':
+          bit.skin = skins.firstWhere((i) => i.id == bit.id, orElse: () => null);
+          break;
+        case 'Minipet':
+          bit.mini = minis.firstWhere((i) => i.id == bit.id, orElse: () => null);
+          break;
+      }
+    });
 
-    if (achievement.rewards != null) {
-      achievement.rewards.forEach((reward) {
-        switch (reward.type) {
-          case 'Item':
-            reward.item = items.firstWhere((i) => i.id == reward.id, orElse: () => null);
-            break;
-          case 'Title':
-            reward.title = titles.firstWhere((i) => i.id == reward.id, orElse: () => null);
-            break;
-        }
-      });
-    }
+    achievement.rewards.forEach((reward) {
+      switch (reward.type) {
+        case 'Item':
+          reward.item = items.firstWhere((i) => i.id == reward.id, orElse: () => null);
+          break;
+        case 'Title':
+          reward.title = titles.firstWhere((i) => i.id == reward.id, orElse: () => null);
+          break;
+      }
+    });
 
     achievement.loading = false;
     achievement.loaded = true;
@@ -315,21 +288,11 @@ class AchievementRepository {
   }
 
   int _getProgressionRate(Achievement achievement, AchievementProgress progress) {
-    if (progress == null) {
-      return 0;
-    }
-
     if (progress.done) {
       return -1;
     }
 
-    if (progress.current == null || progress.max == null) {
-      return 0;
-    }
-
-    if (progress.repeated != null) {
-      return ((progress.points / achievement.maxPoints) * 100).round();
-    }
+    return ((progress.points / achievement.maxPoints) * 100).round();
 
     return ((progress.current / progress.max) * 100).round();
   }

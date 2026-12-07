@@ -12,7 +12,7 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   final NotificationRepository notificationRepository;
 
   NotificationBloc({
-    @required this.notificationRepository,
+    required this.notificationRepository,
   }) : super(ScheduledNotificationsState(notificationRepository.getScheduledNotifications()));
 
   @override

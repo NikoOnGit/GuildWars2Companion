@@ -14,8 +14,8 @@ class PvpRepository {
   final PvpService pvpService;
 
   PvpRepository({
-    @required this.mapService,
-    @required this.pvpService
+    required this.mapService,
+    required this.pvpService
   });
 
   Future<PvpData> getPvpData() async {
@@ -56,7 +56,7 @@ class PvpRepository {
     standings.forEach((standing) {
       standing.season = seasons.firstWhere((s) => s.id == standing.seasonId, orElse: () => null);
     });
-    standings.removeWhere((s) => s.season == null || s.season.ranks == null);
+    standings.removeWhere((s) => s.season.ranks == null);
     standings.sort((a, b) => -a.season.start.compareTo(b.season.start));
 
     games.forEach((game) {

@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:guildwars2_companion/core/utils/assets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/meta_event/models/meta_event.dart';
 import 'package:guildwars2_companion/features/world_boss/models/world_boss.dart';
@@ -11,7 +10,7 @@ class WorldBossService {
   Dio dio;
 
   WorldBossService({
-    @required this.dio,
+    required this.dio,
   });
 
   Future<List<String>> getCompletedWorldBosses() async {
@@ -26,24 +25,10 @@ class WorldBossService {
   }
 
   Future<List<WorldBoss>> getWorldBosses() async {
-    if (_worldBoss == null) {
-      List worldBossData = await Assets.loadDataAsset(Assets.worldBosses);
-      _worldBoss = worldBossData
-        .map((w) => WorldBoss.fromJson(w))
-        .toList();
-    }
-    
     return _worldBoss;
   }
 
   Future<List<MetaEventSequence>> getWorldBossSequences() async {
-    if (_worldBossSequences == null) {
-      List worldBossSequenceData = await Assets.loadDataAsset(Assets.eventTimersWorldBosses);
-      _worldBossSequences = worldBossSequenceData
-        .map((w) => MetaEventSequence.fromJson(w))
-        .toList();
-    }
-    
     return _worldBossSequences
       .map((m) => MetaEventSequence.copy(m))
       .toList();

@@ -4,6 +4,6 @@ class ConfigurationState  {
   final Configuration configuration;
 
   ConfigurationState({
-    @required this.configuration,
+    required this.configuration,
   });
 }

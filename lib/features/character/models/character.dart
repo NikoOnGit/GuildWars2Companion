@@ -78,13 +78,9 @@ class Character {
 		data['age'] = this.age;
 		data['created'] = this.created;
 		data['deaths'] = this.deaths;
-		if (this.crafting != null) {
-      data['crafting'] = this.crafting.map((v) => v.toJson()).toList();
-    }
+    data['crafting'] = this.crafting.map((v) => v.toJson()).toList();
 		data['title'] = this.title;
-		if (this.bags != null) {
-      data['bags'] = this.bags.map((v) => v.toJson()).toList();
-    }
+    data['bags'] = this.bags.map((v) => v.toJson()).toList();
 		return data;
 	}
 }
@@ -133,9 +129,7 @@ class BuildTab {
 		final Map<String, dynamic> data = new Map<String, dynamic>();
 		data['tab'] = this.tab;
 		data['is_active'] = this.isActive;
-		if (this.build != null) {
-      data['build'] = this.build.toJson();
-    }
+    data['build'] = this.build.toJson();
 		return data;
 	}
 }

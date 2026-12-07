@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class CompanionTip extends StatelessWidget {
   final String tip;
 
   CompanionTip({
-    @required this.tip,
+    required this.tip,
   });
 
   @override
@@ -26,7 +26,7 @@ class CompanionTip extends StatelessWidget {
             child: RichText(
               text: TextSpan(
                 text: 'Tip: ',
-                style: Theme.of(context).textTheme.bodyText1.copyWith(
+                style: Theme.of(context).textTheme.bodyLarge.copyWith(
                   fontWeight: FontWeight.w500
                 ),
                 children: [

@@ -8,7 +8,7 @@ class ItemRepository {
   final ItemService itemService;
 
   ItemRepository({
-    @required this.itemService,
+    required this.itemService,
   });
 
   Future<void> clearCache() {

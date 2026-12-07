@@ -11,7 +11,7 @@ class PvpService {
   Dio dio;
 
   PvpService({
-    @required this.dio,
+    required this.dio,
   });
 
   Future<PvpStats> getStats() async {

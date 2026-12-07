@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -53,18 +53,8 @@ class InventoryPage extends StatelessWidget {
             if (state is LoadedCharactersState && state.detailsLoaded) {
               Character character = state.characters.firstWhere((c) => c.name == _character.name);
 
-              if (character == null) {
-                return Center(
-                  child: CompanionError(
-                    title: 'the character',
-                    onTryAgain: () =>
-                      BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent()),
-                  ),
-                );
-              }
-
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent());
@@ -96,13 +86,13 @@ class _InventoryBag extends StatelessWidget {
   final int index;
 
   _InventoryBag({
-    @required this.bag,
-    @required this.index
+    required this.bag,
+    required this.index
   });
 
   @override
   Widget build(BuildContext context) {
-    List<InventoryItem> inventory = bag.inventory.where((i) => i.id != -1 && i.itemInfo != null).toList();
+    List<InventoryItem> inventory = bag.inventory.where((i) => i.id != -1).toList();
 
     return CompanionCard(
       padding: EdgeInsets.zero,
@@ -112,31 +102,27 @@ class _InventoryBag extends StatelessWidget {
             padding: EdgeInsets.all(8.0),
             child: Row(
               children: <Widget>[
-                if (bag.itemInfo != null)
-                  ItemBox(
-                    item: bag.itemInfo,
-                    hero: '$index ${bag.id}',
-                    size: 45.0,
-                    includeMargin: false,
-                    section: ItemSection.INVENTORY,
-                  ),
-                if (bag.itemInfo != null)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                        bag.itemInfo.name,
-                        style: Theme.of(context).textTheme.bodyText1.copyWith(
-                          fontWeight: FontWeight.w500
-                        )
-                      ),
+                ItemBox(
+                  item: bag.itemInfo,
+                  hero: '$index ${bag.id}',
+                  size: 45.0,
+                  includeMargin: false,
+                  section: ItemSection.INVENTORY,
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
+                      bag.itemInfo.name,
+                      style: Theme.of(context).textTheme.bodyLarge.copyWith(
+                        fontWeight: FontWeight.w500
+                      )
                     ),
                   ),
-                if (bag.itemInfo == null)
-                  Spacer(),
+                ),
                 Text(
                   '${inventory.length}/${bag.size}',
-                  style: Theme.of(context).textTheme.bodyText1.copyWith(
+                  style: Theme.of(context).textTheme.bodyLarge.copyWith(
                     fontStyle: inventory.length == bag.size ? FontStyle.italic : FontStyle.normal
                   ),
                 )
@@ -164,7 +150,7 @@ class _InventoryBag extends StatelessWidget {
                       hero: '$index ${inventory.indexOf(i)} ${i.id}',
                       upgradesInfo: i.upgradesInfo,
                       infusionsInfo: i.infusionsInfo,
-                      quantity: i.charges != null ? i.charges : i.count,
+                      quantity: i.charges,
                       includeMargin: false,
                       section: ItemSection.INVENTORY,
                     ))

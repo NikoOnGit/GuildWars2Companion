@@ -41,12 +41,8 @@ class PvpSeason {
     data['start'] = this.start;
     data['end'] = this.end;
     data['active'] = this.active;
-    if (this.divisions != null) {
-      data['divisions'] = this.divisions.map((v) => v.toJson()).toList();
-    }
-    if (this.ranks != null) {
-      data['ranks'] = this.ranks.map((v) => v.toJson()).toList();
-    }
+    data['divisions'] = this.divisions.map((v) => v.toJson()).toList();
+    data['ranks'] = this.ranks.map((v) => v.toJson()).toList();
     return data;
   }
 }
@@ -87,9 +83,7 @@ class PvpDivision {
     data['large_icon'] = this.largeIcon;
     data['small_icon'] = this.smallIcon;
     data['pip_icon'] = this.pipIcon;
-    if (this.tiers != null) {
-      data['tiers'] = this.tiers.map((v) => v.toJson()).toList();
-    }
+    data['tiers'] = this.tiers.map((v) => v.toJson()).toList();
     return data;
   }
 }
@@ -146,9 +140,7 @@ class PvpSeasonRank {
     data['icon'] = this.icon;
     data['overlay'] = this.overlay;
     data['overlay_small'] = this.overlaySmall;
-    if (this.tiers != null) {
-      data['tiers'] = this.tiers.map((v) => v.toJson()).toList();
-    }
+    data['tiers'] = this.tiers.map((v) => v.toJson()).toList();
     return data;
   }
 }

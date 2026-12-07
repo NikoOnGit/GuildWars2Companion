@@ -125,7 +125,7 @@ class CompanionFactoryProvider extends StatelessWidget {
   final CompanionFactory companionFactory;
   final Widget child;
 
-  CompanionFactoryProvider({@required this.companionFactory, @required this.child});
+  CompanionFactoryProvider({required this.companionFactory, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +142,7 @@ class _RepositoryProviders extends StatelessWidget {
   final CompanionFactory companionFactory;
   final Widget child;
 
-  _RepositoryProviders({@required this.companionFactory, @required this.child});
+  _RepositoryProviders({required this.companionFactory, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -254,7 +254,7 @@ class _RepositoryProviders extends StatelessWidget {
 class _BlocProviders extends StatelessWidget {
   final Widget child;
 
-  _BlocProviders({@required this.child});
+  _BlocProviders({required this.child});
 
   @override
   Widget build(BuildContext context) {

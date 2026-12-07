@@ -10,29 +10,29 @@ class Specialization {
   String icon;
   String background;
 
-  List<SkillTrait> minorTraitDetails;
-  List<SkillTrait> majorTraitDetails;
+  late List<SkillTrait> minorTraitDetails;
+  late List<SkillTrait> majorTraitDetails;
 
-  Specialization(
-      {this.id,
-      this.name,
-      this.profession,
-      this.elite,
-      this.minorTraits,
-      this.majorTraits,
-      this.icon,
-      this.background});
+  Specialization({
+    required this.id,
+    required this.name,
+    required this.profession,
+    required this.elite,
+    required this.minorTraits,
+    required this.majorTraits,
+    required this.icon,
+    required this.background,
+  });
 
-  Specialization.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    profession = json['profession'];
-    elite = json['elite'];
-    minorTraits = json['minor_traits'].cast<int>();
-    majorTraits = json['major_traits'].cast<int>();
-    icon = json['icon'];
-    background = json['background'];
-  }
+  Specialization.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      name = json['name'] as String,
+      profession = json['profession'] as String,
+      elite = json['elite'] as bool,
+      minorTraits = (json['minor_traits'] as List).cast<int>(),
+      majorTraits = (json['major_traits'] as List).cast<int>(),
+      icon = json['icon'] as String,
+      background = json['background'] as String;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

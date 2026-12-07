@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/features/meta_event/models/meta_event.dart';
 import 'package:guildwars2_companion/features/world_boss/models/world_boss.dart';
 import 'package:guildwars2_companion/features/meta_event/repositories/event.dart';
@@ -16,8 +16,8 @@ class WorldBossBloc extends Bloc<WorldBossEvent, WorldBossState> {
   bool includeProgress = false;
 
   WorldBossBloc({
-    @required this.eventRepository,
-    @required this.worldBossRepository
+    required this.eventRepository,
+    required this.worldBossRepository
   }): super(LoadingWorldbossesState());
 
   @override
@@ -30,9 +30,7 @@ class WorldBossBloc extends Bloc<WorldBossEvent, WorldBossState> {
           yield LoadingWorldbossesState();
         }
 
-        if (event.includeProgress != null) {
-          includeProgress = event.includeProgress;
-        }
+        includeProgress = event.includeProgress;
 
         List<WorldBoss> worldBosses = await worldBossRepository.getWorldBosses(includeProgress);
         List<MetaEventSequence> sequences = await worldBossRepository.getWorldBossSequences();

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CompanionListView extends StatelessWidget {
   final List<Widget> children;
 
   CompanionListView({
-    @required this.children,
+    required this.children,
   });
 
   @override

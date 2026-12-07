@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/widgets/info_card.dart';
 import 'package:guildwars2_companion/features/pvp/models/season.dart';
@@ -16,8 +16,8 @@ class SeasonPage extends StatelessWidget {
   final PvpStanding standing;
 
   SeasonPage({
-    @required this.rank,
-    @required this.standing
+    required this.rank,
+    required this.standing
   });
 
   @override
@@ -43,13 +43,13 @@ class SeasonPage extends StatelessWidget {
                     padding: EdgeInsets.only(bottom: 4.0),
                     child: Text(
                       standing.season.name,
-                      style: Theme.of(context).textTheme.headline1,
+                      style: Theme.of(context).textTheme.displayLarge,
                     ),
                   ),
                   Text(
                     _dateFormat.format(DateTime.parse(standing.season.start)) +
-                          (standing.season.end != null ? ' - ' + _dateFormat.format(DateTime.parse(standing.season.end)) : ''),
-                    style: Theme.of(context).textTheme.bodyText1.copyWith(
+                          (' - ' + _dateFormat.format(DateTime.parse(standing.season.end))),
+                    style: Theme.of(context).textTheme.bodyLarge.copyWith(
                       color: Colors.white
                     ),
                   )
@@ -78,7 +78,7 @@ class SeasonPage extends StatelessWidget {
                                   padding: EdgeInsets.only(bottom: 4.0),
                                   child: Text(
                                     d.name,
-                                    style: Theme.of(context).textTheme.bodyText1,
+                                    style: Theme.of(context).textTheme.bodyLarge,
                                     textAlign: TextAlign.center,
                                   ),
                                 ),

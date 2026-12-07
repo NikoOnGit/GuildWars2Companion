@@ -1,16 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 class CompanionAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
-  final Widget icon;
+  final Widget? icon;
   final Color color;
   final Color foregroundColor;
   final double elevation;
-  final Widget bottom;
+  final PreferredSizeWidget? bottom;
   final bool implyLeading;
 
   CompanionAppBar({
-    @required this.title,
+    required this.title,
     this.icon,
     this.color = Colors.transparent,
     this.foregroundColor = Colors.white,
@@ -23,36 +24,27 @@ class CompanionAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       automaticallyImplyLeading: implyLeading,
-      brightness: Brightness.dark,
-      iconTheme: IconThemeData(
-        color: foregroundColor,
-      ),
-      title: icon == null ? Text(
-        title,
-        style: TextStyle(
-          color: foregroundColor
-        ),
-      ) : Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (icon != null)
-            Padding(
-              padding: EdgeInsets.only(right: 4.0),
-              child: icon,
+      iconTheme: IconThemeData(color: foregroundColor),
+      title: icon == null
+          ? Text(title, style: TextStyle(color: foregroundColor))
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (icon != null)
+                  Padding(padding: EdgeInsets.only(right: 4.0), child: icon),
+                Expanded(
+                  child: Text(title, style: TextStyle(color: foregroundColor)),
+                ),
+              ],
             ),
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                color: foregroundColor
-              ),
-            ),
-          )
-        ],
-      ),
-      backgroundColor: Theme.of(context).brightness == Brightness.light ? color : Theme.of(context).cardColor,
-      elevation: Theme.of(context).brightness == Brightness.light ? elevation : 0.0,
+      backgroundColor: Theme.of(context).brightness == Brightness.light
+          ? color
+          : Theme.of(context).cardColor,
+      elevation: Theme.of(context).brightness == Brightness.light
+          ? elevation
+          : 0.0,
       bottom: bottom,
+      systemOverlayStyle: SystemUiOverlayStyle.light,
     );
   }
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/features/tabs/models/tab.dart';
 import 'package:guildwars2_companion/features/tabs/repositories/tab.dart';
 import 'package:meta/meta.dart';
@@ -13,7 +13,7 @@ class TabBloc extends Bloc<TabEvent, TabState> {
   final TabRepository tabRepository;
 
   TabBloc({
-    @required this.tabRepository
+    required this.tabRepository
   }) : super(TabInitialing());
 
   int index = 0;

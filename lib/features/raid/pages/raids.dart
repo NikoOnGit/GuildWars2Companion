@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
@@ -37,7 +37,7 @@ class RaidsPage extends StatelessWidget {
 
             if (state is LoadedRaidsState) {
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<RaidBloc>(context).add(LoadRaidsEvent(state.includeProgress));
@@ -64,7 +64,7 @@ class RaidsPage extends StatelessWidget {
 class _RaidRow extends StatelessWidget {
   final Raid raid;
 
-  _RaidRow({@required this.raid});
+  _RaidRow({required this.raid});
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +101,7 @@ class _RaidRow extends StatelessWidget {
                   padding: EdgeInsets.only(left: 4.0),
                   child: Text(
                     c.name,
-                    style: Theme.of(context).textTheme.bodyText1.copyWith(
+                    style: Theme.of(context).textTheme.bodyLarge.copyWith(
                       color: Colors.white
                     ),
                     maxLines: 1,

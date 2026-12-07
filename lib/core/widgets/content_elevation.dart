@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CompanionContentElevation extends StatelessWidget {
   final Widget child;
   final double elevation;
-  final BorderRadiusGeometry radius;
+  final BorderRadiusGeometry? radius;
 
   CompanionContentElevation({
-    @required this.child,
+    required this.child,
     this.elevation = 2.0,
     this.radius,
   });
@@ -20,7 +20,7 @@ class CompanionContentElevation extends StatelessWidget {
     return Material(
       elevation: elevation,
       color: Colors.transparent,
-      borderRadius: radius != null ? radius : BorderRadius.circular(12.0),
+      borderRadius: radius,
       child: child,
     );
   }

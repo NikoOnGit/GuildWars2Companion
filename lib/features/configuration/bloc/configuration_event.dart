@@ -6,23 +6,17 @@ abstract class ConfigurationEvent {}
 class ChangeThemeEvent extends ConfigurationEvent {
   final ThemeMode theme;
 
-  ChangeThemeEvent({
-    this.theme,
-  });
+  ChangeThemeEvent({required this.theme});
 }
 
 class ChangeLanguageEvent extends ConfigurationEvent {
   final String language;
 
-  ChangeLanguageEvent({
-    this.language,
-  });
+  ChangeLanguageEvent({required this.language});
 }
 
 class ChangeTimeNotationEvent extends ConfigurationEvent {
   final bool notation24Hours;
 
-  ChangeTimeNotationEvent({
-    this.notation24Hours,
-  });
+  ChangeTimeNotationEvent({required this.notation24Hours});
 }

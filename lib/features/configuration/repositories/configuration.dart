@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/features/configuration/models/configuration.dart';
 import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
 
@@ -6,7 +6,7 @@ class ConfigurationRepository {
   final ConfigurationService configurationService;
 
   ConfigurationRepository({
-    @required this.configurationService
+    required this.configurationService
   });
 
   Future<void> changeTheme(ThemeMode theme) => this.configurationService.changeTheme(theme);

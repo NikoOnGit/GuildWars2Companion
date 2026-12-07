@@ -12,7 +12,7 @@ class MetaEventSequence {
     this.id,
     this.name,
     this.region,
-    @required this.segments,
+    required this.segments,
     this.offset = Duration.zero,
   });
 
@@ -33,9 +33,7 @@ class MetaEventSequence {
     name = metaEventSequence.name;
     region = metaEventSequence.region;
     offset = metaEventSequence.offset;
-    if (metaEventSequence.segments != null) {
-      segments = List.of(metaEventSequence.segments);
-    }
+    segments = List.of(metaEventSequence.segments);
   }
 }
 

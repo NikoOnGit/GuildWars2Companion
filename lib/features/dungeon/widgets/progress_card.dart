@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/widgets/info_card.dart';
 import 'package:guildwars2_companion/features/dungeon/models/dungeon.dart';
@@ -8,8 +8,8 @@ class DungeonProgressCard extends StatelessWidget {
   final bool includeProgress;
 
   DungeonProgressCard({
-    @required this.dungeon,
-    @required this.includeProgress
+    required this.dungeon,
+    required this.includeProgress
   });
 
   @override
@@ -38,7 +38,7 @@ class DungeonProgressCard extends StatelessWidget {
                 padding: EdgeInsets.all(4.0),
                 child: Text(
                   p.name,
-                  style: Theme.of(context).textTheme.bodyText1,
+                  style: Theme.of(context).textTheme.bodyLarge,
                   textAlign: TextAlign.left,
                   overflow: TextOverflow.ellipsis,
                 ),

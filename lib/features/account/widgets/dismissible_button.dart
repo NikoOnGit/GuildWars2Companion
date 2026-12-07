@@ -1,21 +1,21 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 
 class DismissibleButton extends StatelessWidget {
   final Key key;
-  final Widget leading;
-  final Widget trailing;
+  final Widget? leading;
+  final Widget? trailing;
   final String title;
-  final List<String> subtitles;
-  final VoidCallback onTap;
+  final List<String>? subtitles;
+  final VoidCallback? onTap;
   final VoidCallback onDismissed;
   final Color color;
 
   DismissibleButton({
-    @required this.key,
-    @required this.title,
-    @required this.color,
-    @required this.onDismissed,
+    required this.key,
+    required this.title,
+    required this.color,
+    required this.onDismissed,
     this.onTap,
     this.subtitles,
     this.leading,
@@ -47,9 +47,7 @@ class DismissibleButton extends StatelessWidget {
 class _Background extends StatelessWidget {
   final bool rtl;
 
-  _Background({
-    this.rtl = false
-  });
+  _Background({this.rtl = false});
 
   @override
   Widget build(BuildContext context) {
@@ -57,31 +55,22 @@ class _Background extends StatelessWidget {
       color: Colors.red,
       child: Row(
         mainAxisAlignment: rtl
-          ? MainAxisAlignment.end
-          : MainAxisAlignment.start,
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         children: <Widget>[
           if (!rtl)
             Padding(
               padding: EdgeInsets.all(8.0),
-              child: Icon(
-                Icons.delete,
-                color: Colors.white,
-              ),
+              child: Icon(Icons.delete, color: Colors.white),
             ),
           Text(
             'Delete Api Key',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18.0
-            ),
+            style: TextStyle(color: Colors.white, fontSize: 18.0),
           ),
           if (rtl)
             Padding(
               padding: EdgeInsets.all(8.0),
-              child: Icon(
-                Icons.delete,
-                color: Colors.white,
-              ),
+              child: Icon(Icons.delete, color: Colors.white),
             ),
         ],
       ),

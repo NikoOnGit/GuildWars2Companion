@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/account/database_configurations/token.dart';
 import 'package:guildwars2_companion/features/account/exceptions/api.dart';
@@ -11,18 +10,16 @@ import 'package:sqflite/sqflite.dart';
 import 'package:guildwars2_companion/core/services/database_migration.dart';
 
 class AccountService {
-  List<TokenEntry> _tokenEntries;
+  List<TokenEntry>? _tokenEntries;
 
-  Dio dio;
+  final Dio dio;
 
-  AccountService({
-    @required this.dio,
-  });
+  AccountService({required this.dio});
 
   Future<Database> _getDatabase() async {
     return await openDatabaseWithMigration(
       join(await getDatabasesPath(), 'tokens.db'),
-      TokenConfiguration.config
+      TokenConfiguration.config,
     );
   }
 
@@ -30,7 +27,10 @@ class AccountService {
     Database database = await _getDatabase();
 
     final List<Map<String, dynamic>> tokens = await database.query('tokens');
-    _tokenEntries = List.generate(tokens.length, (i) => TokenEntry.fromDb(tokens[i]));
+    _tokenEntries = List.generate(
+      tokens.length,
+      (i) => TokenEntry.fromDb(tokens[i]),
+    );
 
     database.close();
 
@@ -42,7 +42,7 @@ class AccountService {
       await _loadTokens();
     }
 
-    return _tokenEntries;
+    return _tokenEntries!;
   }
 
   Future<void> addToken(TokenEntry token) async {
@@ -52,9 +52,13 @@ class AccountService {
 
     Database database = await _getDatabase();
 
-    _tokenEntries.add(token);
+    _tokenEntries!.add(token);
 
-    token.id = await database.insert('tokens', token.toDb(), conflictAlgorithm: ConflictAlgorithm.ignore);
+    token.id = await database.insert(
+      'tokens',
+      token.toDb(),
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
 
     database.close();
 
@@ -68,13 +72,9 @@ class AccountService {
 
     Database database = await _getDatabase();
 
-    _tokenEntries.removeWhere((t) => t.id == tokenId);
+    _tokenEntries!.removeWhere((t) => t.id == tokenId);
 
-    await database.delete(
-      'tokens',
-      where: 'id = ?',
-      whereArgs: [tokenId],
-    );
+    await database.delete('tokens', where: 'id = ?', whereArgs: [tokenId]);
 
     database.close();
 
@@ -84,11 +84,7 @@ class AccountService {
   Future<Account> getAccount(String token) async {
     final response = await dio.get(
       Urls.accountUrl,
-      options: Options(
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
-      ),
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
     );
 
     if (response.statusCode == 200) {
@@ -98,7 +94,12 @@ class AccountService {
     if (response.data != null && response.data['text'] != null) {
       String apiMessage = response.data['text'];
 
-      throw ApiException(apiMessage.replaceAll(RegExp('access token', caseSensitive: false), 'Api Key'));
+      throw ApiException(
+        apiMessage.replaceAll(
+          RegExp('access token', caseSensitive: false),
+          'Api Key',
+        ),
+      );
     }
 
     throw Exception();
@@ -107,11 +108,7 @@ class AccountService {
   Future<TokenInfo> getTokenInfo(String token) async {
     final response = await dio.get(
       Urls.tokenInfoUrl,
-      options: Options(
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
-      ),
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
     );
 
     if (response.statusCode == 200) {

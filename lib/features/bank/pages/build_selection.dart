@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
@@ -16,55 +16,58 @@ class BankBuildSelectionPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.purple,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Build storage',
-          color: Colors.purple,
-        ),
+        appBar: CompanionAppBar(title: 'Build storage', color: Colors.purple),
         body: BlocBuilder<BankBloc, BankState>(
           builder: (context, state) {
             if (state is ErrorBankState) {
               return Center(
                 child: CompanionError(
                   title: 'the build storage',
-                  onTryAgain: () => BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
+                  onTryAgain: () =>
+                      BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
                 ),
               );
             }
 
             if (state is LoadedBankState) {
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<BankBloc>(context).add(LoadBankEvent());
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: state.builds
-                    .map((b) => CompanionButton(
-                      color: GuildWarsUtil.getProfessionColor(b.profession),
-                      title: b.name != null && b.name.isNotEmpty ? b.name : 'Nameless build',
-                      height: 64,
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => BuildPage(b)
-                      )),
-                      leading: ColorFiltered(
-                        child: Image.asset(
-                          Assets.getProfessionAsset(b.profession),
-                          width: 48,
-                          height: 48,
+                  children: (state.builds ?? const [])
+                      .map(
+                        (b) => CompanionButton(
+                          color: GuildWarsUtil.getProfessionColor(b.profession),
+                          title: b.name.isNotEmpty ? b.name : 'Nameless build',
+                          height: 64,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => BuildPage(b),
+                            ),
+                          ),
+                          leading: ColorFiltered(
+                            child: Image.asset(
+                              Assets.getProfessionAsset(b.profession),
+                              width: 48,
+                              height: 48,
+                            ),
+                            colorFilter: ColorFilter.mode(
+                              Colors.white,
+                              BlendMode.srcATop,
+                            ),
+                          ),
                         ),
-                        colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcATop),
-                      ),
-                    ))
-                    .toList()
+                      )
+                      .toList(),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),

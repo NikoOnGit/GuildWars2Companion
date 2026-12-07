@@ -7,7 +7,7 @@ class MapService {
   Dio dio;
 
   MapService({
-    @required this.dio,
+    required this.dio,
   });
 
   Future<List<GameMap>> getMaps(List<int> mapIds) async {

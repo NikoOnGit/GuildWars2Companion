@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/widgets/animated_elevation.dart';
 
@@ -11,9 +11,9 @@ class CompanionExpandableCard extends StatelessWidget {
   final Duration duration;
 
   CompanionExpandableCard({
-    @required this.title,
-    @required this.child,
-    @required this.background,
+    required this.title,
+    required this.child,
+    required this.background,
     this.foreground = Colors.black,
     this.duration = const Duration(milliseconds: 250),
     this.trailing,
@@ -51,10 +51,10 @@ class _Body extends StatefulWidget {
   final Duration duration;
 
   _Body({
-    @required this.title,
-    @required this.foreground,
-    @required this.duration,
-    @required this.child,
+    required this.title,
+    required this.foreground,
+    required this.duration,
+    required this.child,
     this.trailing
   });
 
@@ -114,8 +114,7 @@ class __BodyState extends State<_Body> with TickerProviderStateMixin {
                           ),
                         ),
                       ),
-                      if (widget.trailing != null)
-                        widget.trailing,
+                      widget.trailing,
                       RotationTransition(
                         turns: Tween(begin: 0.0, end: 0.5).animate(_rotationController),
                         child: Icon(
@@ -136,7 +135,6 @@ class __BodyState extends State<_Body> with TickerProviderStateMixin {
       ),
       alignment: Alignment.topCenter,
       duration: widget.duration,
-      vsync: this,
     );
   }
 }

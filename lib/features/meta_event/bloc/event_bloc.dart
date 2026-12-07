@@ -12,7 +12,7 @@ class MetaEventBloc extends Bloc<MetaEventEvent, MetaEventState> {
   final MetaEventRepository eventRepository;
 
   MetaEventBloc({
-    @required this.eventRepository,
+    required this.eventRepository,
   }): super(LoadingMetaEventsState());
 
   @override

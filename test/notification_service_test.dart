@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/features/event/models/notification.dart';
 import 'package:guildwars2_companion/features/event/services/notification.dart';
 import 'package:path/path.dart' as path;
-import 'package:platform/platform.dart';
+import 'package:platform/testing.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' as ffi;
 
@@ -35,7 +35,7 @@ void main() {
       return null;
     });
     final plugin = FlutterLocalNotificationsPlugin.private(
-        FakePlatform(operatingSystem: 'android'));
+        TestPlatform.native(operatingSystem: 'android'));
     service = NotificationService(plugin: plugin);
     await service.initializeNotifications();
   });

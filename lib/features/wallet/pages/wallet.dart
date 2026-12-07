@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
@@ -34,7 +34,7 @@ class WalletPage extends StatelessWidget {
 
             if (state is LoadedWalletState) {
               return RefreshIndicator(
-                backgroundColor: Theme.of(context).accentColor,
+                backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
                   BlocProvider.of<WalletBloc>(context).add(LoadWalletEvent());
@@ -67,8 +67,8 @@ class _CurrencyRow extends StatelessWidget {
   final bool highlight;
 
   _CurrencyRow({
-    @required this.currency,
-    @required this.highlight
+    required this.currency,
+    required this.highlight
   });
 
   @override
@@ -83,7 +83,7 @@ class _CurrencyRow extends StatelessWidget {
           Expanded(
             child: Text(
               currency.name,
-              style: Theme.of(context).textTheme.bodyText1.copyWith(
+              style: Theme.of(context).textTheme.bodyLarge.copyWith(
                 fontWeight: FontWeight.w500
               )
             ),
@@ -94,7 +94,7 @@ class _CurrencyRow extends StatelessWidget {
               child: CompanionCoin(
                 currency.value,
                 innerPadding: 6.0,
-                color: Theme.of(context).textTheme.bodyText1.color
+                color: Theme.of(context).textTheme.bodyLarge.color
               ),
             )
           else
@@ -104,7 +104,7 @@ class _CurrencyRow extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     GuildWarsUtil.intToString(currency.value),
-                    style: Theme.of(context).textTheme.bodyText1,
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   Container(
                     width: 20.0,

@@ -70,7 +70,7 @@ class MetaEventRepository {
         .firstWhere((t) => t.add(segment.duration).isAfter(now), orElse: () => segment.times[0].add(Duration(days: 1)));
     });
 
-    sequence.segments.removeWhere((s) => s.times.isEmpty || s.time == null);
+    sequence.segments.removeWhere((s) => s.times.isEmpty);
 
     sequence.segments.sort((a, b) => a.time.compareTo(b.time));
 

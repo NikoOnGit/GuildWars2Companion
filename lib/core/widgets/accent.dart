@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CompanionAccent extends StatelessWidget {
   final Color lightColor;
   final Widget child;
 
   CompanionAccent({
-    @required this.lightColor,
-    @required this.child,
+    required this.lightColor,
+    required this.child,
   });
 
   @override
@@ -17,11 +17,10 @@ class CompanionAccent extends StatelessWidget {
 
     return Theme(
       data: Theme.of(context).copyWith(
-        accentColor: lightColor,
         colorScheme: Theme.of(context).colorScheme.copyWith(
           primary: lightColor,
           secondary: lightColor
-        ),
+        ).copyWith(secondary: lightColor),
       ),
       child: child,
     );

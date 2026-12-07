@@ -12,7 +12,7 @@ class TradingPostBloc extends Bloc<TradingPostEvent, TradingPostState> {
   TradingPostData _tradingPostData;
 
   TradingPostBloc({
-    @required this.tradingPostRepository,
+    required this.tradingPostRepository,
   }): super(LoadingTradingPostState());
 
   @override
@@ -47,12 +47,10 @@ class TradingPostBloc extends Bloc<TradingPostEvent, TradingPostState> {
 
       await tradingPostRepository.loadTradingPostListings(transaction);
 
-      if (transaction.listing != null) {
-        _tradingPostData.buying.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
-        _tradingPostData.selling.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
-        _tradingPostData.bought.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
-        _tradingPostData.sold.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
-      }
+      _tradingPostData.buying.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
+      _tradingPostData.selling.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
+      _tradingPostData.bought.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
+      _tradingPostData.sold.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
 
       yield _getLoadedTradingPostState();
     } catch (_) {
@@ -80,9 +78,7 @@ class TradingPostBloc extends Bloc<TradingPostEvent, TradingPostState> {
       _tradingPostData.bought,
       _tradingPostData.sold
     ].forEach((transactionList) {
-      if (transaction == null) {
-        transaction = transactionList.firstWhere((t) => t.itemId == itemId, orElse: () => null);
-      }
+
     });
 
     return transaction;

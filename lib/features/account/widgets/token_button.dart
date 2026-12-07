@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
@@ -9,7 +9,7 @@ import 'package:intl/intl.dart';
 class AccountTokenButton extends StatelessWidget {
   final TokenEntry token;
 
-  AccountTokenButton({@required this.token});
+  AccountTokenButton({required this.token});
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +24,9 @@ class AccountTokenButton extends StatelessWidget {
         color: Colors.white,
       ),
       title: token.name,
-      subtitles: added != null ? [
+      subtitles: [
         'Added: ${DateFormat('yyyy-MM-dd').format(added)}'
-      ] : null,
+      ],
       onTap: () => BlocProvider.of<AccountBloc>(context).add(AuthenticateEvent(token.token)),
     );
   }
