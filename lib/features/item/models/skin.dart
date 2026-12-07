@@ -3,25 +3,29 @@ class Skin {
   String type;
   String rarity;
   int id;
-  String icon;
+  String? icon;
 
-  Skin({this.name, this.type, this.rarity, this.id, this.icon});
+  Skin({
+    required this.name,
+    required this.type,
+    required this.rarity,
+    required this.id,
+    this.icon,
+  });
 
-  Skin.fromJson(Map<String, dynamic> json) {
-    name = json['name'];
-    type = json['type'];
-    rarity = json['rarity'];
-    id = json['id'];
-    icon = json['icon'];
-  }
+  Skin.fromJson(Map<String, dynamic> json)
+    : name = json['name'] as String,
+      type = json['type'] as String,
+      rarity = json['rarity'] as String,
+      id = json['id'] as int,
+      icon = json['icon'] as String?;
 
-  Skin.fromDb(Map<String, dynamic> item) {
-    id =  item['id'];
-    name = item['name'];
-    type = item['type'];
-    rarity = item['rarity'];
-    icon = item['icon'];
-  }
+  Skin.fromDb(Map<String, dynamic> item)
+    : id = item['id'] as int,
+      name = item['name'] as String,
+      type = item['type'] as String,
+      rarity = item['rarity'] as String,
+      icon = item['icon'] as String?;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

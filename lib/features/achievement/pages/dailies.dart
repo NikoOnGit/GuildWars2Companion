@@ -29,26 +29,18 @@ class DailiesPage extends StatelessWidget {
           body: Column(
             children: <Widget>[
               Material(
-                color: Theme.of(context).brightness == Brightness.light ? _getColor() : Theme.of(context).cardColor,
-                elevation: Theme.of(context).brightness == Brightness.light ? 4.0 : 0.0,
+                color: Theme.of(context).brightness == Brightness.light
+                    ? _getColor()
+                    : Theme.of(context).cardColor,
+                elevation: Theme.of(context).brightness == Brightness.light
+                    ? 4.0
+                    : 0.0,
                 child: TabBar(
                   indicatorColor: Colors.white,
                   tabs: [
+                    Tab(child: Text('Today', style: TextStyle(fontSize: 16.0))),
                     Tab(
-                      child: Text(
-                        'Today',
-                        style: TextStyle(
-                          fontSize: 16.0
-                        ),
-                      ),
-                    ),
-                    Tab(
-                      child: Text(
-                        'Tomorrow',
-                        style: TextStyle(
-                          fontSize: 16.0
-                        ),
-                      ),
+                      child: Text('Tomorrow', style: TextStyle(fontSize: 16.0)),
                     ),
                   ],
                 ),
@@ -61,9 +53,11 @@ class DailiesPage extends StatelessWidget {
                         child: CompanionError(
                           title: 'the achievements',
                           onTryAgain: () =>
-                            BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                              includeProgress: state.includesProgress
-                            )),
+                              BlocProvider.of<AchievementBloc>(context).add(
+                                LoadAchievementsEvent(
+                                  includeProgress: state.includesProgress,
+                                ),
+                              ),
                         ),
                       );
                     }
@@ -75,21 +69,19 @@ class DailiesPage extends StatelessWidget {
                             category: category,
                             dailies: _getDailies(state.dailies),
                             prefix: 'today',
-                            includeProgression: state.includesProgress
+                            includeProgression: state.includesProgress,
                           ),
                           _DailyTab(
                             category: category,
                             dailies: _getDailies(state.dailiesTomorrow),
                             prefix: 'tomorrow',
-                            includeProgression: state.includesProgress
+                            includeProgression: state.includesProgress,
                           ),
                         ],
                       );
                     }
 
-                    return Center(
-                      child: CircularProgressIndicator(),
-                    );
+                    return Center(child: CircularProgressIndicator());
                   },
                 ),
               ),
@@ -103,11 +95,11 @@ class DailiesPage extends StatelessWidget {
   Color _getColor() {
     switch (category) {
       case 'PvE':
-        return Colors.green[600];
+        return Colors.green.shade600;
       case 'PvP':
         return Colors.blue;
       case 'WvW':
-        return Colors.red[600];
+        return Colors.red.shade600;
       case 'Fractals':
         return Colors.deepPurple;
       default:
@@ -141,7 +133,7 @@ class _DailyTab extends StatelessWidget {
     required this.category,
     required this.dailies,
     required this.prefix,
-    required this.includeProgression
+    required this.includeProgression,
   });
 
   @override
@@ -150,22 +142,30 @@ class _DailyTab extends StatelessWidget {
       backgroundColor: Theme.of(context).colorScheme.secondary,
       color: Theme.of(context).cardColor,
       onRefresh: () async {
-        BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-          includeProgress: includeProgression
-        ));
+        BlocProvider.of<AchievementBloc>(
+          context,
+        ).add(LoadAchievementsEvent(includeProgress: includeProgression));
         await Future.delayed(Duration(milliseconds: 200), () {});
       },
       child: CompanionListView(
         children: dailies
-          .map((d) => AchievementButton(
-            achievement: d.achievementInfo,
-            hero: '$prefix ${d.id} ${dailies.indexOf(d)}',
-            includeProgression: includeProgression,
-            levels: d.level.min == 80 ? 'Level 80' : 'Level ${d.level.min} - ${d.level.max}',
-            categoryIcon: _getIcon(),
-          ))
-          .toList(),
-      )
+            .map(
+              (d) => d.achievementInfo == null
+                  ? ListTile(title: Text('Achievement ${d.id} unavailable'))
+                  : AchievementButton(
+                      achievement: d.achievementInfo!,
+                      hero: '$prefix ${d.id} ${dailies.indexOf(d)}',
+                      includeProgression: includeProgression,
+                      levels: d.level == null
+                          ? null
+                          : d.level!.min == 80
+                          ? 'Level 80'
+                          : 'Level ${d.level!.min} - ${d.level!.max}',
+                      categoryIcon: _getIcon(),
+                    ),
+            )
+            .toList(),
+      ),
     );
   }
 

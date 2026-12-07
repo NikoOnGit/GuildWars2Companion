@@ -11,7 +11,7 @@ class AchievementBitsCard extends StatelessWidget {
 
   AchievementBitsCard({
     required this.achievement,
-    required this.includeProgression
+    required this.includeProgression,
   });
 
   @override
@@ -29,38 +29,40 @@ class AchievementBitsCard extends StatelessWidget {
             ),
             Column(
               children: achievement.bits
-                .map((i) => Row(
-                  children: <Widget>[
-                    if (includeProgression &&
-                      ((achievement.progress.bits.contains(achievement.bits.indexOf(i)))
-                      || achievement.progress.done))
-                      Icon(
-                        FontAwesomeIcons.check,
-                        size: 20.0,
-                      )
-                    else
-                      Container(
-                        width: 20.0,
-                        child: Icon(
-                          FontAwesomeIcons.solidCircle,
-                          size: 6.0,
+                  .map(
+                    (i) => Row(
+                      children: <Widget>[
+                        if (includeProgression &&
+                            ((achievement.progress?.bits.contains(
+                                      achievement.bits.indexOf(i),
+                                    ) ??
+                                    false) ||
+                                achievement.progress?.done == true))
+                          FaIcon(FontAwesomeIcons.check, size: 20.0)
+                        else
+                          Container(
+                            width: 20.0,
+                            child: FaIcon(
+                              FontAwesomeIcons.solidCircle,
+                              size: 6.0,
+                            ),
+                          ),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.all(4.0),
+                            child: Text(
+                              i.text ?? 'Objective unavailable',
+                              style: Theme.of(context).textTheme.bodyLarge,
+                              textAlign: TextAlign.left,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ),
-                      ),
-                  Expanded(
-                    child: Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Text(
-                          i.text,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          textAlign: TextAlign.left,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    )
-                  ],
-                ))
-                .toList(),
-              ),
+                      ],
+                    ),
+                  )
+                  .toList(),
+            ),
           ],
         ),
       );
@@ -77,28 +79,26 @@ class AchievementBitsCard extends StatelessWidget {
             ),
           ),
           Column(
-            children: achievement.bits
-              .map((i) {
-                switch (i.type) {
-                  case 'Item':
-                    return _ItemBit(
-                      achievement: achievement,
-                      bit: i,
-                      bitIndex: achievement.bits.indexOf(i),
-                      includeProgress: includeProgression
-                    );
-                  case 'Minipet':
-                  case 'Skin':
-                    return _SkinItemBit(
-                      achievement: achievement,
-                      bit: i,
-                      includeProgress: includeProgression
-                    );
-                  default:
-                    return Container();
-                }
-              })
-              .toList(),
+            children: achievement.bits.map((i) {
+              switch (i.type) {
+                case 'Item':
+                  return _ItemBit(
+                    achievement: achievement,
+                    bit: i,
+                    bitIndex: achievement.bits.indexOf(i),
+                    includeProgress: includeProgression,
+                  );
+                case 'Minipet':
+                case 'Skin':
+                  return _SkinItemBit(
+                    achievement: achievement,
+                    bit: i,
+                    includeProgress: includeProgression,
+                  );
+                default:
+                  return Container();
+              }
+            }).toList(),
           ),
         ],
       ),
@@ -116,7 +116,7 @@ class _ItemBit extends StatelessWidget {
     required this.achievement,
     required this.bit,
     required this.includeProgress,
-    required this.bitIndex
+    required this.bitIndex,
   });
 
   @override
@@ -129,21 +129,25 @@ class _ItemBit extends StatelessWidget {
             item: bit.item,
             size: 40.0,
             hero: '${bit.id} $bitIndex',
-            markCompleted: includeProgress &&
-              ((achievement.progress.bits.contains(achievement.bits.indexOf(bit))
-              || achievement.progress.done)),
+            markCompleted:
+                includeProgress &&
+                ((achievement.progress?.bits.contains(
+                          achievement.bits.indexOf(bit),
+                        ) ??
+                        false) ||
+                    achievement.progress?.done == true),
           ),
           Expanded(
             child: Padding(
               padding: EdgeInsets.all(4.0),
               child: Text(
-                bit.item.name,
+                bit.item?.name ?? 'Item unavailable',
                 style: Theme.of(context).textTheme.bodyLarge,
                 textAlign: TextAlign.left,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -175,24 +179,26 @@ class _SkinItemBit extends StatelessWidget {
               child: Stack(
                 children: <Widget>[
                   CompanionCachedImage(
-                    imageUrl: bit.type == 'Skin' ? bit.skin.icon : bit.mini.icon,
+                    imageUrl: bit.type == 'Skin'
+                        ? bit.skin?.icon
+                        : bit.mini?.icon,
                     color: Colors.black,
                     iconSize: 20,
                     fit: BoxFit.fill,
                   ),
                   if (includeProgress &&
-                    ((achievement.progress.bits.contains(achievement.bits.indexOf(bit)))
-                    || achievement.progress.done))
+                      ((achievement.progress?.bits.contains(
+                                achievement.bits.indexOf(bit),
+                              ) ??
+                              false) ||
+                          achievement.progress?.done == true))
                     Container(
                       width: double.infinity,
                       height: double.infinity,
                       color: Colors.white60,
                       alignment: Alignment.center,
-                      child: Icon(
-                        FontAwesomeIcons.check,
-                        size: 20.0,
-                      ),
-                    )
+                      child: FaIcon(FontAwesomeIcons.check, size: 20.0),
+                    ),
                 ],
               ),
             ),
@@ -201,13 +207,14 @@ class _SkinItemBit extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(4.0),
               child: Text(
-                bit.type == 'Skin' ? bit.skin.name : bit.mini.name,
+                (bit.type == 'Skin' ? bit.skin?.name : bit.mini?.name) ??
+                    'Item unavailable',
                 style: Theme.of(context).textTheme.bodyLarge,
                 textAlign: TextAlign.left,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-          )
+          ),
         ],
       ),
     );

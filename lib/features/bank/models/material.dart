@@ -4,15 +4,14 @@ class Material {
   int id;
   int category;
   int count;
-  Item itemInfo;
+  Item? itemInfo;
 
-  Material({this.id, this.category, this.count});
+  Material({required this.id, required this.category, required this.count});
 
-  Material.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    category = json['category'];
-    count = json['count'];
-  }
+  Material.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      category = json['category'] as int,
+      count = json['count'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

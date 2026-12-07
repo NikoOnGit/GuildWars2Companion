@@ -53,9 +53,9 @@ class MasteryLevelPage extends StatelessWidget {
                       padding: EdgeInsets.only(top: 4.0),
                       child: Text(
                         'Completed',
-                        style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                          color: Colors.white
-                        )
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyLarge?.copyWith(color: Colors.white),
                       ),
                     ),
                   Padding(
@@ -70,9 +70,9 @@ class MasteryLevelPage extends StatelessWidget {
                     padding: EdgeInsets.only(top: 4.0),
                     child: Text(
                       mastery.name,
-                      style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                        color: Colors.white
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge?.copyWith(color: Colors.white),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -83,25 +83,31 @@ class MasteryLevelPage extends StatelessWidget {
               child: CompanionListView(
                 children: <Widget>[
                   if (level.description.isNotEmpty)
-                    CompanionInfoCard(title: 'Description', text: level.description),
+                    CompanionInfoCard(
+                      title: 'Description',
+                      text: level.description,
+                    ),
                   if (level.instruction.isNotEmpty)
-                    CompanionInfoCard(title: 'Instructions', text: level.instruction),
+                    CompanionInfoCard(
+                      title: 'Instructions',
+                      text: level.instruction,
+                    ),
                   CompanionInfoCard(
                     title: 'Instructions',
                     child: Column(
                       children: [
                         CompanionInfoRow(
                           header: 'Region',
-                          text: mastery.region
+                          text: mastery.region,
                         ),
                         CompanionInfoRow(
                           header: 'Mastery points',
-                          text: level.pointCost.toString()
+                          text: level.pointCost.toString(),
                         ),
                         CompanionInfoRow(
                           header: 'Experience',
-                          text: GuildWarsUtil.intToString(level.expCost)
-                        )
+                          text: GuildWarsUtil.intToString(level.expCost),
+                        ),
                       ],
                     ),
                   ),
@@ -110,7 +116,7 @@ class MasteryLevelPage extends StatelessWidget {
             ),
           ],
         ),
-      )
+      ),
     );
   }
 }

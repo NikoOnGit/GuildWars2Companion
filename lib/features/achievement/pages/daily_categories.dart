@@ -16,10 +16,7 @@ class DailyCategoriesPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.indigo,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Dailies',
-          color: Colors.indigo,
-        ),
+        appBar: CompanionAppBar(title: 'Dailies', color: Colors.indigo),
         body: BlocBuilder<AchievementBloc, AchievementState>(
           builder: (context, state) {
             if (state is ErrorAchievementsState) {
@@ -27,9 +24,11 @@ class DailyCategoriesPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'the achievements',
                   onTryAgain: () =>
-                    BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                      includeProgress: state.includesProgress
-                    )),
+                      BlocProvider.of<AchievementBloc>(context).add(
+                        LoadAchievementsEvent(
+                          includeProgress: state.includesProgress,
+                        ),
+                      ),
                 ),
               );
             }
@@ -39,53 +38,63 @@ class DailyCategoriesPage extends StatelessWidget {
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                    includeProgress: state.includesProgress
-                  ));
+                  BlocProvider.of<AchievementBloc>(context).add(
+                    LoadAchievementsEvent(
+                      includeProgress: state.includesProgress,
+                    ),
+                  );
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
                   children: [
                     CompanionButton(
                       title: 'PvE',
-                      color: Colors.green[600],
+                      color: Colors.green.shade600,
                       leading: Image.asset(Assets.buttonHeaderPveAchievements),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => DailiesPage('PvE')
-                      )),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => DailiesPage('PvE'),
+                        ),
+                      ),
                     ),
                     CompanionButton(
                       title: 'PvP',
                       color: Colors.blue,
                       leading: Image.asset(Assets.buttonHeaderPvpAchievements),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => DailiesPage('PvP')
-                      )),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => DailiesPage('PvP'),
+                        ),
+                      ),
                     ),
                     CompanionButton(
                       title: 'WvW',
-                      color: Colors.red[600],
+                      color: Colors.red.shade600,
                       leading: Image.asset(Assets.buttonHeaderWvwAchievements),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => DailiesPage('WvW')
-                      )),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => DailiesPage('WvW'),
+                        ),
+                      ),
                     ),
                     CompanionButton(
                       title: 'Fractals',
                       color: Colors.deepPurple,
-                      leading: Image.asset(Assets.buttonHeaderFractalAchievements),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => DailiesPage('Fractals')
-                      )),
+                      leading: Image.asset(
+                        Assets.buttonHeaderFractalAchievements,
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => DailiesPage('Fractals'),
+                        ),
+                      ),
                     ),
-                  ]
+                  ],
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),

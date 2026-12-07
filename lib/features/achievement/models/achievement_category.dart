@@ -7,26 +7,26 @@ class AchievementCategory {
   int order;
   String icon;
   List<int> achievements;
-  List<String> regions;
-  List<Achievement> achievementsInfo;
-  int completedAchievements;
+  List<String> regions = [];
+  List<Achievement> achievementsInfo = [];
+  int? completedAchievements;
 
-  AchievementCategory(
-      {this.id,
-      this.name,
-      this.description,
-      this.order,
-      this.icon,
-      this.achievements});
+  AchievementCategory({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.order,
+    required this.icon,
+    required this.achievements,
+  });
 
-  AchievementCategory.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    description = json['description'];
-    order = json['order'];
-    icon = json['icon'];
-    achievements = json['achievements'].cast<int>();
-  }
+  AchievementCategory.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      name = json['name'] as String,
+      description = json['description'] as String,
+      order = json['order'] as int,
+      icon = json['icon'] as String,
+      achievements = (json['achievements'] as List).cast<int>();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

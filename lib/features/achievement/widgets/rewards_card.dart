@@ -24,87 +24,88 @@ class AchievementRewardsCard extends StatelessWidget {
             ),
           ),
           Column(
-            children: achievement.rewards
-              .map((r) {
-                switch (r.type) {
-                  case 'Coins':
-                    return Row(
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: CompanionCoin(r.count),
+            children: achievement.rewards.map((r) {
+              switch (r.type) {
+                case 'Coins':
+                  return Row(
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: r.count == null
+                            ? Text('Coins unavailable')
+                            : CompanionCoin(r.count!),
+                      ),
+                    ],
+                  );
+                case 'Item':
+                  return Row(
+                    children: <Widget>[
+                      ItemBox(
+                        item: r.item,
+                        hero: '${r.id} ${achievement.rewards.indexOf(r)}',
+                        quantity: r.count ?? 1,
+                        size: 40.0,
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(4.0),
+                        child: Text(
+                          r.item?.name ?? 'Item unavailable',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                          textAlign: TextAlign.center,
                         ),
-                      ],
-                    );
-                    break;
-                  case 'Item':
-                    return Row(
-                      children: <Widget>[
-                        ItemBox(
-                          item: r.item,
-                          hero: '${r.id} ${achievement.rewards.indexOf(r)}',
-                          quantity: r.count,
-                          size: 40.0,
-                        ),
-                        Padding(
-                          padding: EdgeInsets.all(4.0),
-                          child: Text(
-                            r.item.name,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                            textAlign: TextAlign.center,
-                          ),
-                        )
-                      ],
-                    );
-                    break;
-                  case 'Mastery':
-                    return Row(
-                      children: <Widget>[
+                      ),
+                    ],
+                  );
+                case 'Mastery':
+                  return Row(
+                    children: <Widget>[
+                      if (r.region != null)
                         Padding(
                           padding: const EdgeInsets.all(4.0),
                           child: Image.asset(
-                            Assets.getMasteryAsset(r.region),
+                            Assets.getMasteryAsset(r.region!),
                             height: 32.0,
                             width: 32.0,
                           ),
                         ),
-                        Padding(
-                          padding: EdgeInsets.all(4.0),
-                          child: Text(
-                            GuildWarsUtil.masteryName(r.region) + ' Mastery point',
-                            style: Theme.of(context).textTheme.bodyLarge,
-                            textAlign: TextAlign.center,
-                          ),
-                        )
-                      ],
-                    );
-                  case 'Title':
-                    return Row(
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.all(4.0),
-                          child: Image.asset(
-                            Assets.progressionTitle,
-                            height: 32.0,
-                            width: 32.0,
-                          ),
+                      Padding(
+                        padding: EdgeInsets.all(4.0),
+                        child: Text(
+                          r.region == null
+                              ? 'Mastery point'
+                              : '${GuildWarsUtil.masteryName(r.region!)} Mastery point',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                          textAlign: TextAlign.center,
                         ),
-                        Padding(
-                          padding: EdgeInsets.all(4.0),
-                          child: Text(
-                            r.title.name,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                            textAlign: TextAlign.center,
-                          ),
-                        )
-                      ],
-                    );
-                }
+                      ),
+                    ],
+                  );
+                case 'Title':
+                  return Row(
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.all(4.0),
+                        child: Image.asset(
+                          Assets.progressionTitle,
+                          height: 32.0,
+                          width: 32.0,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(4.0),
+                        child: Text(
+                          r.title?.name ?? 'Title unavailable',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  );
+              }
 
-                return Container();
-              })
-              .toList(),
-          )
+              return Container();
+            }).toList(),
+          ),
         ],
       ),
     );

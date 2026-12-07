@@ -31,7 +31,7 @@ class CharacterRepository {
     List<Profession> professions = networkResults[2];
 
     characters.forEach((c) {
-      c.titleName = titles.firstWhere((t) => t.id == c.title, orElse: () => AccountTitle(name: '')).name;
+      c.titleName = titles.where((t) => t.id == c.title).firstOrNull?.name ?? '';
       c.professionInfo = professions.firstWhere((p) => p.id == c.profession, orElse: () => null);
       c.professionColor = GuildWarsUtil.getProfessionColor(c.profession);
     });

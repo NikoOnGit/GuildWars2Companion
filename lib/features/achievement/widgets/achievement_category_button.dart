@@ -17,18 +17,20 @@ class AchievementCategoryButton extends StatelessWidget {
       height: 64.0,
       color: Colors.white,
       foregroundColor: Colors.black,
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (context) => AchievementsPage(category)
-      )),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (context) => AchievementsPage(category)),
+      ),
       leading: _AchievementCategoryLeading(category: category),
       trailing: Row(
         children: category.regions
-          .map((r) => Image.asset(
-            Assets.getMasteryAsset(r),
-            height: 28.0,
-            width: 28.0,
-          ))
-          .toList(),
+            .map(
+              (r) => Image.asset(
+                Assets.getMasteryAsset(r),
+                height: 28.0,
+                width: 28.0,
+              ),
+            )
+            .toList(),
       ),
     );
   }
@@ -41,7 +43,17 @@ class _AchievementCategoryLeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double ratio = category.completedAchievements / category.achievementsInfo.length;
+    final completed = category.completedAchievements;
+    if (completed == null || category.achievementsInfo.isEmpty) {
+      return CompanionCachedImage(
+        height: 48.0,
+        imageUrl: category.icon,
+        color: Colors.black,
+        iconSize: 28,
+        fit: BoxFit.fill,
+      );
+    }
+    double ratio = completed / category.achievementsInfo.length;
 
     return Stack(
       alignment: Alignment.center,
@@ -61,27 +73,23 @@ class _AchievementCategoryLeading extends StatelessWidget {
                 Text(
                   '${(ratio * 100).round()}%',
                   style: TextStyle(
-                    color: Theme.of(context).brightness == Brightness.light ? Colors.black : Colors.white,
+                    color: Theme.of(context).brightness == Brightness.light
+                        ? Colors.black
+                        : Colors.white,
                   ),
                 ),
                 LinearProgressIndicator(
                   value: ratio,
-                  color: Theme.of(context).brightness == Brightness.light ? Colors.black : Colors.white,
+                  color: Theme.of(context).brightness == Brightness.light
+                      ? Colors.black
+                      : Colors.white,
                   backgroundColor: Colors.transparent,
-                )
+                ),
               ],
-            )
+            ),
           ],
-        )
+        ),
       ],
-    );
-
-    return CompanionCachedImage(
-      height: 48.0,
-      imageUrl: category.icon,
-      color: Colors.black,
-      iconSize: 28,
-      fit: BoxFit.fill,
     );
   }
 }

@@ -29,40 +29,45 @@ class AchievementsPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'the achievements',
                   onTryAgain: () =>
-                    BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                      includeProgress: state.includesProgress
-                    )),
+                      BlocProvider.of<AchievementBloc>(context).add(
+                        LoadAchievementsEvent(
+                          includeProgress: state.includesProgress,
+                        ),
+                      ),
                 ),
               );
             }
 
             if (state is LoadedAchievementsState) {
-              AchievementCategory _achievementCategory = _getAchievementsCategory(state);
+              AchievementCategory _achievementCategory =
+                  _getAchievementsCategory(state);
 
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                    includeProgress: state.includesProgress
-                  ));
+                  BlocProvider.of<AchievementBloc>(context).add(
+                    LoadAchievementsEvent(
+                      includeProgress: state.includesProgress,
+                    ),
+                  );
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
                   children: _achievementCategory.achievementsInfo
-                    .map((a) => AchievementButton(
-                      achievement: a,
-                      categoryIcon: _achievementCategory.icon,
-                      includeProgression: state.includesProgress,
-                    ))
-                    .toList(),
+                      .map(
+                        (a) => AchievementButton(
+                          achievement: a,
+                          categoryIcon: _achievementCategory.icon,
+                          includeProgression: state.includesProgress,
+                        ),
+                      )
+                      .toList(),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -70,12 +75,15 @@ class AchievementsPage extends StatelessWidget {
   }
 
   AchievementCategory _getAchievementsCategory(LoadedAchievementsState state) {
-    AchievementCategory category;
-
-    state.achievementGroups.forEach((group) {
-
-    });
-
-    return category;
+    for (final group in state.achievementGroups) {
+      for (final category in group.categoriesInfo) {
+        if (category.id == achievementCategory.id) {
+          return category;
+        }
+      }
+    }
+    throw StateError(
+      'Achievement category ${achievementCategory.id} was not returned',
+    );
   }
 }

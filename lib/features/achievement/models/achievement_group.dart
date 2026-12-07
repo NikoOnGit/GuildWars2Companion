@@ -6,19 +6,23 @@ class AchievementGroup {
   String description;
   int order;
   List<int> categories;
-  List<String> regions;
-  List<AchievementCategory> categoriesInfo;
+  List<String> regions = [];
+  List<AchievementCategory> categoriesInfo = [];
 
-  AchievementGroup(
-      {this.id, this.name, this.description, this.order, this.categories});
+  AchievementGroup({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.order,
+    required this.categories,
+  });
 
-  AchievementGroup.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    description = json['description'];
-    order = json['order'];
-    categories = json['categories'].cast<int>();
-  }
+  AchievementGroup.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      description = json['description'] as String,
+      order = json['order'] as int,
+      categories = (json['categories'] as List).cast<int>();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

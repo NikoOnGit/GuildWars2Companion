@@ -12,21 +12,18 @@ class MasteryInfoBox extends StatelessWidget {
         if (state is LoadedAchievementsState) {
           return CompanionInfoBox(
             header: 'Mastery level',
-            text: GuildWarsUtil.intToString(state.masteryLevel),
+            text: state.masteryLevel == null
+                ? '?'
+                : GuildWarsUtil.intToString(state.masteryLevel!),
             loading: false,
           );
         }
 
         if (state is ErrorAchievementsState) {
-          return CompanionInfoBox(
-            header: 'Mastery level',
-            loading: false,
-          );
+          return CompanionInfoBox(header: 'Mastery level', loading: false);
         }
 
-        return CompanionInfoBox(
-          header: 'Mastery level',
-        );
+        return CompanionInfoBox(header: 'Mastery level');
       },
     );
   }

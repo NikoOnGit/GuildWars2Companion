@@ -30,6 +30,8 @@ class ItemPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final description = item.description;
+    final effectDescription = item.details.description;
     return Scaffold(
       body: Column(
         children: <Widget>[
@@ -42,19 +44,18 @@ class ItemPage extends StatelessWidget {
                   items: [item],
                   disabled: true,
                 ),
-                if (item.description.isNotEmpty)
+                if (description != null && description.isNotEmpty)
                   CompanionInfoCard(
                     title: 'Description',
-                    text: GuildWarsUtil.removeOnlyHtml(item.description),
+                    text: GuildWarsUtil.removeOnlyHtml(description),
                   ),
                 ItemDetailsCard(item: item, section: section),
                 if (item.type == 'Consumable' &&
-                    item.details.description.isNotEmpty)
+                    effectDescription != null &&
+                    effectDescription.isNotEmpty)
                   CompanionInfoCard(
                     title: 'Effect description',
-                    text: GuildWarsUtil.removeFullHtml(
-                      item.details.description,
-                    ),
+                    text: GuildWarsUtil.removeFullHtml(effectDescription),
                   ),
                 if (upgradesInfo.isNotEmpty)
                   ItemListCard(title: 'Upgrades', items: upgradesInfo),

@@ -1,28 +1,29 @@
 class ItemDetails {
-  String type;
-  String weightClass;
-  int defense;
-  int size;
-  int durationMs;
-  String unlockType;
-  String name;
-  String description;
-  int charges;
-  int minPower;
-  int maxPower;
+  String? type;
+  String? weightClass;
+  int? defense;
+  int? size;
+  int? durationMs;
+  String? unlockType;
+  String? name;
+  String? description;
+  int? charges;
+  int? minPower;
+  int? maxPower;
 
-  ItemDetails(
-      {this.type,
-      this.weightClass,
-      this.defense,
-      this.size,
-      this.durationMs,
-      this.unlockType,
-      this.name,
-      this.description,
-      this.charges,
-      this.minPower,
-      this.maxPower});
+  ItemDetails({
+    this.type,
+    this.weightClass,
+    this.defense,
+    this.size,
+    this.durationMs,
+    this.unlockType,
+    this.name,
+    this.description,
+    this.charges,
+    this.minPower,
+    this.maxPower,
+  });
 
   ItemDetails.fromJson(Map<String, dynamic> json) {
     type = json['type'];
@@ -47,6 +48,7 @@ class ItemDetails {
     data['duration_ms'] = this.durationMs;
     data['unlock_type'] = this.unlockType;
     data['name'] = this.name;
+    data['description'] = this.description;
     data['charges'] = this.charges;
     data['min_power'] = this.minPower;
     data['max_power'] = this.maxPower;

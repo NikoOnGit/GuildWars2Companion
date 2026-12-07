@@ -1,10 +1,8 @@
 part of 'achievement_bloc.dart';
 
-
-
 @immutable
 abstract class AchievementState {}
-  
+
 class LoadingAchievementsState extends AchievementState {}
 
 class LoadedAchievementsState extends AchievementState {
@@ -16,7 +14,7 @@ class LoadedAchievementsState extends AchievementState {
   final List<Mastery> masteries;
   final bool includesProgress;
   final int achievementPoints;
-  final int masteryLevel;
+  final int? masteryLevel;
   final bool hasError;
 
   LoadedAchievementsState({

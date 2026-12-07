@@ -35,100 +35,97 @@ class MasteryLevelsPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'the masteries',
                   onTryAgain: () =>
-                    BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                      includeProgress: state.includesProgress
-                    )),
+                      BlocProvider.of<AchievementBloc>(context).add(
+                        LoadAchievementsEvent(
+                          includeProgress: state.includesProgress,
+                        ),
+                      ),
                 ),
               );
             }
 
             if (state is LoadedAchievementsState) {
-              Mastery _mastery = state.masteries.firstWhere((m) => m.id == mastery.id, orElse: () => null);
-              
+              Mastery _mastery = state.masteries.firstWhere(
+                (m) => m.id == mastery.id,
+              );
+
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                    includeProgress: state.includesProgress
-                  ));
+                  BlocProvider.of<AchievementBloc>(context).add(
+                    LoadAchievementsEvent(
+                      includeProgress: state.includesProgress,
+                    ),
+                  );
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
                   children: _mastery.levels
-                    .map((l) => CompanionButton(
-                      title: l.name,
-                      height: 64.0,
-                      color: GuildWarsUtil.regionColor(_mastery.region),
-                      hero: l.name,
-                      leading: Stack(
-                        children: <Widget>[
-                          CompanionCachedImage(
-                            imageUrl: l.icon,
-                            color: Colors.white,
-                            iconSize: 28,
-                            fit: BoxFit.fill,
+                      .map(
+                        (l) => CompanionButton(
+                          title: l.name,
+                          height: 64.0,
+                          color: GuildWarsUtil.regionColor(_mastery.region),
+                          hero: l.name,
+                          leading: Stack(
+                            children: <Widget>[
+                              CompanionCachedImage(
+                                imageUrl: l.icon,
+                                color: Colors.white,
+                                iconSize: 28,
+                                fit: BoxFit.fill,
+                              ),
+                              if (l.done)
+                                Container(
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  color: Colors.white60,
+                                  alignment: Alignment.center,
+                                  child: FaIcon(
+                                    FontAwesomeIcons.check,
+                                    color: Colors.black87,
+                                    size: 28.0,
+                                  ),
+                                ),
+                            ],
                           ),
-                          if (l.done)
-                            Container(
-                              width: double.infinity,
-                              height: double.infinity,
-                              color: Colors.white60,
-                              alignment: Alignment.center,
-                              child: Icon(
-                                FontAwesomeIcons.check,
-                                color: Colors.black87,
-                                size: 28.0,
-                              ),
+                          trailing: Padding(
+                            padding: EdgeInsets.only(top: 2.0),
+                            child: Row(
+                              children: <Widget>[
+                                Text(
+                                  l.pointCost.toString(),
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18.0,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.only(left: 4.0),
+                                  child: Icon(
+                                    GuildWarsIcons.mastery,
+                                    size: 18.0,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
                             ),
-                        ],
-                      ),
-                      trailing: Padding(
-                        padding: EdgeInsets.only(top: 2.0),
-                        child: Row(
-                          children: <Widget>[
-                            Text(
-                              l.pointCost.toString(),
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 18.0,
-                              ),
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  MasteryLevelPage(_mastery, l),
                             ),
-                            Padding(
-                              padding: EdgeInsets.only(left: 4.0),
-                              child: Icon(
-                                GuildWarsIcons.mastery,
-                                size: 18.0,
-                                color: Colors.white,
-                              ),
-                            )
-                          ],
+                          ),
                         ),
-                      ),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => MasteryLevelPage(_mastery, l)
-                      )),
-                    ))
-                    .toList()
+                      )
+                      .toList(),
                 ),
               );
-
-              if (state is ErrorAchievementsState) {
-                return Center(
-                  child: CompanionError(
-                    title: 'the masteries',
-                    onTryAgain: () =>
-                      BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                        includeProgress: state.includesProgress
-                      )),
-                  ),
-                );
-              }
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),

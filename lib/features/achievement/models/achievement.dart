@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:guildwars2_companion/features/achievement/models/achievement_progress.dart';
 import 'package:guildwars2_companion/features/character/models/title.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
@@ -7,217 +8,202 @@ import 'package:guildwars2_companion/features/item/models/skin.dart';
 
 class Achievement {
   int id;
-  String icon;
+  String? icon;
   String name;
-  String description;
-  String requirement;
-  String lockedText;
+  String? description;
+  String? requirement;
+  String? lockedText;
   List<int> prerequisites;
-  List<Achievement> prerequisitesInfo;
+  List<Achievement> prerequisitesInfo = [];
   List<AchievementBits> bits;
   List<AchievementTiers> tiers;
   List<AchievementRewards> rewards;
-  AchievementProgress progress;
-  int pointCap;
-  bool loading;
-  bool loaded;
-  String categoryName;
-  bool favorite;
+  AchievementProgress? progress;
+  int? pointCap;
+  bool loading = false;
+  bool loaded = false;
+  String? categoryName;
+  bool favorite = false;
+  int maxPoints = 0;
 
-  int maxPoints;
+  Achievement({
+    required this.id,
+    required this.name,
+    this.icon,
+    this.description,
+    this.requirement,
+    this.lockedText,
+    this.prerequisites = const [],
+    this.bits = const [],
+    this.tiers = const [],
+    this.rewards = const [],
+    this.pointCap,
+  });
 
-  Achievement(
-      {this.id,
-      this.icon,
-      this.name,
-      this.description,
-      this.requirement,
-      this.lockedText,
-      this.bits,
-      this.tiers,
-      this.rewards,
-      this.pointCap});
+  Achievement.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      icon = json['icon'] as String?,
+      name = json['name'] as String,
+      description = json['description'] as String?,
+      requirement = json['requirement'] as String?,
+      lockedText = json['locked_text'] as String?,
+      prerequisites = (json['prerequisites'] as List?)?.cast<int>() ?? [],
+      bits =
+          (json['bits'] as List?)
+              ?.map((value) => AchievementBits.fromJson(value))
+              .toList() ??
+          [],
+      tiers =
+          (json['tiers'] as List?)
+              ?.map((value) => AchievementTiers.fromJson(value))
+              .toList() ??
+          [],
+      rewards =
+          (json['rewards'] as List?)
+              ?.map((value) => AchievementRewards.fromJson(value))
+              .toList() ??
+          [],
+      pointCap = json['point_cap'] as int?;
 
-  Achievement.fromJson(Map<String, dynamic> json) {
-    loading = false;
-    loaded = false;
+  Achievement.fromDb(Map<String, dynamic> row)
+    : id = row['id'] as int,
+      icon = row['icon'] as String?,
+      name = row['name'] as String,
+      description = row['description'] as String?,
+      requirement = row['requirement'] as String?,
+      lockedText = row['lockedText'] as String?,
+      prerequisites = row['prerequisites'] == null || row['prerequisites'] == ''
+          ? []
+          : (row['prerequisites'] as String).split(';').map(int.parse).toList(),
+      bits = row['bits'] == null
+          ? []
+          : (json.decode(row['bits'] as String) as List)
+                .map((value) => AchievementBits.fromJson(value))
+                .toList(),
+      tiers = row['tiers'] == null
+          ? []
+          : (json.decode(row['tiers'] as String) as List)
+                .map((value) => AchievementTiers.fromJson(value))
+                .toList(),
+      rewards = row['rewards'] == null
+          ? []
+          : (json.decode(row['rewards'] as String) as List)
+                .map((value) => AchievementRewards.fromJson(value))
+                .toList(),
+      pointCap = row['pointCap'] as int?;
 
-    maxPoints = 0;
-
-    id = json['id'];
-    icon = json['icon'];
-    name = json['name'];
-    description = json['description'];
-    requirement = json['requirement'];
-    lockedText = json['locked_text'];
-    if (json['bits'] != null) {
-      bits = (json['bits'] as List)
-        .map((j) => AchievementBits.fromJson(j))
-        .toList();
+  void updatePoints() {
+    final progress = this.progress;
+    var tierPoints = 0;
+    if (progress != null) {
+      progress.points = 0;
     }
-    if (json['tiers'] != null) {
-      tiers = (json['tiers'] as List)
-        .map((j) => AchievementTiers.fromJson(j))
-        .toList();
+    for (final tier in tiers) {
+      tierPoints += tier.points;
+      if (progress != null &&
+          ((progress.current ?? 0) >= tier.count ||
+              (progress.done && pointCap == null))) {
+        progress.points += tier.points;
+      }
     }
-    if (json['rewards'] != null) {
-      rewards = (json['rewards'] as List)
-        .map((j) => AchievementRewards.fromJson(j))
-        .toList();
+    if (progress != null) {
+      progress.points += tierPoints * progress.repeated;
+      final cap = pointCap;
+      if (cap != null) {
+        if (progress.points > cap) {
+          progress.points = cap;
+          progress.done = true;
+        } else if (progress.points < cap) {
+          progress.done = false;
+        }
+      }
     }
-    if (json['prerequisites'] != null) {
-      prerequisites = json['prerequisites'].cast<int>();
-    }
-    pointCap = json['point_cap'];
+    maxPoints = pointCap ?? tierPoints;
   }
 
-  Achievement.fromDb(Map<String, dynamic> item) {
-    loading = false;
-    loaded = false;
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'icon': icon,
+    'name': name,
+    'description': description,
+    'requirement': requirement,
+    'locked_text': lockedText,
+    'prerequisites': prerequisites,
+    'bits': bits.map((value) => value.toJson()).toList(),
+    'tiers': tiers.map((value) => value.toJson()).toList(),
+    'rewards': rewards.map((value) => value.toJson()).toList(),
+    'point_cap': pointCap,
+  };
 
-    maxPoints = 0;
-    
-    id =  item['id'];
-    icon = item['icon'];
-    name = item['name'];
-    description = item['description'];
-    requirement = item['requirement'];
-    lockedText = item['lockedText'];
-    pointCap = item['pointCap'];
-
-    String pre = item['prerequisites'];
-    prerequisites = pre.split(';').map((p) => int.parse(p)).toList();
-
-    if (item['bits'] != null) {
-      List bitsMap = json.decode(item['bits']);
-      bits = bitsMap.map((b) => AchievementBits.fromJson(b)).toList();
-    }
-
-    if (item['tiers'] != null) {
-      List tiersMap = json.decode(item['tiers']);
-      tiers = tiersMap.map((t) => AchievementTiers.fromJson(t)).toList();
-    }
-
-    if (item['rewards'] != null) {
-      List rewardsMap = json.decode(item['rewards']);
-      rewards = rewardsMap.map((b) => AchievementRewards.fromJson(b)).toList();
-    }
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['icon'] = this.icon;
-    data['name'] = this.name;
-    data['description'] = this.description;
-    data['requirement'] = this.requirement;
-    data['locked_text'] = this.lockedText;
-
-    data['bits'] = this.bits.map((v) => v.toJson()).toList();
-    data['tiers'] = this.tiers.map((v) => v.toJson()).toList();
-    data['rewards'] = this.rewards.map((v) => v.toJson()).toList();
-    data['point_cap'] = this.pointCap;
-    return data;
-  }
-
-  Map<String, dynamic> toDb() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['icon'] = this.icon;
-    data['name'] = this.name;
-    data['description'] = this.description;
-    data['requirement'] = this.requirement;
-    data['lockedText'] = this.lockedText;
-    data['pointCap'] = this.pointCap;
-
-    if (this.prerequisites.isNotEmpty) {
-      data['prerequisites'] = this.prerequisites.join(';');
-    }
-
-    if (this.bits.isNotEmpty) {
-      data['bits'] = json.encode(this.bits.map((b) => b.toJson()).toList());
-    }
-
-    if (this.tiers.isNotEmpty) {
-      data['tiers'] = json.encode(this.tiers.map((t) => t.toJson()).toList());
-    }
-
-    if (this.rewards.isNotEmpty) {
-      data['rewards'] = json.encode(this.rewards.map((r) => r.toJson()).toList());
-    }
-    
-    return data;
-  }
+  Map<String, dynamic> toDb() => {
+    'id': id,
+    'icon': icon,
+    'name': name,
+    'description': description,
+    'requirement': requirement,
+    'lockedText': lockedText,
+    'pointCap': pointCap,
+    if (prerequisites.isNotEmpty) 'prerequisites': prerequisites.join(';'),
+    if (bits.isNotEmpty)
+      'bits': json.encode(bits.map((v) => v.toJson()).toList()),
+    if (tiers.isNotEmpty)
+      'tiers': json.encode(tiers.map((v) => v.toJson()).toList()),
+    if (rewards.isNotEmpty)
+      'rewards': json.encode(rewards.map((v) => v.toJson()).toList()),
+  };
 }
 
 class AchievementBits {
   String type;
-  String text;
-  int id;
+  String? text;
+  int? id;
+  Item? item;
+  Skin? skin;
+  Mini? mini;
 
-  Item item;
-  Skin skin;
-  Mini mini;
+  AchievementBits({required this.type, this.text, this.id});
 
-  AchievementBits({this.type, this.id});
+  AchievementBits.fromJson(Map<String, dynamic> json)
+    : type = json['type'] as String,
+      text = json['text'] as String?,
+      id = json['id'] as int?;
 
-  AchievementBits.fromJson(Map<String, dynamic> json) {
-    type = json['type'];
-    text = json['text'];
-    id = json['id'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['type'] = this.type;
-    data['text'] = this.text;
-    data['id'] = this.id;
-    return data;
-  }
+  Map<String, dynamic> toJson() => {'type': type, 'text': text, 'id': id};
 }
 
 class AchievementTiers {
   int count;
   int points;
 
-  AchievementTiers({this.count, this.points});
+  AchievementTiers({required this.count, required this.points});
 
-  AchievementTiers.fromJson(Map<String, dynamic> json) {
-    count = json['count'];
-    points = json['points'];
-  }
+  AchievementTiers.fromJson(Map<String, dynamic> json)
+    : count = json['count'] as int,
+      points = json['points'] as int;
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['count'] = this.count;
-    data['points'] = this.points;
-    return data;
-  }
+  Map<String, dynamic> toJson() => {'count': count, 'points': points};
 }
 
 class AchievementRewards {
   String type;
-  int id;
-  int count;
-  String region;
-  Item item;
-  AccountTitle title;
+  int? id;
+  int? count;
+  String? region;
+  Item? item;
+  AccountTitle? title;
 
-  AchievementRewards({this.type, this.id, this.count});
+  AchievementRewards({required this.type, this.id, this.count, this.region});
 
-  AchievementRewards.fromJson(Map<String, dynamic> json) {
-    type = json['type'];
-    id = json['id'];
-    count = json['count'];
-    region = json['region'];
-  }
+  AchievementRewards.fromJson(Map<String, dynamic> json)
+    : type = json['type'] as String,
+      id = json['id'] as int?,
+      count = json['count'] as int?,
+      region = json['region'] as String?;
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['type'] = this.type;
-    data['id'] = this.id;
-    data['count'] = this.count;
-    data['region'] = this.region;
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+    'type': type,
+    'id': id,
+    'count': count,
+    'region': region,
+  };
 }

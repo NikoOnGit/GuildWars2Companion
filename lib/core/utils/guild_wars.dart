@@ -30,7 +30,7 @@ class GuildWarsUtil {
       case 'Maguuma':
         return Colors.green;
       case 'Tyria':
-        return Colors.red[600];
+        return Colors.red.shade600;
       case 'Tundra':
       case 'Icebrood':
         return Colors.blueAccent;

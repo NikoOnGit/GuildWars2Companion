@@ -4,18 +4,21 @@ class MaterialCategory {
   int id;
   String name;
   List<int> itemsIds;
-  List<Material> materials;
+  List<Material> materials = [];
   int order;
 
-  MaterialCategory({this.id, this.name, this.itemsIds, this.order});
+  MaterialCategory({
+    required this.id,
+    required this.name,
+    required this.itemsIds,
+    required this.order,
+  });
 
-  MaterialCategory.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    itemsIds = json['items'].cast<int>();
-    order = json['order'];
-    materials = [];
-  }
+  MaterialCategory.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      name = json['name'] as String,
+      itemsIds = (json['items'] as List).cast<int>(),
+      order = json['order'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

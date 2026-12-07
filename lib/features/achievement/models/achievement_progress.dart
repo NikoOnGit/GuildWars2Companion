@@ -1,38 +1,40 @@
 class AchievementProgress {
   int id;
   List<int> bits;
-  int current;
-  int max;
+  int? current;
+  int? max;
   int repeated;
   bool done;
-  bool unlocked;
+  bool? unlocked;
+  int points = 0;
+  int? maxPoints;
 
-  int points;
-  int maxPoints;
+  AchievementProgress({
+    required this.id,
+    required this.done,
+    this.bits = const [],
+    this.current,
+    this.max,
+    this.repeated = 0,
+    this.unlocked,
+  });
 
-  AchievementProgress({this.id, this.bits, this.current, this.max, this.done});
+  AchievementProgress.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      bits = (json['bits'] as List?)?.cast<int>() ?? [],
+      current = json['current'] as int?,
+      max = json['max'] as int?,
+      repeated = (json['repeated'] as int?) ?? 0,
+      done = json['done'] as bool,
+      unlocked = json['unlocked'] as bool?;
 
-  AchievementProgress.fromJson(Map<String, dynamic> json) {
-    points = 0;
-
-    id = json['id'];
-    if (json['bits'] != null) {
-      bits = json['bits'].cast<int>();
-    }
-    current = json['current'];
-    max = json['max'];
-    done = json['done'];
-    unlocked = json['unlocked'];
-    repeated = json['repeated'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['bits'] = this.bits;
-    data['current'] = this.current;
-    data['max'] = this.max;
-    data['done'] = this.done;
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'bits': bits,
+    'current': current,
+    'max': max,
+    'repeated': repeated,
+    'done': done,
+    'unlocked': unlocked,
+  };
 }

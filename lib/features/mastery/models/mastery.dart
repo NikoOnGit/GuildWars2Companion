@@ -6,30 +6,29 @@ class Mastery {
   String background;
   String region;
   List<MasteryLevel> levels;
-  int level;
+  int? level;
 
-  Mastery(
-      {this.id,
-      this.name,
-      this.requirement,
-      this.order,
-      this.background,
-      this.region,
-      this.levels});
+  Mastery({
+    required this.id,
+    required this.name,
+    required this.requirement,
+    required this.order,
+    required this.background,
+    required this.region,
+    required this.levels,
+    this.level,
+  });
 
-  Mastery.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    requirement = json['requirement'];
-    order = json['order'];
-    background = json['background'];
-    region = json['region'];
-    if (json['levels'] != null) {
+  Mastery.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      name = json['name'] as String,
+      requirement = json['requirement'] as String,
+      order = json['order'] as int,
+      background = json['background'] as String,
+      region = json['region'] as String,
       levels = (json['levels'] as List)
-        .map((j) => MasteryLevel.fromJson(j))
-        .toList();
-    }
-  }
+          .map((entry) => MasteryLevel.fromJson(entry))
+          .toList();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -51,26 +50,25 @@ class MasteryLevel {
   String icon;
   int pointCost;
   int expCost;
-  bool done;
-  String region;
+  bool done = false;
+  String? region;
 
-  MasteryLevel(
-      {this.name,
-      this.description,
-      this.instruction,
-      this.icon,
-      this.pointCost,
-      this.expCost});
+  MasteryLevel({
+    required this.name,
+    required this.description,
+    required this.instruction,
+    required this.icon,
+    required this.pointCost,
+    required this.expCost,
+  });
 
-  MasteryLevel.fromJson(Map<String, dynamic> json) {
-    done = false;
-    name = json['name'];
-    description = json['description'];
-    instruction = json['instruction'];
-    icon = json['icon'];
-    pointCost = json['point_cost'];
-    expCost = json['exp_cost'];
-  }
+  MasteryLevel.fromJson(Map<String, dynamic> json)
+    : name = json['name'] as String,
+      description = json['description'] as String,
+      instruction = json['instruction'] as String,
+      icon = json['icon'] as String,
+      pointCost = json['point_cost'] as int,
+      expCost = json['exp_cost'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

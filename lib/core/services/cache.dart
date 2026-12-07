@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:guildwars2_companion/core/database_configurations/base.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
@@ -9,6 +7,8 @@ import 'package:guildwars2_companion/core/services/database_migration.dart';
 
 class CacheService<T> {
   List<T> _data = [];
+  bool _loaded = false;
+  Future<void>? _loading;
 
   final DatabaseConfiguration databaseConfiguration;
   final T Function(Map<String, dynamic>) fromJson;
@@ -28,22 +28,35 @@ class CacheService<T> {
     required this.dio,
   });
 
-  Future<void> load() async {
-    return;
+  Future<void> load() {
+    if (_loaded) {
+      return Future.value();
+    }
+    return _loading ??= _load();
+  }
 
-    Database database = await _getDatabase(clearInvalid: true);
-
-    final List<Map<String, dynamic>> data = await database.query(
-      databaseConfiguration.tableName,
-    );
-    _data = List.generate(data.length, (i) => fromMap(data[i]));
-
-    await database.close();
-
-    return;
+  Future<void> _load() async {
+    try {
+      final database = await _getDatabase(clearInvalid: true);
+      late final List<T> data;
+      try {
+        final rows = await database.query(databaseConfiguration.tableName);
+        data = rows.map(fromMap).toList();
+      } finally {
+        await database.close();
+      }
+      _data = data;
+      _loaded = true;
+    } finally {
+      _loading = null;
+    }
   }
 
   Future<void> clear() async {
+    final loading = _loading;
+    if (loading != null) {
+      await loading;
+    }
     Database database = await _getDatabase();
 
     await database.delete(databaseConfiguration.tableName);
@@ -146,36 +159,18 @@ class CacheService<T> {
   }
 
   Future<Database> _getDatabase({bool clearInvalid = false}) async {
+    final database = await openDatabaseWithMigration(
+      await databaseConfiguration.getPath(),
+      databaseConfiguration.migrationConfig,
+    );
     try {
-      Database database = await openDatabaseWithMigration(
-        await databaseConfiguration.getPath(),
-        databaseConfiguration.migrationConfig,
-      );
-
       if (clearInvalid) {
         await _clearInvalidExpiredObjects(database: database);
       }
-
       return database;
-    } catch (exception) {
-      try {
-        print('Deleting ${databaseConfiguration.tableName} database');
-
-        await File(await databaseConfiguration.getPath()).delete();
-
-        Database database = await openDatabaseWithMigration(
-          await databaseConfiguration.getPath(),
-          databaseConfiguration.migrationConfig,
-        );
-
-        if (clearInvalid) {
-          await _clearInvalidExpiredObjects(database: database);
-        }
-
-        return database;
-      } catch (_) {
-        throw exception;
-      }
+    } catch (_) {
+      await database.close();
+      rethrow;
     }
   }
 

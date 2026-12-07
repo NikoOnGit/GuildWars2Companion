@@ -16,20 +16,18 @@ class MasteriesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CompanionAppBar(
-        title: 'Masteries',
-        color: Colors.red,
-      ),
+      appBar: CompanionAppBar(title: 'Masteries', color: Colors.red),
       body: BlocBuilder<AchievementBloc, AchievementState>(
         builder: (context, state) {
           if (state is ErrorAchievementsState) {
             return Center(
               child: CompanionError(
                 title: 'the masteries',
-                onTryAgain: () =>
-                  BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                    includeProgress: state.includesProgress
-                  )),
+                onTryAgain: () => BlocProvider.of<AchievementBloc>(context).add(
+                  LoadAchievementsEvent(
+                    includeProgress: state.includesProgress,
+                  ),
+                ),
               ),
             );
           }
@@ -39,22 +37,22 @@ class MasteriesPage extends StatelessWidget {
               backgroundColor: Theme.of(context).colorScheme.secondary,
               color: Theme.of(context).cardColor,
               onRefresh: () async {
-                BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                  includeProgress: state.includesProgress
-                ));
+                BlocProvider.of<AchievementBloc>(context).add(
+                  LoadAchievementsEvent(
+                    includeProgress: state.includesProgress,
+                  ),
+                );
                 await Future.delayed(Duration(milliseconds: 200), () {});
               },
               child: CompanionListView(
                 children: state.masteries
-                  .map((mastery) => _MasteryButton(mastery: mastery))
-                  .toList(),
+                    .map((mastery) => _MasteryButton(mastery: mastery))
+                    .toList(),
               ),
             );
           }
 
-          return Center(
-            child: CircularProgressIndicator(),
-          );
+          return Center(child: CircularProgressIndicator());
         },
       ),
     );
@@ -64,7 +62,7 @@ class MasteriesPage extends StatelessWidget {
 class _MasteryButton extends StatelessWidget {
   final Mastery mastery;
 
-  _MasteryButton({required  this.mastery});
+  _MasteryButton({required this.mastery});
 
   @override
   Widget build(BuildContext context) {
@@ -72,48 +70,47 @@ class _MasteryButton extends StatelessWidget {
       title: mastery.name,
       color: GuildWarsUtil.regionColor(mastery.region),
       height: 64.0,
-      leading: mastery.levels.isNotEmpty ? Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.only(top: 8.0),
-            child: Theme.of(context).brightness == Brightness.light ? Icon(
-              GuildWarsIcons.mastery,
-              size: 32.0,
-              color: Colors.white,
-            ) : Image.asset(
-              Assets.getMasteryAsset(mastery.region),
-              height: 32.0,
-            )
-          ),
-          Column(
-            children: <Widget>[
-              Text(
-                '${mastery.level} / ${mastery.levels.length}',
-                style: TextStyle(
-                  color: Colors.white,
+      leading: mastery.levels.isNotEmpty && mastery.level != null
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Padding(
+                  padding: EdgeInsets.only(top: 8.0),
+                  child: Theme.of(context).brightness == Brightness.light
+                      ? Icon(
+                          GuildWarsIcons.mastery,
+                          size: 32.0,
+                          color: Colors.white,
+                        )
+                      : Image.asset(
+                          Assets.getMasteryAsset(mastery.region),
+                          height: 32.0,
+                        ),
                 ),
-              ),
-              LinearProgressIndicator(
-                value: (mastery.level) / mastery.levels.length,
-                color: Colors.white,
-                backgroundColor: Colors.transparent,
-              )
-            ],
-          )
-        ],
-      ) : (Theme.of(context).brightness == Brightness.light ? Icon(
-          GuildWarsIcons.mastery,
-          size: 32.0,
-          color: Colors.white,
-        ) : Image.asset(
-          Assets.getMasteryAsset(mastery.region),
-          height: 32.0,
-        )
+                Column(
+                  children: <Widget>[
+                    Text(
+                      '${mastery.level} / ${mastery.levels.length}',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    LinearProgressIndicator(
+                      value: mastery.level! / mastery.levels.length,
+                      color: Colors.white,
+                      backgroundColor: Colors.transparent,
+                    ),
+                  ],
+                ),
+              ],
+            )
+          : (Theme.of(context).brightness == Brightness.light
+                ? Icon(GuildWarsIcons.mastery, size: 32.0, color: Colors.white)
+                : Image.asset(
+                    Assets.getMasteryAsset(mastery.region),
+                    height: 32.0,
+                  )),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (context) => MasteryLevelsPage(mastery)),
       ),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (context) => MasteryLevelsPage(mastery),
-      )),
     );
   }
 }

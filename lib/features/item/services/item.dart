@@ -79,36 +79,45 @@ class ItemService {
 
   List<ItemDetail> getItemDetails(Item item) {
     List<ItemDetail> details = [ItemDetail('Rarity', item.rarity)];
+    final itemDetails = item.details;
+    final weightClass = itemDetails.weightClass;
+    final defense = itemDetails.defense;
+    final size = itemDetails.size;
+    final durationMs = itemDetails.durationMs;
+    final effectName = itemDetails.name;
+    final charges = itemDetails.charges;
+    final minPower = itemDetails.minPower;
+    final maxPower = itemDetails.maxPower;
 
     switch (item.type) {
       case 'Armor':
         details.addAll([
           ItemDetail('Type', GuildWarsUtil.itemTypeToName(item.type)),
-          ItemDetail(
-            'Weight Class',
-            GuildWarsUtil.itemTypeToName(item.details.weightClass),
-          ),
-          ItemDetail(
-            'Defense',
-            GuildWarsUtil.intToString(item.details.defense),
-          ),
+          if (weightClass != null)
+            ItemDetail(
+              'Weight Class',
+              GuildWarsUtil.itemTypeToName(weightClass),
+            ),
+          if (defense != null)
+            ItemDetail('Defense', GuildWarsUtil.intToString(defense)),
         ]);
         break;
       case 'Bag':
-        details.addAll([
-          ItemDetail('Size', GuildWarsUtil.intToString(item.details.size)),
-        ]);
+        if (size != null) {
+          details.add(ItemDetail('Size', GuildWarsUtil.intToString(size)));
+        }
         break;
       case 'Consumable':
         details.addAll([
           ItemDetail('Type', GuildWarsUtil.itemTypeToName(item.type)),
-          ItemDetail(
-            'Duration',
-            GuildWarsUtil.durationToTextString(
-              Duration(milliseconds: item.details.durationMs),
+          if (durationMs != null)
+            ItemDetail(
+              'Duration',
+              GuildWarsUtil.durationToTextString(
+                Duration(milliseconds: durationMs),
+              ),
             ),
-          ),
-          ItemDetail('Effect Type', item.details.name),
+          if (effectName != null) ItemDetail('Effect Type', effectName),
         ]);
         break;
       case 'Gathering':
@@ -119,25 +128,22 @@ class ItemService {
         ]);
         break;
       case 'Tool':
-        details.addAll([
-          ItemDetail(
-            'Charges',
-            GuildWarsUtil.intToString(item.details.charges),
-          ),
-        ]);
+        if (charges != null) {
+          details.add(
+            ItemDetail('Charges', GuildWarsUtil.intToString(charges)),
+          );
+        }
         break;
       case 'Weapon':
         details.addAll([
           ItemDetail('Type', GuildWarsUtil.itemTypeToName(item.type)),
-          ItemDetail(
-            'Weapon Strength',
-            '${GuildWarsUtil.intToString(item.details.minPower)} - ${GuildWarsUtil.intToString(item.details.maxPower)}',
-          ),
-          if (item.details.defense > 0)
+          if (minPower != null && maxPower != null)
             ItemDetail(
-              'Defense',
-              GuildWarsUtil.intToString(item.details.defense),
+              'Weapon Strength',
+              '${GuildWarsUtil.intToString(minPower)} - ${GuildWarsUtil.intToString(maxPower)}',
             ),
+          if (defense != null && defense > 0)
+            ItemDetail('Defense', GuildWarsUtil.intToString(defense)),
         ]);
         break;
     }

@@ -16,14 +16,10 @@ import 'package:guildwars2_companion/features/achievement/widgets/rewards_card.d
 
 class AchievementPage extends StatelessWidget {
   final Achievement achievement;
-  final String categoryIcon;
-  final String hero;
+  final String? categoryIcon;
+  final String? hero;
 
-  AchievementPage({
-    this.achievement,
-    this.categoryIcon,
-    this.hero,
-  });
+  AchievementPage({required this.achievement, this.categoryIcon, this.hero});
 
   @override
   Widget build(BuildContext context) {
@@ -41,11 +37,13 @@ class AchievementPage extends StatelessWidget {
                   child: CompanionError(
                     title: 'the achievement',
                     onTryAgain: () =>
-                      BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                        includeProgress: state.includesProgress
-                      )),
+                        BlocProvider.of<AchievementBloc>(context).add(
+                          LoadAchievementsEvent(
+                            includeProgress: state.includesProgress,
+                          ),
+                        ),
                   ),
-                )
+                ),
               );
             }
 
@@ -58,16 +56,20 @@ class AchievementPage extends StatelessWidget {
                   child: CompanionError(
                     title: 'the achievement',
                     onTryAgain: () =>
-                      BlocProvider.of<AchievementBloc>(context).add(LoadAchievementDetailsEvent(
-                      achievementId: achievement.id,
-                    )),
+                        BlocProvider.of<AchievementBloc>(context).add(
+                          LoadAchievementDetailsEvent(
+                            achievementId: achievement.id,
+                          ),
+                        ),
                   ),
                 ),
               );
             }
 
             if (state is LoadedAchievementsState) {
-              Achievement _achievement = state.achievements.firstWhere((a) => a.id == achievement.id);
+              Achievement _achievement = state.achievements.firstWhere(
+                (a) => a.id == achievement.id,
+              );
 
               if (_achievement.loaded) {
                 if (state.includesProgress) {
@@ -80,10 +82,15 @@ class AchievementPage extends StatelessWidget {
                       backgroundColor: Theme.of(context).colorScheme.secondary,
                       color: Theme.of(context).cardColor,
                       onRefresh: () async {
-                        BlocProvider.of<AchievementBloc>(context).add(RefreshAchievementProgressEvent(
-                          achievementId: achievement.id,
-                        ));
-                        await Future.delayed(Duration(milliseconds: 200), () {});
+                        BlocProvider.of<AchievementBloc>(context).add(
+                          RefreshAchievementProgressEvent(
+                            achievementId: achievement.id,
+                          ),
+                        );
+                        await Future.delayed(
+                          Duration(milliseconds: 200),
+                          () {},
+                        );
                       },
                       child: _AchievementPageContent(
                         achievement: _achievement,
@@ -110,9 +117,7 @@ class AchievementPage extends StatelessWidget {
               achievement: achievement,
               categoryIcon: categoryIcon,
               hero: hero,
-              child: Center(
-                child: CircularProgressIndicator(),
-              ),
+              child: Center(child: CircularProgressIndicator()),
             );
           },
         ),
@@ -123,8 +128,8 @@ class AchievementPage extends StatelessWidget {
 
 class _AchievementPageLayout extends StatelessWidget {
   final Achievement achievement;
-  final String categoryIcon;
-  final String hero;
+  final String? categoryIcon;
+  final String? hero;
   final Widget child;
   final bool displayFavorite;
 
@@ -133,90 +138,94 @@ class _AchievementPageLayout extends StatelessWidget {
     required this.categoryIcon,
     required this.hero,
     required this.child,
-    this.displayFavorite = false
+    this.displayFavorite = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final progress = achievement.progress;
+    final categoryIcon = this.categoryIcon;
+    Widget image =
+        achievement.icon == null &&
+            categoryIcon != null &&
+            categoryIcon.contains('assets')
+        ? Image.asset(categoryIcon, height: 42.0)
+        : CompanionCachedImage(
+            height: 42.0,
+            imageUrl: achievement.icon ?? categoryIcon,
+            color: Colors.white,
+            iconSize: 28,
+            fit: BoxFit.fill,
+          );
+    if (hero != null) {
+      image = Hero(tag: hero!, child: image);
+    }
     return Column(
       children: <Widget>[
         CompanionHeader(
           isFavorite: displayFavorite ? achievement.favorite : null,
           onFavoriteToggle: () {
-            BlocProvider.of<AchievementBloc>(context).add(ChangeFavoriteAchievementEvent(
-              addAchievementId: !achievement.favorite ? achievement.id : null,
-              removeAchievementId: achievement.favorite ? achievement.id : null,
-            ));
+            BlocProvider.of<AchievementBloc>(context).add(
+              ChangeFavoriteAchievementEvent(
+                addAchievementId: !achievement.favorite ? achievement.id : null,
+                removeAchievementId: achievement.favorite
+                    ? achievement.id
+                    : null,
+              ),
+            );
           },
           includeBack: true,
           wikiName: achievement.name,
           color: Colors.blueGrey,
           child: Column(
             children: <Widget>[
-              if (achievement.icon == null && categoryIcon.contains('assets'))
-                Hero(
-                  tag: hero,
-                  child: Image.asset(categoryIcon, height: 42.0,)
-                )
-              else
-                Hero(
-                  tag: hero,
-                  child: CompanionCachedImage(
-                    height: 42.0,
-                    imageUrl: achievement.icon,
-                    color: Colors.white,
-                    iconSize: 28,
-                    fit: BoxFit.fill,
-                  ),
-                ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    '${achievement.progress.points} / ${achievement.maxPoints}',
-                    style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                      color: Colors.white
+              image,
+              if (progress != null)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      '${progress.points} / ${achievement.maxPoints}',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge?.copyWith(color: Colors.white),
                     ),
-                  ),
-                  Container(width: 4.0,),
-                  Image.asset(
-                    Assets.progressionAp,
-                    height: 16.0,
-                  )
-                ],
-              ),
-              Builder(
-                builder: (context) {
-                  double progress = achievement.progress.points / achievement.maxPoints;
+                    Container(width: 4.0),
+                    Image.asset(Assets.progressionAp, height: 16.0),
+                  ],
+                ),
+              if (progress != null && achievement.maxPoints > 0)
+                Builder(
+                  builder: (context) {
+                    double ratio = progress.points / achievement.maxPoints;
 
-                  return Padding(
-                    padding: EdgeInsets.only(top: 4.0),
-                    child: Column(
-                      children: <Widget>[
-                        Text(
-                          '${(progress * 100).round()}%',
-                          style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                            color: Colors.white
+                    return Padding(
+                      padding: EdgeInsets.only(top: 4.0),
+                      child: Column(
+                        children: <Widget>[
+                          Text(
+                            '${(ratio * 100).round()}%',
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(color: Colors.white),
                           ),
-                        ),
-                        Container(
-                          margin: EdgeInsets.all(4.0),
-                          width: 128.0,
-                          height: 8.0,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4.0),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              color: Colors.white,
-                              backgroundColor: Colors.white24
+                          Container(
+                            margin: EdgeInsets.all(4.0),
+                            width: 128.0,
+                            height: 8.0,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4.0),
+                              child: LinearProgressIndicator(
+                                value: ratio,
+                                color: Colors.white,
+                                backgroundColor: Colors.white24,
+                              ),
                             ),
                           ),
-                        )
-                      ],
-                    ),
-                  );
-                }
-              ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               Padding(
                 padding: EdgeInsets.only(top: 4.0),
                 child: Text(
@@ -225,22 +234,21 @@ class _AchievementPageLayout extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.only(top: 4.0),
-                child: Text(
-                  achievement.categoryName,
-                  style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                    color: Colors.white
+              if (achievement.categoryName != null)
+                Padding(
+                  padding: EdgeInsets.only(top: 4.0),
+                  child: Text(
+                    achievement.categoryName!,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: Colors.white),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
-              ),
             ],
           ),
         ),
-        Expanded(
-          child: child,
-        )
+        Expanded(child: child),
       ],
     );
   }
@@ -252,25 +260,43 @@ class _AchievementPageContent extends StatelessWidget {
 
   _AchievementPageContent({
     required this.achievement,
-    required this.includeProgression
+    required this.includeProgression,
   });
 
   @override
   Widget build(BuildContext context) {
+    final description = achievement.description;
+    final lockedText = achievement.lockedText;
+    final requirement = achievement.requirement;
     return CompanionListView(
       children: <Widget>[
-        if (achievement.description.isNotEmpty)
-          CompanionInfoCard(title: 'Description', text: GuildWarsUtil.removeOnlyHtml(achievement.description)),
-        if (achievement.lockedText.isNotEmpty)
-          CompanionInfoCard(title: 'Locked description', text: GuildWarsUtil.removeOnlyHtml(achievement.lockedText)),
-        if (achievement.requirement.isNotEmpty)
-          CompanionInfoCard(title: 'Requirement', text: GuildWarsUtil.removeOnlyHtml(achievement.requirement)),
+        if (description != null && description.isNotEmpty)
+          CompanionInfoCard(
+            title: 'Description',
+            text: GuildWarsUtil.removeOnlyHtml(description),
+          ),
+        if (lockedText != null && lockedText.isNotEmpty)
+          CompanionInfoCard(
+            title: 'Locked description',
+            text: GuildWarsUtil.removeOnlyHtml(lockedText),
+          ),
+        if (requirement != null && requirement.isNotEmpty)
+          CompanionInfoCard(
+            title: 'Requirement',
+            text: GuildWarsUtil.removeOnlyHtml(requirement),
+          ),
         if (achievement.rewards.isNotEmpty)
           AchievementRewardsCard(achievement: achievement),
         if (achievement.prerequisitesInfo.isNotEmpty)
-          AchievementPrerequisitesCard(achievement: achievement, includeProgression: includeProgression),
+          AchievementPrerequisitesCard(
+            achievement: achievement,
+            includeProgression: includeProgression,
+          ),
         if (achievement.bits.isNotEmpty)
-          AchievementBitsCard(achievement: achievement, includeProgression: includeProgression)
+          AchievementBitsCard(
+            achievement: achievement,
+            includeProgression: includeProgression,
+          ),
       ],
     );
   }

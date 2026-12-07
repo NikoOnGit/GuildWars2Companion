@@ -10,5 +10,12 @@ class AchievementData {
   final List<Achievement> favoriteAchievements;
   final int achievementPoints;
 
-  AchievementData({this.achievementGroups, this.dailies, this.dailiesTomorrow, this.achievements, this.favoriteAchievements, this.achievementPoints});
+  AchievementData({
+    required this.achievementGroups,
+    required this.dailies,
+    required this.dailiesTomorrow,
+    required this.achievements,
+    required this.favoriteAchievements,
+    required this.achievementPoints,
+  });
 }

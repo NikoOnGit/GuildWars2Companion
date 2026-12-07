@@ -12,9 +12,9 @@ import 'package:guildwars2_companion/features/achievement/pages/achievement.dart
 class AchievementButton extends StatelessWidget {
   final bool includeProgression;
   final Achievement achievement;
-  final String categoryIcon;
-  final String levels;
-  final String hero;
+  final String? categoryIcon;
+  final String? levels;
+  final String? hero;
 
   AchievementButton({
     required this.achievement,
@@ -32,18 +32,20 @@ class AchievementButton extends StatelessWidget {
       color: Colors.blueGrey,
       onTap: () {
         if (!achievement.loaded && !achievement.loading) {
-          BlocProvider.of<AchievementBloc>(context).add(LoadAchievementDetailsEvent(
-            achievementId: achievement.id,
-          ));
+          BlocProvider.of<AchievementBloc>(
+            context,
+          ).add(LoadAchievementDetailsEvent(achievementId: achievement.id));
         }
 
-        Navigator.of(context).push(MaterialPageRoute(
-          builder: (context) => AchievementPage(
-            achievement: achievement,
-            categoryIcon: categoryIcon,
-            hero: hero,
-          )
-        ));
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => AchievementPage(
+              achievement: achievement,
+              categoryIcon: categoryIcon,
+              hero: hero,
+            ),
+          ),
+        );
       },
       leading: _Leading(
         achievement: achievement,
@@ -52,7 +54,7 @@ class AchievementButton extends StatelessWidget {
         hero: hero,
       ),
       trailing: _Trailing(achievement: achievement),
-      subtitles: [this.levels],
+      subtitles: levels == null ? [] : [levels!],
     );
   }
 }
@@ -60,9 +62,7 @@ class AchievementButton extends StatelessWidget {
 class _Trailing extends StatelessWidget {
   final Achievement achievement;
 
-  _Trailing({
-    required this.achievement
-  });
+  _Trailing({required this.achievement});
 
   @override
   Widget build(BuildContext context) {
@@ -73,13 +73,13 @@ class _Trailing extends StatelessWidget {
 
     int coin = 0;
     bool item = false;
-    String region;
+    String? region;
     bool title = false;
 
     achievement.rewards.forEach((reward) {
-      switch(reward.type) {
+      switch (reward.type) {
         case 'Coins':
-          coin = reward.count;
+          coin = reward.count ?? 0;
           return;
         case 'Item':
           item = true;
@@ -104,15 +104,12 @@ class _Trailing extends StatelessWidget {
             children: <Widget>[
               Text(
                 points.toString(),
-                style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                  color: Colors.white
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: Colors.white),
               ),
-              Container(width: 4.0,),
-              Image.asset(
-                Assets.progressionAp,
-                height: 16.0,
-              )
+              Container(width: 4.0),
+              Image.asset(Assets.progressionAp, height: 16.0),
             ],
           ),
         if (item || title || region != null)
@@ -120,11 +117,12 @@ class _Trailing extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              Image.asset(
-                Assets.getMasteryAsset(region),
-                height: 16.0,
-                width: 16.0,
-              ),
+              if (region != null)
+                Image.asset(
+                  Assets.getMasteryAsset(region!),
+                  height: 16.0,
+                  width: 16.0,
+                ),
               if (item)
                 Padding(
                   padding: EdgeInsets.only(left: 4.0),
@@ -136,21 +134,19 @@ class _Trailing extends StatelessWidget {
                 ),
               if (title)
                 Padding(
-                  padding: region != null || item ? EdgeInsets.only(left: 4.0) : EdgeInsets.zero,
+                  padding: region != null || item
+                      ? EdgeInsets.only(left: 4.0)
+                      : EdgeInsets.zero,
                   child: Image.asset(
                     Assets.progressionTitle,
                     width: 16.0,
                     height: 16.0,
                   ),
-                )
+                ),
             ],
           ),
         if (coin > 0)
-          CompanionCoin(
-            coin,
-            color: Colors.white,
-            includeZero: false,
-          ),
+          CompanionCoin(coin, color: Colors.white, includeZero: false),
       ],
     );
   }
@@ -159,19 +155,20 @@ class _Trailing extends StatelessWidget {
 class _Leading extends StatelessWidget {
   final Achievement achievement;
   final bool includeProgression;
-  final String categoryIcon;
-  final String hero;
+  final String? categoryIcon;
+  final String? hero;
 
   _Leading({
     required this.achievement,
     required this.includeProgression,
     required this.categoryIcon,
-    this.hero
+    this.hero,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (!includeProgression) {
+    final achievementProgress = achievement.progress;
+    if (!includeProgression || achievementProgress == null) {
       return _Icon(
         achievement: achievement,
         categoryIcon: categoryIcon,
@@ -186,55 +183,51 @@ class _Leading extends StatelessWidget {
       alignment: Alignment.center,
       children: <Widget>[
         Column(
-          mainAxisAlignment: 
-            !achievement.progress.done
-            ? MainAxisAlignment.spaceBetween : MainAxisAlignment.spaceEvenly,
+          mainAxisAlignment: !achievementProgress.done
+              ? MainAxisAlignment.spaceBetween
+              : MainAxisAlignment.spaceEvenly,
           children: <Widget>[
-            if (!achievement.progress.unlocked)
-              Icon(
-                FontAwesomeIcons.lock,
-                color: Colors.black87,
-                size: 28.0,
-              )
+            if (achievementProgress.unlocked == false)
+              FaIcon(FontAwesomeIcons.lock, color: Colors.black87, size: 28.0)
             else
               _Icon(
                 achievement: achievement,
                 categoryIcon: categoryIcon,
                 hero: hero,
-                height: 40.0
+                height: 40.0,
               ),
             Builder(
               builder: (context) {
-                double progress = achievement.progress.points / achievement.maxPoints;
+                double progress = achievement.maxPoints == 0
+                    ? 0
+                    : achievementProgress.points / achievement.maxPoints;
 
                 return Column(
                   children: <Widget>[
                     Text(
                       '${(progress * 100).round()}%',
-                      style: TextStyle(
-                        color: Colors.white,
-                      ),
+                      style: TextStyle(color: Colors.white),
                     ),
                     LinearProgressIndicator(
                       value: progress,
                       color: Colors.white,
                       backgroundColor: Colors.transparent,
-                    )
+                    ),
                   ],
                 );
               },
-            )
+            ),
           ],
         ),
-        if (achievement.progress.done || (
-          achievement.progress.points >= achievement.maxPoints
-        ))
+        if (achievementProgress.done ||
+            (achievement.maxPoints > 0 &&
+                achievementProgress.points >= achievement.maxPoints))
           Container(
             width: double.infinity,
             height: double.infinity,
             color: Colors.white60,
             alignment: Alignment.center,
-            child: Icon(
+            child: FaIcon(
               FontAwesomeIcons.check,
               color: Colors.black87,
               size: 28.0,
@@ -247,8 +240,8 @@ class _Leading extends StatelessWidget {
 
 class _Icon extends StatelessWidget {
   final Achievement achievement;
-  final String categoryIcon;
-  final String hero;
+  final String? categoryIcon;
+  final String? hero;
   final double height;
 
   _Icon({
@@ -260,26 +253,21 @@ class _Icon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (achievement.icon == null && categoryIcon.contains('assets')) {
-      return Hero(
-        tag: hero,
-        child: Image.asset(categoryIcon, height: height,),
+    final categoryIcon = this.categoryIcon;
+    final Widget icon;
+    if (achievement.icon == null &&
+        categoryIcon != null &&
+        categoryIcon.contains('assets')) {
+      icon = Image.asset(categoryIcon, height: height);
+    } else {
+      icon = CompanionCachedImage(
+        height: height,
+        imageUrl: achievement.icon ?? categoryIcon,
+        color: Colors.white,
+        iconSize: 28,
+        fit: BoxFit.fill,
       );
     }
-
-    if (achievement.icon != null || categoryIcon != null) {
-      return Hero(
-        tag: hero,
-        child: CompanionCachedImage(
-          height: height,
-          imageUrl: achievement.icon,
-          color: Colors.white,
-          iconSize: 28,
-          fit: BoxFit.fill,
-        ),
-      );
-    }
-
-    return Container();
+    return hero == null ? icon : Hero(tag: hero!, child: icon);
   }
 }

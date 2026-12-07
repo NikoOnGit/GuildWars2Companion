@@ -78,8 +78,11 @@ class BankRepository {
     });
 
     materials.forEach((item) {
-      item.itemInfo = items.firstWhere((i) => i.id == item.id, orElse: () => null);
-      MaterialCategory category = materialCategories.firstWhere((c) => c.id == item.category, orElse: () => null);
+      item.itemInfo = items.where((i) => i.id == item.id).firstOrNull;
+      final category = materialCategories.where((c) => c.id == item.category).firstOrNull;
+      if (category == null) {
+        throw StateError('Material category ${item.category} was not returned');
+      }
       category.materials.add(item);
     });
     materialCategories.sort((a, b) => a.order.compareTo(b.order));
