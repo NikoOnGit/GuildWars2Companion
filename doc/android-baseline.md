@@ -18,6 +18,17 @@ After the embedding and plugin migration, a debug build using a temporary local 
 
 The transitional build now uses Flutter 2.10.5, JDK 11, Gradle 7.5, AGP 7.2.2, Kotlin 1.6.21 and compile SDK 33. After fixing a cache database-close race, the debug APK reaches the account screen on an API 36 emulator. It still uses unsound null safety and target SDK 30; it is not the selected modern toolchain or release-ready configuration. The emulator displayed the camera preview after permission was granted and settings showed the expected app version, but QR recognition, notifications, actual release signing and in-place upgrades remain unverified. Missing release signing properties now cause an explicit release-build error, while debug builds need no signing file.
 
+The current in-progress modern Android configuration uses Flutter 3.50.1, JDK 21, Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, compile SDK 37, target SDK 36 and minimum SDK 24. A debug APK built and reached the empty account screen on a temporary API 36 emulator. This is not a signed upgrade or an authenticated or notification-delivery test. The notification plugin requires compile SDK 37 and Java API desugaring. Flutter's compatibility settings for the Kotlin plugin and old AGP DSL emit deprecation warnings.
+
+On this Windows machine, the project is on D: and the shared Puro cache is on C:. Kotlin incremental compilation fails across these drives. The user approved a separate, ignored project-local cache; use it for both dependency resolution and builds from the project root:
+
+```powershell
+puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 flutter pub get
+puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 flutter build apk --debug --no-pub
+```
+
+Changing the active cache may require restarting a Kotlin compiler daemon holding old incremental caches. The shared cache and global Puro configuration were not changed.
+
 ## Candidate toolchain
 
 For phase 2, evaluate the separately installed Flutter stable release rather than upgrading the shared default automatically:
