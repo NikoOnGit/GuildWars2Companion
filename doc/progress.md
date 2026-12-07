@@ -17,7 +17,7 @@ The individual step checkboxes and phase exit criteria are in the plan; update b
 
 Plan steps 2.1 and 2.2 remain separate checkboxes, but are worked on together and related changes are committed together.
 
-**In progress:** Phase 1/2 verification and phase 3 achievement loading. The environment and package inventory is in [android-baseline.md](android-baseline.md). CI, signed old-install upgrade verification and broader authenticated testing remain open.
+**In progress:** Phase 1/2 verification and phase 3 achievement and Wizard's Vault work. The environment and package inventory is in [android-baseline.md](android-baseline.md). CI, signed old-install upgrade verification and broader authenticated testing remain open.
 
 ## Decisions
 
@@ -35,11 +35,14 @@ Plan steps 2.1 and 2.2 remain separate checkboxes, but are worked on together an
 | 2026-12-07 | Replace `qr_code_scanner` with `mobile_scanner` and migrate the QR account flow and its BLoC to current APIs. | User approved a maintained scanner and the broader Dart 3/null-safety migration needed for it. |
 | 2026-12-07 | Bank reload events without explicit flags reuse the most recent permission-selected data scope. | Keep refresh and retry requests aligned with the account permissions used for the initial load. |
 | 2026-12-07 | The notifications settings page lists all scheduled notifications when no event ID is supplied; event pages filter by their event ID. | Preserve the intended global-list view and provide its existing empty-state message. |
+| 2026-12-07 | Show the Wizard's Vault objectives supplied for the account without an additional saved PvE/PvP/WvW filter. | User preference; the in-game choice is not changed by the app. |
 
 ## Assessment and verification
 
 | Date | Observation | Result / next action |
 | --- | --- | --- |
+| 2026-12-07 | Adjusted the Wizard's Vault page after user feedback. | Tabs use readable selected and unselected colors in both themes; objectives use rounded dark cards with gold and blue accents inspired by the game's vault interface. The user accepted the updated appearance. |
+| 2026-12-07 | Added a Wizard's Vault page with daily, weekly and special account objectives, progress and claimed status; kept legacy dailies separately accessible. | The API documents `account` and `progression` permissions for all three endpoints. A temporary authenticated API 36 emulator displayed objective data in each tab. Empty, permission, invalid-key and outage states are covered by focused tests; matching every displayed objective and reward against the game remains unverified. No account data was recorded. |
 | 2026-12-07 | Retested Progression with an authenticated account on a temporary API 36 emulator. | Separating the legacy endpoints exposed a second failure: some achievement collection entries have blank details. The model now preserves these entries and their indices, and displays their details as unavailable. Progression opened with achievement and mastery navigation; legacy PvE today/tomorrow views showed unavailable messages. Wizard's Vault is not yet implemented. |
 | 2026-12-07 | Began separating legacy daily failures from general achievement loading on `phase-3-repair-functionality`, based on the pushed Android checkpoint. | Today and tomorrow failures are tracked independently and shown as unavailable with a retry instead of blocking the other progression content. Both public legacy endpoints returned HTTP 503 at this check. Focused tests pass and the debug APK builds. Authenticated device verification of the change is still needed; Wizard's Vault is not yet implemented. |
 | 2026-12-07 | Checked an authenticated account on a temporary read-only API 36 emulator. | The authenticated home screen and character list loaded, but the progression tab displayed its generic loading error. The cause was not verified; its existing dependency on the retired legacy daily endpoints is a known blocker. The wallet button was not visible, so wallet data was not checked. The emulator was stopped without saving its state. |

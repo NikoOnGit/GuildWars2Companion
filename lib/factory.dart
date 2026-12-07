@@ -54,6 +54,7 @@ import 'package:guildwars2_companion/features/wallet/services/wallet.dart';
 import 'package:guildwars2_companion/features/world_boss/bloc/world_boss_bloc.dart';
 import 'package:guildwars2_companion/features/world_boss/repositories/world_boss.dart';
 import 'package:guildwars2_companion/features/world_boss/services/world_boss.dart';
+import 'package:guildwars2_companion/features/wizards_vault/services/wizards_vault.dart';
 
 class CompanionFactory {
   late AccountService accountService;
@@ -76,6 +77,7 @@ class CompanionFactory {
   late TradingPostService tradingPostService;
   late WalletService walletService;
   late WorldBossService worldBossService;
+  late WizardsVaultService wizardsVaultService;
 
   Future<void> initializeServices() async {
     tokenService = TokenService();
@@ -118,6 +120,7 @@ class CompanionFactory {
     tradingPostService = TradingPostService(dio: dioUtil.getDioInstance());
     walletService = WalletService(dio: dioUtil.getDioInstance());
     worldBossService = WorldBossService(dio: dioUtil.getDioInstance());
+    wizardsVaultService = WizardsVaultService(dio: dioUtil.getDioInstance());
   }
 }
 
@@ -149,6 +152,9 @@ class _RepositoryProviders extends StatelessWidget {
     return MultiRepositoryProvider(
       child: child,
       providers: [
+        RepositoryProvider<WizardsVaultService>(
+          create: (context) => companionFactory.wizardsVaultService,
+        ),
         RepositoryProvider<AccountRepository>(
           create: (BuildContext context) => AccountRepository(
             accountService: companionFactory.accountService,

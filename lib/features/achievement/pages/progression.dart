@@ -11,6 +11,9 @@ import 'package:guildwars2_companion/features/achievement/pages/achievement_cate
 import 'package:guildwars2_companion/features/achievement/pages/daily_categories.dart';
 import 'package:guildwars2_companion/features/achievement/pages/favorite_achievements.dart';
 import 'package:guildwars2_companion/features/mastery/pages/masteries.dart';
+import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
+import 'package:guildwars2_companion/features/wizards_vault/pages/wizards_vault.dart';
+import 'package:guildwars2_companion/features/wizards_vault/services/wizards_vault.dart';
 
 class ProgressionPage extends StatelessWidget {
   @override
@@ -22,38 +25,70 @@ class ProgressionPage extends StatelessWidget {
           title: 'Progression',
           color: Colors.orange,
         ),
-        body: BlocBuilder<AchievementBloc, AchievementState>(
-          builder: (context, state) {
-            if (state is ErrorAchievementsState) {
-              return Center(
-                child: CompanionError(
-                  title: 'the progression',
-                  onTryAgain: () =>
-                    BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                      includeProgress: state.includesProgress
-                    )),
-                ),
-              );
-            }
+        body: Column(
+          children: [
+            _WizardsVaultButton(),
+            Expanded(
+              child: BlocBuilder<AchievementBloc, AchievementState>(
+                builder: (context, state) {
+                  if (state is ErrorAchievementsState) {
+                    return Center(
+                      child: CompanionError(
+                        title: 'the progression',
+                        onTryAgain: () => BlocProvider.of<AchievementBloc>(
+                          context,
+                        ).add(LoadAchievementsEvent(
+                          includeProgress: state.includesProgress,
+                        )),
+                      ),
+                    );
+                  }
 
-            if (state is LoadedAchievementsState) {
-              return RefreshIndicator(
-                backgroundColor: Theme.of(context).colorScheme.secondary,
-                color: Theme.of(context).cardColor,
-                onRefresh: () async {
-                  BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                    includeProgress: state.includesProgress
-                  ));
-                  await Future.delayed(Duration(milliseconds: 200), () {});
+                  if (state is LoadedAchievementsState) {
+                    return RefreshIndicator(
+                      backgroundColor: Theme.of(context).colorScheme.secondary,
+                      color: Theme.of(context).cardColor,
+                      onRefresh: () async {
+                        BlocProvider.of<AchievementBloc>(context).add(
+                          LoadAchievementsEvent(
+                            includeProgress: state.includesProgress,
+                          ),
+                        );
+                        await Future.delayed(Duration(milliseconds: 200));
+                      },
+                      child: _ProgressionButtonList(),
+                    );
+                  }
+
+                  return Center(child: CircularProgressIndicator());
                 },
-                child: _ProgressionButtonList()
-              );
-            }
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
-          },
+class _WizardsVaultButton extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return CompanionButton(
+      color: Colors.indigo,
+      title: "Wizard's Vault",
+      leading: Icon(GuildWarsIcons.daily, size: 42, color: Colors.white),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => BlocBuilder<AccountBloc, AccountState>(
+            builder: (context, state) => WizardsVaultPage(
+              key: ObjectKey(state),
+              service: RepositoryProvider.of<WizardsVaultService>(context),
+              permissions: state is AuthenticatedState
+                  ? state.tokenInfo.permissions
+                  : const [],
+            ),
+          ),
         ),
       ),
     );
@@ -94,7 +129,7 @@ class _ProgressionButtonList extends StatelessWidget {
           onTap: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (context) => DailyCategoriesPage()
           )),
-          title: 'Dailies',
+          title: 'Legacy dailies',
           leading: Icon(
             GuildWarsIcons.daily,
             size: 42.0,
