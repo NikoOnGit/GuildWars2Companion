@@ -24,7 +24,7 @@ class ItemFlags extends StatelessWidget {
             backgroundColor: Theme.of(context).brightness == Brightness.light ? Theme.of(context).colorScheme.secondary : Colors.white12,
             label: Text(
               GuildWarsUtil.itemFlagToName(flag),
-              style: Theme.of(context).textTheme.bodyLarge.copyWith(
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Colors.white,
               ),
             ),

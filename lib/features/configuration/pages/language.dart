@@ -36,7 +36,7 @@ class LanguageConfigurationPage extends StatelessWidget {
                     language.name,
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  onChanged: (lang) => _changeLanguageDialog(
+                  onChanged: (lang) => lang == null ? null : _changeLanguageDialog(
                     context: context,
                     achievementRepository: RepositoryProvider.of<AchievementRepository>(context),
                     itemRepository: RepositoryProvider.of<ItemRepository>(context),

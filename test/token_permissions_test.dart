@@ -4,60 +4,84 @@ import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/info_box.dart';
 import 'package:guildwars2_companion/factory.dart';
 import 'package:guildwars2_companion/features/account/models/token_info.dart';
+import 'package:guildwars2_companion/features/account/models/account.dart';
+import 'package:guildwars2_companion/features/account/services/account.dart';
+import 'package:guildwars2_companion/features/account/services/token.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/profession.dart';
+import 'package:guildwars2_companion/features/character/models/title.dart';
+import 'package:guildwars2_companion/features/character/services/character.dart';
 import 'package:guildwars2_companion/features/tabs/pages/tab.dart';
 import 'support/account_fixture.dart';
 import 'package:guildwars2_companion/main.dart';
-import 'package:mockito/mockito.dart';
 
 import 'mocks/factory.dart';
 
+class _TokenService extends Fake implements TokenService {
+  @override
+  Future<bool> tokenPresent() async => true;
+
+  @override
+  Future<String?> getToken() async => 'test-token';
+
+  @override
+  Future<bool> setToken(String token) async => true;
+}
+
+class _AccountService extends Fake implements AccountService {
+  late List<String> permissions;
+
+  @override
+  Future<Account> getAccount(String token) async =>
+      createTestAccount(name: 'Unit Test Account');
+
+  @override
+  Future<TokenInfo> getTokenInfo(String token) async =>
+      TokenInfo(permissions: permissions);
+}
+
+class _CharacterService extends Fake implements CharacterService {
+  @override
+  Future<List<Character>> getCharacters() async => [
+    Character(
+      name: 'Unit Test Character',
+      level: 80,
+      race: 'Asura',
+      gender: 'Female',
+      profession: 'Guardian',
+      age: 10000,
+      created: '2020-01-01T00:00:00Z',
+      deaths: 0,
+      title: 0,
+    ),
+  ];
+
+  @override
+  Future<List<Profession>> getProfessions() async =>
+      [Profession(id: 'Guardian', name: 'Guardian')];
+
+  @override
+  Future<List<AccountTitle>> getTitles() async => [];
+}
+
 main() {
   group('Token Permissions', () {
-    CompanionFactory companionFactory;
+    late CompanionFactory companionFactory;
+    late _AccountService accountService;
 
     setUp(() async {
       companionFactory = MockCompanionFactory();
       await companionFactory.initializeServices();
 
       companionFactory.configurationService.themeMode = ThemeMode.dark;
-
-      when(
-        companionFactory.tokenService.tokenPresent(),
-      ).thenAnswer((_) async => true);
-
-      when(
-        companionFactory.accountService.getAccount(any),
-      ).thenAnswer((_) async => createTestAccount(name: 'Unit Test Account'));
-
-      when(companionFactory.characterService.getCharacters()).thenAnswer(
-        (_) async => [
-          Character(
-            name: 'Unit Test Character',
-            level: 80,
-            race: 'Asura',
-            gender: 'Female',
-            profession: 'Guardian',
-            age: 10000,
-            created: '2020-01-01T00:00:00Z',
-            deaths: 0,
-            title: 0,
-          ),
-        ],
-      );
-      when(
-        companionFactory.characterService.getProfessions(),
-      ).thenAnswer((_) async => [Profession(id: 'Guardian', name: 'Guardian')]);
-      when(
-        companionFactory.characterService.getTitles(),
-      ).thenAnswer((_) async => []);
+      accountService = _AccountService();
+      companionFactory.accountService = accountService;
+      companionFactory.tokenService = _TokenService();
+      companionFactory.characterService = _CharacterService();
     });
 
     testWidgets('All permissions', (WidgetTester tester) async {
-      when(companionFactory.accountService.getTokenInfo(any)).thenAnswer(
-        (_) async => TokenInfo(
-          permissions: [
+      accountService.permissions = [
             'account',
             'builds',
             'characters',
@@ -68,9 +92,7 @@ main() {
             'tradingpost',
             'unlocks',
             'wallet',
-          ],
-        ),
-      );
+          ];
 
       await tester.pumpWidget(
         GuildWars2Companion(
@@ -138,9 +160,7 @@ main() {
     });
 
     testWidgets('No builds & inventory', (WidgetTester tester) async {
-      when(companionFactory.accountService.getTokenInfo(any)).thenAnswer(
-        (_) async => TokenInfo(
-          permissions: [
+      accountService.permissions = [
             'account',
             'characters',
             'guilds',
@@ -149,9 +169,7 @@ main() {
             'tradingpost',
             'unlocks',
             'wallet',
-          ],
-        ),
-      );
+          ];
 
       await tester.pumpWidget(
         GuildWars2Companion(
@@ -219,9 +237,7 @@ main() {
     });
 
     testWidgets('No permissions', (WidgetTester tester) async {
-      when(
-        companionFactory.accountService.getTokenInfo(any),
-      ).thenAnswer((_) async => TokenInfo(permissions: ['account']));
+      accountService.permissions = ['account'];
 
       await tester.pumpWidget(
         GuildWars2Companion(

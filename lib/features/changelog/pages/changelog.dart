@@ -35,7 +35,7 @@ class ChangelogPage extends StatelessWidget {
                           children: [
                             Container(
                               width: 20.0,
-                              child: Icon(
+                              child: FaIcon(
                                 FontAwesomeIcons.solidCircle,
                                 size: 6.0,
                               ),

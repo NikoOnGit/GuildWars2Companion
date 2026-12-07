@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/tabs/models/tab.dart';
 
 class BubbleNavigationBar extends StatelessWidget {
@@ -92,16 +93,28 @@ class _BubbleNavigationItem extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.max,
             children: [
-              Icon(
-                tab.icon,
-                key: Key('Icon_${tab.title}${selected ? '_Active' : ''}'),
-                color: selected
-                    ? Colors.white
-                    : brightness == Brightness.light
-                        ? tab.color
-                        : Colors.white70,
-                size: tab.iconSize,
-              ),
+              if (tab.faIcon != null)
+                FaIcon(
+                  tab.faIcon,
+                  key: Key('Icon_${tab.title}${selected ? '_Active' : ''}'),
+                  color: selected
+                      ? Colors.white
+                      : brightness == Brightness.light
+                          ? tab.color
+                          : Colors.white70,
+                  size: tab.iconSize,
+                )
+              else
+                Icon(
+                  tab.icon,
+                  key: Key('Icon_${tab.title}${selected ? '_Active' : ''}'),
+                  color: selected
+                      ? Colors.white
+                      : brightness == Brightness.light
+                          ? tab.color
+                          : Colors.white70,
+                  size: tab.iconSize,
+                ),
               Flexible(
                 child: AnimatedCrossFade(
                   key: Key('Label_${tab.title}'),

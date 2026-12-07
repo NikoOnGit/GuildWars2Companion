@@ -56,26 +56,26 @@ import 'package:guildwars2_companion/features/world_boss/repositories/world_boss
 import 'package:guildwars2_companion/features/world_boss/services/world_boss.dart';
 
 class CompanionFactory {
-  AccountService accountService;
-  AchievementService achievementService;
-  BankService bankService;
-  BuildService buildService;
-  ChangelogService changelogService;
-  CharacterService characterService;
-  ConfigurationService configurationService;
-  DungeonService dungeonService;
-  EventService eventService;
-  ItemService itemService;
-  MapService mapService;
-  NotificationService notificationService;
-  PermissionService permissionService;
-  PvpService pvpService;
-  RaidService raidService;
-  TabService tabService;
-  TokenService tokenService;
-  TradingPostService tradingPostService;
-  WalletService walletService;
-  WorldBossService worldBossService;
+  late AccountService accountService;
+  late AchievementService achievementService;
+  late BankService bankService;
+  late BuildService buildService;
+  late ChangelogService changelogService;
+  late CharacterService characterService;
+  late ConfigurationService configurationService;
+  late DungeonService dungeonService;
+  late EventService eventService;
+  late ItemService itemService;
+  late MapService mapService;
+  late NotificationService notificationService;
+  late PermissionService permissionService;
+  late PvpService pvpService;
+  late RaidService raidService;
+  late TabService tabService;
+  late TokenService tokenService;
+  late TradingPostService tradingPostService;
+  late WalletService walletService;
+  late WorldBossService worldBossService;
 
   Future<void> initializeServices() async {
     tokenService = TokenService();

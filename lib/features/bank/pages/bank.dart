@@ -52,7 +52,7 @@ class BankPage extends StatelessWidget {
                         ));
                       },
                       title: 'Bank',
-                      leading: Icon(
+                      leading: FaIcon(
                         FontAwesomeIcons.archive,
                         size: 36.0,
                         color: Colors.white,
@@ -66,7 +66,7 @@ class BankPage extends StatelessWidget {
                         ));
                       },
                       title: 'Materials',
-                      leading: Icon(
+                      leading: FaIcon(
                         FontAwesomeIcons.th,
                         size: 36.0,
                         color: Colors.white,
@@ -94,7 +94,7 @@ class BankPage extends StatelessWidget {
                         ));
                       },
                       title: 'Build storage',
-                      leading: Icon(
+                      leading: FaIcon(
                         FontAwesomeIcons.hammer,
                         size: 36.0,
                         color: Colors.white,

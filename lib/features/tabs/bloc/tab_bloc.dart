@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc/bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/features/tabs/models/tab.dart';
@@ -14,33 +12,24 @@ class TabBloc extends Bloc<TabEvent, TabState> {
 
   TabBloc({
     required this.tabRepository
-  }) : super(TabInitialing());
+  }) : super(TabInitialing()) {
+    on<TabEvent>((event, emit) {
+      if (event is ResetTabsEvent) {
+        emit(TabInitialing());
+      } else if (event is SetAvailableTabsEvent) {
+        _tabs = tabRepository.getTabs(event.permissions);
+        emit(getTabState());
+      } else if (event is SelectTabEvent) {
+        index = event.index;
+        if (_tabs.isNotEmpty) {
+          emit(getTabState());
+        }
+      }
+    });
+  }
 
   int index = 0;
   List<TabEntry> _tabs = [];
-
-  @override
-  Stream<TabState> mapEventToState(
-    TabEvent event,
-  ) async* {
-    switch (event.runtimeType) {
-      case ResetTabsEvent:
-        yield TabInitialing();
-        break;
-      case SetAvailableTabsEvent:
-        _tabs = tabRepository.getTabs((event as SetAvailableTabsEvent).permissions);
-        yield getTabState();
-        break;
-      case SelectTabEvent:
-        index = (event as SelectTabEvent).index;
-
-        if (_tabs.isNotEmpty) {
-          yield getTabState();
-        }
-        
-        break;
-    }
-  }
 
   TabInitializedState getTabState() => TabInitializedState(
     index: index,

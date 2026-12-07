@@ -54,7 +54,8 @@ class ThemeConfigurationPage extends StatelessWidget {
         title,
         style: Theme.of(context).textTheme.bodyLarge,
       ),
-      onChanged: (ThemeMode themeMode) {
+      onChanged: (ThemeMode? themeMode) {
+        if (themeMode == null) return;
         if (themeMode == ThemeMode.light || themeMode == ThemeMode.dark) {
           SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
             systemNavigationBarColor: themeMode == ThemeMode.dark ? darkTheme.scaffoldBackgroundColor : lightTheme.scaffoldBackgroundColor,

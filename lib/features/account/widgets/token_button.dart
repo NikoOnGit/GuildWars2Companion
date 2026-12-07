@@ -13,19 +13,21 @@ class AccountTokenButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    DateTime added = DateTime.tryParse(token.date);
+    final added = DateTime.tryParse(token.date);
+    final id = token.id;
+    if (id == null) throw StateError('Saved API key has no database ID');
 
     return DismissibleButton(
-      key: ValueKey(token.id),
-      onDismissed: () => BlocProvider.of<AccountBloc>(context).add(RemoveTokenEvent(token.id)),
+      key: ValueKey(id),
+      onDismissed: () => BlocProvider.of<AccountBloc>(context).add(RemoveTokenEvent(id)),
       color: Colors.blue,
-      leading: Icon(
+      leading: FaIcon(
         FontAwesomeIcons.key,
         color: Colors.white,
       ),
       title: token.name,
       subtitles: [
-        'Added: ${DateFormat('yyyy-MM-dd').format(added)}'
+        added == null ? 'Date unavailable' : 'Added: ${DateFormat('yyyy-MM-dd').format(added)}'
       ],
       onTap: () => BlocProvider.of<AccountBloc>(context).add(AuthenticateEvent(token.token)),
     );

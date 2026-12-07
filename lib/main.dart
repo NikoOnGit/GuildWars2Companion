@@ -25,9 +25,9 @@ Future main() async {
         ? TabPage() : TokenPage(),
     ));
   } catch (exception, stackTrace) {
-    runApp(GuildWars2Companion(
-      companionFactory: companionFactory,
-      page: ErrorPage(
+    runApp(MaterialApp(
+      theme: lightTheme,
+      home: ErrorPage(
         exception: '$exception\n$stackTrace',
       ),
     ));

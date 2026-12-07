@@ -30,7 +30,11 @@ class TimeConfigurationPage extends StatelessWidget {
                     notation.name,
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  onChanged: (bool notation) => BlocProvider.of<ConfigurationBloc>(context).add(ChangeTimeNotationEvent(notation24Hours: notation)),
+                  onChanged: (bool? notation) {
+                    if (notation != null) {
+                      BlocProvider.of<ConfigurationBloc>(context).add(ChangeTimeNotationEvent(notation24Hours: notation));
+                    }
+                  },
                 ))
                 .toList()
             );

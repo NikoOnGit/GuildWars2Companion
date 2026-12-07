@@ -37,8 +37,8 @@ class ConfigurationPage extends StatelessWidget {
                 Container(height: 4.0,),
                 Text(
                   'Guild Wars 2 Companion',
-                  style: Theme.of(context).textTheme.displayLarge.copyWith(
-                    color: Theme.of(context).textTheme.displayMedium.color,
+                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                    color: Theme.of(context).textTheme.displayMedium?.color,
                   )
                 ),
                 Text(
@@ -71,7 +71,7 @@ class ConfigurationPage extends StatelessWidget {
                 CompanionButton(
                   title: 'Theme',
                   color: Colors.blue,
-                  leading: Icon(
+                  leading: FaIcon(
                     FontAwesomeIcons.palette,
                     color: Colors.white,
                   ),
@@ -83,7 +83,7 @@ class ConfigurationPage extends StatelessWidget {
                 CompanionButton(
                   title: 'Scheduled notifications',
                   color: Colors.blue,
-                  leading: Icon(
+                  leading: FaIcon(
                     FontAwesomeIcons.solidBell,
                     color: Colors.white,
                   ),
@@ -95,7 +95,7 @@ class ConfigurationPage extends StatelessWidget {
                 CompanionButton(
                   title: 'Api and Wiki Language',
                   color: Colors.blue,
-                  leading: Icon(
+                  leading: FaIcon(
                     FontAwesomeIcons.globeEurope,
                     color: Colors.white,
                   ),
@@ -107,7 +107,7 @@ class ConfigurationPage extends StatelessWidget {
                 CompanionButton(
                   title: 'Time notation',
                   color: Colors.blue,
-                  leading: Icon(
+                  leading: FaIcon(
                     FontAwesomeIcons.clock,
                     color: Colors.white,
                   ),
@@ -119,7 +119,7 @@ class ConfigurationPage extends StatelessWidget {
                 CompanionButton(
                   title: 'Caching',
                   color: Colors.blue,
-                  leading: Icon(
+                  leading: FaIcon(
                     FontAwesomeIcons.hourglassHalf,
                     color: Colors.white,
                   ),
@@ -131,7 +131,7 @@ class ConfigurationPage extends StatelessWidget {
                 CompanionButton(
                   title: 'Frequently asked questions',
                   color: Colors.blue,
-                  leading: Icon(
+                  leading: FaIcon(
                     FontAwesomeIcons.question,
                     color: Colors.white,
                   ),
@@ -143,7 +143,7 @@ class ConfigurationPage extends StatelessWidget {
                 CompanionButton(
                   title: 'Changelog',
                   color: Colors.blue,
-                  leading: Icon(
+                  leading: FaIcon(
                     FontAwesomeIcons.listOl,
                     color: Colors.white,
                   ),
@@ -155,7 +155,7 @@ class ConfigurationPage extends StatelessWidget {
                 CompanionButton(
                   title: 'View the project on Github',
                   color: Colors.blue,
-                  leading: Icon(
+                  leading: FaIcon(
                     FontAwesomeIcons.github,
                     color: Colors.white,
                   ),
@@ -186,7 +186,7 @@ class ConfigurationPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: <Widget>[
-                          Icon(
+                          FaIcon(
                             _getPlatformIcon()
                           ),
                           Container(width: 8.0,),
@@ -215,7 +215,7 @@ class ConfigurationPage extends StatelessWidget {
     return Platform.isIOS ? 'App Store' : 'Play Store';
   }
 
-  IconData _getPlatformIcon() {
+  FaIconData _getPlatformIcon() {
     return Platform.isIOS ? FontAwesomeIcons.appStoreIos : FontAwesomeIcons.googlePlay;
   }
 }
@@ -239,8 +239,8 @@ class _AppVersion extends StatelessWidget {
         }
 
         return Text(
-          'Version ${snapshot.data.version} - Build ${snapshot.data.buildNumber}',
-          style: Theme.of(context).textTheme.bodyLarge.copyWith(
+          'Version ${snapshot.data!.version} - Build ${snapshot.data!.buildNumber}',
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black
           )
         );

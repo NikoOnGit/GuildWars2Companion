@@ -4,7 +4,7 @@ import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/widgets/header.dart';
 
 class TokenLayout extends StatelessWidget {
-  final String darkThemeTitle;
+  final String? darkThemeTitle;
   final Widget child;
 
   TokenLayout({
@@ -36,7 +36,7 @@ class TokenLayout extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  final String darkThemeTitle;
+  final String? darkThemeTitle;
 
   _Header({
     required this.darkThemeTitle
@@ -61,13 +61,13 @@ class _Header extends StatelessWidget {
               children: <Widget>[
                 Text(
                   'GW2 Companion',
-                  style: Theme.of(context).textTheme.displayLarge.copyWith(
+                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
                     fontWeight: FontWeight.w500
                   ),
                 ),
-                Text(
-                  darkThemeTitle,
-                  style: Theme.of(context).textTheme.displayLarge.copyWith(
+                if (darkThemeTitle != null) Text(
+                  darkThemeTitle!,
+                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
                     fontWeight: FontWeight.w300
                   ),
                 ),

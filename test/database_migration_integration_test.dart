@@ -14,9 +14,9 @@ void main() {
   sqflite.databaseFactory = ffi.databaseFactoryFfi;
 
   group('Database migration integration', () {
-    Directory directory;
-    sqflite.Database database;
-    String databasePath;
+    late Directory directory;
+    sqflite.Database? database;
+    late String databasePath;
 
     setUp(() async {
       directory = await Directory.systemTemp.createTemp('gw2_migration_test_');
@@ -24,8 +24,8 @@ void main() {
     });
 
     tearDown(() async {
-      if (database.isOpen) {
-        await database.close();
+      if (database?.isOpen ?? false) {
+        await database!.close();
       }
       await directory.delete(recursive: true);
     });
@@ -38,19 +38,19 @@ void main() {
           'CREATE TABLE tokens(id INTEGER PRIMARY KEY, name TEXT, token TEXT, date TEXT)',
         ),
       );
-      await database.insert('tokens', {
+      await database!.insert('tokens', {
         'id': 1,
         'name': 'Test account',
         'token': 'test-token',
         'date': '2020-01-01',
       });
-      await database.close();
+      await database!.close();
 
       database = await openDatabaseWithMigration(
           databasePath, TokenConfiguration.config);
 
-      expect(await database.getVersion(), 1);
-      expect(await database.query('tokens'), [
+      expect(await database!.getVersion(), 1);
+      expect(await database!.query('tokens'), [
         {
           'id': 1,
           'name': 'Test account',
@@ -79,14 +79,14 @@ void main() {
         'spawn_date_time': 30000010,
         'offset': 10,
       };
-      await database.insert('notifications', record);
-      await database.close();
+      await database!.insert('notifications', record);
+      await database!.close();
 
       database = await openDatabaseWithMigration(
           databasePath, NotificationConfiguration.config);
 
-      expect(await database.getVersion(), 1);
-      expect(await database.query('notifications'), [record]);
+      expect(await database!.getVersion(), 1);
+      expect(await database!.query('notifications'), [record]);
     });
 
     test('upgrades an old cache schema without losing its rows', () async {
@@ -100,13 +100,13 @@ void main() {
           }
         },
       );
-      await database.insert('items', {'id': 1, 'name': 'Test item'});
-      await database.close();
+      await database!.insert('items', {'id': 1, 'name': 'Test item'});
+      await database!.close();
 
       database = await openDatabaseWithMigration(databasePath, config);
 
-      expect(await database.getVersion(), config.version);
-      final rows = await database.query('items');
+      expect(await database!.getVersion(), config.version);
+      final rows = await database!.query('items');
       expect(rows.single['id'], 1);
       expect(rows.single['name'], 'Test item');
       expect(rows.single['cache_version'], 1);
@@ -117,8 +117,8 @@ void main() {
       final config = ItemConfiguration().migrationConfig;
       database = await openDatabaseWithMigration(databasePath, config);
 
-      expect(await database.getVersion(), config.version);
-      final columns = await database.rawQuery('PRAGMA table_info(items)');
+      expect(await database!.getVersion(), config.version);
+      final columns = await database!.rawQuery('PRAGMA table_info(items)');
       final names = columns.map((column) => column['name']).toList();
       expect(names, containsAll(['cache_version', 'flags']));
     });

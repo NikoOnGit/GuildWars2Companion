@@ -51,7 +51,7 @@ class HomePage extends StatelessWidget {
               ),
               actions: <Widget>[
                 IconButton(
-                  icon: Icon(
+                  icon: FaIcon(
                     FontAwesomeIcons.cog,
                     size: 20.0,
                   ),
@@ -60,7 +60,7 @@ class HomePage extends StatelessWidget {
                   )),
                 ),
                 IconButton(
-                  icon: Icon(
+                  icon: FaIcon(
                     FontAwesomeIcons.signOutAlt,
                     size: 20.0,
                   ),

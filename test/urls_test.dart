@@ -8,10 +8,10 @@ class FakeUrlLauncher extends UrlLauncherPlatform {
   bool available = true;
   final List<String> checked = [];
   final List<String> launched = [];
-  LaunchOptions lastOptions;
+  late LaunchOptions lastOptions;
 
   @override
-  LinkDelegate get linkDelegate => null;
+  LinkDelegate? get linkDelegate => null;
 
   @override
   Future<bool> canLaunch(String url) async {
@@ -29,8 +29,8 @@ class FakeUrlLauncher extends UrlLauncherPlatform {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  UrlLauncherPlatform original;
-  FakeUrlLauncher launcher;
+  late UrlLauncherPlatform original;
+  late FakeUrlLauncher launcher;
 
   setUp(() {
     original = UrlLauncherPlatform.instance;

@@ -20,12 +20,13 @@ class TokenPage extends StatelessWidget {
         listenWhen: (previous, current) => current is AuthenticatedState || current is UnauthenticatedState,
         listener: (BuildContext context, state) {
           if (state is UnauthenticatedState) {
-            if (state.message != null) {
+            final message = state.message;
+            if (message != null) {
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text(
-                  state.message,
-                  style: Theme.of(context).textTheme.displayMedium.copyWith(color: Colors.white)
+                  message,
+                  style: Theme.of(context).textTheme.displayMedium?.copyWith(color: Colors.white)
                 ),
                 backgroundColor: state.tokenAdded || state.tokenRemoved ? Colors.green : Colors.red,
               ));
@@ -84,7 +85,7 @@ class TokenPage extends StatelessWidget {
               elevation: Theme.of(context).brightness == Brightness.light ? 6.0 : 0.0,
               children: [
                 SpeedDialChild(
-                  child: Icon(
+                  child: FaIcon(
                     FontAwesomeIcons.qrcode,
                     color: Colors.white,
                     size: 18.0,
@@ -96,7 +97,7 @@ class TokenPage extends StatelessWidget {
                   )),
                 ),
                 SpeedDialChild(
-                  child: Icon(
+                  child: FaIcon(
                     FontAwesomeIcons.solidEdit,
                     color: Colors.white,
                     size: 18.0,
@@ -106,7 +107,7 @@ class TokenPage extends StatelessWidget {
                   onTap: () => _addTokenByText(context),
                 ),
                 SpeedDialChild(
-                  child: Icon(
+                  child: FaIcon(
                     FontAwesomeIcons.question,
                     color: Colors.white,
                     size: 18.0,
@@ -118,7 +119,7 @@ class TokenPage extends StatelessWidget {
                   )),
                 ),
                 SpeedDialChild(
-                  child: Icon(
+                  child: FaIcon(
                     FontAwesomeIcons.cog,
                     color: Colors.white,
                     size: 18.0,
@@ -238,7 +239,7 @@ class _SpeedDailLabel extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: Theme.of(context).textTheme.bodyLarge.copyWith(
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             fontWeight: FontWeight.w500
           ),
         ),

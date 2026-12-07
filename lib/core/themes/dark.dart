@@ -28,5 +28,8 @@ ThemeData darkTheme = ThemeData(
   floatingActionButtonTheme: FloatingActionButtonThemeData(
     elevation: 0,
     foregroundColor: Colors.black,
-  ), colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.red).copyWith(secondary: Color(0xFFEEEEEE)),
+  ), colorScheme: ColorScheme.fromSwatch(
+    primarySwatch: Colors.red,
+    brightness: Brightness.dark,
+  ).copyWith(secondary: Color(0xFFEEEEEE)),
 );

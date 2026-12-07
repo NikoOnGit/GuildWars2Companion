@@ -11,8 +11,8 @@ class ChangelogPopup extends StatefulWidget {
 }
 
 class _ChangelogPopupState extends State<ChangelogPopup> with TickerProviderStateMixin {
-  AnimationController _controller;
-  Animation<double> _animation;
+  late AnimationController _controller;
+  late Animation<double> _animation;
 
   @override
   void initState() {
@@ -32,7 +32,9 @@ class _ChangelogPopupState extends State<ChangelogPopup> with TickerProviderStat
     super.initState();
 
     if (RepositoryProvider.of<ChangelogRepository>(context).anyNewChanges()) {
-      Future.delayed(Duration(milliseconds: 250)).then((_) => _controller.forward());
+      Future.delayed(Duration(milliseconds: 250)).then((_) {
+        if (mounted) _controller.forward();
+      });
     }
   }
 
@@ -40,7 +42,7 @@ class _ChangelogPopupState extends State<ChangelogPopup> with TickerProviderStat
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _animation,
-      builder: (BuildContext context, Widget child) {
+      builder: (BuildContext context, Widget? child) {
         if (_animation.value == 0) {
           return Container();
         }
@@ -66,7 +68,7 @@ class _ChangelogPopupState extends State<ChangelogPopup> with TickerProviderStat
 }
 
 class _ChangelogLayout extends StatelessWidget {
-  final Function onDismiss;
+  final VoidCallback onDismiss;
 
   _ChangelogLayout({required this.onDismiss});
 
@@ -83,14 +85,14 @@ class _ChangelogLayout extends StatelessWidget {
                 children: <Widget>[
                   Column(
                     children: <Widget>[
-                      Icon(
+                      FaIcon(
                         FontAwesomeIcons.smile,
                         size: 48,
                         color: Colors.white,
                       ),
                       Text(
                         'Welcome back!',
-                        style: Theme.of(context).textTheme.displayLarge.copyWith(
+                        style: Theme.of(context).textTheme.displayLarge?.copyWith(
                           fontSize: 28,
                           fontWeight: FontWeight.w500
                         ),
@@ -101,7 +103,7 @@ class _ChangelogLayout extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         'Since your last visit, the following new features have been added to the app:',
-                        style: Theme.of(context).textTheme.displayMedium.copyWith(
+                        style: Theme.of(context).textTheme.displayMedium?.copyWith(
                           color: Colors.white
                         ),
                         textAlign: TextAlign.center,
@@ -114,7 +116,7 @@ class _ChangelogLayout extends StatelessWidget {
                               children: <Widget>[
                                 Container(
                                   width: 20.0,
-                                  child: Icon(
+                                  child: FaIcon(
                                     FontAwesomeIcons.solidCircle,
                                     color: Colors.white,
                                     size: 6.0,
@@ -123,7 +125,7 @@ class _ChangelogLayout extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     c,
-                                    style: Theme.of(context).textTheme.bodyLarge.copyWith(
+                                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                       color: Colors.white
                                     ),
                                   ),

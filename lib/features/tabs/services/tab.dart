@@ -26,9 +26,9 @@ class TabService {
     ];
   }
 
-  TabEntry _getHomeTab() => TabEntry(HomePage(), "Home", FontAwesomeIcons.home, 20.0, Colors.red);
+  TabEntry _getHomeTab() => TabEntry.fa(HomePage(), "Home", FontAwesomeIcons.home, 20.0, Colors.red);
   TabEntry _getCharactersTab() => TabEntry(CharactersPage(), "Characters", GuildWarsIcons.hero, 24.0, Colors.blue);
   TabEntry _getBankTab() => TabEntry(BankPage(), "Bank", GuildWarsIcons.inventory, 24.0, Colors.indigo);
-  TabEntry _getTradingTab() => TabEntry(TradingPostPage(), "Trading", FontAwesomeIcons.balanceScaleLeft, 20.0, Colors.green);
+  TabEntry _getTradingTab() => TabEntry.fa(TradingPostPage(), "Trading", FontAwesomeIcons.balanceScaleLeft, 20.0, Colors.green);
   TabEntry _getProgressionTab() => TabEntry(ProgressionPage(), "Progression", GuildWarsIcons.achievement, 24.0, Colors.orange);
 }

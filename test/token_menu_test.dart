@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/account/models/account.dart';
 import 'package:guildwars2_companion/features/account/models/token_entry.dart';
@@ -18,6 +17,7 @@ import 'support/fake_mobile_scanner_platform.dart';
 class _AccountRepository extends AccountRepository {
   final requested = <String>[];
   final saved = <TokenEntry>[];
+  final tokens = <TokenEntry>[];
 
   _AccountRepository()
     : super(
@@ -29,7 +29,7 @@ class _AccountRepository extends AccountRepository {
   Future<bool> tokenPresent() async => false;
 
   @override
-  Future<List<TokenEntry>> getTokens() async => [];
+  Future<List<TokenEntry>> getTokens() async => tokens;
 
   @override
   Future<Account> getAccount(String token) async {
@@ -64,7 +64,7 @@ void main() {
     expect(find.text('How do I get an Api Key?'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
 
-    await tester.tap(find.byIcon(FontAwesomeIcons.solidEdit));
+    await tester.tap(find.text('Enter Api Key by text'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'test-token');
     await tester.tap(find.text('Add'));
@@ -93,7 +93,7 @@ void main() {
 
     await tester.tap(find.byType(AnimatedIcon));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(FontAwesomeIcons.qrcode));
+    await tester.tap(find.text('Enter Api Key by Qr Code'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(QrCodePage), findsOneWidget);
@@ -101,5 +101,25 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     bloc.close();
     await tester.pump();
+  });
+
+  testWidgets('a saved key with an invalid date remains visible', (
+    tester,
+  ) async {
+    final repository = _AccountRepository()
+      ..tokens.add(
+        TokenEntry(id: 1, name: 'Account', date: 'invalid', token: 'test'),
+      );
+    final bloc = AccountBloc(accountRepository: repository);
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: TokenPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Account'), findsOneWidget);
+    expect(find.text('Date unavailable'), findsOneWidget);
   });
 }

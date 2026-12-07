@@ -9,25 +9,26 @@ import 'package:guildwars2_companion/features/configuration/services/configurati
 
 class TestTokenService extends TokenService {
   int calls = 0;
-  Object error;
+  Object? error;
 
   @override
   Future<String> getToken() async {
     calls++;
-    throw error;
+    final failure = error;
+    if (failure != null) throw failure;
     return 'test-token';
   }
 }
 
 class TestHttpAdapter implements HttpClientAdapter {
   int statusCode = 200;
-  RequestOptions lastRequest;
+  RequestOptions? lastRequest;
 
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
-    Stream<Uint8List> requestStream,
-    Future<void> cancelFuture,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
   ) async {
     lastRequest = options;
     return ResponseBody.fromString(
@@ -44,10 +45,10 @@ class TestHttpAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  TestTokenService tokenService;
-  ConfigurationService configuration;
-  TestHttpAdapter adapter;
-  Dio dio;
+  late TestTokenService tokenService;
+  late ConfigurationService configuration;
+  late TestHttpAdapter adapter;
+  late Dio dio;
 
   setUp(() {
     tokenService = TestTokenService();
@@ -72,9 +73,9 @@ void main() {
     configuration.language = 'de';
     await createDio().get('/account');
 
-    expect(adapter.lastRequest.uri.toString(), '${Urls.baseUrl}/account');
-    expect(adapter.lastRequest.headers['Accept-Language'], 'de');
-    expect(adapter.lastRequest.headers['Authorization'], 'Bearer test-token');
+    expect(adapter.lastRequest!.uri.toString(), '${Urls.baseUrl}/account');
+    expect(adapter.lastRequest!.headers['Accept-Language'], 'de');
+    expect(adapter.lastRequest!.headers['Authorization'], 'Bearer test-token');
     expect(tokenService.calls, 1);
     expect(dio.options.connectTimeout, const Duration(milliseconds: 7500));
     expect(dio.options.followRedirects, isFalse);
@@ -86,8 +87,8 @@ void main() {
       options: Options(headers: {'Authorization': 'Bearer explicit-token'}),
     );
 
-    expect(adapter.lastRequest.headers.containsKey('Accept-Language'), isFalse);
-    expect(adapter.lastRequest.headers['Authorization'], 'Bearer explicit-token');
+    expect(adapter.lastRequest!.headers.containsKey('Accept-Language'), isFalse);
+    expect(adapter.lastRequest!.headers['Authorization'], 'Bearer explicit-token');
     expect(tokenService.calls, 0);
   });
 
@@ -102,7 +103,7 @@ void main() {
     await expectLater(
       dio.get('/example'),
       throwsA(isA<DioException>().having(
-        (error) => error.response.statusCode,
+        (error) => error.response?.statusCode,
         'status',
         500,
       )),

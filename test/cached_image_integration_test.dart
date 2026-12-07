@@ -10,7 +10,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart' as ffi;
 
 class RealHttpOverrides extends HttpOverrides {
   @override
-  HttpClient createHttpClient(SecurityContext context) =>
+  HttpClient createHttpClient(SecurityContext? context) =>
       super.createHttpClient(context);
 }
 
@@ -35,12 +35,12 @@ void main() {
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8'
     '/x8AAwMCAO+/aX8AAAAASUVORK5CYII=',
   );
-  Directory directory;
-  String databasePath;
-  CacheManager manager;
-  HttpServer server;
-  int requests;
-  PathProviderPlatform originalPathProvider;
+  late Directory directory;
+  late String databasePath;
+  CacheManager? manager;
+  late HttpServer server;
+  late int requests;
+  late PathProviderPlatform originalPathProvider;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('gw2_image_cache_test_');
@@ -60,7 +60,7 @@ void main() {
   });
 
   tearDown(() async {
-    await manager.dispose();
+    await manager?.dispose();
     manager = null;
     await server.close(force: true);
     PathProviderPlatform.instance = originalPathProvider;
@@ -78,17 +78,17 @@ void main() {
     final downloaded = await HttpOverrides.runZoned(
       () {
         manager = openManager();
-        return manager.getSingleFile(url);
+        return manager!.getSingleFile(url);
       },
       createHttpClient: overrides.createHttpClient,
     );
 
     expect(await downloaded.readAsBytes(), imageBytes);
     expect(requests, 1);
-    await manager.dispose();
+    await manager!.dispose();
     manager = openManager();
 
-    final cached = await manager.getSingleFile(url);
+    final cached = await manager!.getSingleFile(url);
     expect(await cached.readAsBytes(), imageBytes);
     expect(requests, 1);
   });
@@ -129,8 +129,8 @@ void main() {
     await database.close();
 
     manager = openManager();
-    expect(await manager.getFileFromCache(url), isNotNull);
-    final cached = await manager.getSingleFile(url);
+    expect(await manager!.getFileFromCache(url), isNotNull);
+    final cached = await manager!.getSingleFile(url);
     expect(await cached.readAsBytes(), imageBytes);
     expect(requests, 0);
   });
