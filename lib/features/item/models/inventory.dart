@@ -1,42 +1,63 @@
 import 'package:guildwars2_companion/features/item/models/item.dart';
+import 'package:guildwars2_companion/features/item/models/item_references.dart';
 import 'package:guildwars2_companion/features/item/models/skin.dart';
 
 class InventoryItem {
-	int id;
-	int count;
-  int skin;
-  List<int> upgrades;
-  List<Item> upgradesInfo;
-	String binding;
-  List<int> infusions;
-  List<Item> infusionsInfo;
-	int charges;
-  Item itemInfo;
-  Skin skinInfo;
+  int id;
+  int count;
+  int? skin;
+  List<int?> upgrades;
+  List<Item> upgradesInfo = [];
+  String? binding;
+  List<int?> infusions;
+  List<Item> infusionsInfo = [];
+  int? charges;
+  Item? itemInfo;
+  Skin? skinInfo;
 
-	InventoryItem({this.id, this.count, this.binding, this.charges, this.skin});
+  InventoryItem({
+    required this.id,
+    required this.count,
+    this.binding,
+    this.charges,
+    this.skin,
+    this.upgrades = const [],
+    this.infusions = const [],
+  });
 
-	InventoryItem.fromJson(Map<String, dynamic> json) {
-    if (json.containsKey('upgrades')) {
-      upgrades = json['upgrades'].cast<int>();
-    }
-    if (json.containsKey('infusions')) {
-      infusions = json['infusions'].cast<int>();
-    }
-		id = json['id'];
-		count = json['count'];
-		binding = json['binding'];
-		charges = json['charges'];
-    skin = json['skin'];
-	}
+  InventoryItem.empty() : this(id: -1, count: 0);
 
-	Map<String, dynamic> toJson() {
-		final Map<String, dynamic> data = new Map<String, dynamic>();
-		data['id'] = this.id;
-		data['count'] = this.count;
-		data['binding'] = this.binding;
-		data['charges'] = this.charges;
-    data['skin'] = this.skin;
-		return data;
-	}
+  InventoryItem.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      count = json['count'] as int,
+      binding = json['binding'] as String?,
+      charges = json['charges'] as int?,
+      skin = json['skin'] as int?,
+      upgrades = (json['upgrades'] as List?)?.cast<int?>() ?? [],
+      infusions = (json['infusions'] as List?)?.cast<int?>() ?? [];
+
+  void resolveDetails(List<Item> items, List<Skin> skins) {
+    if (id == -1) return;
+    itemInfo = requireItemReference(items, id);
+    final skinId = skin;
+    skinInfo = skinId == null ? null : requireSkinReference(skins, skinId);
+    upgradesInfo = upgrades
+        .whereType<int>()
+        .map((id) => requireItemReference(items, id))
+        .toList();
+    infusionsInfo = infusions
+        .whereType<int>()
+        .map((id) => requireItemReference(items, id))
+        .toList();
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'count': count,
+    'binding': binding,
+    'charges': charges,
+    'skin': skin,
+    'upgrades': upgrades,
+    'infusions': infusions,
+  };
 }

@@ -3,21 +3,21 @@ import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/bank/models/material.dart';
 import 'package:guildwars2_companion/features/bank/models/material_category.dart';
 import 'package:guildwars2_companion/features/item/models/inventory.dart';
-import 'package:meta/meta.dart';
 
 class BankService {
   Dio dio;
 
-  BankService({
-    required this.dio,
-  });
+  BankService({required this.dio});
 
   Future<List<InventoryItem>> getInventory() async {
     final response = await dio.get(Urls.inventoryUrl);
 
     if (response.statusCode == 200) {
       List items = response.data;
-      return items.where((a) => a != null).map((a) => InventoryItem.fromJson(a)).toList();
+      return items
+          .where((a) => a != null)
+          .map((a) => InventoryItem.fromJson(a))
+          .toList();
     }
 
     throw Exception();
@@ -28,7 +28,12 @@ class BankService {
 
     if (response.statusCode == 200) {
       List items = response.data;
-      return items.map((a) => InventoryItem.fromJson(a)).toList();
+      return items
+          .map(
+            (a) =>
+                a == null ? InventoryItem.empty() : InventoryItem.fromJson(a),
+          )
+          .toList();
     }
 
     throw Exception();
@@ -39,7 +44,10 @@ class BankService {
 
     if (response.statusCode == 200) {
       List items = response.data;
-      return items.where((a) => a != null).map((a) => Material.fromJson(a)).toList();
+      return items
+          .where((a) => a != null)
+          .map((a) => Material.fromJson(a))
+          .toList();
     }
 
     throw Exception();
@@ -50,7 +58,10 @@ class BankService {
 
     if (response.statusCode == 200) {
       List items = response.data;
-      return items.where((a) => a != null).map((a) => MaterialCategory.fromJson(a)).toList();
+      return items
+          .where((a) => a != null)
+          .map((a) => MaterialCategory.fromJson(a))
+          .toList();
     }
 
     throw Exception();

@@ -17,18 +17,16 @@ class CharactersPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.blue,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Characters',
-          color: Colors.blue,
-        ),
+        appBar: CompanionAppBar(title: 'Characters', color: Colors.blue),
         body: BlocBuilder<CharacterBloc, CharacterState>(
           builder: (context, state) {
             if (state is ErrorCharactersState) {
               return Center(
                 child: CompanionError(
                   title: 'the characters',
-                  onTryAgain: () =>
-                    BlocProvider.of<CharacterBloc>(context).add(LoadCharactersEvent()),
+                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(LoadCharactersEvent()),
                 ),
               );
             }
@@ -38,18 +36,20 @@ class CharactersPage extends StatelessWidget {
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<CharacterBloc>(context).add(LoadCharactersEvent());
+                  BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(LoadCharactersEvent());
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: state.characters.map((c) => _CharacterButton(character: c)).toList(),
+                  children: state.characters
+                      .map((c) => _CharacterButton(character: c))
+                      .toList(),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -60,9 +60,7 @@ class CharactersPage extends StatelessWidget {
 class _CharacterButton extends StatelessWidget {
   final Character character;
 
-  _CharacterButton({
-    required this.character
-  });
+  _CharacterButton({required this.character});
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +70,7 @@ class _CharacterButton extends StatelessWidget {
       leading: Hero(
         child: ColorFiltered(
           child: CompanionCachedImage(
-            imageUrl: character.professionInfo.iconBig,
+            imageUrl: character.professionInfo?.iconBig,
             color: Colors.white,
             iconSize: 28,
             fit: BoxFit.cover,
@@ -82,12 +80,12 @@ class _CharacterButton extends StatelessWidget {
         tag: character.name,
       ),
       subtitles: [
-        'Level ${character.level} ${character.race} ${character.professionInfo.name}',
-        '${GuildWarsUtil.calculatePlayTime(character.age)} hours of playtime'
+        'Level ${character.level} ${character.race} ${character.professionInfo?.name ?? character.profession}',
+        '${GuildWarsUtil.calculatePlayTime(character.age)} hours of playtime',
       ],
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (context) => CharacterPage(character)
-      )),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (context) => CharacterPage(character))),
     );
   }
 }

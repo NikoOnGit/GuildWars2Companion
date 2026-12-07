@@ -22,10 +22,7 @@ class InventoryPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.indigo,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Inventory',
-          color: Colors.indigo,
-        ),
+        appBar: CompanionAppBar(title: 'Inventory', color: Colors.indigo),
         body: BlocConsumer<CharacterBloc, CharacterState>(
           listenWhen: (previous, current) => current is ErrorCharactersState,
           listener: (context, state) => Navigator.of(context).pop(),
@@ -34,8 +31,9 @@ class InventoryPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the character',
-                  onTryAgain: () =>
-                    BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent()),
+                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(RefreshCharacterDetailsEvent()),
                 ),
               );
             }
@@ -44,36 +42,41 @@ class InventoryPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the character items',
-                  onTryAgain: () =>
-                    BlocProvider.of<CharacterBloc>(context).add(LoadCharacterDetailsEvent()),
+                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(LoadCharacterDetailsEvent()),
                 ),
               );
             }
 
             if (state is LoadedCharactersState && state.detailsLoaded) {
-              Character character = state.characters.firstWhere((c) => c.name == _character.name);
+              Character character = state.characters.firstWhere(
+                (c) => c.name == _character.name,
+              );
 
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent());
+                  BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(RefreshCharacterDetailsEvent());
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
                   children: character.bags
-                    .map((b) => _InventoryBag(
-                      bag: b,
-                      index: character.bags.indexOf(b)
-                    ))
-                    .toList(),
+                      .map(
+                        (b) => _InventoryBag(
+                          bag: b,
+                          index: character.bags.indexOf(b),
+                        ),
+                      )
+                      .toList(),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -85,14 +88,13 @@ class _InventoryBag extends StatelessWidget {
   final Bags bag;
   final int index;
 
-  _InventoryBag({
-    required this.bag,
-    required this.index
-  });
+  _InventoryBag({required this.bag, required this.index});
 
   @override
   Widget build(BuildContext context) {
-    List<InventoryItem> inventory = bag.inventory.where((i) => i.id != -1).toList();
+    List<InventoryItem> inventory = bag.inventory
+        .where((i) => i.id != -1)
+        .toList();
 
     return CompanionCard(
       padding: EdgeInsets.zero,
@@ -113,27 +115,25 @@ class _InventoryBag extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Text(
-                      bag.itemInfo.name,
-                      style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                        fontWeight: FontWeight.w500
-                      )
+                      bag.itemInfo?.name ?? 'Bag unavailable',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
                 Text(
                   '${inventory.length}/${bag.size}',
-                  style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                    fontStyle: inventory.length == bag.size ? FontStyle.italic : FontStyle.normal
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    fontStyle: inventory.length == bag.size
+                        ? FontStyle.italic
+                        : FontStyle.normal,
                   ),
-                )
+                ),
               ],
             ),
           ),
-          if (inventory.length > 0)
-            Divider(
-              height: 2,
-              thickness: 1
-            ),
+          if (inventory.length > 0) Divider(height: 2, thickness: 1),
           if (inventory.length > 0)
             Container(
               width: double.infinity,
@@ -143,17 +143,18 @@ class _InventoryBag extends StatelessWidget {
                 runSpacing: 4.0,
                 children: inventory
                     .where((i) => i.id != -1)
-                    .map((i) =>
-                    ItemBox(
-                      item: i.itemInfo,
-                      skin: i.skinInfo,
-                      hero: '$index ${inventory.indexOf(i)} ${i.id}',
-                      upgradesInfo: i.upgradesInfo,
-                      infusionsInfo: i.infusionsInfo,
-                      quantity: i.charges,
-                      includeMargin: false,
-                      section: ItemSection.INVENTORY,
-                    ))
+                    .map(
+                      (i) => ItemBox(
+                        item: i.itemInfo,
+                        skin: i.skinInfo,
+                        hero: '$index ${inventory.indexOf(i)} ${i.id}',
+                        upgradesInfo: i.upgradesInfo,
+                        infusionsInfo: i.infusionsInfo,
+                        quantity: i.charges ?? i.count,
+                        includeMargin: false,
+                        section: ItemSection.INVENTORY,
+                      ),
+                    )
                     .toList(),
               ),
             ),

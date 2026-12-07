@@ -20,10 +20,7 @@ class CharacterBuildSelectionPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.purple,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Builds',
-          color: Colors.purple,
-        ),
+        appBar: CompanionAppBar(title: 'Builds', color: Colors.purple),
         body: BlocConsumer<CharacterBloc, CharacterState>(
           listenWhen: (previous, current) => current is ErrorCharactersState,
           listener: (context, state) => Navigator.of(context).pop(),
@@ -32,8 +29,9 @@ class CharacterBuildSelectionPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the character',
-                  onTryAgain: () =>
-                    BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent()),
+                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(RefreshCharacterDetailsEvent()),
                 ),
               );
             }
@@ -42,54 +40,67 @@ class CharacterBuildSelectionPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the character builds',
-                  onTryAgain: () =>
-                    BlocProvider.of<CharacterBloc>(context).add(LoadCharacterDetailsEvent()),
+                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(LoadCharacterDetailsEvent()),
                 ),
               );
             }
 
             if (state is LoadedCharactersState && state.detailsLoaded) {
-              Character character = state.characters.firstWhere((c) => c.name == _character.name);
+              Character character = state.characters.firstWhere(
+                (c) => c.name == _character.name,
+              );
 
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent());
+                  BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(RefreshCharacterDetailsEvent());
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
                   children: character.buildTabs
-                    .map((b) => CompanionButton(
-                      color: character.professionColor,
-                      title: b.build.name.isNotEmpty ? b.build.name : 'Nameless build',
-                      height: 64,
-                      subtitles: [
-                        if (b.isActive)
-                          'Active'
-                      ],
-                      leading: ColorFiltered(
-                        child: CompanionCachedImage(
-                          imageUrl: character.professionInfo.iconBig,
-                          height: 48,
-                          color: Colors.white,
-                          iconSize: 28,
-                          fit: BoxFit.cover,
-                        ),
-                        colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcATop),
-                      ),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => BuildPage(b.build)
-                      )),
-                    ))
-                    .toList()
+                      .map(
+                        (b) => b.build == null
+                            ? ListTile(
+                                title: Text('Build ${b.tab} unavailable'),
+                              )
+                            : CompanionButton(
+                                color: character.professionColor,
+                                title: b.build!.name.isNotEmpty
+                                    ? b.build!.name
+                                    : 'Nameless build',
+                                height: 64,
+                                subtitles: [if (b.isActive) 'Active'],
+                                leading: ColorFiltered(
+                                  child: CompanionCachedImage(
+                                    imageUrl: character.professionInfo?.iconBig,
+                                    height: 48,
+                                    color: Colors.white,
+                                    iconSize: 28,
+                                    fit: BoxFit.cover,
+                                  ),
+                                  colorFilter: ColorFilter.mode(
+                                    Colors.white,
+                                    BlendMode.srcATop,
+                                  ),
+                                ),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => BuildPage(b.build!),
+                                  ),
+                                ),
+                              ),
+                      )
+                      .toList(),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),

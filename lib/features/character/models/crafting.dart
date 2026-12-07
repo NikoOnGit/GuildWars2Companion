@@ -1,21 +1,22 @@
 class Crafting {
-	String discipline;
-	int rating;
-	bool active;
+  String discipline;
+  int rating;
+  bool active;
 
-	Crafting({this.discipline, this.rating, this.active});
+  Crafting({
+    required this.discipline,
+    required this.rating,
+    required this.active,
+  });
 
-	Crafting.fromJson(Map<String, dynamic> json) {
-		discipline = json['discipline'];
-		rating = json['rating'];
-		active = json['active'];
-	}
+  Crafting.fromJson(Map<String, dynamic> json)
+    : discipline = json['discipline'] as String,
+      rating = json['rating'] as int,
+      active = json['active'] as bool;
 
-	Map<String, dynamic> toJson() {
-		final Map<String, dynamic> data = new Map<String, dynamic>();
-		data['discipline'] = this.discipline;
-		data['rating'] = this.rating;
-		data['active'] = this.active;
-		return data;
-	}
+  Map<String, dynamic> toJson() => {
+    'discipline': discipline,
+    'rating': rating,
+    'active': active,
+  };
 }

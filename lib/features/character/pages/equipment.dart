@@ -23,7 +23,9 @@ class EquipmentPage extends StatelessWidget {
       lightColor: singular ? Colors.teal : _character.professionColor,
       child: Scaffold(
         appBar: CompanionAppBar(
-          title: _equipmentTab.name.isNotEmpty ? _equipmentTab.name : 'Nameless equipment build',
+          title: _equipmentTab.name.isNotEmpty
+              ? _equipmentTab.name
+              : 'Nameless equipment build',
           color: singular ? Colors.teal : _character.professionColor,
         ),
         body: BlocConsumer<CharacterBloc, CharacterState>(
@@ -34,8 +36,9 @@ class EquipmentPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the character',
-                  onTryAgain: () =>
-                    BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent()),
+                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(RefreshCharacterDetailsEvent()),
                 ),
               );
             }
@@ -44,34 +47,28 @@ class EquipmentPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the character builds',
-                  onTryAgain: () =>
-                    BlocProvider.of<CharacterBloc>(context).add(LoadCharacterDetailsEvent()),
+                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(LoadCharacterDetailsEvent()),
                 ),
               );
             }
 
             if (state is LoadedCharactersState && state.detailsLoaded) {
-              Character character = state.characters.firstWhere((c) => c.name == _character.name);
-
               return CompanionListView(
                 children: [
                   Padding(
                     padding: EdgeInsets.all(8.0),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        _buildGear(),
-                        _buildAccessories()
-                      ],
+                      children: <Widget>[_buildGear(), _buildAccessories()],
                     ),
-                  )
+                  ),
                 ],
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -87,10 +84,10 @@ class EquipmentPage extends StatelessWidget {
         _EquipmentSlot(_getEquipmentPiece('Gloves')),
         _EquipmentSlot(_getEquipmentPiece('Leggings')),
         _EquipmentSlot(_getEquipmentPiece('Boots')),
-        Container(height: 16.0,),
+        Container(height: 16.0),
         _EquipmentSlot(_getEquipmentPiece('WeaponA1')),
         _EquipmentSlot(_getEquipmentPiece('WeaponA2'), small: true),
-        Container(height: 16.0,),
+        Container(height: 16.0),
         _EquipmentSlot(_getEquipmentPiece('WeaponB1')),
         _EquipmentSlot(_getEquipmentPiece('WeaponB2'), small: true),
       ],
@@ -114,7 +111,7 @@ class EquipmentPage extends StatelessWidget {
             _EquipmentSlot(_getEquipmentPiece('Ring2')),
           ],
         ),
-        Container(height: 16.0,),
+        Container(height: 16.0),
         Row(
           children: <Widget>[
             _EquipmentSlot(_getEquipmentPiece('Sickle')),
@@ -122,7 +119,7 @@ class EquipmentPage extends StatelessWidget {
             _EquipmentSlot(_getEquipmentPiece('Pick')),
           ],
         ),
-        Container(height: 16.0,),
+        Container(height: 16.0),
         Row(
           children: <Widget>[
             _EquipmentSlot(_getEquipmentPiece('HelmAquatic')),
@@ -134,40 +131,40 @@ class EquipmentPage extends StatelessWidget {
     );
   }
 
-  Equipment _getEquipmentPiece(String name) {
-    Equipment equipment = _equipmentTab.equipment.firstWhere(
-      (e) => e.slot == name,
-      orElse: () => null
-    );
+  Equipment? _getEquipmentPiece(String name) {
+    final equipment = _equipmentTab.equipment
+        .where((e) => e.slot == name)
+        .firstOrNull;
+    if (equipment == null) return null;
 
     if (['Sickle', 'Axe', 'Pick'].contains(name)) {
       return equipment;
     }
 
-    if (equipment.itemInfo.rarity != "Legendary") {
+    if (equipment.itemInfo?.rarity != "Legendary") {
       // Due to current legendary equipmenttab bug.
       // Grab the correct index. Important when using two of the same weapon, like two identical daggers with different upgrades.
-      // Wrapped in a try catch to prevent potential errors, and use the equipment without upgrades instead.
-      try {
-        int index = _equipmentTab.equipment
+      final index = _equipmentTab.equipment
           .where((e) => e.id == equipment.id && e.skin == equipment.skin)
           .toList()
           .indexOf(equipment);
-      
-        List<Equipment> alternatives = _character.equipment
-          .where((e) => e.id == equipment.id
-            && e.skin == equipment.skin
-            && e.tabs.contains(_equipmentTab.tab))
+
+      List<Equipment> alternatives = _character.equipment
+          .where(
+            (e) =>
+                e.id == equipment.id &&
+                e.skin == equipment.skin &&
+                e.tabs.contains(_equipmentTab.tab),
+          )
           .toList();
 
-        if (alternatives.length >= index + 1) {
-          Equipment alternative = alternatives[index];
+      if (index >= 0 && alternatives.length >= index + 1) {
+        Equipment alternative = alternatives[index];
 
-          alternative.slot = name;
+        alternative.slot = name;
 
-          return alternative;
-        }
-      } catch (_) {}
+        return alternative;
+      }
     }
 
     return equipment;
@@ -175,25 +172,21 @@ class EquipmentPage extends StatelessWidget {
 }
 
 class _EquipmentSlot extends StatelessWidget {
-  final Equipment _equipment;
+  final Equipment? _equipment;
   final bool small;
 
-  _EquipmentSlot(
-    this._equipment,
-    {
-      this.small = false
-    }
-  );
+  _EquipmentSlot(this._equipment, {this.small = false});
 
   @override
   Widget build(BuildContext context) {
     return ItemBox(
       size: small ? 45.0 : 55.0,
-      item: _equipment.itemInfo,
-      skin: _equipment.skinInfo,
-      hero: '${_equipment.slot}${_equipment.id}',
-      upgradesInfo: _equipment.upgradesInfo,
-      infusionsInfo: _equipment.infusionsInfo,
+      item: _equipment?.itemInfo,
+      skin: _equipment?.skinInfo,
+      displayEmpty: _equipment == null,
+      hero: _equipment == null ? null : '${_equipment.slot}${_equipment.id}',
+      upgradesInfo: _equipment?.upgradesInfo,
+      infusionsInfo: _equipment?.infusionsInfo,
       includeMargin: true,
       section: ItemSection.EQUIPMENT,
     );

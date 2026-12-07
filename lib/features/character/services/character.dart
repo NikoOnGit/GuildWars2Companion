@@ -3,25 +3,18 @@ import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/profession.dart';
 import 'package:guildwars2_companion/features/character/models/title.dart';
-import 'package:meta/meta.dart';
 
 class CharacterService {
-  List<AccountTitle> _titles;
+  List<AccountTitle>? _titles;
 
   Dio dio;
 
-  CharacterService({
-    required this.dio,
-  });
+  CharacterService({required this.dio});
 
   Future<List<Character>> getCharacters() async {
     final response = await dio.get(
       Urls.charactersUrl,
-      options: Options(
-        headers: {
-          'X-Schema-Version': '2020-07-01T00:00:00Z'
-        }
-      )
+      options: Options(headers: {'X-Schema-Version': '2020-07-01T00:00:00Z'}),
     );
 
     if (response.statusCode == 200) {
@@ -33,8 +26,9 @@ class CharacterService {
   }
 
   Future<List<AccountTitle>> getTitles() async {
-    if (_titles.isNotEmpty) {
-      return _titles;
+    final titles = _titles;
+    if (titles != null) {
+      return titles;
     }
 
     final response = await dio.get(Urls.titlesUrl);
@@ -42,7 +36,7 @@ class CharacterService {
     if (response.statusCode == 200) {
       List titles = response.data;
       _titles = titles.map((a) => AccountTitle.fromJson(a)).toList();
-      return _titles;
+      return _titles!;
     }
 
     throw Exception();

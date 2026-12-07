@@ -46,32 +46,36 @@ class CharacterPage extends StatelessWidget {
                         child: Hero(
                           child: ColorFiltered(
                             child: CompanionCachedImage(
-                              imageUrl: _character.professionInfo.iconBig,
+                              imageUrl: _character.professionInfo?.iconBig,
                               color: Colors.white,
                               iconSize: 20,
                               fit: BoxFit.contain,
                             ),
-                            colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcATop),
+                            colorFilter: ColorFilter.mode(
+                              Colors.white,
+                              BlendMode.srcATop,
+                            ),
                           ),
                           tag: _character.name,
                         ),
                       ),
                       Text(
                         _character.name,
-                        style: Theme.of(context).textTheme.titleLarge.copyWith(
-                          color: Colors.white
-                        )
-                      )
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleLarge?.copyWith(color: Colors.white),
+                      ),
                     ],
                   ),
-                  if (_character.titleName.isNotEmpty)
+                  if (_character.titleName != null &&
+                      _character.titleName!.isNotEmpty)
                     Text(
-                      _character.titleName,
-                      style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                        color: Colors.white
-                      )
+                      _character.titleName!,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge?.copyWith(color: Colors.white),
                     ),
-                  Container(height: 8.0,),
+                  Container(height: 8.0),
                   Container(
                     width: double.infinity,
                     child: Wrap(
@@ -85,7 +89,11 @@ class CharacterPage extends StatelessWidget {
                         ),
                         CompanionInfoBox(
                           header: 'Playtime',
-                          text: GuildWarsUtil.calculatePlayTime(_character.age).toString() + 'h',
+                          text:
+                              GuildWarsUtil.calculatePlayTime(
+                                _character.age,
+                              ).toString() +
+                              'h',
                           loading: false,
                         ),
                         CompanionInfoBox(
@@ -97,7 +105,7 @@ class CharacterPage extends StatelessWidget {
                     ),
                   ),
                   if (_character.crafting.isNotEmpty)
-                    CharacterCraftingCard(craftingList: _character.crafting)
+                    CharacterCraftingCard(craftingList: _character.crafting),
                 ],
               ),
             ),
@@ -108,8 +116,9 @@ class CharacterPage extends StatelessWidget {
                     child: Center(
                       child: CompanionError(
                         title: 'the character',
-                        onTryAgain: () =>
-                          BlocProvider.of<CharacterBloc>(context).add(LoadCharactersEvent()),
+                        onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                          context,
+                        ).add(LoadCharactersEvent()),
                       ),
                     ),
                   );
@@ -123,12 +132,10 @@ class CharacterPage extends StatelessWidget {
                 }
 
                 return Expanded(
-                  child: Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  child: Center(child: CircularProgressIndicator()),
                 );
               },
-            )
+            ),
           ],
         ),
       ),
@@ -139,11 +146,8 @@ class CharacterPage extends StatelessWidget {
 class _CharacterButtons extends StatelessWidget {
   final Character character;
   final bool detailsLoaded;
- 
-  _CharacterButtons({
-    required this.character,
-    required this.detailsLoaded
-  });
+
+  _CharacterButtons({required this.character, required this.detailsLoaded});
 
   @override
   Widget build(BuildContext context) {
@@ -155,38 +159,50 @@ class _CharacterButtons extends StatelessWidget {
               backgroundColor: Theme.of(context).colorScheme.secondary,
               color: Theme.of(context).cardColor,
               onRefresh: () async {
-                BlocProvider.of<CharacterBloc>(context).add(LoadCharactersEvent());
+                BlocProvider.of<CharacterBloc>(
+                  context,
+                ).add(LoadCharactersEvent());
                 await Future.delayed(Duration(milliseconds: 200), () {});
               },
               child: CompanionListView(
                 children: <Widget>[
-                  if (state.tokenInfo.permissions.contains('inventories')
-                    && state.tokenInfo.permissions.contains('builds'))
+                  if (state.tokenInfo.permissions.contains('inventories') &&
+                      state.tokenInfo.permissions.contains('builds'))
                     CompanionButton(
                       color: Colors.teal,
                       onTap: () {
                         if (!detailsLoaded) {
-                          BlocProvider.of<CharacterBloc>(context).add(LoadCharacterDetailsEvent());
+                          BlocProvider.of<CharacterBloc>(
+                            context,
+                          ).add(LoadCharacterDetailsEvent());
                         }
 
-                        if (character.equipmentTabs.where((e) => e.equipment.length > 0).length == 1) {
-                          Navigator.of(context).push(MaterialPageRoute(
-                            builder: (context) => EquipmentPage(
-                              character,
-                              character.equipmentTabs
+                        if (character.equipmentTabs
                                 .where((e) => e.equipment.length > 0)
-                                .first
-                                ..name = 'Equipment',
-                              singular: true,
+                                .length ==
+                            1) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => EquipmentPage(
+                                character,
+                                character.equipmentTabs
+                                    .where((e) => e.equipment.length > 0)
+                                    .first
+                                  ..name = 'Equipment',
+                                singular: true,
+                              ),
                             ),
-                          ));
+                          );
 
                           return;
                         }
 
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => EquipmentSelectionPage(character),
-                        ));
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                EquipmentSelectionPage(character),
+                          ),
+                        );
                       },
                       title: 'Equipment',
                       leading: Icon(
@@ -200,23 +216,34 @@ class _CharacterButtons extends StatelessWidget {
                       color: Colors.purple,
                       onTap: () {
                         if (!detailsLoaded) {
-                          BlocProvider.of<CharacterBloc>(context).add(LoadCharacterDetailsEvent());
+                          BlocProvider.of<CharacterBloc>(
+                            context,
+                          ).add(LoadCharacterDetailsEvent());
                         }
 
-                        if (character.buildTabs.length == 1) {
-                          Navigator.of(context).push(MaterialPageRoute(
-                            builder: (context) => BuildPage(character.buildTabs.first.build, singular: true,),
-                          ));
+                        if (character.buildTabs.length == 1 &&
+                            character.buildTabs.first.build != null) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => BuildPage(
+                                character.buildTabs.first.build!,
+                                singular: true,
+                              ),
+                            ),
+                          );
 
                           return;
                         }
 
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => CharacterBuildSelectionPage(character),
-                        ));
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                CharacterBuildSelectionPage(character),
+                          ),
+                        );
                       },
                       title: 'Builds',
-                      leading: Icon(
+                      leading: FaIcon(
                         FontAwesomeIcons.hammer,
                         size: 35.0,
                         color: Colors.white,
@@ -227,12 +254,16 @@ class _CharacterButtons extends StatelessWidget {
                       color: Colors.indigo,
                       onTap: () {
                         if (!detailsLoaded) {
-                          BlocProvider.of<CharacterBloc>(context).add(LoadCharacterDetailsEvent());
+                          BlocProvider.of<CharacterBloc>(
+                            context,
+                          ).add(LoadCharacterDetailsEvent());
                         }
 
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => InventoryPage(character),
-                        ));
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => InventoryPage(character),
+                          ),
+                        );
                       },
                       title: 'Inventory',
                       leading: Icon(

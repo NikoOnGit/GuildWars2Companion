@@ -1,28 +1,21 @@
 class Profession {
   String id;
   String name;
-  String icon;
-  String iconBig;
+  String? icon;
+  String? iconBig;
 
-  Profession(
-      {this.id,
-      this.name,
-      this.icon,
-      this.iconBig});
+  Profession({required this.id, required this.name, this.icon, this.iconBig});
 
-  Profession.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    icon = json['icon'];
-    iconBig = json['icon_big'];
-  }
+  Profession.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      icon = json['icon'] as String?,
+      iconBig = json['icon_big'] as String?;
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['name'] = this.name;
-    data['icon'] = this.icon;
-    data['icon_big'] = this.iconBig;
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'icon': icon,
+    'icon_big': iconBig,
+  };
 }

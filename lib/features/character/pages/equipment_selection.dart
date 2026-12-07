@@ -20,10 +20,7 @@ class EquipmentSelectionPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.teal,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Equipment',
-          color: Colors.teal,
-        ),
+        appBar: CompanionAppBar(title: 'Equipment', color: Colors.teal),
         body: BlocConsumer<CharacterBloc, CharacterState>(
           listenWhen: (previous, current) => current is ErrorCharactersState,
           listener: (context, state) => Navigator.of(context).pop(),
@@ -32,8 +29,9 @@ class EquipmentSelectionPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the character',
-                  onTryAgain: () =>
-                    BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent()),
+                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(RefreshCharacterDetailsEvent()),
                 ),
               );
             }
@@ -42,55 +40,64 @@ class EquipmentSelectionPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the character builds',
-                  onTryAgain: () =>
-                    BlocProvider.of<CharacterBloc>(context).add(LoadCharacterDetailsEvent()),
+                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(LoadCharacterDetailsEvent()),
                 ),
               );
             }
 
             if (state is LoadedCharactersState && state.detailsLoaded) {
-              Character character = state.characters.firstWhere((c) => c.name == _character.name);
+              Character character = state.characters.firstWhere(
+                (c) => c.name == _character.name,
+              );
 
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<CharacterBloc>(context).add(RefreshCharacterDetailsEvent());
+                  BlocProvider.of<CharacterBloc>(
+                    context,
+                  ).add(RefreshCharacterDetailsEvent());
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
                   children: character.equipmentTabs
-                    .where((e) => e.equipment.length > 0)
-                    .map((e) => CompanionButton(
-                      color: character.professionColor,
-                      title: e.name.isNotEmpty ? e.name : 'Nameless equipment build',
-                      height: 64,
-                      subtitles: [
-                        if (e.isActive)
-                          'Active'
-                      ],
-                      leading: ColorFiltered(
-                        child: CompanionCachedImage(
-                          imageUrl: character.professionInfo.iconBig,
-                          height: 48,
-                          color: Colors.white,
-                          iconSize: 28,
-                          fit: BoxFit.cover,
+                      .where((e) => e.equipment.length > 0)
+                      .map(
+                        (e) => CompanionButton(
+                          color: character.professionColor,
+                          title: e.name.isNotEmpty
+                              ? e.name
+                              : 'Nameless equipment build',
+                          height: 64,
+                          subtitles: [if (e.isActive) 'Active'],
+                          leading: ColorFiltered(
+                            child: CompanionCachedImage(
+                              imageUrl: character.professionInfo?.iconBig,
+                              height: 48,
+                              color: Colors.white,
+                              iconSize: 28,
+                              fit: BoxFit.cover,
+                            ),
+                            colorFilter: ColorFilter.mode(
+                              Colors.white,
+                              BlendMode.srcATop,
+                            ),
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => EquipmentPage(character, e),
+                            ),
+                          ),
                         ),
-                        colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcATop),
-                      ),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => EquipmentPage(character, e),
-                      )),
-                    ))
-                    .toList()
+                      )
+                      .toList(),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),

@@ -110,7 +110,7 @@ class _BankListView extends StatelessWidget {
                       hero: '${inventory.indexOf(i)}${i.id}',
                       upgradesInfo: i.upgradesInfo,
                       infusionsInfo: i.infusionsInfo,
-                      quantity: i.charges,
+                      quantity: i.charges ?? i.count,
                       includeMargin: false,
                       section: ItemSection.BANK,
                     );
@@ -149,7 +149,7 @@ class _SharedInventoryListView extends StatelessWidget {
                     hero: '${inventory.indexOf(i)}${i.id}',
                     upgradesInfo: i.upgradesInfo,
                     infusionsInfo: i.infusionsInfo,
-                    quantity: i.charges,
+                    quantity: i.charges ?? i.count,
                     includeMargin: false,
                     section: ItemSection.BANK,
                   ),
