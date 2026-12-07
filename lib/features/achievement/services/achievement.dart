@@ -87,7 +87,11 @@ class AchievementService {
       return DailyGroup.fromJson(response.data);
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<List<Mastery>> getMasteries() async {

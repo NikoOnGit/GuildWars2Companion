@@ -154,17 +154,17 @@ class Achievement {
 }
 
 class AchievementBits {
-  String type;
+  String? type;
   String? text;
   int? id;
   Item? item;
   Skin? skin;
   Mini? mini;
 
-  AchievementBits({required this.type, this.text, this.id});
+  AchievementBits({this.type, this.text, this.id});
 
   AchievementBits.fromJson(Map<String, dynamic> json)
-    : type = json['type'] as String,
+    : type = json['type'] as String?,
       text = json['text'] as String?,
       id = json['id'] as int?;
 

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_category.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_data.dart';
@@ -32,25 +33,27 @@ class AchievementRepository {
     List networkResults = await Future.wait([
       achievementService.getAchievementGroups(),
       achievementService.getAchievementCategories(),
-      achievementService.getDailies(),
-      achievementService.getDailies(tomorrow: true),
+      _getDailies(),
+      _getDailies(tomorrow: true),
     ]);
 
     List<AchievementGroup> achievementGroups = networkResults[0];
     List<AchievementCategory> achievementCategories = networkResults[1];
-    DailyGroup dailies = networkResults[2];
-    DailyGroup dailiesTomorrow = networkResults[3];
+    DailyGroup? dailies = networkResults[2];
+    DailyGroup? dailiesTomorrow = networkResults[3];
 
     List<int> achievementIds = [];
     achievementCategories.forEach((c) => achievementIds.addAll(c.achievements));
-    dailies.pve.forEach((c) => achievementIds.add(c.id));
-    dailies.pvp.forEach((c) => achievementIds.add(c.id));
-    dailies.wvw.forEach((c) => achievementIds.add(c.id));
-    dailies.fractals.forEach((c) => achievementIds.add(c.id));
-    dailiesTomorrow.pve.forEach((c) => achievementIds.add(c.id));
-    dailiesTomorrow.pvp.forEach((c) => achievementIds.add(c.id));
-    dailiesTomorrow.wvw.forEach((c) => achievementIds.add(c.id));
-    dailiesTomorrow.fractals.forEach((c) => achievementIds.add(c.id));
+    for (final group in [dailies, dailiesTomorrow].whereType<DailyGroup>()) {
+      for (final daily in [
+        ...group.pve,
+        ...group.pvp,
+        ...group.wvw,
+        ...group.fractals,
+      ]) {
+        achievementIds.add(daily.id);
+      }
+    }
 
     List<Achievement> achievements = await achievementService.getAchievements(
       achievementIds.toSet().toList(),
@@ -112,7 +115,7 @@ class AchievementRepository {
       c.regions = c.regions.toSet().toList();
     });
 
-    for (final group in [dailies, dailiesTomorrow]) {
+    for (final group in [dailies, dailiesTomorrow].whereType<DailyGroup>()) {
       for (final daily in [
         ...group.pve,
         ...group.pvp,
@@ -159,6 +162,14 @@ class AchievementRepository {
       dailies: dailies,
       dailiesTomorrow: dailiesTomorrow,
     );
+  }
+
+  Future<DailyGroup?> _getDailies({bool tomorrow = false}) async {
+    try {
+      return await achievementService.getDailies(tomorrow: tomorrow);
+    } on DioException {
+      return null;
+    }
   }
 
   Future<List<Achievement>> getFavoriteAchievements(
@@ -253,13 +264,13 @@ class AchievementRepository {
     achievement.bits.forEach((bit) {
       switch (bit.type) {
         case 'Item':
-          itemIds.add(_requiredReferenceId(bit.id, bit.type));
+          itemIds.add(_requiredReferenceId(bit.id, 'Item'));
           break;
         case 'Skin':
-          skinIds.add(_requiredReferenceId(bit.id, bit.type));
+          skinIds.add(_requiredReferenceId(bit.id, 'Skin'));
           break;
         case 'Minipet':
-          miniIds.add(_requiredReferenceId(bit.id, bit.type));
+          miniIds.add(_requiredReferenceId(bit.id, 'Minipet'));
           break;
       }
     });

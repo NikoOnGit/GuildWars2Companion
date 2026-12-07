@@ -107,7 +107,8 @@ class DailiesPage extends StatelessWidget {
     }
   }
 
-  List<Daily> _getDailies(DailyGroup group) {
+  List<Daily>? _getDailies(DailyGroup? group) {
+    if (group == null) return null;
     switch (category) {
       case 'PvE':
         return group.pve;
@@ -125,7 +126,7 @@ class DailiesPage extends StatelessWidget {
 
 class _DailyTab extends StatelessWidget {
   final String category;
-  final List<Daily> dailies;
+  final List<Daily>? dailies;
   final String prefix;
   final bool includeProgression;
 
@@ -138,6 +139,23 @@ class _DailyTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dailies = this.dailies;
+    if (dailies == null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Legacy daily data for $prefix is unavailable.'),
+            TextButton(
+              onPressed: () => BlocProvider.of<AchievementBloc>(context).add(
+                LoadAchievementsEvent(includeProgress: includeProgression),
+              ),
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      );
+    }
     return RefreshIndicator(
       backgroundColor: Theme.of(context).colorScheme.secondary,
       color: Theme.of(context).cardColor,

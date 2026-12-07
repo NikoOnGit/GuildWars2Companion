@@ -12,17 +12,17 @@ Phase 1 environment and dependency findings are in [android-baseline.md](android
 
 | Area | Evidence and consequence |
 | --- | --- |
-| Dart and Flutter | `pubspec.yaml` now requires Dart `>=3.12.0 <4.0.0`, but the repository-wide null-safety migration is incomplete. The modern analyzer still reports 1,599 issues, so the app is not yet buildable on the selected SDK. |
-| Dependencies | The package set has been upgraded for Dart 3, including Flutter Bloc 9 and `mobile_scanner` 7.5.0 in place of `qr_code_scanner`. The former Git-hosted SQLite migration dependency, `timer_builder` and Dart-3-incompatible `bubble_bottom_bar` have also been removed or replaced; runtime/build compatibility remains unverified. |
-| Android | The transitional debug build uses AGP 7.2.2, Kotlin 1.6.21, Gradle 7.5, JDK 11, compile SDK 33, target SDK 30 and minimum SDK 21. It launches on an API 36 emulator, but still uses Flutter's old imperative Gradle integration and is not release-ready. The eventual compatible toolchain and target SDK remain to be verified. |
+| Dart and Flutter | `pubspec.yaml` requires Dart `>=3.12.0 <4.0.0`. The app builds with Flutter 3.50.1 / Dart 3.14.0; the latest repository-wide analysis reported zero errors, with warnings and informational diagnostics remaining. |
+| Dependencies | The package set has been upgraded for Dart 3, including Flutter Bloc 9 and `mobile_scanner` 7.5.0 in place of `qr_code_scanner`. The former Git-hosted SQLite migration dependency, `timer_builder` and Dart-3-incompatible `bubble_bottom_bar` have also been removed or replaced; broader runtime verification remains open. |
+| Android | The modern debug build uses AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5.0, JDK 21, compile SDK 37, target SDK 36 and minimum SDK 24. It launches on an API 36 emulator; signing, release readiness and old-install upgrades remain unverified. |
 | iOS | The Xcode project targets iOS 9.0; the Podfile has its iOS platform declaration commented out. iOS builds require a Mac with Xcode and CocoaPods and have not been tested here. |
-| CI and tests | `.github/workflows/testing.yml` pins Flutter 2.2.1 and Java 12. The QR scanner widget tests pass on Flutter 3.50.1; broader account-menu tests and the application analyzer remain blocked by incomplete null-safety migration. |
-| Achievements and dailies | `lib/features/achievement/repositories/achievement.dart` loads both legacy daily endpoints together with general achievements. Both public daily URLs returned HTTP 503 during inspection; the [GW2 Wiki](https://wiki.guildwars2.com/wiki/API:2/achievements/daily) marks the old system historical. An endpoint failure can therefore block the broader achievement load. |
+| CI and tests | `.github/workflows/testing.yml` still pins Flutter 2.2.1 and Java 12. The modern Flutter test suite has passed locally; CI migration remains open. |
+| Achievements and dailies | Both public legacy daily URLs returned HTTP 503; the [GW2 Wiki](https://wiki.guildwars2.com/wiki/API:2/achievements/daily) marks the old system historical. Step 3.1 separates daily request failures from general achievements and displays unavailable states; Progression navigation and the legacy unavailable views were checked with an authenticated emulator. Wizard's Vault is not yet implemented. |
 | Game data | Bundled meta-event schedules in `assets/data/event_timers/meta_events.json` reach End of Dragons/Cantha; `assets/data/raids.json` contains seven raid wings. There is a raid tracker and legacy fractal daily view, but no dedicated strike or fractal-clear tracker found in `lib/features`. |
 | Masteries and wallet | Masteries and currencies are fetched from the API, rather than solely from hardcoded lists. Mastery region names, colors and images have older mappings and fallbacks; wallet rendering of new API data needs verification rather than a presumed rewrite. |
 | Local data | Account tokens are stored in SQLite (`tokens.db`), the selected token and preferences in shared preferences, and scheduled notifications in SQLite. Preserve and test upgrade paths. |
 
-HTTP 503 is a point-in-time observation, not proof that every response or remaining daily/festival/fractal feature is permanently unavailable. No authenticated API call, Android build, app run, or iOS build was performed during this assessment.
+HTTP 503 is a point-in-time observation, not proof that every response or remaining daily/festival/fractal feature is permanently unavailable. Authenticated Android checks have been limited; iOS has not been built.
 
 ## Phase 1: establish an Android baseline
 
@@ -43,7 +43,7 @@ HTTP 503 is a point-in-time observation, not proof that every response or remain
 
 **Exit:** a reproducible Android debug build starts, automated checks pass, and local-data migration is verified or its remaining blocker recorded.
 
-Work on steps 2.1 and 2.2 together and commit related changes together, while tracking their completion separately. The current Dart 3 migration is incomplete; do not treat 2.1 or 2.2 as complete until the full app builds and the broader checks pass.
+Work on steps 2.1 and 2.2 together and commit related changes together, while tracking their completion separately. Broader runtime and upgrade checks remain open.
 
 ## Phase 3: repair existing functionality
 

@@ -55,6 +55,23 @@ void main() {
     },
   );
 
+  test('blank achievement bits preserve their position through the cache', () {
+    final achievement = Achievement.fromJson({
+      'id': 3,
+      'name': 'Collection',
+      'bits': [
+        {'type': 'Item', 'id': 10},
+        <String, dynamic>{},
+        {'type': 'Text', 'text': 'Find it'},
+      ],
+    });
+
+    final copy = Achievement.fromDb(achievement.toDb());
+    expect(copy.bits, hasLength(3));
+    expect(copy.bits[1].type, isNull);
+    expect(copy.bits[2].text, 'Find it');
+  });
+
   test(
     'progress accepts missing optional fields without inventing progress',
     () {

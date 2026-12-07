@@ -4,8 +4,8 @@ import 'package:guildwars2_companion/features/achievement/models/daily.dart';
 
 class AchievementData {
   final List<AchievementGroup> achievementGroups;
-  final DailyGroup dailies;
-  final DailyGroup dailiesTomorrow;
+  final DailyGroup? dailies;
+  final DailyGroup? dailiesTomorrow;
   final List<Achievement> achievements;
   final List<Achievement> favoriteAchievements;
   final int achievementPoints;

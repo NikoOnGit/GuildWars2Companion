@@ -96,7 +96,7 @@ class AchievementBitsCard extends StatelessWidget {
                     includeProgress: includeProgression,
                   );
                 default:
-                  return Container();
+                  return const ListTile(title: Text('Objective unavailable'));
               }
             }).toList(),
           ),
