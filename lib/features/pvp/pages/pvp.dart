@@ -30,9 +30,9 @@ class PvpPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'PvP Statistics',
                   onTryAgain: () =>
-                    BlocProvider.of<PvpBloc>(context).add(LoadPvpEvent()),
+                      BlocProvider.of<PvpBloc>(context).add(LoadPvpEvent()),
                 ),
-              )
+              ),
             );
           }
 
@@ -40,17 +40,15 @@ class PvpPage extends StatelessWidget {
             return _Body(
               pvpStats: state.pvpStats,
               pvpStandings: state.pvpStandings,
-              pvpGames: state.pvpGames
+              pvpGames: state.pvpGames,
             );
           }
 
           return _Placeholder(
-            child: Center(
-              child: CircularProgressIndicator()
-            )
+            child: Center(child: CircularProgressIndicator()),
           );
         },
-      )
+      ),
     );
   }
 }
@@ -63,10 +61,7 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CompanionAppBar(
-        title: 'PvP',
-        color: Color(0xFF678A9E),
-      ),
+      appBar: CompanionAppBar(title: 'PvP', color: Color(0xFF678A9E)),
       body: child,
     );
   }
@@ -80,11 +75,15 @@ class _Body extends StatelessWidget {
   _Body({
     required this.pvpStats,
     required this.pvpStandings,
-    required this.pvpGames
+    required this.pvpGames,
   });
 
   @override
   Widget build(BuildContext context) {
+    final ranked = pvpStats.ladders?.ranked;
+    final unranked = pvpStats.ladders?.unranked;
+    final pointsNeeded = pvpStats.pvpRankPointsNeeded;
+    final progressPoints = pvpStats.pvpRankProgressPoints;
     return Scaffold(
       body: Column(
         children: <Widget>[
@@ -99,7 +98,7 @@ class _Body extends StatelessWidget {
                     fit: BoxFit.none,
                     child: CompanionCachedImage(
                       height: 96.0,
-                      imageUrl: pvpStats.rank.icon,
+                      imageUrl: pvpStats.rank?.icon,
                       color: Colors.white,
                       iconSize: 20,
                       fit: null,
@@ -110,7 +109,10 @@ class _Body extends StatelessWidget {
                   'Rank ${pvpStats.pvpRank}',
                   style: Theme.of(context).textTheme.displayLarge,
                 ),
-                if (pvpStats.pvpRank < 80)
+                if (pvpStats.pvpRank < 80 &&
+                    progressPoints != null &&
+                    pointsNeeded != null &&
+                    pointsNeeded > 0)
                   Container(
                     margin: EdgeInsets.all(4.0),
                     width: 128.0,
@@ -118,9 +120,9 @@ class _Body extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(4.0),
                       child: LinearProgressIndicator(
-                        value: pvpStats.pvpRankPoints / pvpStats.pvpRankPointsNeeded,
+                        value: progressPoints / pointsNeeded,
                         color: Colors.white,
-                        backgroundColor: Colors.white24
+                        backgroundColor: Colors.white24,
                       ),
                     ),
                   ),
@@ -131,15 +133,16 @@ class _Body extends StatelessWidget {
                     alignment: WrapAlignment.spaceEvenly,
                     runSpacing: 16.0,
                     children: <Widget>[
-                      if (pvpStats.ladders.unranked.wins + pvpStats.ladders.unranked.losses != 0)
+                      if (unranked != null &&
+                          unranked.wins + unranked.losses != 0)
                         _WinRateInfoBox(
                           header: 'Unranked\nwinrate',
-                          winLoss: pvpStats.ladders.unranked,
+                          winLoss: unranked,
                         ),
-                      if (pvpStats.ladders.ranked.wins + pvpStats.ladders.ranked.losses != 0)
+                      if (ranked != null && ranked.wins + ranked.losses != 0)
                         _WinRateInfoBox(
                           header: 'Ranked\nwinrate',
-                          winLoss: pvpStats.ladders.ranked,
+                          winLoss: ranked,
                         ),
                     ],
                   ),
@@ -160,10 +163,10 @@ class _Body extends StatelessWidget {
                   CompanionButton(
                     color: Colors.orange,
                     title: 'Ranked seasons',
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) => SeasonsPage()
-                    )),
-                    leading: Icon(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => SeasonsPage()),
+                    ),
+                    leading: FaIcon(
                       FontAwesomeIcons.trophy,
                       size: 35.0,
                       color: Colors.white,
@@ -172,11 +175,11 @@ class _Body extends StatelessWidget {
                   CompanionButton(
                     color: Colors.blue,
                     title: 'Game history',
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) => PvpGamesPage()
-                    )),
-                    leading: Icon(
-                      FontAwesomeIcons.history,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => PvpGamesPage()),
+                    ),
+                    leading: FaIcon(
+                      FontAwesomeIcons.clockRotateLeft,
                       size: 35.0,
                       color: Colors.white,
                     ),
@@ -184,7 +187,7 @@ class _Body extends StatelessWidget {
                 ],
               ),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -195,10 +198,7 @@ class _WinRateInfoBox extends StatelessWidget {
   final String header;
   final PvpWinLoss winLoss;
 
-  _WinRateInfoBox({
-    required this.header,
-    required this.winLoss
-  });
+  _WinRateInfoBox({required this.header, required this.winLoss});
 
   @override
   Widget build(BuildContext context) {

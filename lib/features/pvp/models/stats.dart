@@ -1,47 +1,47 @@
 import 'package:guildwars2_companion/features/pvp/models/rank.dart';
 
 class PvpStats {
-  PvpRank rank;
+  PvpRank? rank;
   int pvpRank;
   int pvpRankPoints;
-  int pvpRankPointsNeeded;
+  int? pvpRankProgressPoints;
+  int? pvpRankPointsNeeded;
   int pvpRankRollovers;
-  PvpWinLoss aggregate;
-  PvpProfessions professions;
-  PvpLadders ladders;
+  PvpWinLoss? aggregate;
+  PvpProfessions? professions;
+  PvpLadders? ladders;
 
-  PvpStats(
-      {this.pvpRank,
-      this.pvpRankPoints,
-      this.pvpRankRollovers,
-      this.aggregate,
-      this.professions,
-      this.ladders});
+  PvpStats({
+    required this.pvpRank,
+    required this.pvpRankPoints,
+    required this.pvpRankRollovers,
+    this.aggregate,
+    this.professions,
+    this.ladders,
+  });
 
-  PvpStats.fromJson(Map<String, dynamic> json) {
-    pvpRank = json['pvp_rank'];
-    pvpRankPoints = json['pvp_rank_points'];
-    pvpRankRollovers = json['pvp_rank_rollovers'];
-    aggregate = json['aggregate'] != null
-        ? new PvpWinLoss.fromJson(json['aggregate'])
-        : null;
-    professions = json['professions'] != null
-        ? new PvpProfessions.fromJson(json['professions'])
-        : null;
-    ladders =
-        json['ladders'] != null ? new PvpLadders.fromJson(json['ladders']) : null;
-  }
+  PvpStats.fromJson(Map<String, dynamic> json)
+    : pvpRank = json['pvp_rank'] as int,
+      pvpRankPoints = json['pvp_rank_points'] as int,
+      pvpRankRollovers = json['pvp_rank_rollovers'] as int,
+      aggregate = json['aggregate'] == null
+          ? null
+          : PvpWinLoss.fromJson(json['aggregate']),
+      professions = json['professions'] == null
+          ? null
+          : PvpProfessions.fromJson(json['professions']),
+      ladders = json['ladders'] == null
+          ? null
+          : PvpLadders.fromJson(json['ladders']);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['pvp_rank'] = this.pvpRank;
-    data['pvp_rank_points'] = this.pvpRankPoints;
-    data['pvp_rank_rollovers'] = this.pvpRankRollovers;
-    data['aggregate'] = this.aggregate.toJson();
-    data['professions'] = this.professions.toJson();
-    data['ladders'] = this.ladders.toJson();
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+    'pvp_rank': pvpRank,
+    'pvp_rank_points': pvpRankPoints,
+    'pvp_rank_rollovers': pvpRankRollovers,
+    'aggregate': aggregate?.toJson(),
+    'professions': professions?.toJson(),
+    'ladders': ladders?.toJson(),
+  };
 }
 
 class PvpWinLoss {
@@ -51,126 +51,119 @@ class PvpWinLoss {
   int byes;
   int forfeits;
 
-  PvpWinLoss(
-      {this.wins, this.losses, this.desertions, this.byes, this.forfeits});
+  PvpWinLoss({
+    required this.wins,
+    required this.losses,
+    required this.desertions,
+    required this.byes,
+    required this.forfeits,
+  });
 
-  PvpWinLoss.fromJson(Map<String, dynamic> json) {
-    wins = json['wins'];
-    losses = json['losses'];
-    desertions = json['desertions'];
-    byes = json['byes'];
-    forfeits = json['forfeits'];
-  }
+  PvpWinLoss.fromJson(Map<String, dynamic> json)
+    : wins = json['wins'] as int,
+      losses = json['losses'] as int,
+      desertions = json['desertions'] as int,
+      byes = json['byes'] as int,
+      forfeits = json['forfeits'] as int;
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['wins'] = this.wins;
-    data['losses'] = this.losses;
-    data['desertions'] = this.desertions;
-    data['byes'] = this.byes;
-    data['forfeits'] = this.forfeits;
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+    'wins': wins,
+    'losses': losses,
+    'desertions': desertions,
+    'byes': byes,
+    'forfeits': forfeits,
+  };
 }
 
 class PvpProfessions {
-  PvpWinLoss elementalist;
-  PvpWinLoss guardian;
-  PvpWinLoss mesmer;
-  PvpWinLoss revenant;
-  PvpWinLoss thief;
-  PvpWinLoss warrior;
-  PvpWinLoss necromancer;
-  PvpWinLoss engineer;
-  PvpWinLoss ranger;
+  PvpWinLoss? elementalist;
+  PvpWinLoss? guardian;
+  PvpWinLoss? mesmer;
+  PvpWinLoss? revenant;
+  PvpWinLoss? thief;
+  PvpWinLoss? warrior;
+  PvpWinLoss? necromancer;
+  PvpWinLoss? engineer;
+  PvpWinLoss? ranger;
 
-  PvpProfessions(
-      {this.elementalist,
-      this.guardian,
-      this.mesmer,
-      this.revenant,
-      this.thief,
-      this.warrior,
-      this.necromancer,
-      this.engineer,
-      this.ranger});
+  PvpProfessions({
+    this.elementalist,
+    this.guardian,
+    this.mesmer,
+    this.revenant,
+    this.thief,
+    this.warrior,
+    this.necromancer,
+    this.engineer,
+    this.ranger,
+  });
 
-  PvpProfessions.fromJson(Map<String, dynamic> json) {
-    elementalist = json['elementalist'] != null
-        ? new PvpWinLoss.fromJson(json['elementalist'])
-        : null;
-    guardian = json['guardian'] != null
-        ? new PvpWinLoss.fromJson(json['guardian'])
-        : null;
-    mesmer =
-        json['mesmer'] != null ? new PvpWinLoss.fromJson(json['mesmer']) : null;
-    revenant = json['revenant'] != null
-        ? new PvpWinLoss.fromJson(json['revenant'])
-        : null;
-    thief =
-        json['thief'] != null ? new PvpWinLoss.fromJson(json['thief']) : null;
-    warrior = json['warrior'] != null
-        ? new PvpWinLoss.fromJson(json['warrior'])
-        : null;
-    necromancer = json['necromancer'] != null
-        ? new PvpWinLoss.fromJson(json['necromancer'])
-        : null;
-    engineer = json['engineer'] != null
-        ? new PvpWinLoss.fromJson(json['engineer'])
-        : null;
-    ranger = json['ranger'] != null
-        ? new PvpWinLoss.fromJson(json['ranger'])
-        : null;
-  }
+  PvpProfessions.fromJson(Map<String, dynamic> json)
+    : elementalist = _winLoss(json['elementalist']),
+      guardian = _winLoss(json['guardian']),
+      mesmer = _winLoss(json['mesmer']),
+      revenant = _winLoss(json['revenant']),
+      thief = _winLoss(json['thief']),
+      warrior = _winLoss(json['warrior']),
+      necromancer = _winLoss(json['necromancer']),
+      engineer = _winLoss(json['engineer']),
+      ranger = _winLoss(json['ranger']);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['elementalist'] = this.elementalist.toJson();
-    data['guardian'] = this.guardian.toJson();
-    data['mesmer'] = this.mesmer.toJson();
-    data['revenant'] = this.revenant.toJson();
-    data['thief'] = this.thief.toJson();
-    data['warrior'] = this.warrior.toJson();
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+    'elementalist': elementalist?.toJson(),
+    'guardian': guardian?.toJson(),
+    'mesmer': mesmer?.toJson(),
+    'revenant': revenant?.toJson(),
+    'thief': thief?.toJson(),
+    'warrior': warrior?.toJson(),
+    'necromancer': necromancer?.toJson(),
+    'engineer': engineer?.toJson(),
+    'ranger': ranger?.toJson(),
+  };
 }
 
 class PvpLadders {
-  PvpWinLoss none;
-  PvpWinLoss ranked;
-  PvpWinLoss soloarenarated;
-  PvpWinLoss teamarenarated;
-  PvpWinLoss unranked;
+  PvpWinLoss? none;
+  PvpWinLoss? ranked;
+  PvpWinLoss? soloarenarated;
+  PvpWinLoss? teamarenarated;
+  PvpWinLoss? unranked;
+  PvpWinLoss? ranked2v2;
+  PvpWinLoss? ranked3v3;
+  PvpWinLoss? ctfranked;
 
-  PvpLadders(
-      {this.none,
-      this.ranked,
-      this.soloarenarated,
-      this.teamarenarated,
-      this.unranked});
+  PvpLadders({
+    this.none,
+    this.ranked,
+    this.soloarenarated,
+    this.teamarenarated,
+    this.unranked,
+    this.ranked2v2,
+    this.ranked3v3,
+    this.ctfranked,
+  });
 
-  PvpLadders.fromJson(Map<String, dynamic> json) {
-    none = json['none'] != null ? new PvpWinLoss.fromJson(json['none']) : null;
-    ranked =
-        json['ranked'] != null ? new PvpWinLoss.fromJson(json['ranked']) : null;
-    soloarenarated = json['soloarenarated'] != null
-        ? new PvpWinLoss.fromJson(json['soloarenarated'])
-        : null;
-    teamarenarated = json['teamarenarated'] != null
-        ? new PvpWinLoss.fromJson(json['teamarenarated'])
-        : null;
-    unranked = json['unranked'] != null
-        ? new PvpWinLoss.fromJson(json['unranked'])
-        : null;
-  }
+  PvpLadders.fromJson(Map<String, dynamic> json)
+    : none = _winLoss(json['none']),
+      ranked = _winLoss(json['ranked']),
+      soloarenarated = _winLoss(json['soloarenarated']),
+      teamarenarated = _winLoss(json['teamarenarated']),
+      unranked = _winLoss(json['unranked']),
+      ranked2v2 = _winLoss(json['2v2ranked']),
+      ranked3v3 = _winLoss(json['3v3ranked']),
+      ctfranked = _winLoss(json['ctfranked']);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['none'] = this.none.toJson();
-    data['ranked'] = this.ranked.toJson();
-    data['soloarenarated'] = this.soloarenarated.toJson();
-    data['teamarenarated'] = this.teamarenarated.toJson();
-    data['unranked'] = this.unranked.toJson();
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+    'none': none?.toJson(),
+    'ranked': ranked?.toJson(),
+    'soloarenarated': soloarenarated?.toJson(),
+    'teamarenarated': teamarenarated?.toJson(),
+    'unranked': unranked?.toJson(),
+    '2v2ranked': ranked2v2?.toJson(),
+    '3v3ranked': ranked3v3?.toJson(),
+    'ctfranked': ctfranked?.toJson(),
+  };
 }
+
+PvpWinLoss? _winLoss(dynamic value) =>
+    value == null ? null : PvpWinLoss.fromJson(value as Map<String, dynamic>);

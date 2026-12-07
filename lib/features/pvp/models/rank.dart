@@ -7,28 +7,26 @@ class PvpRank {
   int maxRank;
   List<PvpRankLevels> levels;
 
-  PvpRank(
-      {this.id,
-      this.finisherId,
-      this.name,
-      this.icon,
-      this.minRank,
-      this.maxRank,
-      this.levels});
+  PvpRank({
+    required this.id,
+    required this.finisherId,
+    required this.name,
+    required this.icon,
+    required this.minRank,
+    required this.maxRank,
+    required this.levels,
+  });
 
-  PvpRank.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    finisherId = json['finisher_id'];
-    name = json['name'];
-    icon = json['icon'];
-    minRank = json['min_rank'];
-    maxRank = json['max_rank'];
-    if (json['levels'] != null) {
+  PvpRank.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      finisherId = json['finisher_id'] as int,
+      name = json['name'] as String,
+      icon = json['icon'] as String,
+      minRank = json['min_rank'] as int,
+      maxRank = json['max_rank'] as int,
       levels = (json['levels'] as List)
-        .map((j) => PvpRankLevels.fromJson(j))
-        .toList();
-    }
-  }
+          .map((j) => PvpRankLevels.fromJson(j))
+          .toList();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -48,13 +46,16 @@ class PvpRankLevels {
   int maxRank;
   int points;
 
-  PvpRankLevels({this.minRank, this.maxRank, this.points});
+  PvpRankLevels({
+    required this.minRank,
+    required this.maxRank,
+    required this.points,
+  });
 
-  PvpRankLevels.fromJson(Map<String, dynamic> json) {
-    minRank = json['min_rank'];
-    maxRank = json['max_rank'];
-    points = json['points'];
-  }
+  PvpRankLevels.fromJson(Map<String, dynamic> json)
+    : minRank = json['min_rank'] as int,
+      maxRank = json['max_rank'] as int,
+      points = json['points'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

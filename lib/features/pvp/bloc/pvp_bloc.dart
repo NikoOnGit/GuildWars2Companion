@@ -14,30 +14,33 @@ part 'pvp_state.dart';
 class PvpBloc extends Bloc<PvpEvent, PvpState> {
   final PvpRepository pvpRepository;
 
-  PvpBloc({
-    required this.pvpRepository,
-  }): super(LoadingPvpState());
+  PvpBloc({required this.pvpRepository}) : super(LoadingPvpState()) {
+    on<PvpEvent>(
+      _onEvent,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
+    );
+  }
 
-  @override
-  Stream<PvpState> mapEventToState(
-    PvpEvent event,
-  ) async* {
+  Future<void> _onEvent(PvpEvent event, Emitter<PvpState> emit) async {
     if (event is LoadPvpEvent) {
       try {
-        yield LoadingPvpState();
+        emit(LoadingPvpState());
 
         PvpData pvpData = await pvpRepository.getPvpData();
 
-        yield LoadedPvpState(
-          pvpGames: pvpData.pvpGames,
-          pvpStandings: pvpData.pvpStandings,
-          pvpStats: pvpData.pvpStats,
+        emit(
+          LoadedPvpState(
+            pvpGames: pvpData.pvpGames,
+            pvpStandings: pvpData.pvpStandings,
+            pvpStats: pvpData.pvpStats,
+          ),
         );
-      } catch (_) {
-        yield ErrorPvpState();
+      } catch (error, stackTrace) {
+        addError(error, stackTrace);
+        emit(ErrorPvpState());
       }
     } else if (event is ResetPvpEvent) {
-      yield LoadingPvpState();
+      emit(LoadingPvpState());
     }
   }
 }

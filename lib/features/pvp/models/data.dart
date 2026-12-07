@@ -8,8 +8,8 @@ class PvpData {
   final List<PvpGame> pvpGames;
 
   PvpData({
-    this.pvpStats,
-    this.pvpStandings,
-    this.pvpGames,
+    required this.pvpStats,
+    required this.pvpStandings,
+    required this.pvpGames,
   });
 }

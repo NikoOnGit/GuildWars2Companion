@@ -7,10 +7,7 @@ class PvpSeasonRankBadge extends StatelessWidget {
   final PvpSeasonRank rank;
   final PvpStanding standing;
 
-  PvpSeasonRankBadge({
-    required this.rank,
-    required this.standing
-  });
+  PvpSeasonRankBadge({required this.rank, required this.standing});
 
   @override
   Widget build(BuildContext context) {
@@ -30,18 +27,24 @@ class PvpSeasonRankBadge extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: rank.tiers
-              .map((r) => Container(
-                height: 12.0,
-                width: 12.0,
-                margin: EdgeInsets.symmetric(horizontal: 2.0),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(9.0),
-                  border: Border.all(color: Colors.white, width: 2.0),
-                  color: standing.current.rating >= r.rating ? Colors.white : null,
-                ),
-              ))
-              .toList(),
-          )
+                .map(
+                  (r) => Container(
+                    height: 12.0,
+                    width: 12.0,
+                    margin: EdgeInsets.symmetric(horizontal: 2.0),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(9.0),
+                      border: Border.all(color: Colors.white, width: 2.0),
+                      color:
+                          standing.current.rating != null &&
+                              standing.current.rating! >= r.rating
+                          ? Colors.white
+                          : null,
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
         ],
       ),
     );

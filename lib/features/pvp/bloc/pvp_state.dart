@@ -11,9 +11,9 @@ class LoadedPvpState extends PvpState {
   final List<PvpGame> pvpGames;
 
   LoadedPvpState({
-    this.pvpStats,
-    this.pvpStandings,
-    this.pvpGames
+    required this.pvpStats,
+    required this.pvpStandings,
+    required this.pvpGames,
   });
 }
 

@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/pvp/models/game.dart';
 import 'package:guildwars2_companion/features/pvp/models/rank.dart';

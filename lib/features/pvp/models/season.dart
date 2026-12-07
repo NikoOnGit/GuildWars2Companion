@@ -5,34 +5,30 @@ class PvpSeason {
   String end;
   bool active;
   List<PvpDivision> divisions;
-  List<PvpSeasonRank> ranks;
+  List<PvpSeasonRank>? ranks;
 
-  PvpSeason(
-      {this.id,
-      this.name,
-      this.start,
-      this.end,
-      this.active,
-      this.divisions,
-      this.ranks});
+  PvpSeason({
+    required this.id,
+    required this.name,
+    required this.start,
+    required this.end,
+    required this.active,
+    required this.divisions,
+    this.ranks,
+  });
 
-  PvpSeason.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    start = json['start'];
-    end = json['end'];
-    active = json['active'];
-    if (json['divisions'] != null) {
+  PvpSeason.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      name = json['name'] as String,
+      start = json['start'] as String,
+      end = json['end'] as String,
+      active = json['active'] as bool,
       divisions = (json['divisions'] as List)
-        .map((j) => PvpDivision.fromJson(j))
-        .toList();
-    }
-    if (json['ranks'] != null) {
-      ranks = (json['ranks'] as List)
-        .map((j) => PvpSeasonRank.fromJson(j))
-        .toList();
-    }
-  }
+          .map((j) => PvpDivision.fromJson(j))
+          .toList(),
+      ranks = (json['ranks'] as List?)
+          ?.map((j) => PvpSeasonRank.fromJson(j))
+          .toList();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -42,7 +38,7 @@ class PvpSeason {
     data['end'] = this.end;
     data['active'] = this.active;
     data['divisions'] = this.divisions.map((v) => v.toJson()).toList();
-    data['ranks'] = this.ranks.map((v) => v.toJson()).toList();
+    data['ranks'] = this.ranks?.map((v) => v.toJson()).toList();
     return data;
   }
 }
@@ -55,26 +51,24 @@ class PvpDivision {
   String pipIcon;
   List<PvpDivisionTier> tiers;
 
-  PvpDivision(
-      {this.name,
-      this.flags,
-      this.largeIcon,
-      this.smallIcon,
-      this.pipIcon,
-      this.tiers});
+  PvpDivision({
+    required this.name,
+    required this.flags,
+    required this.largeIcon,
+    required this.smallIcon,
+    required this.pipIcon,
+    required this.tiers,
+  });
 
-  PvpDivision.fromJson(Map<String, dynamic> json) {
-    name = json['name'];
-    flags = json['flags'].cast<String>();
-    largeIcon = json['large_icon'];
-    smallIcon = json['small_icon'];
-    pipIcon = json['pip_icon'];
-    if (json['tiers'] != null) {
+  PvpDivision.fromJson(Map<String, dynamic> json)
+    : name = json['name'] as String,
+      flags = (json['flags'] as List).cast<String>(),
+      largeIcon = json['large_icon'] as String,
+      smallIcon = json['small_icon'] as String,
+      pipIcon = json['pip_icon'] as String,
       tiers = (json['tiers'] as List)
-        .map((j) => PvpDivisionTier.fromJson(j))
-        .toList();
-    }
-  }
+          .map((j) => PvpDivisionTier.fromJson(j))
+          .toList();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -91,11 +85,10 @@ class PvpDivision {
 class PvpDivisionTier {
   int points;
 
-  PvpDivisionTier({this.points});
+  PvpDivisionTier({required this.points});
 
-  PvpDivisionTier.fromJson(Map<String, dynamic> json) {
-    points = json['points'];
-  }
+  PvpDivisionTier.fromJson(Map<String, dynamic> json)
+    : points = json['points'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -112,26 +105,24 @@ class PvpSeasonRank {
   String overlaySmall;
   List<PvpRankTier> tiers;
 
-  PvpSeasonRank(
-      {this.name,
-      this.description,
-      this.icon,
-      this.overlay,
-      this.overlaySmall,
-      this.tiers});
+  PvpSeasonRank({
+    required this.name,
+    required this.description,
+    required this.icon,
+    required this.overlay,
+    required this.overlaySmall,
+    required this.tiers,
+  });
 
-  PvpSeasonRank.fromJson(Map<String, dynamic> json) {
-    name = json['name'];
-    description = json['description'];
-    icon = json['icon'];
-    overlay = json['overlay'];
-    overlaySmall = json['overlay_small'];
-    if (json['tiers'] != null) {
+  PvpSeasonRank.fromJson(Map<String, dynamic> json)
+    : name = json['name'] as String,
+      description = json['description'] as String,
+      icon = json['icon'] as String,
+      overlay = json['overlay'] as String,
+      overlaySmall = json['overlay_small'] as String,
       tiers = (json['tiers'] as List)
-        .map((j) => PvpRankTier.fromJson(j))
-        .toList();
-    }
-  }
+          .map((j) => PvpRankTier.fromJson(j))
+          .toList();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -148,11 +139,10 @@ class PvpSeasonRank {
 class PvpRankTier {
   int rating;
 
-  PvpRankTier({this.rating});
+  PvpRankTier({required this.rating});
 
-  PvpRankTier.fromJson(Map<String, dynamic> json) {
-    rating = json['rating'];
-  }
+  PvpRankTier.fromJson(Map<String, dynamic> json)
+    : rating = json['rating'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

@@ -20,10 +20,7 @@ class SeasonsPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.orange,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          color: Colors.orange,
-          title: 'Ranked seasons',
-        ),
+        appBar: CompanionAppBar(color: Colors.orange, title: 'Ranked seasons'),
         body: BlocBuilder<PvpBloc, PvpState>(
           builder: (context, state) {
             if (state is ErrorPvpState) {
@@ -31,7 +28,7 @@ class SeasonsPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'PvP Seasons',
                   onTryAgain: () =>
-                    BlocProvider.of<PvpBloc>(context).add(LoadPvpEvent()),
+                      BlocProvider.of<PvpBloc>(context).add(LoadPvpEvent()),
                 ),
               );
             }
@@ -47,40 +44,40 @@ class SeasonsPage extends StatelessWidget {
 
             if (state is LoadedPvpState) {
               return CompanionListView(
-                children: state.pvpStandings
-                  .map((s) {
-                    PvpSeasonRank rank = s.season.ranks
-                      .lastWhere((r) => 
-                        r.tiers.any((t) => t.rating <= s.current.rating),
-                        orElse: () => s.season.ranks.first
-                      );
-                    return CompanionButton(
-                      hero: s.seasonId,
-                      leading: PvpSeasonRankBadge(
-                        rank: rank,
-                        standing: s,
-                      ),
-                      subtitles: [
-                        _dateFormat.format(DateTime.parse(s.season.start)) +
-                          (' - ' + _dateFormat.format(DateTime.parse(s.season.end)))
-                      ],
-                      color: Colors.blueGrey,
-                      title: s.season.name,
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) => SeasonPage(
-                          rank: rank,
-                          standing: s,
-                        )
-                      )),
+                children: state.pvpStandings.map((s) {
+                  final ranks = s.season.ranks;
+                  final rating = s.current.rating;
+                  PvpSeasonRank? rank;
+                  if (ranks != null && ranks.isNotEmpty && rating != null) {
+                    rank = ranks.lastWhere(
+                      (r) => r.tiers.any((t) => t.rating <= rating),
+                      orElse: () => ranks.first,
                     );
-                  })
-                  .toList(),
+                  }
+                  return CompanionButton(
+                    hero: s.seasonId,
+                    leading: rank == null
+                        ? null
+                        : PvpSeasonRankBadge(rank: rank, standing: s),
+                    subtitles: [
+                      _dateFormat.format(DateTime.parse(s.season.start)) +
+                          (' - ' +
+                              _dateFormat.format(DateTime.parse(s.season.end))),
+                    ],
+                    color: Colors.blueGrey,
+                    title: s.season.name,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            SeasonPage(rank: rank, standing: s),
+                      ),
+                    ),
+                  );
+                }).toList(),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator()
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),

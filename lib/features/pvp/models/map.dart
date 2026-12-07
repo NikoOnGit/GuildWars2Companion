@@ -10,30 +10,30 @@ class GameMap {
   int continentId;
   String continentName;
 
-  GameMap(
-      {this.id,
-      this.name,
-      this.minLevel,
-      this.maxLevel,
-      this.defaultFloor,
-      this.type,
-      this.regionId,
-      this.regionName,
-      this.continentId,
-      this.continentName});
+  GameMap({
+    required this.id,
+    required this.name,
+    required this.minLevel,
+    required this.maxLevel,
+    required this.defaultFloor,
+    required this.type,
+    required this.regionId,
+    required this.regionName,
+    required this.continentId,
+    required this.continentName,
+  });
 
-  GameMap.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    minLevel = json['min_level'];
-    maxLevel = json['max_level'];
-    defaultFloor = json['default_floor'];
-    type = json['type'];
-    regionId = json['region_id'];
-    regionName = json['region_name'];
-    continentId = json['continent_id'];
-    continentName = json['continent_name'];
-  }
+  GameMap.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      name = json['name'] as String,
+      minLevel = json['min_level'] as int,
+      maxLevel = json['max_level'] as int,
+      defaultFloor = json['default_floor'] as int,
+      type = json['type'] as String,
+      regionId = json['region_id'] as int,
+      regionName = json['region_name'] as String,
+      continentId = json['continent_id'] as int,
+      continentName = json['continent_name'] as String;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

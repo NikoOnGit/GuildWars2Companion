@@ -16,10 +16,7 @@ class PvpGamesPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.blue,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          color: Colors.blue,
-          title: 'Game history',
-        ),
+        appBar: CompanionAppBar(color: Colors.blue, title: 'Game history'),
         body: BlocBuilder<PvpBloc, PvpState>(
           builder: (context, state) {
             if (state is ErrorPvpState) {
@@ -27,7 +24,7 @@ class PvpGamesPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'game history',
                   onTryAgain: () =>
-                    BlocProvider.of<PvpBloc>(context).add(LoadPvpEvent()),
+                      BlocProvider.of<PvpBloc>(context).add(LoadPvpEvent()),
                 ),
               );
             }
@@ -44,80 +41,89 @@ class PvpGamesPage extends StatelessWidget {
             if (state is LoadedPvpState) {
               return CompanionListView(
                 children: state.pvpGames
-                  .map((g) => CompanionCard(
-                    child: ConstrainedBox(
-                      constraints: new BoxConstraints(
-                          minHeight: 42.0,
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  g.map.name,
-                                  style: Theme.of(context).textTheme.displayMedium,
-                                ),
-                                Text(
-                                  _dateFormat.format(DateTime.parse(g.started)),
-                                  style: Theme.of(context).textTheme.bodyLarge,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            crossAxisAlignment: CrossAxisAlignment.end,
+                    .map(
+                      (g) => CompanionCard(
+                        child: ConstrainedBox(
+                          constraints: new BoxConstraints(minHeight: 42.0),
+                          child: Row(
                             children: <Widget>[
-                              Text(
-                                g.result,
-                                style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                  color: _getGameResultColor(g.result)
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      g.map.name,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.displayMedium,
+                                    ),
+                                    Text(
+                                      _dateFormat.format(
+                                        DateTime.parse(g.started),
+                                      ),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyLarge,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              Text(
-                                g.ratingType,
-                                style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
+                              Column(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: <Widget>[
+                                  Text(
+                                    g.result,
+                                    style: Theme.of(context).textTheme.bodyLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                          color: _getGameResultColor(g.result),
+                                        ),
+                                  ),
+                                  Text(
+                                    g.ratingType,
+                                    style: Theme.of(context).textTheme.bodyLarge
+                                        ?.copyWith(fontWeight: FontWeight.w500),
+                                  ),
+                                ],
+                              ),
+                              Container(width: 8.0),
+                              Column(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    g.scores.blue.toString(),
+                                    style: Theme.of(context).textTheme.bodyLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.blue,
+                                        ),
+                                  ),
+                                  Text(
+                                    g.scores.red.toString(),
+                                    style: Theme.of(context).textTheme.bodyLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.red,
+                                        ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                          Container(width: 8.0),
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                g.scores.blue.toString(),
-                                style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.blue
-                                ),
-                              ),
-                              Text(
-                                g.scores.red.toString(),
-                                style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.red
-                                ),
-                              ),
-                            ],
-                          )
-                        ],
+                        ),
                       ),
-                    ),
-                  ))
-                  .toList(),
+                    )
+                    .toList(),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator()
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),

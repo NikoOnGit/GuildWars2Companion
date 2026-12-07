@@ -4,16 +4,18 @@ class PvpStanding {
   PvpStandingStats current;
   PvpStandingStats best;
   String seasonId;
-  PvpSeason season;
+  late PvpSeason season;
 
-  PvpStanding({this.current, this.best, this.seasonId});
+  PvpStanding({
+    required this.current,
+    required this.best,
+    required this.seasonId,
+  });
 
-  PvpStanding.fromJson(Map<String, dynamic> json) {
-    current =
-        json['current'] != null ? new PvpStandingStats.fromJson(json['current']) : null;
-    best = json['best'] != null ? new PvpStandingStats.fromJson(json['best']) : null;
-    seasonId = json['season_id'];
-  }
+  PvpStanding.fromJson(Map<String, dynamic> json)
+    : current = PvpStandingStats.fromJson(json['current']),
+      best = PvpStandingStats.fromJson(json['best']),
+      seasonId = json['season_id'] as String;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -30,24 +32,27 @@ class PvpStandingStats {
   int tier;
   int points;
   int repeats;
-  int rating;
+  int? rating;
+  int? decay;
 
-  PvpStandingStats(
-      {this.totalPoints,
-      this.division,
-      this.tier,
-      this.points,
-      this.repeats,
-      this.rating});
+  PvpStandingStats({
+    required this.totalPoints,
+    required this.division,
+    required this.tier,
+    required this.points,
+    required this.repeats,
+    this.rating,
+    this.decay,
+  });
 
-  PvpStandingStats.fromJson(Map<String, dynamic> json) {
-    totalPoints = json['total_points'];
-    division = json['division'];
-    tier = json['tier'];
-    points = json['points'];
-    repeats = json['repeats'];
-    rating = json['rating'];
-  }
+  PvpStandingStats.fromJson(Map<String, dynamic> json)
+    : totalPoints = json['total_points'] as int,
+      division = json['division'] as int,
+      tier = json['tier'] as int,
+      points = json['points'] as int,
+      repeats = json['repeats'] as int,
+      rating = json['rating'] as int?,
+      decay = json['decay'] as int?;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -57,6 +62,7 @@ class PvpStandingStats {
     data['points'] = this.points;
     data['repeats'] = this.repeats;
     data['rating'] = this.rating;
+    data['decay'] = this.decay;
     return data;
   }
 }

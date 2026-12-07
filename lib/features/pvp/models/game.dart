@@ -3,7 +3,7 @@ import 'package:guildwars2_companion/features/pvp/models/map.dart';
 class PvpGame {
   String id;
   int mapId;
-  GameMap map;
+  late GameMap map;
   String started;
   String ended;
   String result;
@@ -11,36 +11,35 @@ class PvpGame {
   String profession;
   String ratingType;
   int ratingChange;
-  String season;
+  String? season;
   PvpScores scores;
 
-  PvpGame(
-      {this.id,
-      this.mapId,
-      this.started,
-      this.ended,
-      this.result,
-      this.team,
-      this.profession,
-      this.ratingType,
-      this.ratingChange,
-      this.season,
-      this.scores});
+  PvpGame({
+    required this.id,
+    required this.mapId,
+    required this.started,
+    required this.ended,
+    required this.result,
+    required this.team,
+    required this.profession,
+    required this.ratingType,
+    required this.ratingChange,
+    this.season,
+    required this.scores,
+  });
 
-  PvpGame.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    mapId = json['map_id'];
-    started = json['started'];
-    ended = json['ended'];
-    result = json['result'];
-    team = json['team'];
-    profession = json['profession'];
-    ratingType = json['rating_type'];
-    ratingChange = json['rating_change'];
-    season = json['season'];
-    scores =
-        json['scores'] != null ? new PvpScores.fromJson(json['scores']) : null;
-  }
+  PvpGame.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      mapId = json['map_id'] as int,
+      started = json['started'] as String,
+      ended = json['ended'] as String,
+      result = json['result'] as String,
+      team = json['team'] as String,
+      profession = json['profession'] as String,
+      ratingType = json['rating_type'] as String,
+      ratingChange = json['rating_change'] as int,
+      season = json['season'] as String?,
+      scores = PvpScores.fromJson(json['scores']);
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -63,12 +62,11 @@ class PvpScores {
   int red;
   int blue;
 
-  PvpScores({this.red, this.blue});
+  PvpScores({required this.red, required this.blue});
 
-  PvpScores.fromJson(Map<String, dynamic> json) {
-    red = json['red'];
-    blue = json['blue'];
-  }
+  PvpScores.fromJson(Map<String, dynamic> json)
+    : red = json['red'] as int,
+      blue = json['blue'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

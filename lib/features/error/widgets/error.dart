@@ -16,7 +16,7 @@ class CompanionError extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Icon(FontAwesomeIcons.frown, size: 64.0,),
+        FaIcon(FontAwesomeIcons.frown, size: 64.0,),
         Padding(
           padding: EdgeInsets.all(8),
           child: Text(
