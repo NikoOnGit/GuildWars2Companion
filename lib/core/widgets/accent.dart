@@ -1,26 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
 class CompanionAccent extends StatelessWidget {
-  final Color lightColor;
+  final Color? lightColor;
   final Widget child;
 
-  CompanionAccent({
-    required this.lightColor,
-    required this.child,
-  });
+  CompanionAccent({required this.lightColor, required this.child});
 
   @override
   Widget build(BuildContext context) {
-    if (Theme.of(context).brightness == Brightness.dark) {
+    if (Theme.of(context).brightness == Brightness.dark || lightColor == null) {
       return child;
     }
 
     return Theme(
       data: Theme.of(context).copyWith(
-        colorScheme: Theme.of(context).colorScheme.copyWith(
-          primary: lightColor,
-          secondary: lightColor
-        ).copyWith(secondary: lightColor),
+        colorScheme: Theme.of(
+          context,
+        ).colorScheme.copyWith(primary: lightColor, secondary: lightColor),
       ),
       child: child,
     );

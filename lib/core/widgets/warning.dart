@@ -16,7 +16,8 @@ class CompanionWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if ((Platform.isIOS && ios == false) || (Platform.isAndroid && android == false)) {
+    if ((Platform.isIOS && ios == false) ||
+        (Platform.isAndroid && android == false)) {
       return Container();
     }
 
@@ -27,29 +28,24 @@ class CompanionWarning extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.only(right: 8.0),
-            child: Icon(
-              FontAwesomeIcons.exclamationTriangle,
-              size: 20.0,
-            ),
+            child: FaIcon(FontAwesomeIcons.triangleExclamation, size: 20.0),
           ),
           Expanded(
             child: RichText(
               text: TextSpan(
                 text: 'Warning: ',
-                style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                  fontWeight: FontWeight.w500
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                 children: [
                   TextSpan(
                     text: warning,
-                    style: TextStyle(
-                      fontWeight: FontWeight.normal
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.normal),
                   ),
                 ],
-              )
-            )
-          )
+              ),
+            ),
+          ),
         ],
       ),
     );

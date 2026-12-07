@@ -5,7 +5,8 @@ import 'package:guildwars2_companion/features/build/models/skill_trait.dart';
 import 'package:guildwars2_companion/features/build/pages/skill_trait.dart';
 
 class BuildSkillTraitBox extends StatelessWidget {
-  final SkillTrait skillTrait;
+  final SkillTrait? skillTrait;
+  final String? unavailableLabel;
   final String hero;
   final String? skillTraitType;
   final double size;
@@ -16,6 +17,7 @@ class BuildSkillTraitBox extends StatelessWidget {
   BuildSkillTraitBox({
     required this.skillTrait,
     required this.hero,
+    this.unavailableLabel,
     this.skillTraitType,
     this.size = 45.0,
     this.greyedOut = false,
@@ -25,6 +27,25 @@ class BuildSkillTraitBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skillTrait = this.skillTrait;
+    if (skillTrait == null) {
+      return Semantics(
+        label: unavailableLabel ?? 'No skill selected',
+        child: Container(
+          height: size,
+          width: size,
+          margin: EdgeInsets.symmetric(
+            vertical: 4.0,
+            horizontal: horizontalMargin,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.black,
+            borderRadius: BorderRadius.circular(4.0),
+          ),
+          child: const Icon(Icons.remove, color: Colors.white54),
+        ),
+      );
+    }
     return Hero(
       tag: hero,
       child: Container(

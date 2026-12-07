@@ -9,15 +9,8 @@ class BuildRepository {
   BuildRepository({required this.buildService});
 
   Future<List<Build>> getBuildStorage() async {
-    List networkResults = await Future.wait([
-      buildService.getSpecializations(),
-      buildService.getBuildStorage(),
-    ]);
-
-    List<Specialization> specializations = networkResults[0];
-    List<Build> builds = networkResults[1];
-
-    await fillBuildInformation(builds, fetchedSpecializations: specializations);
+    final builds = await buildService.getBuildStorage();
+    await fillBuildInformation(builds);
 
     return builds;
   }
@@ -26,34 +19,47 @@ class BuildRepository {
     List<Build> builds, {
     List<Specialization>? fetchedSpecializations,
   }) async {
-    final specializations =
-        fetchedSpecializations ?? await buildService.getSpecializations();
+    if (builds.isEmpty) return;
+    final hasSpecializations = builds.any(
+      (build) => (build.specializations ?? []).any((entry) => entry.id != null),
+    );
+    final specializations = hasSpecializations
+        ? fetchedSpecializations ?? await buildService.getSpecializations()
+        : <Specialization>[];
 
     List<int> traitIds = [];
     List<int> skillIds = [];
-    final buildSpecializations = <BuildSpecialization>[];
+    final buildSpecializations = <(BuildSpecialization, Specialization)>[];
 
     builds.forEach((build) {
       (build.specializations ?? []).forEach((specialization) {
-        specialization.specializationDetails = _requireSpecialization(
-          specializations,
-          specialization.id,
-        );
-        buildSpecializations.add(specialization);
+        final id = specialization.id;
+        if (id == null) {
+          specialization.specializationDetails = null;
+          return;
+        }
+        final details = _requireSpecialization(specializations, id);
+        specialization.specializationDetails = null;
+        for (final trait in specialization.traits.whereType<int>()) {
+          if (!details.majorTraits.contains(trait)) {
+            throw StateError(
+              'Selected trait $trait does not belong to specialization $id.',
+            );
+          }
+        }
+        buildSpecializations.add((specialization, details));
 
-        traitIds.addAll(specialization.specializationDetails.minorTraits);
-        traitIds.addAll(specialization.specializationDetails.majorTraits);
+        traitIds.addAll(details.minorTraits);
+        traitIds.addAll(details.majorTraits);
       });
 
       <BuildSkillset?>[
         build.skills,
         build.aquaticSkills,
       ].whereType<BuildSkillset>().forEach((skills) {
-        skillIds.add(skills.heal);
-
-        skillIds.add(skills.elite);
-
-        skillIds.addAll(skills.utilities);
+        if (skills.heal != null) skillIds.add(skills.heal!);
+        if (skills.elite != null) skillIds.add(skills.elite!);
+        skillIds.addAll(skills.utilities.whereType<int>());
       });
     });
 
@@ -61,15 +67,18 @@ class BuildRepository {
     skillIds = skillIds.toSet().toList();
 
     List skillTraitNetworkResults = await Future.wait([
-      buildService.getTraits(traitIds),
-      buildService.getSkills(skillIds),
+      traitIds.isEmpty
+          ? Future.value(<SkillTrait>[])
+          : buildService.getTraits(traitIds),
+      skillIds.isEmpty
+          ? Future.value(<SkillTrait>[])
+          : buildService.getSkills(skillIds),
     ]);
 
     List<SkillTrait> traits = skillTraitNetworkResults[0];
     List<SkillTrait> skills = skillTraitNetworkResults[1];
 
-    buildSpecializations.forEach((buildSpecialization) {
-      final specialization = buildSpecialization.specializationDetails;
+    for (final (buildSpecialization, specialization) in buildSpecializations) {
       specialization.minorTraitDetails = specialization.minorTraits
           .map((id) => _requireSkillTrait(traits, id))
           .toList();
@@ -77,24 +86,25 @@ class BuildRepository {
       specialization.majorTraitDetails = specialization.majorTraits
           .map((id) => _requireSkillTrait(traits, id))
           .toList();
-    });
+      buildSpecialization.specializationDetails = specialization;
+    }
 
     builds.forEach((build) {
       <BuildSkillset?>[
         build.skills,
         build.aquaticSkills,
       ].whereType<BuildSkillset>().forEach((selectedSkills) {
-        selectedSkills.healDetails = _requireSkillTrait(
-          skills,
-          selectedSkills.heal,
-        );
-        selectedSkills.eliteDetails = _requireSkillTrait(
-          skills,
-          selectedSkills.elite,
-        );
+        final heal = selectedSkills.heal;
+        final elite = selectedSkills.elite;
+        selectedSkills.healDetails = heal == null
+            ? null
+            : _requireSkillTrait(skills, heal);
+        selectedSkills.eliteDetails = elite == null
+            ? null
+            : _requireSkillTrait(skills, elite);
 
         selectedSkills.utilityDetails = selectedSkills.utilities
-            .map((id) => _requireSkillTrait(skills, id))
+            .map((id) => id == null ? null : _requireSkillTrait(skills, id))
             .toList();
       });
     });

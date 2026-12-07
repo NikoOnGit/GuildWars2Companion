@@ -36,7 +36,14 @@ class _SpecializationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Specialization specialization = buildSpecialization.specializationDetails;
+    final specialization = buildSpecialization.specializationDetails;
+    if (specialization == null) {
+      return Text(
+        buildSpecialization.id == null
+            ? 'No specialization selected'
+            : 'Specialization unavailable',
+      );
+    }
 
     return Container(
       width: double.infinity,
@@ -78,7 +85,9 @@ class _SpecializationRow extends StatelessWidget {
                   specialization: specialization,
                   specializationIndex: index,
                   traitIndex: 0,
-                  activatedTraitId: buildSpecialization.traits[0],
+                  activatedTraitId: buildSpecialization.traits.length > 0
+                      ? buildSpecialization.traits[0]
+                      : null,
                 ),
                 BuildSkillTraitBox(
                   hero: 'spec_${index}_minor_1',
@@ -91,7 +100,9 @@ class _SpecializationRow extends StatelessWidget {
                   specialization: specialization,
                   specializationIndex: index,
                   traitIndex: 3,
-                  activatedTraitId: buildSpecialization.traits[1],
+                  activatedTraitId: buildSpecialization.traits.length > 1
+                      ? buildSpecialization.traits[1]
+                      : null,
                 ),
                 BuildSkillTraitBox(
                   hero: 'spec_${index}_minor_2',
@@ -104,7 +115,9 @@ class _SpecializationRow extends StatelessWidget {
                   specialization: specialization,
                   specializationIndex: index,
                   traitIndex: 6,
-                  activatedTraitId: buildSpecialization.traits[2],
+                  activatedTraitId: buildSpecialization.traits.length > 2
+                      ? buildSpecialization.traits[2]
+                      : null,
                 ),
               ],
             ),
@@ -119,7 +132,7 @@ class _TraitColumn extends StatelessWidget {
   final Specialization specialization;
   final int specializationIndex;
   final int traitIndex;
-  final int activatedTraitId;
+  final int? activatedTraitId;
 
   _TraitColumn({
     required this.specialization,

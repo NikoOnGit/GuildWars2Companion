@@ -221,7 +221,8 @@ class _CharacterButtons extends StatelessWidget {
                           ).add(LoadCharacterDetailsEvent());
                         }
 
-                        if (character.buildTabs.length == 1 &&
+                        if (detailsLoaded &&
+                            character.buildTabs.length == 1 &&
                             character.buildTabs.first.build != null) {
                           Navigator.of(context).push(
                             MaterialPageRoute(

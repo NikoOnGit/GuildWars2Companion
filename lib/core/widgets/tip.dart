@@ -4,9 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 class CompanionTip extends StatelessWidget {
   final String tip;
 
-  CompanionTip({
-    required this.tip,
-  });
+  CompanionTip({required this.tip});
 
   @override
   Widget build(BuildContext context) {
@@ -17,29 +15,24 @@ class CompanionTip extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.only(right: 8.0),
-            child: Icon(
-              FontAwesomeIcons.lightbulb,
-              size: 20.0,
-            ),
+            child: FaIcon(FontAwesomeIcons.lightbulb, size: 20.0),
           ),
           Expanded(
             child: RichText(
               text: TextSpan(
                 text: 'Tip: ',
-                style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                  fontWeight: FontWeight.w500
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                 children: [
                   TextSpan(
                     text: tip,
-                    style: TextStyle(
-                      fontWeight: FontWeight.normal
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.normal),
                   ),
                 ],
-              )
-            )
-          )
+              ),
+            ),
+          ),
         ],
       ),
     );

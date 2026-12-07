@@ -56,18 +56,27 @@ class _SkillRow extends StatelessWidget {
         BuildSkillTraitBox(
           hero: '${type}_heal',
           skillTrait: skills.healDetails,
+          unavailableLabel: skills.heal == null
+              ? 'No skill selected'
+              : 'Skill unavailable',
         ),
         ...Iterable.generate(
           skills.utilities.length,
           (index) => BuildSkillTraitBox(
             hero: '${type}_util_$index',
             skillTrait: skills.utilityDetails[index],
+            unavailableLabel: skills.utilities[index] == null
+                ? 'No skill selected'
+                : 'Skill unavailable',
             horizontalMargin: 2.0,
           ),
         ).toList(),
         BuildSkillTraitBox(
           hero: '${type}_elite',
           skillTrait: skills.eliteDetails,
+          unavailableLabel: skills.elite == null
+              ? 'No skill selected'
+              : 'Skill unavailable',
         ),
       ],
     );

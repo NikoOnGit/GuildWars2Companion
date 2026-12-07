@@ -103,8 +103,9 @@ Plan steps 2.1 and 2.2 remain separate checkboxes, but are worked on together an
 ## Open decisions and blockers
 
 - Select exact supported toolchain versions and Android minimum/target SDKs after compatibility and current store-requirement checks.
-- Finish the repository-wide Dart 3 migration; `dart analyze` currently reports 675 errors, and `test\token_menu_test.dart` still fails to compile. Do not mark steps 2.1-2.2 complete or claim a modern Android build until this is resolved.
-- Build models currently reject API-valid unselected specialization and skill IDs. Preserve missing selections through parsing, hydration and display; do not replace them with invented IDs or default builds.
+- Finish the repository-wide Dart 3 migration; `dart analyze` currently reports 657 errors, and `test\token_menu_test.dart` still fails to compile. Do not mark steps 2.1-2.2 complete or claim a modern Android build until this is resolved.
+- Partial builds now preserve unselected skill and specialization IDs during parsing and hydration; the build widget regression test remains blocked by notification scheduling and plugin compilation errors, so its rendering is not yet verified.
+- Modernize notification scheduling carefully: preserve existing database records, notification IDs, channels and recurring schedule behavior. Native delivery and upgrade behavior still require verification.
 - Determine availability of an Android device/emulator, representative test account, and an existing signed build/key for upgrade testing. Never record the key or API token here.
 - Verify API coverage and intended UI for festival/fractal dailies, tomorrow's view and new encounter clears before promising those features.
 - iOS verification requires access to a Mac with Xcode and CocoaPods.
@@ -140,3 +141,4 @@ Plan steps 2.1 and 2.2 remain separate checkboxes, but are worked on together an
 | 2026-12-07 | 2.1 | Migrated achievement, mastery and material model dependencies toward null safety, including old achievement-cache rows and absent progress. | Phase 2 remains open; continue with inventory, character and other remaining compile errors before attempting the modern Android build. |
 | 2026-12-07 | 2.1 | Migrated the inventory, bag and bank data paths to null safety and preserved empty bank slots. | Continue the character model and its related compile errors; the full application still does not compile. |
 | 2026-12-07 | 2.1 | Migrated the character model, details hydration and BLoC to null safety. | Focused tests pass; API-valid partial builds still need separate migration before character build functionality is considered verified. |
+| 2026-12-07 | 2.1 | Migrated partial-build parsing, reference hydration and empty-selection display; updated shared cards and image widgets for null safety and Font Awesome. | 35 focused tests pass and targeted analysis is clean. The build widget test cannot compile until the notification scheduling code it transitively imports is migrated; no modern Android build or partial-build UI verification is claimed. |

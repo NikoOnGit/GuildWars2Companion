@@ -37,8 +37,8 @@ class CompanionCachedImage extends StatelessWidget {
         child: Center(child: CircularProgressIndicator()),
       ),
       errorWidget: (context, url, error) => Center(
-          child: Icon(
-        FontAwesomeIcons.dizzy,
+          child: FaIcon(
+        FontAwesomeIcons.faceDizzy,
         size: iconSize,
         color: color,
       )),

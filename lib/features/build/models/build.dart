@@ -49,16 +49,16 @@ class Build {
 }
 
 class BuildSpecialization {
-  int id;
-  List<int> traits;
+  int? id;
+  List<int?> traits;
 
-  late Specialization specializationDetails;
+  Specialization? specializationDetails;
 
   BuildSpecialization({required this.id, required this.traits});
 
   BuildSpecialization.fromJson(Map<String, dynamic> json)
-    : id = json['id'] as int,
-      traits = (json['traits'] as List).cast<int>();
+    : id = json['id'] as int?,
+      traits = (json['traits'] as List).cast<int?>();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -69,24 +69,25 @@ class BuildSpecialization {
 }
 
 class BuildSkillset {
-  int heal;
-  List<int> utilities;
-  int elite;
+  int? heal;
+  List<int?> utilities;
+  int? elite;
 
-  late SkillTrait healDetails;
-  late List<SkillTrait> utilityDetails;
-  late SkillTrait eliteDetails;
+  SkillTrait? healDetails;
+  List<SkillTrait?> utilityDetails;
+  SkillTrait? eliteDetails;
 
   BuildSkillset({
     required this.heal,
     required this.utilities,
     required this.elite,
-  });
+  }) : utilityDetails = List.filled(utilities.length, null);
 
   BuildSkillset.fromJson(Map<String, dynamic> json)
-    : heal = json['heal'] as int,
-      utilities = (json['utilities'] as List).cast<int>(),
-      elite = json['elite'] as int;
+    : heal = json['heal'] as int?,
+      utilities = (json['utilities'] as List).cast<int?>(),
+      elite = json['elite'] as int?,
+      utilityDetails = List.filled((json['utilities'] as List).length, null);
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

@@ -3,13 +3,17 @@ import 'package:guildwars2_companion/core/widgets/card.dart';
 
 class CompanionInfoCard extends StatelessWidget {
   final String title;
-  final String text;
-  final Widget child;
+  final String? text;
+  final Widget? child;
   final EdgeInsets childPadding;
 
   CompanionInfoCard({
     required this.title,
-    this.childPadding = const EdgeInsets.only(left: 8.0, right: 8.0, bottom: 8.0),
+    this.childPadding = const EdgeInsets.only(
+      left: 8.0,
+      right: 8.0,
+      bottom: 8.0,
+    ),
     this.text,
     this.child,
   });
@@ -27,17 +31,12 @@ class CompanionInfoCard extends StatelessWidget {
               style: Theme.of(context).textTheme.displayMedium,
             ),
           ),
-          Padding(
-            padding: childPadding,
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.bodyLarge,
+          if (text != null)
+            Padding(
+              padding: childPadding,
+              child: Text(text!, style: Theme.of(context).textTheme.bodyLarge),
             ),
-          ),
-          Padding(
-            padding: childPadding,
-            child: child,
-          )
+          if (child != null) Padding(padding: childPadding, child: child!),
         ],
       ),
     );

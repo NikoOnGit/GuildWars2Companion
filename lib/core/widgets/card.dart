@@ -5,7 +5,7 @@ class CompanionCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
   final double borderRadius;
-  final Color backgroundColor;
+  final Color? backgroundColor;
 
   CompanionCard({
     required this.child,
@@ -26,7 +26,7 @@ class CompanionCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(borderRadius),
             color: backgroundColor,
           ),
-          child: child
+          child: child,
         ),
       ),
     );
