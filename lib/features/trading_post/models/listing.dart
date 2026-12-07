@@ -5,21 +5,20 @@ class TradingPostListing {
   List<ListingOffer> buys;
   List<ListingOffer> sells;
 
-  TradingPostListing({this.id, this.buys, this.sells});
+  TradingPostListing({
+    required this.id,
+    required this.buys,
+    required this.sells,
+  });
 
-  TradingPostListing.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    if (json['buys'] != null) {
+  TradingPostListing.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
       buys = (json['buys'] as List)
-        .map((j) => ListingOffer.fromJson(j))
-        .toList();
-    }
-    if (json['sells'] != null) {
+          .map((j) => ListingOffer.fromJson(j))
+          .toList(),
       sells = (json['sells'] as List)
-        .map((j) => ListingOffer.fromJson(j))
-        .toList();
-    }
-  }
+          .map((j) => ListingOffer.fromJson(j))
+          .toList();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

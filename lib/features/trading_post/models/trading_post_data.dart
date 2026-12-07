@@ -8,5 +8,11 @@ class TradingPostData {
   final List<TradingPostTransaction> sold;
   final TradingPostDelivery tradingPostDelivery;
 
-  TradingPostData({this.buying, this.selling, this.bought, this.sold, this.tradingPostDelivery});
+  TradingPostData({
+    required this.buying,
+    required this.selling,
+    required this.bought,
+    required this.sold,
+    required this.tradingPostDelivery,
+  });
 }

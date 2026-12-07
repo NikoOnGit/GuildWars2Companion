@@ -1,86 +1,82 @@
-import 'dart:async';
 import 'package:bloc/bloc.dart';
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/features/trading_post/models/trading_post_data.dart';
-import 'package:guildwars2_companion/features/trading_post/models/transaction.dart';
 import 'package:guildwars2_companion/features/trading_post/repositories/trading_post.dart';
 import './bloc.dart';
 
 class TradingPostBloc extends Bloc<TradingPostEvent, TradingPostState> {
   final TradingPostRepository tradingPostRepository;
+  TradingPostData? _tradingPostData;
 
-  TradingPostData _tradingPostData;
-
-  TradingPostBloc({
-    required this.tradingPostRepository,
-  }): super(LoadingTradingPostState());
-
-  @override
-  Stream<TradingPostState> mapEventToState(
-    TradingPostEvent event,
-  ) async* {
-    if (event is LoadTradingPostEvent) {
-      yield* _loadTradingPost();
-    } else if (event is LoadTradingPostListingsEvent) {
-      yield* _loadTradingPostListing(event);
-    }
-  }
-
-  Stream<TradingPostState> _loadTradingPost() async* {
-    try {
-      yield LoadingTradingPostState();
-
-      _tradingPostData = await tradingPostRepository.getTradingPostData();
-
-      yield _getLoadedTradingPostState();
-    } catch (_) {
-      yield ErrorTradingPostState();
-    }
-  }
-
-  Stream<TradingPostState> _loadTradingPostListing(LoadTradingPostListingsEvent event) async* {
-    try {
-      TradingPostTransaction transaction = _getTradingPostTransaction(event.itemId);
-      transaction.loading = true;
-
-      yield _getLoadedTradingPostState();
-
-      await tradingPostRepository.loadTradingPostListings(transaction);
-
-      _tradingPostData.buying.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
-      _tradingPostData.selling.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
-      _tradingPostData.bought.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
-      _tradingPostData.sold.where((t) => t.itemId == event.itemId).forEach((t) => t.listing = transaction.listing);
-
-      yield _getLoadedTradingPostState();
-    } catch (_) {
-      yield _getLoadedTradingPostState(hasError: true);
-    }
-  }
-
-  LoadedTradingPostState _getLoadedTradingPostState({ bool hasError = false }) {
-    return LoadedTradingPostState(
-      bought: _tradingPostData.bought,
-      buying: _tradingPostData.buying,
-      selling: _tradingPostData.selling,
-      sold: _tradingPostData.sold,
-      tradingPostDelivery: _tradingPostData.tradingPostDelivery,
-      hasError: hasError
+  TradingPostBloc({required this.tradingPostRepository})
+    : super(LoadingTradingPostState()) {
+    on<TradingPostEvent>(
+      _onEvent,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
     );
   }
 
-  TradingPostTransaction _getTradingPostTransaction(int itemId) {
-    TradingPostTransaction transaction;
+  Future<void> _onEvent(
+    TradingPostEvent event,
+    Emitter<TradingPostState> emit,
+  ) async {
+    if (event is LoadTradingPostEvent) {
+      emit(LoadingTradingPostState());
+      try {
+        final data = await tradingPostRepository.getTradingPostData();
+        _tradingPostData = data;
+        emit(_loaded(data));
+      } catch (error, stackTrace) {
+        addError(error, stackTrace);
+        emit(ErrorTradingPostState());
+      }
+    } else if (event is LoadTradingPostListingsEvent) {
+      final data = _tradingPostData;
+      if (data == null) {
+        emit(ErrorTradingPostState());
+        return;
+      }
+      final transactions = [
+        ...data.buying,
+        ...data.selling,
+        ...data.bought,
+        ...data.sold,
+      ].where((transaction) => transaction.itemId == event.itemId).toList();
+      if (transactions.isEmpty) {
+        addError(
+          StateError('Trading post item ${event.itemId} was not found.'),
+        );
+        emit(_loaded(data, hasError: true));
+        return;
+      }
+      final transaction = transactions.first;
+      transaction.loading = true;
+      emit(_loaded(data));
+      try {
+        await tradingPostRepository.loadTradingPostListings(transaction);
+        for (final entry in transactions) {
+          entry.listing = transaction.listing;
+          entry.loading = false;
+        }
+        emit(_loaded(data));
+      } catch (error, stackTrace) {
+        transaction.loading = false;
+        addError(error, stackTrace);
+        emit(_loaded(data, hasError: true));
+      }
+    }
+  }
 
-    [
-      _tradingPostData.buying,
-      _tradingPostData.selling,
-      _tradingPostData.bought,
-      _tradingPostData.sold
-    ].forEach((transactionList) {
-
-    });
-
-    return transaction;
+  LoadedTradingPostState _loaded(
+    TradingPostData data, {
+    bool hasError = false,
+  }) {
+    return LoadedTradingPostState(
+      bought: data.bought,
+      buying: data.buying,
+      selling: data.selling,
+      sold: data.sold,
+      tradingPostDelivery: data.tradingPostDelivery,
+      hasError: hasError,
+    );
   }
 }

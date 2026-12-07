@@ -7,6 +7,7 @@ import 'package:guildwars2_companion/core/widgets/coin.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/info_row.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
+import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/pages/item.dart';
 import 'package:guildwars2_companion/features/trading_post/bloc/bloc.dart';
 import 'package:guildwars2_companion/features/trading_post/models/listing_offer.dart';
@@ -14,12 +15,9 @@ import 'package:guildwars2_companion/features/trading_post/models/transaction.da
 
 class TradingPostItemPage extends StatelessWidget {
   final Item item;
-  final int orderValue;
+  final int? orderValue;
 
-  TradingPostItemPage({
-    required this.item,
-    this.orderValue,
-  });
+  TradingPostItemPage({required this.item, this.orderValue});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +25,9 @@ class TradingPostItemPage extends StatelessWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: Theme.of(context).brightness == Brightness.light ? Colors.red : Theme.of(context).cardColor,
+          backgroundColor: Theme.of(context).brightness == Brightness.light
+              ? Colors.red
+              : Theme.of(context).cardColor,
           elevation: 0.0,
           title: Row(
             mainAxisSize: MainAxisSize.min,
@@ -49,53 +49,36 @@ class TradingPostItemPage extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: Text(
-                  item.name,
-                  style: TextStyle(
-                    color: Colors.white
-                  ),
-                ),
-              )
+                child: Text(item.name, style: TextStyle(color: Colors.white)),
+              ),
             ],
           ),
           actions: <Widget>[
             IconButton(
-              icon: Icon(
-                FontAwesomeIcons.infoCircle,
-                size: 20.0,
-              ),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (context) => ItemPage(
-                  item: item,
+              icon: FaIcon(FontAwesomeIcons.circleInfo, size: 20.0),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) =>
+                      ItemPage(item: item, section: ItemSection.TRADING_POST),
                 ),
-              )),
-            )
+              ),
+            ),
           ],
         ),
         body: Column(
           children: <Widget>[
             Material(
-              color: Theme.of(context).brightness == Brightness.light ? Colors.red : Theme.of(context).cardColor,
-              elevation: Theme.of(context).brightness == Brightness.light ? 4.0 : 0.0,
+              color: Theme.of(context).brightness == Brightness.light
+                  ? Colors.red
+                  : Theme.of(context).cardColor,
+              elevation: Theme.of(context).brightness == Brightness.light
+                  ? 4.0
+                  : 0.0,
               child: TabBar(
                 indicatorColor: Colors.white,
                 tabs: [
-                  Tab(
-                    child: Text(
-                      'Buyers',
-                      style: TextStyle(
-                        fontSize: 16.0
-                      ),
-                    ),
-                  ),
-                  Tab(
-                    child: Text(
-                      'Sellers',
-                      style: TextStyle(
-                        fontSize: 16.0
-                      ),
-                    ),
-                  ),
+                  Tab(child: Text('Buyers', style: TextStyle(fontSize: 16.0))),
+                  Tab(child: Text('Sellers', style: TextStyle(fontSize: 16.0))),
                 ],
               ),
             ),
@@ -106,8 +89,9 @@ class TradingPostItemPage extends StatelessWidget {
                     return Center(
                       child: CompanionError(
                         title: 'the listings',
-                        onTryAgain: () =>
-                          BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostEvent()),
+                        onTryAgain: () => BlocProvider.of<TradingPostBloc>(
+                          context,
+                        ).add(LoadTradingPostEvent()),
                       ),
                     );
                   }
@@ -116,29 +100,41 @@ class TradingPostItemPage extends StatelessWidget {
                     return Center(
                       child: CompanionError(
                         title: 'the listings',
-                        onTryAgain: () =>
-                          BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostListingsEvent(
-                            itemId: item.id,
-                          )),
+                        onTryAgain: () => BlocProvider.of<TradingPostBloc>(
+                          context,
+                        ).add(LoadTradingPostListingsEvent(itemId: item.id)),
                       ),
                     );
                   }
 
                   if (state is LoadedTradingPostState) {
-                    TradingPostTransaction tradingPostTransaction = _getTradingPostTransaction(state);
+                    final tradingPostTransaction = _getTradingPostTransaction(
+                      state,
+                    );
+                    final listing = tradingPostTransaction?.listing;
 
-                    if (!tradingPostTransaction.loading) {
+                    if (tradingPostTransaction == null) {
+                      return Center(
+                        child: CompanionError(
+                          title: 'the listings',
+                          onTryAgain: () => BlocProvider.of<TradingPostBloc>(
+                            context,
+                          ).add(LoadTradingPostEvent()),
+                        ),
+                      );
+                    }
+                    if (!tradingPostTransaction.loading && listing != null) {
                       return TabBarView(
                         children: <Widget>[
                           _ListingTab(
-                            offers: tradingPostTransaction.listing.buys,
+                            offers: listing.buys,
                             type: 'Ordered',
                             errorMessage: 'No orders found',
                             item: item,
                             orderValue: orderValue,
                           ),
                           _ListingTab(
-                            offers: tradingPostTransaction.listing.sells,
+                            offers: listing.sells,
                             type: 'Available',
                             errorMessage: 'No items found',
                             item: item,
@@ -147,12 +143,9 @@ class TradingPostItemPage extends StatelessWidget {
                         ],
                       );
                     }
-
                   }
 
-                  return Center(
-                    child: CircularProgressIndicator(),
-                  );
+                  return Center(child: CircularProgressIndicator());
                 },
               ),
             ),
@@ -162,25 +155,22 @@ class TradingPostItemPage extends StatelessWidget {
     );
   }
 
-  TradingPostTransaction _getTradingPostTransaction(LoadedTradingPostState state) {
-    TradingPostTransaction transaction;
-    [
-      state.buying,
-      state.selling,
-      state.bought,
-      state.sold
-    ].forEach((transactionList) {
-
-    });
-
-    return transaction;
+  TradingPostTransaction? _getTradingPostTransaction(
+    LoadedTradingPostState state,
+  ) {
+    return [
+      ...state.buying,
+      ...state.selling,
+      ...state.bought,
+      ...state.sold,
+    ].where((transaction) => transaction.itemId == item.id).firstOrNull;
   }
 }
 
 class _ListingTab extends StatelessWidget {
   final List<ListingOffer> offers;
   final Item item;
-  final int orderValue;
+  final int? orderValue;
   final String type;
   final String errorMessage;
 
@@ -189,7 +179,7 @@ class _ListingTab extends StatelessWidget {
     required this.item,
     required this.orderValue,
     required this.type,
-    required this.errorMessage
+    required this.errorMessage,
   });
 
   @override
@@ -199,9 +189,9 @@ class _ListingTab extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.secondary,
         color: Theme.of(context).cardColor,
         onRefresh: () async {
-          BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostListingsEvent(
-            itemId: item.id,
-          ));
+          BlocProvider.of<TradingPostBloc>(
+            context,
+          ).add(LoadTradingPostListingsEvent(itemId: item.id));
           await Future.delayed(Duration(milliseconds: 200), () {});
         },
         child: ListView(
@@ -224,23 +214,28 @@ class _ListingTab extends StatelessWidget {
       backgroundColor: Theme.of(context).colorScheme.secondary,
       color: Theme.of(context).cardColor,
       onRefresh: () async {
-        BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostListingsEvent(
-          itemId: item.id,
-        ));
+        BlocProvider.of<TradingPostBloc>(
+          context,
+        ).add(LoadTradingPostListingsEvent(itemId: item.id));
         await Future.delayed(Duration(milliseconds: 200), () {});
       },
       child: ListView(
-        children: offers.map((o) => Container(
-          color: o.unitPrice == orderValue ? (
-            Theme.of(context).brightness == Brightness.light ? Colors.red[100] : Colors.white24
-          ) : null,
-          padding: EdgeInsets.symmetric(horizontal: 8.0),
-          child: CompanionInfoRow(
-            header: '${GuildWarsUtil.intToString(o.quantity)} $type',
-            widget: CompanionCoin(o.unitPrice),
-          ),
-        ))
-        .toList(),
+        children: offers
+            .map(
+              (o) => Container(
+                color: o.unitPrice == orderValue
+                    ? (Theme.of(context).brightness == Brightness.light
+                          ? Colors.red[100]
+                          : Colors.white24)
+                    : null,
+                padding: EdgeInsets.symmetric(horizontal: 8.0),
+                child: CompanionInfoRow(
+                  header: '${GuildWarsUtil.intToString(o.quantity)} $type',
+                  widget: CompanionCoin(o.unitPrice),
+                ),
+              ),
+            )
+            .toList(),
       ),
     );
   }

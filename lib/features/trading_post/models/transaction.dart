@@ -8,28 +8,27 @@ class TradingPostTransaction {
   int price;
   int quantity;
   String created;
-  String purchased;
-  Item itemInfo;
-  TradingPostListing listing;
-  bool loading;
+  String? purchased;
+  Item? itemInfo;
+  TradingPostListing? listing;
+  bool loading = false;
 
-  TradingPostTransaction(
-      {this.id,
-      this.itemId,
-      this.price,
-      this.quantity,
-      this.created,
-      this.purchased});
+  TradingPostTransaction({
+    required this.id,
+    required this.itemId,
+    required this.price,
+    required this.quantity,
+    required this.created,
+    this.purchased,
+  });
 
-  TradingPostTransaction.fromJson(Map<String, dynamic> json) {
-    loading = false;
-    id = json['id'];
-    itemId = json['item_id'];
-    price = json['price'];
-    quantity = json['quantity'];
-    created = json['created'];
-    purchased = json['purchased'];
-  }
+  TradingPostTransaction.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      itemId = json['item_id'] as int,
+      price = json['price'] as int,
+      quantity = json['quantity'] as int,
+      created = json['created'] as String,
+      purchased = json['purchased'] as String?;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

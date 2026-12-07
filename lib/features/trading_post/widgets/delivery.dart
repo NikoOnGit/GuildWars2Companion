@@ -9,20 +9,23 @@ import 'package:guildwars2_companion/features/trading_post/models/delivery.dart'
 class TradingPostExpandableDelivery extends StatefulWidget {
   final TradingPostDelivery tradingPostDelivery;
   final bool expanded;
-  final Function onExpand;
+  final VoidCallback onExpand;
 
   TradingPostExpandableDelivery({
     required this.tradingPostDelivery,
     required this.expanded,
-    required this.onExpand
+    required this.onExpand,
   });
 
   @override
-  _TradingPostExpandableDeliveryState createState() => _TradingPostExpandableDeliveryState();
+  _TradingPostExpandableDeliveryState createState() =>
+      _TradingPostExpandableDeliveryState();
 }
 
-class _TradingPostExpandableDeliveryState extends State<TradingPostExpandableDelivery> with TickerProviderStateMixin {
-  AnimationController _rotationController;
+class _TradingPostExpandableDeliveryState
+    extends State<TradingPostExpandableDelivery>
+    with TickerProviderStateMixin {
+  late AnimationController _rotationController;
 
   @override
   void initState() {
@@ -61,17 +64,11 @@ class _TradingPostExpandableDeliveryState extends State<TradingPostExpandableDel
         color: Theme.of(context).scaffoldBackgroundColor,
         boxShadow: [
           if (Theme.of(context).brightness == Brightness.light)
-            BoxShadow(
-              color: Colors.grey,
-              blurRadius: 5.0,
-            ),
+            BoxShadow(color: Colors.grey, blurRadius: 5.0),
         ],
-        border: Theme.of(context).brightness == Brightness.dark ? Border(
-          top: BorderSide(
-            color: Colors.white,
-            width: 1.0
-          )
-        ) : null,
+        border: Theme.of(context).brightness == Brightness.dark
+            ? Border(top: BorderSide(color: Colors.white, width: 1.0))
+            : null,
       ),
       child: Column(
         children: <Widget>[
@@ -80,15 +77,10 @@ class _TradingPostExpandableDeliveryState extends State<TradingPostExpandableDel
             child: InkWell(
               onTap: widget.onExpand,
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 8.0
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                 child: Row(
                   children: <Widget>[
-                    Icon(
-                      FontAwesomeIcons.inbox
-                    ),
+                    FaIcon(FontAwesomeIcons.inbox),
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.0),
@@ -99,15 +91,16 @@ class _TradingPostExpandableDeliveryState extends State<TradingPostExpandableDel
                             RichText(
                               text: TextSpan(
                                 text: 'Items: ',
-                                style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                                  fontWeight: FontWeight.w500
-                                ),
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(fontWeight: FontWeight.w500),
                                 children: [
                                   TextSpan(
-                                    text: GuildWarsUtil.intToString(widget.tradingPostDelivery.items.length),
+                                    text: GuildWarsUtil.intToString(
+                                      widget.tradingPostDelivery.items.length,
+                                    ),
                                     style: TextStyle(
-                                      fontWeight: FontWeight.w400
-                                    )
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -116,23 +109,22 @@ class _TradingPostExpandableDeliveryState extends State<TradingPostExpandableDel
                               children: <Widget>[
                                 Text(
                                   'Funds: ',
-                                  style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                                    fontWeight: FontWeight.w500
-                                  ),
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(fontWeight: FontWeight.w500),
                                 ),
-                                CompanionCoin(widget.tradingPostDelivery.coins)
+                                CompanionCoin(widget.tradingPostDelivery.coins),
                               ],
-                            )
+                            ),
                           ],
                         ),
                       ),
                     ),
                     RotationTransition(
-                      turns: Tween(begin: 0.0, end: -0.5).animate(_rotationController),
-                      child: Icon(
-                        FontAwesomeIcons.chevronUp,
-                        size: 18.0,
-                      ),
+                      turns: Tween(
+                        begin: 0.0,
+                        end: -0.5,
+                      ).animate(_rotationController),
+                      child: FaIcon(FontAwesomeIcons.chevronUp, size: 18.0),
                     ),
                   ],
                 ),
@@ -163,22 +155,25 @@ class _TradingPostExpandableDeliveryState extends State<TradingPostExpandableDel
                           spacing: 4.0,
                           runSpacing: 4.0,
                           children: widget.tradingPostDelivery.items
-                            .where((i) => i.id != -1)
-                            .map((i) => ItemBox(
-                              item: i.itemInfo,
-                              hero: '${i.id} ${widget.tradingPostDelivery.items.indexOf(i)}',
-                              quantity: i.count,
-                              includeMargin: false,
-                              section: ItemSection.TRADING_POST,
-                            ))
-                            .toList(),
+                              .where((i) => i.id != -1)
+                              .map(
+                                (i) => ItemBox(
+                                  item: i.itemInfo,
+                                  hero:
+                                      '${i.id} ${widget.tradingPostDelivery.items.indexOf(i)}',
+                                  quantity: i.count,
+                                  includeMargin: false,
+                                  section: ItemSection.TRADING_POST,
+                                ),
+                              )
+                              .toList(),
                         ),
                       ),
                     ],
                   ),
                 );
               },
-            )
+            ),
         ],
       ),
     );

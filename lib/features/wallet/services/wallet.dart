@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/wallet/models/currency.dart';
 import 'package:guildwars2_companion/features/wallet/models/wallet.dart';
@@ -7,9 +6,7 @@ import 'package:guildwars2_companion/features/wallet/models/wallet.dart';
 class WalletService {
   Dio dio;
 
-  WalletService({
-    required this.dio,
-  });
+  WalletService({required this.dio});
 
   Future<List<Currency>> getCurrency() async {
     final response = await dio.get(Urls.currencyUrl);

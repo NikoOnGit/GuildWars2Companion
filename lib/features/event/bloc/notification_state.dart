@@ -10,3 +10,9 @@ class ScheduledNotificationsState extends NotificationState {
 
   ScheduledNotificationsState(this.scheduledNotifications);
 }
+
+class NotificationErrorState extends ScheduledNotificationsState {
+  final String message;
+
+  NotificationErrorState(super.scheduledNotifications, this.message);
+}

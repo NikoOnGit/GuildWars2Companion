@@ -16,18 +16,16 @@ class WalletPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.orange,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Wallet',
-          color: Colors.orange,
-        ),
+        appBar: CompanionAppBar(title: 'Wallet', color: Colors.orange),
         body: BlocBuilder<WalletBloc, WalletState>(
           builder: (context, state) {
             if (state is ErrorWalletState) {
               return Center(
                 child: CompanionError(
                   title: 'the wallet',
-                  onTryAgain: () =>
-                    BlocProvider.of<WalletBloc>(context).add(LoadWalletEvent()),
+                  onTryAgain: () => BlocProvider.of<WalletBloc>(
+                    context,
+                  ).add(LoadWalletEvent()),
                 ),
               );
             }
@@ -46,15 +44,13 @@ class WalletPage extends StatelessWidget {
                     (index) => _CurrencyRow(
                       currency: state.currencies[index],
                       highlight: index % 2 == 1,
-                    )
-                  )
+                    ),
+                  ),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -66,35 +62,41 @@ class _CurrencyRow extends StatelessWidget {
   final Currency currency;
   final bool highlight;
 
-  _CurrencyRow({
-    required this.currency,
-    required this.highlight
-  });
+  _CurrencyRow({required this.currency, required this.highlight});
 
   @override
   Widget build(BuildContext context) {
+    final value = currency.value;
     return Container(
       padding: EdgeInsets.all(8.0),
       color: highlight
-        ? (Theme.of(context).brightness ==  Brightness.light ? Colors.black12 : Colors.white12)
-        : null,
+          ? (Theme.of(context).brightness == Brightness.light
+                ? Colors.black12
+                : Colors.white12)
+          : null,
       child: Row(
         children: <Widget>[
           Expanded(
             child: Text(
-              currency.name,
-              style: Theme.of(context).textTheme.bodyLarge.copyWith(
-                fontWeight: FontWeight.w500
-              )
+              currency.name.isEmpty
+                  ? 'Currency ${currency.id} (name unavailable)'
+                  : currency.name,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
-          if (currency.name == 'Coin' || currency.id == 1)
+          if (value == null)
+            const Text('Unavailable')
+          else if (currency.name == 'Coin' || currency.id == 1)
             Padding(
               padding: EdgeInsets.only(right: 2.0),
               child: CompanionCoin(
-                currency.value,
+                value,
                 innerPadding: 6.0,
-                color: Theme.of(context).textTheme.bodyLarge.color
+                color:
+                    Theme.of(context).textTheme.bodyLarge?.color ??
+                    Theme.of(context).colorScheme.onSurface,
               ),
             )
           else
@@ -103,7 +105,7 @@ class _CurrencyRow extends StatelessWidget {
               child: Row(
                 children: <Widget>[
                   Text(
-                    GuildWarsUtil.intToString(currency.value),
+                    GuildWarsUtil.intToString(value),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   Container(

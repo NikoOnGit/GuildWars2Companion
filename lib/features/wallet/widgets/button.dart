@@ -5,6 +5,7 @@ import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/cached_image.dart';
 import 'package:guildwars2_companion/features/wallet/bloc/bloc.dart';
 import 'package:guildwars2_companion/features/wallet/pages/wallet.dart';
+import 'package:guildwars2_companion/features/wallet/models/currency.dart';
 
 class WalletButton extends StatelessWidget {
   @override
@@ -15,72 +16,87 @@ class WalletButton extends StatelessWidget {
           return CompanionButton(
             color: Colors.orange,
             title: 'Wallet',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (context) => WalletPage())
-            ),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (context) => WalletPage())),
             leading: Column(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                state.currencies.firstWhere((c) => c.name == 'Coin' || c.id == 1, orElse: null),
-                state.currencies.firstWhere((c) => c.name == 'Karma' || c.id == 2, orElse: null),
-                state.currencies.firstWhere((c) => c.name == 'Gem' || c.id == 4, orElse: null),
-              ] .where((c) => c != null)
-                .map((c) => Row(
-                  children: <Widget>[
-                    Container(
-                      width: 20.0,
-                      height: 20.0,
-                      margin: EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CompanionCachedImage(
-                        imageUrl: c.icon,
-                        color: Colors.white,
-                        iconSize: 14,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    if (c.name == 'Coin' || c.id == 1)
-                      Text(
-                        (c.value ~/ 10000).toString(),
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500
+              children:
+                  [
+                        state.currencies
+                            .where((c) => c.name == 'Coin' || c.id == 1)
+                            .firstOrNull,
+                        state.currencies
+                            .where((c) => c.name == 'Karma' || c.id == 2)
+                            .firstOrNull,
+                        state.currencies
+                            .where((c) => c.name == 'Gem' || c.id == 4)
+                            .firstOrNull,
+                      ]
+                      .whereType<Currency>()
+                      .where((c) => c.value != null)
+                      .map(
+                        (c) => Row(
+                          children: <Widget>[
+                            Container(
+                              width: 20.0,
+                              height: 20.0,
+                              margin: EdgeInsets.symmetric(horizontal: 8.0),
+                              child: CompanionCachedImage(
+                                imageUrl: c.icon,
+                                color: Colors.white,
+                                iconSize: 14,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            if (c.name == 'Coin' || c.id == 1)
+                              Text(
+                                (c.value! ~/ 10000).toString(),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            if ((c.name == 'Karma' || c.id == 2) &&
+                                c.value! < 1000000)
+                              Text(
+                                (c.value! ~/ 1000).toString() + 'k',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            if ((c.name == 'Karma' || c.id == 2) &&
+                                c.value! >= 1000000 &&
+                                c.value! < 10000000)
+                              Text(
+                                (c.value! / 1000000).toStringAsFixed(1) + 'm',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            if ((c.name == 'Karma' || c.id == 2) &&
+                                c.value! >= 10000000)
+                              Text(
+                                (c.value! ~/ 1000000).toString() + 'm',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            if (c.name == 'Gem' || c.id == 4)
+                              Text(
+                                c.value!.toString(),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                          ],
                         ),
-                      ),
-                    if ((c.name == 'Karma' || c.id == 2) && c.value < 1000000)
-                      Text(
-                        (c.value ~/ 1000).toString() + 'k',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500
-                        ),
-                      ),
-                    if ((c.name == 'Karma' || c.id == 2) && c.value >= 1000000 && c.value < 10000000)
-                      Text(
-                        (c.value / 1000000).toStringAsFixed(1) + 'm',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500
-                        ),
-                      ),
-                    if ((c.name == 'Karma' || c.id == 2) && c.value >= 10000000)
-                      Text(
-                        (c.value ~/ 1000000).toString() + 'm',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500
-                        ),
-                      ),
-                    if (c.name == 'Gem' || c.id == 4)
-                      Text(
-                        c.value.toString(),
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500
-                        ),
-                      ),
-                  ],
-                ))
-                .toList(),
+                      )
+                      .toList(),
             ),
           );
         }
@@ -89,11 +105,11 @@ class WalletButton extends StatelessWidget {
           return CompanionButton(
             color: Colors.orange,
             title: 'Wallet',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (context) => WalletPage())
-            ),
-            leading: Icon(
-              FontAwesomeIcons.dizzy,
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (context) => WalletPage())),
+            leading: FaIcon(
+              FontAwesomeIcons.faceDizzy,
               size: 35.0,
               color: Colors.white,
             ),

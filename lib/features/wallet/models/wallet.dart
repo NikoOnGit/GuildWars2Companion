@@ -2,12 +2,11 @@ class WalletEntry {
   int id;
   int value;
 
-  WalletEntry({this.id, this.value});
+  WalletEntry({required this.id, required this.value});
 
-  WalletEntry.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    value = json['value'];
-  }
+  WalletEntry.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      value = json['value'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

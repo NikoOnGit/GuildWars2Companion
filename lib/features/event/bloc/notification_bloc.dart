@@ -11,45 +11,49 @@ part 'notification_state.dart';
 class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   final NotificationRepository notificationRepository;
 
-  NotificationBloc({
-    required this.notificationRepository,
-  }) : super(ScheduledNotificationsState(notificationRepository.getScheduledNotifications()));
+  NotificationBloc({required this.notificationRepository})
+    : super(
+        ScheduledNotificationsState(
+          notificationRepository.getScheduledNotifications(),
+        ),
+      ) {
+    on<NotificationEvent>(
+      _onEvent,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
+    );
+  }
 
-  @override
-  Stream<NotificationState> mapEventToState(
+  Future<void> _onEvent(
     NotificationEvent event,
-  ) async* {
-    if (event is ScheduleNotificationEvent) {
-      yield* _scheduleNotification(event);
-    } else if (event is RemoveScheduledNotificationEvent) {
-      yield* _removeScheduledNotification(event);
-    } else if (event is RemoveExpiredNotificationsEvent) {
-      yield* _removeExpiredNotifications();
-    }
-  }
-
-  Stream<NotificationState> _scheduleNotification(ScheduleNotificationEvent event) async* {
-    yield LoadingScheduledNotificationsState();
-
-    await notificationRepository.scheduleNotification(event.notification);
-
-    yield getScheduledNotificationsState();
-  }
-
-  Stream<NotificationState> _removeScheduledNotification(RemoveScheduledNotificationEvent event) async* {
-    yield LoadingScheduledNotificationsState();
-
-    await notificationRepository.removeScheduledNotification(event.id);
-
-    yield getScheduledNotificationsState();
-  }
-
-  Stream<NotificationState> _removeExpiredNotifications() async* {
-    if (await notificationRepository.removeExpiredNotifications()) {
-      yield getScheduledNotificationsState();
+    Emitter<NotificationState> emit,
+  ) async {
+    try {
+      if (event is ScheduleNotificationEvent) {
+        emit(LoadingScheduledNotificationsState());
+        await notificationRepository.scheduleNotification(event.notification);
+        emit(getScheduledNotificationsState());
+      } else if (event is RemoveScheduledNotificationEvent) {
+        emit(LoadingScheduledNotificationsState());
+        await notificationRepository.removeScheduledNotification(event.id);
+        emit(getScheduledNotificationsState());
+      } else if (event is RemoveExpiredNotificationsEvent) {
+        if (await notificationRepository.removeExpiredNotifications()) {
+          emit(getScheduledNotificationsState());
+        }
+      }
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      emit(
+        NotificationErrorState(
+          notificationRepository.getScheduledNotifications(),
+          'Could not update notifications: $error',
+        ),
+      );
     }
   }
 
   ScheduledNotificationsState getScheduledNotificationsState() =>
-    ScheduledNotificationsState(notificationRepository.getScheduledNotifications());
+      ScheduledNotificationsState(
+        notificationRepository.getScheduledNotifications(),
+      );
 }

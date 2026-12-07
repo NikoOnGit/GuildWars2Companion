@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
+import 'package:guildwars2_companion/features/item/models/item_references.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/trading_post/models/delivery.dart';
 import 'package:guildwars2_companion/features/trading_post/models/listing.dart';
@@ -9,7 +9,6 @@ import 'package:guildwars2_companion/features/trading_post/models/transaction.da
 import 'package:guildwars2_companion/features/trading_post/services/trading_post.dart';
 
 class TradingPostRepository {
-  
   final TradingPostService tradingPostService;
   final ItemService itemService;
 
@@ -24,7 +23,7 @@ class TradingPostRepository {
       tradingPostService.getTransactions('current', 'sells'),
       tradingPostService.getTransactions('history', 'buys'),
       tradingPostService.getTransactions('history', 'sells'),
-      tradingPostService.getDelivery()
+      tradingPostService.getDelivery(),
     ]);
 
     List<TradingPostTransaction> buying = networkResults[0];
@@ -42,11 +41,12 @@ class TradingPostRepository {
 
     List<Item> items = await itemService.getItems(itemIds.toSet().toList());
 
-    buying.forEach((t) => t.itemInfo = items.firstWhere((i) => i.id == t.itemId, orElse: () => null));
-    selling.forEach((t) => t.itemInfo = items.firstWhere((i) => i.id == t.itemId, orElse: () => null));
-    bought.forEach((t) => t.itemInfo = items.firstWhere((i) => i.id == t.itemId, orElse: () => null));
-    sold.forEach((t) => t.itemInfo = items.firstWhere((i) => i.id == t.itemId, orElse: () => null));
-    tradingPostDelivery.items.forEach((d) => d.itemInfo = items.firstWhere((i) => i.id == d.id, orElse: () => null));
+    for (final transaction in [...buying, ...selling, ...bought, ...sold]) {
+      transaction.itemInfo = requireItemReference(items, transaction.itemId);
+    }
+    for (final item in tradingPostDelivery.items) {
+      item.itemInfo = requireItemReference(items, item.id);
+    }
 
     return TradingPostData(
       bought: bought,
@@ -57,8 +57,12 @@ class TradingPostRepository {
     );
   }
 
-  Future<void> loadTradingPostListings(TradingPostTransaction transaction) async {
-    TradingPostListing listing = await tradingPostService.getListing(transaction.itemId);
+  Future<void> loadTradingPostListings(
+    TradingPostTransaction transaction,
+  ) async {
+    TradingPostListing listing = await tradingPostService.getListing(
+      transaction.itemId,
+    );
 
     transaction.listing = listing;
     transaction.loading = false;

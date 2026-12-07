@@ -19,10 +19,12 @@ class ScheduleNotificationOffsetPage extends StatefulWidget {
   });
 
   @override
-  _ScheduleNotificationOffsetPageState createState() => _ScheduleNotificationOffsetPageState();
+  _ScheduleNotificationOffsetPageState createState() =>
+      _ScheduleNotificationOffsetPageState();
 }
 
-class _ScheduleNotificationOffsetPageState extends State<ScheduleNotificationOffsetPage> {
+class _ScheduleNotificationOffsetPageState
+    extends State<ScheduleNotificationOffsetPage> {
   Duration _offset = Duration.zero;
 
   @override
@@ -42,8 +44,8 @@ class _ScheduleNotificationOffsetPageState extends State<ScheduleNotificationOff
       DateTime now = DateTime.now();
 
       durations = durations
-        .where((d) => widget.spawnDateTime.subtract(d).isAfter(now))
-        .toList();
+          .where((d) => widget.spawnDateTime.subtract(d).isAfter(now))
+          .toList();
     }
 
     return CompanionAccent(
@@ -61,40 +63,45 @@ class _ScheduleNotificationOffsetPageState extends State<ScheduleNotificationOff
               right: false,
               child: Column(
                 children: durations
-                  .map((d) => RadioListTile(
-                    groupValue: _offset,
-                    value: d,
-                    title: Text(
-                      d.inMinutes == 0 ? 'At spawn time' : '${d.inMinutes} minutes before spawning',
-                      style: Theme.of(context).textTheme.displayMedium,
-                    ),
-                    onChanged: (d) => setState(() => _offset = d),
-                  ))
-                  .toList(),
-              )
-            )
+                    .map(
+                      (d) => RadioListTile(
+                        groupValue: _offset,
+                        value: d,
+                        title: Text(
+                          d.inMinutes == 0
+                              ? 'At spawn time'
+                              : '${d.inMinutes} minutes before spawning',
+                          style: Theme.of(context).textTheme.displayMedium,
+                        ),
+                        onChanged: (d) {
+                          if (d != null) setState(() => _offset = d);
+                        },
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () {
-            BlocProvider.of<NotificationBloc>(context).add(ScheduleNotificationEvent(ScheduledNotification(
-              eventId: widget.segment.id,
-              eventName: widget.segment.name,
-              eventType: widget.segment.type,
-              type: widget.notificationType,
-              spawnDateTime: widget.spawnDateTime,
-              offset: _offset
-            )));
+            BlocProvider.of<NotificationBloc>(context).add(
+              ScheduleNotificationEvent(
+                ScheduledNotification(
+                  eventId: widget.segment.id,
+                  eventName: widget.segment.name,
+                  eventType: widget.segment.type,
+                  type: widget.notificationType,
+                  spawnDateTime: widget.spawnDateTime,
+                  offset: _offset,
+                ),
+              ),
+            );
 
             Navigator.of(context).popUntil(ModalRoute.withName("/event"));
           },
-          label: Text(
-            'Add notification'
-          ),
-          icon: Icon(
-            FontAwesomeIcons.plus,
-            size: 20.0,
-          ),
+          label: Text('Add notification'),
+          icon: FaIcon(FontAwesomeIcons.plus, size: 20.0),
         ),
       ),
     );

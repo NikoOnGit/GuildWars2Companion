@@ -15,30 +15,52 @@ class ItemValueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<TradingPostPrice>(
-      future: RepositoryProvider.of<TradingPostRepository>(context).getItemPrice(item.id),
+      future: RepositoryProvider.of<TradingPostRepository>(
+        context,
+      ).getItemPrice(item.id),
       builder: (context, snapshot) {
+        final buyPrice = snapshot.data?.buys?.unitPrice;
+        final sellPrice = snapshot.data?.sells?.unitPrice;
         return CompanionInfoCard(
           title: 'Value',
           child: Column(
             children: [
               CompanionInfoRow(
                 header: 'Vendor',
-                widget: CompanionCoin(item.vendorValue)
+                widget: CompanionCoin(item.vendorValue),
               ),
               CompanionInfoRow(
                 header: 'Trading Post Buy',
-                text: snapshot.hasError ? '-' : null,
-                widget: snapshot.hasError ? null : snapshot.hasData ? CompanionCoin(snapshot.data.buys.unitPrice) : _LoadingValue()
+                text:
+                    snapshot.hasError || (snapshot.hasData && buyPrice == null)
+                    ? '-'
+                    : null,
+                widget: snapshot.hasError
+                    ? null
+                    : buyPrice != null
+                    ? CompanionCoin(buyPrice)
+                    : snapshot.hasData
+                    ? null
+                    : _LoadingValue(),
               ),
               CompanionInfoRow(
                 header: 'Trading Post Sell',
-                text: snapshot.hasError ? '-' : null,
-                widget: snapshot.hasError ? null : snapshot.hasData ? CompanionCoin(snapshot.data.sells.unitPrice) : _LoadingValue()
+                text:
+                    snapshot.hasError || (snapshot.hasData && sellPrice == null)
+                    ? '-'
+                    : null,
+                widget: snapshot.hasError
+                    ? null
+                    : sellPrice != null
+                    ? CompanionCoin(sellPrice)
+                    : snapshot.hasData
+                    ? null
+                    : _LoadingValue(),
               ),
             ],
           ),
         );
-      }
+      },
     );
   }
 }
@@ -49,9 +71,7 @@ class _LoadingValue extends StatelessWidget {
     return Container(
       width: 16.0,
       height: 16.0,
-      child: CircularProgressIndicator(
-        strokeWidth: 2.0,
-      ),
+      child: CircularProgressIndicator(strokeWidth: 2.0),
     );
   }
 }

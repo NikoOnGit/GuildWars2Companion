@@ -35,17 +35,19 @@ class _TradingPostPageState extends State<TradingPostPage> {
           body: Column(
             children: <Widget>[
               Material(
-                color: Theme.of(context).brightness == Brightness.light ? Colors.green : Theme.of(context).cardColor,
-                elevation: Theme.of(context).brightness == Brightness.light ? 4.0 : 0.0,
+                color: Theme.of(context).brightness == Brightness.light
+                    ? Colors.green
+                    : Theme.of(context).cardColor,
+                elevation: Theme.of(context).brightness == Brightness.light
+                    ? 4.0
+                    : 0.0,
                 child: TabBar(
                   indicatorColor: Colors.white,
                   tabs: [
                     Tab(
                       child: Text(
                         'Buying',
-                        style: TextStyle(
-                          fontSize: 14.0
-                        ),
+                        style: TextStyle(fontSize: 14.0),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -53,9 +55,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
                     Tab(
                       child: Text(
                         'Selling',
-                        style: TextStyle(
-                          fontSize: 14.0
-                        ),
+                        style: TextStyle(fontSize: 14.0),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -63,9 +63,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
                     Tab(
                       child: Text(
                         'Bought',
-                        style: TextStyle(
-                          fontSize: 14.0
-                        ),
+                        style: TextStyle(fontSize: 14.0),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -73,9 +71,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
                     Tab(
                       child: Text(
                         'Sold',
-                        style: TextStyle(
-                          fontSize: 14.0
-                        ),
+                        style: TextStyle(fontSize: 14.0),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -90,8 +86,9 @@ class _TradingPostPageState extends State<TradingPostPage> {
                       return Center(
                         child: CompanionError(
                           title: 'the trading post',
-                          onTryAgain: () =>
-                            BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostEvent()),
+                          onTryAgain: () => BlocProvider.of<TradingPostBloc>(
+                            context,
+                          ).add(LoadTradingPostEvent()),
                         ),
                       );
                     }
@@ -102,14 +99,17 @@ class _TradingPostPageState extends State<TradingPostPage> {
                           Padding(
                             padding: EdgeInsets.only(bottom: 64.0),
                             child: TabBarView(
-                              children: [
-                                state.buying,
-                                state.selling,
-                                state.bought,
-                                state.sold
-                              ]
-                              .map((t) => _TransactionTab(transactions: t))
-                              .toList(),
+                              children:
+                                  [
+                                        state.buying,
+                                        state.selling,
+                                        state.bought,
+                                        state.sold,
+                                      ]
+                                      .map(
+                                        (t) => _TransactionTab(transactions: t),
+                                      )
+                                      .toList(),
                             ),
                           ),
                           _DeliveryBackground(
@@ -123,14 +123,12 @@ class _TradingPostPageState extends State<TradingPostPage> {
                               expanded: _expanded,
                               onExpand: () => _toggleExpanded(),
                             ),
-                          )
+                          ),
                         ],
                       );
                     }
 
-                    return Center(
-                      child: CircularProgressIndicator(),
-                    );
+                    return Center(child: CircularProgressIndicator());
                   },
                 ),
               ),
@@ -157,7 +155,9 @@ class _TransactionTab extends StatelessWidget {
   Widget build(BuildContext context) {
     if (transactions.where((t) => t.itemInfo != null).isEmpty) {
       return RefreshIndicator(
-        backgroundColor: Theme.of(context).brightness == Brightness.light ? Colors.green : Colors.white,
+        backgroundColor: Theme.of(context).brightness == Brightness.light
+            ? Colors.green
+            : Colors.white,
         color: Theme.of(context).cardColor,
         onRefresh: () async {
           BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostEvent());
@@ -180,7 +180,9 @@ class _TransactionTab extends StatelessWidget {
     }
 
     return RefreshIndicator(
-      backgroundColor: Theme.of(context).brightness == Brightness.light ? Colors.green : Colors.white,
+      backgroundColor: Theme.of(context).brightness == Brightness.light
+          ? Colors.green
+          : Colors.white,
       color: Theme.of(context).cardColor,
       onRefresh: () async {
         BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostEvent());
@@ -188,68 +190,61 @@ class _TransactionTab extends StatelessWidget {
       },
       child: CompanionListView(
         children: transactions
-          .where((t) => t.itemInfo != null)
-          .map((t) => CompanionButton(
-            leading: Stack(
-              alignment: Alignment.topRight,
-              children: <Widget>[
-                CompanionCachedImage(
-                  height: 64.0,
-                  imageUrl: t.itemInfo.icon,
-                  color: Colors.black,
-                  iconSize: 28,
-                  fit: BoxFit.fill,
+            .where((t) => t.itemInfo != null)
+            .map(
+              (t) => CompanionButton(
+                leading: Stack(
+                  alignment: Alignment.topRight,
+                  children: <Widget>[
+                    CompanionCachedImage(
+                      height: 64.0,
+                      imageUrl: t.itemInfo!.icon,
+                      color: Colors.black,
+                      iconSize: 28,
+                      fit: BoxFit.fill,
+                    ),
+                    if (t.quantity > 1)
+                      Padding(
+                        padding: EdgeInsets.only(right: 2.0),
+                        child: Text(
+                          t.quantity.toString(),
+                          style: TextStyle(
+                            color: Color(0xFFe3e0b5),
+                            fontSize: 18.0,
+                            shadows: [
+                              BoxShadow(color: Colors.black, blurRadius: 6.0),
+                              BoxShadow(color: Colors.black, blurRadius: 2.0),
+                              BoxShadow(color: Colors.black, blurRadius: 4.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-                if (t.quantity > 1)
-                  Padding(
-                    padding: EdgeInsets.only(right: 2.0),
-                    child: Text(
-                      t.quantity.toString(),
-                      style: TextStyle(
-                        color: Color(0xFFe3e0b5),
-                        fontSize: 18.0,
-                        shadows: [
-                          BoxShadow(
-                            color: Colors.black,
-                            blurRadius: 6.0,
-                          ),
-                          BoxShadow(
-                            color: Colors.black,
-                            blurRadius: 2.0,
-                          ),
-                          BoxShadow(
-                            color: Colors.black,
-                            blurRadius: 4.0,
-                          ),
-                        ],
+                subtitleWidgets: <Widget>[CompanionCoin(t.price)],
+                height: 64.0,
+                title: t.itemInfo!.name,
+                color: Colors.white,
+                foregroundColor: Colors.black,
+                onTap: () {
+                  if (!t.loading && t.listing == null) {
+                    BlocProvider.of<TradingPostBloc>(
+                      context,
+                    ).add(LoadTradingPostListingsEvent(itemId: t.itemId));
+                  }
+
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => TradingPostItemPage(
+                        item: t.itemInfo!,
+                        orderValue: null,
                       ),
                     ),
-                  ),
-              ],
-            ),
-            subtitleWidgets: <Widget>[
-              CompanionCoin(t.price)
-            ],
-            height: 64.0,
-            title: t.itemInfo.name,
-            color: Colors.white,
-            foregroundColor: Colors.black,
-            onTap: () {
-              if (!t.loading && t.listing == null) {
-                BlocProvider.of<TradingPostBloc>(context).add(LoadTradingPostListingsEvent(
-                  itemId: t.itemId
-                ));
-              }
-
-              Navigator.of(context).push(MaterialPageRoute(
-                builder: (context) => TradingPostItemPage(
-                  item: t.itemInfo,
-                  orderValue: null,
-                ),
-              ));
-            },
-          ))
-          .toList(),
+                  );
+                },
+              ),
+            )
+            .toList(),
       ),
     );
   }
@@ -257,12 +252,9 @@ class _TransactionTab extends StatelessWidget {
 
 class _DeliveryBackground extends StatelessWidget {
   final bool display;
-  final Function onTap;
+  final VoidCallback onTap;
 
-  _DeliveryBackground({
-    required this.display,
-    required this.onTap
-  });
+  _DeliveryBackground({required this.display, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

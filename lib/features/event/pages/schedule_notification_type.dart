@@ -11,15 +11,15 @@ import 'package:guildwars2_companion/features/event/pages/schedule_notification_
 class ScheduleNotificationTypePage extends StatefulWidget {
   final MetaEventSegment segment;
 
-  ScheduleNotificationTypePage({
-    required this.segment
-  });
+  ScheduleNotificationTypePage({required this.segment});
 
   @override
-  _ScheduleNotificationTypePageState createState() => _ScheduleNotificationTypePageState();
+  _ScheduleNotificationTypePageState createState() =>
+      _ScheduleNotificationTypePageState();
 }
 
-class _ScheduleNotificationTypePageState extends State<ScheduleNotificationTypePage> {
+class _ScheduleNotificationTypePageState
+    extends State<ScheduleNotificationTypePage> {
   NotificationType _notificationType = NotificationType.SINGLE;
 
   @override
@@ -36,50 +36,58 @@ class _ScheduleNotificationTypePageState extends State<ScheduleNotificationTypeP
             child: Column(
               children: [
                 ...NotificationType.values
-                  .map((e) => RadioListTile(
-                    groupValue: _notificationType,
-                    value: e,
-                    title: Text(
-                      e == NotificationType.DAILY ? 'Daily notification' : 'One-time notification',
-                      style: Theme.of(context).textTheme.displayMedium,
-                    ),
-                    subtitle: Text(
-                      e == NotificationType.DAILY ? 'Receive a daily notification at the selected time' : 'Receive a single notification at the selected date and time',
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    onChanged: (t) => setState(() => _notificationType = t),
-                  ))
-                  .toList(),
-                Container(height: 8.0,),
+                    .map(
+                      (e) => RadioListTile(
+                        groupValue: _notificationType,
+                        value: e,
+                        title: Text(
+                          e == NotificationType.DAILY
+                              ? 'Daily notification'
+                              : 'One-time notification',
+                          style: Theme.of(context).textTheme.displayMedium,
+                        ),
+                        subtitle: Text(
+                          e == NotificationType.DAILY
+                              ? 'Receive a daily notification at the selected time'
+                              : 'Receive a single notification at the selected date and time',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                        onChanged: (t) {
+                          if (t != null) setState(() => _notificationType = t);
+                        },
+                      ),
+                    )
+                    .toList(),
+                Container(height: 8.0),
                 CompanionTip(
-                  tip: 'You can plan multiple notifications for a single event or world boss.',
+                  tip:
+                      'You can plan multiple notifications for a single event or world boss.',
                 ),
                 CompanionWarning(
-                  warning: "If you're experiencing issues with not receiving the one-time notifications, please disable battery management for this app.",
+                  warning:
+                      "If you're experiencing issues with not receiving the one-time notifications, please disable battery management for this app.",
                   ios: false,
                 ),
                 CompanionWarning(
-                  warning: "If you're experiencing significantly delayed daily notifications, please use the one-time option.",
+                  warning:
+                      "If you're experiencing significantly delayed daily notifications, please use the one-time option.",
                   ios: false,
-                )
+                ),
               ],
-            )
+            ),
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (context) => ScheduleNotificationTimePage(
-              segment: widget.segment,
-              notificationType: _notificationType,
-            )
-          )),
-          label: Text(
-            'Next'
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => ScheduleNotificationTimePage(
+                segment: widget.segment,
+                notificationType: _notificationType,
+              ),
+            ),
           ),
-          icon: Icon(
-            FontAwesomeIcons.arrowRight,
-            size: 20.0,
-          ),
+          label: Text('Next'),
+          icon: FaIcon(FontAwesomeIcons.arrowRight, size: 20.0),
         ),
       ),
     );

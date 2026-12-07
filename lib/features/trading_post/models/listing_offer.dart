@@ -1,15 +1,18 @@
 class ListingOffer {
-  int listings;
+  int? listings;
   int unitPrice;
   int quantity;
 
-  ListingOffer({this.listings, this.unitPrice, this.quantity});
+  ListingOffer({
+    this.listings,
+    required this.unitPrice,
+    required this.quantity,
+  });
 
-  ListingOffer.fromJson(Map<String, dynamic> json) {
-    listings = json['listings'];
-    unitPrice = json['unit_price'];
-    quantity = json['quantity'];
-  }
+  ListingOffer.fromJson(Map<String, dynamic> json)
+    : listings = json['listings'] as int?,
+      unitPrice = json['unit_price'] as int,
+      quantity = json['quantity'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

@@ -50,7 +50,15 @@ class _EventNotificationListState extends State<EventNotificationList> {
             ? DateFormat.Hm()
             : DateFormat.jm();
 
-        return BlocBuilder<NotificationBloc, NotificationState>(
+        return BlocConsumer<NotificationBloc, NotificationState>(
+          listenWhen: (previous, current) => current is NotificationErrorState,
+          listener: (context, state) {
+            if (state is NotificationErrorState) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
+            }
+          },
           builder: (context, state) {
             if (state is ScheduledNotificationsState) {
               final scheduledNotifications = widget.eventId == null

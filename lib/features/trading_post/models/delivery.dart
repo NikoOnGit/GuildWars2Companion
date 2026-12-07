@@ -4,16 +4,13 @@ class TradingPostDelivery {
   int coins;
   List<DeliveryItem> items;
 
-  TradingPostDelivery({this.coins, this.items});
+  TradingPostDelivery({required this.coins, required this.items});
 
-  TradingPostDelivery.fromJson(Map<String, dynamic> json) {
-    coins = json['coins'];
-    if (json['items'] != null) {
+  TradingPostDelivery.fromJson(Map<String, dynamic> json)
+    : coins = json['coins'] as int,
       items = (json['items'] as List)
-        .map((j) => DeliveryItem.fromJson(j))
-        .toList();
-    }
-  }
+          .map((j) => DeliveryItem.fromJson(j))
+          .toList();
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -25,15 +22,14 @@ class TradingPostDelivery {
 
 class DeliveryItem {
   int id;
-  Item itemInfo;
+  Item? itemInfo;
   int count;
 
-  DeliveryItem({this.id, this.count});
+  DeliveryItem({required this.id, required this.count});
 
-  DeliveryItem.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    count = json['count'];
-  }
+  DeliveryItem.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as int,
+      count = json['count'] as int;
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
