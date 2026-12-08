@@ -19,7 +19,10 @@ class BankBloc extends Bloc<BankEvent, BankState> {
 
   BankBloc({required this.bankRepository, required this.buildRepository})
     : super(LoadingBankState()) {
-    on<LoadBankEvent>(_load);
+    on<LoadBankEvent>(
+      _load,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
+    );
   }
 
   Future<void> _load(LoadBankEvent event, Emitter<BankState> emit) async {
@@ -49,7 +52,8 @@ class BankBloc extends Bloc<BankEvent, BankState> {
           builds: builds,
         ),
       );
-    } catch (_) {
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
       emit(ErrorBankState());
     }
   }

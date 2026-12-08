@@ -3,11 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/core/widgets/card.dart';
-import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/models/bags.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
+import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/models/inventory.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
@@ -23,60 +23,29 @@ class InventoryPage extends StatelessWidget {
       lightColor: Colors.indigo,
       child: Scaffold(
         appBar: CompanionAppBar(title: 'Inventory', color: Colors.indigo),
-        body: BlocConsumer<CharacterBloc, CharacterState>(
-          listenWhen: (previous, current) => current is ErrorCharactersState,
-          listener: (context, state) => Navigator.of(context).pop(),
-          builder: (context, state) {
-            if (state is ErrorCharactersState) {
-              return Center(
-                child: CompanionError(
-                  title: 'the character',
-                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
-                    context,
-                  ).add(RefreshCharacterDetailsEvent()),
-                ),
-              );
-            }
-
-            if (state is LoadedCharactersState && state.detailsError) {
-              return Center(
-                child: CompanionError(
-                  title: 'the character items',
-                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
-                    context,
-                  ).add(LoadCharacterDetailsEvent()),
-                ),
-              );
-            }
-
-            if (state is LoadedCharactersState && state.detailsLoaded) {
-              Character character = state.characters.firstWhere(
-                (c) => c.name == _character.name,
-              );
-
-              return RefreshIndicator(
-                backgroundColor: Theme.of(context).colorScheme.secondary,
-                color: Theme.of(context).cardColor,
-                onRefresh: () async {
-                  BlocProvider.of<CharacterBloc>(
-                    context,
-                  ).add(RefreshCharacterDetailsEvent());
-                  await Future.delayed(Duration(milliseconds: 200), () {});
-                },
-                child: CompanionListView(
-                  children: character.bags
-                      .map(
-                        (b) => _InventoryBag(
-                          bag: b,
-                          index: character.bags.indexOf(b),
-                        ),
-                      )
-                      .toList(),
-                ),
-              );
-            }
-
-            return Center(child: CircularProgressIndicator());
+        body: CharacterDetailsBuilder(
+          characterName: _character.name,
+          builder: (context, character) {
+            return RefreshIndicator(
+              backgroundColor: Theme.of(context).colorScheme.secondary,
+              color: Theme.of(context).cardColor,
+              onRefresh: () async {
+                BlocProvider.of<CharacterBloc>(
+                  context,
+                ).add(RefreshCharacterDetailsEvent());
+                await Future.delayed(Duration(milliseconds: 200), () {});
+              },
+              child: CompanionListView(
+                children: character.bags
+                    .map(
+                      (b) => _InventoryBag(
+                        bag: b,
+                        index: character.bags.indexOf(b),
+                      ),
+                    )
+                    .toList(),
+              ),
+            );
           },
         ),
       ),

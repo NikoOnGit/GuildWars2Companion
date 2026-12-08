@@ -4,6 +4,7 @@ import 'package:guildwars2_companion/features/bank/models/material_category.dart
 import 'package:guildwars2_companion/features/bank/services/bank.dart';
 import 'package:guildwars2_companion/features/item/models/inventory.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
+import 'package:guildwars2_companion/features/item/models/item_references.dart';
 import 'package:guildwars2_companion/features/item/models/skin.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 
@@ -56,7 +57,7 @@ class BankRepository {
     });
 
     materials.forEach((item) {
-      item.itemInfo = items.where((i) => i.id == item.id).firstOrNull;
+      item.itemInfo = requireItemReference(items, item.id);
       final category = materialCategories
           .where((c) => c.id == item.category)
           .firstOrNull;

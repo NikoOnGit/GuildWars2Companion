@@ -61,14 +61,17 @@ Reminder verification stops at the successful native one-time delivery check by 
 
 Mastery color follow-up: the user clarified that newer tracks appeared missing because they shared a gray color. Match the [Mastery wiki](https://wiki.guildwars2.com/wiki/Mastery) point-icon color families: Secrets of the Obscure gold, Janthir Wilds blue and Visions of Eternity coral/orange. Use darker card shades for readable white text and lighter generic symbols for dark-theme identification; unknown future regions retain a neutral fallback.
 
-### 3.4 account/session checkpoint
+### 3.4 account/session and recovery checkpoints
 
 - [x] Validate the key and account before selecting the key; serialize setup/login/logout and check selected-key persistence results.
 - [x] Replace account-specific feature state and navigation on session changes, including restricted keys for the same account. Preserve global settings, saved keys, notifications and public caches.
 - [x] Isolate cached achievement definitions from account hydration and reset navigation selection when permissions change.
 - [x] Cover delayed old responses, restricted permissions, distinct accounts, failed account loads, retry and missing selected keys with synthetic regressions; build Android and check authenticated startup.
+- [x] Verify character/equipment, inventory and build-selection failures and retries. Keep detail routes open on failure, resolve refreshed models, and handle missing characters/equipment tabs explicitly.
+- [x] Verify bank/material failures, ordered retries, missing item metadata and permission-dependent storage actions without treating unrequested data as an empty successful load.
+- [x] Verify trading-post transaction/listing failures and retries, reject stale cached transactions after a failed reload, and keep disappeared orders in an explicit recoverable state.
 
-These are synthetic-account checks plus an existing-account startup smoke check, not live switching between real accounts or in-game value comparisons. The user deferred live switching until a second real account is available. Broader account-feature verification remains open, so 3.4 stays unchecked.
+These are synthetic-account/HTTP-fixture checks plus existing-account startup/navigation smoke checks, not live switching between real accounts or in-game value comparisons. The user deferred live switching until a second real account is available. Broader account-feature verification remains open, so 3.4 stays unchecked.
 
 Release-highlights follow-up: replace the outdated startup message with at most four high-level highlights from the newest unseen feature release supported by the installed build. Keep all historical entries in Settings > Changelog. The upgrade uses preview version `1.7.0-dev.1+47`; dismissing the popup records that build, so ordinary subsequent launches do not repeat it. This preview does not declare modernization or Phase 3 complete.
 
@@ -89,6 +92,10 @@ Release-highlights follow-up: replace the outdated startup message with at most 
 - [ ] **5.3 Prepare release:** test Android release build and signing separately from debug, verify current store policies and iOS signing if releasing there, and update development and release documentation. Do not assume access to existing store accounts or signing keys.
 
 **Exit:** platforms chosen for release have passing builds and documented smoke checks; unresolved store/signing dependencies are visible.
+
+## Final task after porting: UI polish
+
+- [ ] Investigate the user-reported invisible selected-tab label somewhere in Achievements. The text may match the selected background; the exact page and theme are not yet confirmed. Check selected/unselected label contrast in both themes and with enlarged text. Defer this fix until porting is finished.
 
 ## References
 

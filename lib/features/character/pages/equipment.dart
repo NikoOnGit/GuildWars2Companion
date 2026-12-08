@@ -7,6 +7,7 @@ import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/equipment.dart';
+import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
 
@@ -23,19 +24,23 @@ class EquipmentPage extends StatelessWidget {
       lightColor: singular ? Colors.teal : _character.professionColor,
       child: Scaffold(
         appBar: CompanionAppBar(
-          title: _equipmentTab.name.isNotEmpty
+          title: singular
+              ? 'Equipment'
+              : _equipmentTab.name.isNotEmpty
               ? _equipmentTab.name
               : 'Nameless equipment build',
           color: singular ? Colors.teal : _character.professionColor,
         ),
-        body: BlocConsumer<CharacterBloc, CharacterState>(
-          listenWhen: (previous, current) => current is ErrorCharactersState,
-          listener: (context, state) => Navigator.of(context).pop(),
-          builder: (context, state) {
-            if (state is ErrorCharactersState) {
+        body: CharacterDetailsBuilder(
+          characterName: _character.name,
+          builder: (context, character) {
+            final equipmentTab = character.equipmentTabs
+                .where((tab) => tab.tab == _equipmentTab.tab)
+                .firstOrNull;
+            if (equipmentTab == null) {
               return Center(
                 child: CompanionError(
-                  title: 'the character',
+                  title: 'the equipment tab',
                   onTryAgain: () => BlocProvider.of<CharacterBloc>(
                     context,
                   ).add(RefreshCharacterDetailsEvent()),
@@ -43,37 +48,32 @@ class EquipmentPage extends StatelessWidget {
               );
             }
 
-            if ((state is LoadedCharactersState && state.detailsError)) {
-              return Center(
-                child: CompanionError(
-                  title: 'the character builds',
-                  onTryAgain: () => BlocProvider.of<CharacterBloc>(
-                    context,
-                  ).add(LoadCharacterDetailsEvent()),
-                ),
-              );
-            }
-
-            if (state is LoadedCharactersState && state.detailsLoaded) {
-              return CompanionListView(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[_buildGear(), _buildAccessories()],
-                    ),
-                  ),
-                ],
-              );
-            }
-
-            return Center(child: CircularProgressIndicator());
+            return _EquipmentLayout(character, equipmentTab);
           },
         ),
       ),
     );
   }
+}
+
+class _EquipmentLayout extends StatelessWidget {
+  final Character _character;
+  final EquipmentTab _equipmentTab;
+
+  const _EquipmentLayout(this._character, this._equipmentTab);
+
+  @override
+  Widget build(BuildContext context) => CompanionListView(
+    children: [
+      Padding(
+        padding: EdgeInsets.all(8.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[_buildGear(), _buildAccessories()],
+        ),
+      ),
+    ],
+  );
 
   Widget _buildGear() {
     return Column(

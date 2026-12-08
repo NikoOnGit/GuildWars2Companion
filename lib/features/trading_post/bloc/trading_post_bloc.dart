@@ -20,6 +20,7 @@ class TradingPostBloc extends Bloc<TradingPostEvent, TradingPostState> {
     Emitter<TradingPostState> emit,
   ) async {
     if (event is LoadTradingPostEvent) {
+      _tradingPostData = null;
       emit(LoadingTradingPostState());
       try {
         final data = await tradingPostRepository.getTradingPostData();

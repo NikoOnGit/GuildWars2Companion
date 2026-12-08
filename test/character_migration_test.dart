@@ -2,6 +2,17 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:guildwars2_companion/core/utils/urls.dart';
+import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
+import 'package:guildwars2_companion/features/account/models/token_info.dart';
+import 'package:guildwars2_companion/features/character/pages/character.dart';
+import 'package:guildwars2_companion/features/character/pages/equipment.dart';
+import 'package:guildwars2_companion/features/character/pages/equipment_selection.dart';
+import 'package:guildwars2_companion/features/character/pages/build_selection.dart';
+import 'package:guildwars2_companion/features/character/pages/inventory.dart';
+import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
 import 'package:guildwars2_companion/features/build/models/build.dart';
 import 'package:guildwars2_companion/features/build/models/specialization.dart';
 import 'package:guildwars2_companion/features/build/repositories/build.dart';
@@ -14,8 +25,21 @@ import 'package:guildwars2_companion/features/character/services/character.dart'
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/models/skin.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
+import 'support/account_fixture.dart';
+import 'support/api_fixture.dart';
 
-Character makeCharacter() => Character.fromJson({
+class _AccountBloc extends Fake implements AccountBloc {
+  @override
+  AccountState get state => AuthenticatedState(
+    createTestAccount(),
+    TokenInfo(permissions: ['account', 'characters', 'builds', 'inventories']),
+  );
+
+  @override
+  Stream<AccountState> get stream => const Stream.empty();
+}
+
+Character makeCharacter({int itemId = 42}) => Character.fromJson({
   'name': 'Example',
   'race': 'Asura',
   'gender': 'Female',
@@ -34,7 +58,7 @@ Character makeCharacter() => Character.fromJson({
       'name': 'Gear',
       'equipment': [
         {
-          'id': 42,
+          'id': itemId,
           'slot': 'Helm',
           'upgrades': [7, null],
         },
@@ -47,23 +71,28 @@ class _CharacterRepository extends CharacterRepository {
   _CharacterRepository(Dio dio)
     : super(
         characterService: CharacterService(dio: dio),
-        itemService: ItemService(dio: dio),
+        itemService: _ItemService(dio),
       );
   final started = Completer<void>();
   final release = Completer<void>();
-  final character = makeCharacter();
+  Character character = makeCharacter();
   bool failDetails = false;
+  Object? loadError;
+  bool empty = false;
 
   @override
   Future<List<Character>> getCharacters() async {
-    started.complete();
+    if (!started.isCompleted) started.complete();
     await release.future;
-    return [character];
+    final error = loadError;
+    if (error != null) throw error;
+    return empty ? [] : [character];
   }
 
   @override
   Future<void> getCharacterItems(List<Character> characters) async {
     if (failDetails) throw StateError('Item lookup failed');
+    await super.getCharacterItems(characters);
   }
 }
 
@@ -199,6 +228,197 @@ void main() {
       );
       bloc.add(LoadCharacterDetailsEvent());
       expect((await error as LoadedCharactersState).detailsError, isTrue);
+
+      characters.failDetails = false;
+      final recovered = bloc.stream.firstWhere(
+        (state) => state is LoadedCharactersState && state.detailsLoaded,
+      );
+      bloc.add(LoadCharacterDetailsEvent());
+      expect((await recovered as LoadedCharactersState).detailsError, isFalse);
     },
   );
+
+  test('failed character refresh cannot resurrect cached details', () async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final characters = _CharacterRepository(dio)..release.complete();
+    final bloc = CharacterBloc(
+      characterRepository: characters,
+      buildRepository: _BuildRepository(dio),
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere((s) => s is LoadedCharactersState);
+    bloc.add(LoadCharactersEvent());
+    await loaded;
+    characters.loadError = StateError('Characters unavailable');
+    final failed = bloc.stream.firstWhere((s) => s is ErrorCharactersState);
+    bloc.add(RefreshCharacterDetailsEvent());
+    await failed;
+    final next = bloc.stream.first;
+    bloc.add(LoadCharacterDetailsEvent());
+    expect(await next, isA<ErrorCharactersState>());
+  });
+
+  for (final status in [403, 503]) {
+    test(
+      'character loading reports HTTP $status and retries the same schema',
+      () async {
+        final api = ApiFixture({
+          Urls.charactersUrl: [makeCharacter().toJson()],
+          Urls.titlesUrl: [],
+          Urls.professionsUrl: [
+            {'id': 'Guardian', 'name': 'Guardian'},
+          ],
+        });
+        addTearDown(api.dio.close);
+        api.statusCodes[Urls.charactersUrl] = status;
+        final bloc = CharacterBloc(
+          characterRepository: CharacterRepository(
+            characterService: CharacterService(dio: api.dio),
+            itemService: _ItemService(api.dio),
+          ),
+          buildRepository: _BuildRepository(api.dio),
+        );
+        addTearDown(bloc.close);
+        final failed = bloc.stream.firstWhere((s) => s is ErrorCharactersState);
+        bloc.add(LoadCharactersEvent());
+        await failed;
+        api.statusCodes.clear();
+        final loaded = bloc.stream.firstWhere(
+          (s) => s is LoadedCharactersState,
+        );
+        bloc.add(LoadCharactersEvent());
+        expect(
+          (await loaded as LoadedCharactersState).characters.single.name,
+          'Example',
+        );
+        expect(
+          api.requests
+              .where((r) => r.path == Urls.charactersUrl)
+              .map((r) => r.headers['X-Schema-Version']),
+          ['2020-07-01T00:00:00Z', '2020-07-01T00:00:00Z'],
+        );
+      },
+    );
+  }
+
+  testWidgets('character refresh updates the header and equipment navigation', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final characters = _CharacterRepository(dio)..release.complete();
+    final bloc = CharacterBloc(
+      characterRepository: characters,
+      buildRepository: _BuildRepository(dio),
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere((s) => s is LoadedCharactersState);
+    bloc.add(LoadCharactersEvent());
+    await loaded;
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: bloc),
+          BlocProvider<AccountBloc>.value(value: _AccountBloc()),
+        ],
+        child: MaterialApp(home: CharacterPage(characters.character)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    characters.character = makeCharacter(itemId: 84)..level = 79;
+    bloc.add(LoadCharactersEvent());
+    await tester.pumpAndSettle();
+    expect(find.text('79'), findsOneWidget);
+    await tester.tap(find.text('Equipment'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<ItemBox>(find.byType(ItemBox))
+          .where((box) => box.item != null)
+          .map((box) => box.item!.id),
+      [84],
+    );
+    expect(characters.character.equipmentTabs.single.name, 'Gear');
+  });
+
+  for (final (name, page) in <(String, Widget Function(Character))>[
+    ('equipment', (c) => EquipmentPage(c, c.equipmentTabs.single)),
+    ('equipment selection', EquipmentSelectionPage.new),
+    ('build selection', CharacterBuildSelectionPage.new),
+    ('inventory', InventoryPage.new),
+  ]) {
+    testWidgets('$name stays open on refresh failure and retries fresh data', (
+      tester,
+    ) async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final characters = _CharacterRepository(dio)..release.complete();
+      final bloc = CharacterBloc(
+        characterRepository: characters,
+        buildRepository: _BuildRepository(dio),
+      );
+      addTearDown(bloc.close);
+      final loaded = bloc.stream.firstWhere(
+        (s) => s is LoadedCharactersState && s.detailsLoaded,
+      );
+      bloc.add(LoadCharactersEvent());
+      bloc.add(LoadCharacterDetailsEvent());
+      await loaded;
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => page(characters.character),
+                    ),
+                  ),
+                  child: const Text('Open details'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open details'));
+      await tester.pumpAndSettle();
+      characters.loadError = StateError('Characters unavailable');
+      bloc.add(RefreshCharacterDetailsEvent());
+      await tester.pumpAndSettle();
+      expect(find.text('Click here to try again'), findsOneWidget);
+      characters.loadError = null;
+      characters.character = makeCharacter(itemId: 84);
+      await tester.tap(find.text('Click here to try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Click here to try again'), findsNothing);
+      expect(find.text('Open details'), findsNothing);
+      if (name == 'equipment') {
+        expect(
+          tester
+              .widgetList<ItemBox>(find.byType(ItemBox))
+              .where((box) => box.item != null)
+              .map((box) => box.item!.id),
+          [84],
+        );
+        characters.character = makeCharacter()..equipmentTabs = [];
+        bloc.add(RefreshCharacterDetailsEvent());
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Something went wrong while loading the equipment tab'),
+          findsOneWidget,
+        );
+      }
+      if (name == 'inventory') {
+        characters.empty = true;
+        bloc.add(RefreshCharacterDetailsEvent());
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Click here to try again'), findsOneWidget);
+      }
+    });
+  }
 }

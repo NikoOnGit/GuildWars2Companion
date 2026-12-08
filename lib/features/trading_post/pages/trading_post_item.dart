@@ -91,20 +91,7 @@ class TradingPostItemPage extends StatelessWidget {
                     return Center(
                       child: CompanionError(
                         title: 'the listings',
-                        onTryAgain: () => BlocProvider.of<TradingPostBloc>(
-                          context,
-                        ).add(LoadTradingPostEvent()),
-                      ),
-                    );
-                  }
-
-                  if (state is LoadedTradingPostState && state.hasError) {
-                    return Center(
-                      child: CompanionError(
-                        title: 'the listings',
-                        onTryAgain: () => BlocProvider.of<TradingPostBloc>(
-                          context,
-                        ).add(LoadTradingPostListingsEvent(itemId: item.id)),
+                        onTryAgain: () => _reloadListings(context),
                       ),
                     );
                   }
@@ -119,9 +106,17 @@ class TradingPostItemPage extends StatelessWidget {
                       return Center(
                         child: CompanionError(
                           title: 'the listings',
+                          onTryAgain: () => _reloadListings(context),
+                        ),
+                      );
+                    }
+                    if (state.hasError) {
+                      return Center(
+                        child: CompanionError(
+                          title: 'the listings',
                           onTryAgain: () => BlocProvider.of<TradingPostBloc>(
                             context,
-                          ).add(LoadTradingPostEvent()),
+                          ).add(LoadTradingPostListingsEvent(itemId: item.id)),
                         ),
                       );
                     }
@@ -166,6 +161,12 @@ class TradingPostItemPage extends StatelessWidget {
       ...state.bought,
       ...state.sold,
     ].where((transaction) => transaction.itemId == item.id).firstOrNull;
+  }
+
+  void _reloadListings(BuildContext context) {
+    context.read<TradingPostBloc>()
+      ..add(LoadTradingPostEvent())
+      ..add(LoadTradingPostListingsEvent(itemId: item.id));
   }
 }
 

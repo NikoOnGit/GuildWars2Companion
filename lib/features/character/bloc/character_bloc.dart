@@ -37,12 +37,14 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
   }
 
   Future<void> _loadCharacters(Emitter<CharacterState> emit) async {
+    _characters = null;
     emit(LoadingCharactersState());
     try {
       final characters = await characterRepository.getCharacters();
       _characters = characters;
       emit(LoadedCharactersState(characters));
-    } catch (_) {
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
       emit(ErrorCharactersState());
     }
   }
@@ -57,19 +59,22 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
     try {
       await _fillDetails(characters);
       emit(LoadedCharactersState(characters, detailsLoaded: true));
-    } catch (_) {
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
       emit(LoadedCharactersState(characters, detailsError: true));
     }
   }
 
   Future<void> _refreshCharacterDetails(Emitter<CharacterState> emit) async {
+    _characters = null;
     emit(LoadingCharactersState());
     try {
       final characters = await characterRepository.getCharacters();
       _characters = characters;
       await _fillDetails(characters);
       emit(LoadedCharactersState(characters, detailsLoaded: true));
-    } catch (_) {
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
       emit(ErrorCharactersState());
     }
   }

@@ -18,10 +18,7 @@ class BankPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.indigo,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Bank',
-          color: Colors.indigo,
-        ),
+        appBar: CompanionAppBar(title: 'Bank', color: Colors.indigo),
         body: BlocBuilder<BankBloc, BankState>(
           builder: (context, state) {
             if (state is ErrorBankState) {
@@ -29,7 +26,7 @@ class BankPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'the bank',
                   onTryAgain: () =>
-                    BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
+                      BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
                 ),
               );
             }
@@ -44,70 +41,82 @@ class BankPage extends StatelessWidget {
                 },
                 child: CompanionListView(
                   children: <Widget>[
-                    CompanionButton(
-                      color: Colors.green,
-                      onTap: () {
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => GenericBankPage(BankType.BANK),
-                        ));
-                      },
-                      title: 'Bank',
-                      leading: FaIcon(
-                        FontAwesomeIcons.archive,
-                        size: 36.0,
-                        color: Colors.white,
+                    if (state.bank != null)
+                      CompanionButton(
+                        color: Colors.green,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  GenericBankPage(BankType.BANK),
+                            ),
+                          );
+                        },
+                        title: 'Bank',
+                        leading: FaIcon(
+                          FontAwesomeIcons.archive,
+                          size: 36.0,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    CompanionButton(
-                      color: Colors.deepOrange,
-                      onTap: () {
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => MaterialBankPage(),
-                        ));
-                      },
-                      title: 'Materials',
-                      leading: FaIcon(
-                        FontAwesomeIcons.th,
-                        size: 36.0,
-                        color: Colors.white,
+                    if (state.materialCategories != null)
+                      CompanionButton(
+                        color: Colors.deepOrange,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => MaterialBankPage(),
+                            ),
+                          );
+                        },
+                        title: 'Materials',
+                        leading: FaIcon(
+                          FontAwesomeIcons.th,
+                          size: 36.0,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    CompanionButton(
-                      color: Colors.blue,
-                      onTap: () {
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => GenericBankPage(BankType.INVENTORY),
-                        ));
-                      },
-                      title: 'Shared inventory',
-                      leading: Icon(
-                        GuildWarsIcons.inventory,
-                        size: 48.0,
-                        color: Colors.white,
+                    if (state.inventory != null)
+                      CompanionButton(
+                        color: Colors.blue,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  GenericBankPage(BankType.INVENTORY),
+                            ),
+                          );
+                        },
+                        title: 'Shared inventory',
+                        leading: Icon(
+                          GuildWarsIcons.inventory,
+                          size: 48.0,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    CompanionButton(
-                      color: Colors.purple,
-                      onTap: () {
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => BankBuildSelectionPage(),
-                        ));
-                      },
-                      title: 'Build storage',
-                      leading: FaIcon(
-                        FontAwesomeIcons.hammer,
-                        size: 36.0,
-                        color: Colors.white,
+                    if (state.builds != null)
+                      CompanionButton(
+                        color: Colors.purple,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => BankBuildSelectionPage(),
+                            ),
+                          );
+                        },
+                        title: 'Build storage',
+                        leading: FaIcon(
+                          FontAwesomeIcons.hammer,
+                          size: 36.0,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),

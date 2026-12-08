@@ -27,14 +27,39 @@ class CharacterPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<CharacterBloc, CharacterState>(
+      builder: (context, state) {
+        final character = state is LoadedCharactersState
+            ? state.characters
+                  .where((c) => c.name == _character.name)
+                  .firstOrNull
+            : _character;
+        if (character == null) {
+          return Scaffold(
+            appBar: AppBar(title: Text('Character unavailable')),
+            body: Center(
+              child: CompanionError(
+                title: 'the character',
+                onTryAgain: () =>
+                    context.read<CharacterBloc>().add(LoadCharactersEvent()),
+              ),
+            ),
+          );
+        }
+        return _buildPage(context, character);
+      },
+    );
+  }
+
+  Widget _buildPage(BuildContext context, Character character) {
     return CompanionAccent(
-      lightColor: _character.professionColor,
+      lightColor: character.professionColor,
       child: Scaffold(
         body: Column(
           children: <Widget>[
             CompanionHeader(
               includeBack: true,
-              color: _character.professionColor,
+              color: character.professionColor,
               child: Column(
                 children: <Widget>[
                   Row(
@@ -46,7 +71,7 @@ class CharacterPage extends StatelessWidget {
                         child: Hero(
                           child: ColorFiltered(
                             child: CompanionCachedImage(
-                              imageUrl: _character.professionInfo?.iconBig,
+                              imageUrl: character.professionInfo?.iconBig,
                               color: Colors.white,
                               iconSize: 20,
                               fit: BoxFit.contain,
@@ -56,21 +81,21 @@ class CharacterPage extends StatelessWidget {
                               BlendMode.srcATop,
                             ),
                           ),
-                          tag: _character.name,
+                          tag: character.name,
                         ),
                       ),
                       Text(
-                        _character.name,
+                        character.name,
                         style: Theme.of(
                           context,
                         ).textTheme.titleLarge?.copyWith(color: Colors.white),
                       ),
                     ],
                   ),
-                  if (_character.titleName != null &&
-                      _character.titleName!.isNotEmpty)
+                  if (character.titleName != null &&
+                      character.titleName!.isNotEmpty)
                     Text(
-                      _character.titleName!,
+                      character.titleName!,
                       style: Theme.of(
                         context,
                       ).textTheme.bodyLarge?.copyWith(color: Colors.white),
@@ -84,28 +109,28 @@ class CharacterPage extends StatelessWidget {
                       children: <Widget>[
                         CompanionInfoBox(
                           header: 'Level',
-                          text: _character.level.toString(),
+                          text: character.level.toString(),
                           loading: false,
                         ),
                         CompanionInfoBox(
                           header: 'Playtime',
                           text:
                               GuildWarsUtil.calculatePlayTime(
-                                _character.age,
+                                character.age,
                               ).toString() +
                               'h',
                           loading: false,
                         ),
                         CompanionInfoBox(
                           header: 'Deaths',
-                          text: _character.deaths.toString(),
+                          text: character.deaths.toString(),
                           loading: false,
                         ),
                       ],
                     ),
                   ),
-                  if (_character.crafting.isNotEmpty)
-                    CharacterCraftingCard(craftingList: _character.crafting),
+                  if (character.crafting.isNotEmpty)
+                    CharacterCraftingCard(craftingList: character.crafting),
                 ],
               ),
             ),
@@ -126,7 +151,7 @@ class CharacterPage extends StatelessWidget {
 
                 if (state is LoadedCharactersState) {
                   return _CharacterButtons(
-                    character: _character,
+                    character: character,
                     detailsLoaded: state.detailsLoaded && !state.detailsLoading,
                   );
                 }
@@ -187,8 +212,7 @@ class _CharacterButtons extends StatelessWidget {
                                 character,
                                 character.equipmentTabs
                                     .where((e) => e.equipment.length > 0)
-                                    .first
-                                  ..name = 'Equipment',
+                                    .first,
                                 singular: true,
                               ),
                             ),

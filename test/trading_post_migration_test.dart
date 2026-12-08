@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/trading_post/bloc/bloc.dart';
@@ -9,9 +10,11 @@ import 'package:guildwars2_companion/features/trading_post/models/listing.dart';
 import 'package:guildwars2_companion/features/trading_post/models/price.dart';
 import 'package:guildwars2_companion/features/trading_post/models/transaction.dart';
 import 'package:guildwars2_companion/features/trading_post/pages/trading_post.dart';
+import 'package:guildwars2_companion/features/trading_post/pages/trading_post_item.dart';
 import 'package:guildwars2_companion/features/trading_post/repositories/trading_post.dart';
 import 'package:guildwars2_companion/features/trading_post/services/trading_post.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/api_fixture.dart';
 
 TradingPostTransaction transaction(int id, int itemId) =>
     TradingPostTransaction.fromJson({
@@ -25,12 +28,16 @@ TradingPostTransaction transaction(int id, int itemId) =>
 class _TradingService extends TradingPostService {
   _TradingService(Dio dio) : super(dio: dio);
   bool failListing = false;
+  bool failData = false;
 
   @override
   Future<List<TradingPostTransaction>> getTransactions(
     String time,
     String type,
-  ) async => time == 'current' ? [transaction(type == 'buys' ? 1 : 2, 42)] : [];
+  ) async {
+    if (failData) throw StateError('Transactions unavailable');
+    return time == 'current' ? [transaction(type == 'buys' ? 1 : 2, 42)] : [];
+  }
 
   @override
   Future<TradingPostDelivery> getDelivery() async =>
@@ -188,4 +195,100 @@ void main() {
       expect(error.buying.single.loading, isFalse);
     },
   );
+
+  test(
+    'listing requests cannot resurrect data after a failed full reload',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _TradingService(dio);
+      final bloc = TradingPostBloc(
+        tradingPostRepository: TradingPostRepository(
+          tradingPostService: service,
+          itemService: _ItemService(dio),
+        ),
+      );
+      addTearDown(bloc.close);
+      final loaded = bloc.stream.firstWhere((s) => s is LoadedTradingPostState);
+      bloc.add(LoadTradingPostEvent());
+      await loaded;
+      service.failData = true;
+      final failed = bloc.stream.firstWhere((s) => s is ErrorTradingPostState);
+      bloc.add(LoadTradingPostEvent());
+      await failed;
+      final next = bloc.stream.first;
+      bloc.add(LoadTradingPostListingsEvent(itemId: 42));
+      expect(await next, isA<ErrorTradingPostState>());
+    },
+  );
+
+  for (final status in [403, 503]) {
+    testWidgets(
+      'listing page retries transactions and listings after HTTP $status',
+      (tester) async {
+        final buying = '${Urls.tradingPostTransactionsUrl}current/buys';
+        final api = ApiFixture({
+          buying: [transaction(1, 42).toJson()],
+          '${Urls.tradingPostTransactionsUrl}current/sells': [],
+          '${Urls.tradingPostTransactionsUrl}history/buys': [],
+          '${Urls.tradingPostTransactionsUrl}history/sells': [],
+          Urls.tradingPostDeliveryUrl: {'coins': 0, 'items': []},
+          '${Urls.tradingPostListingsUrl}42': {
+            'id': 42,
+            'buys': [],
+            'sells': [],
+          },
+        });
+        addTearDown(api.dio.close);
+        final items = _ItemService(api.dio);
+        final bloc = TradingPostBloc(
+          tradingPostRepository: TradingPostRepository(
+            tradingPostService: TradingPostService(dio: api.dio),
+            itemService: items,
+          ),
+        );
+        addTearDown(bloc.close);
+        api.statusCodes[buying] = status;
+        bloc.add(LoadTradingPostEvent());
+        final item = (await items.getItems([42])).single;
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: bloc,
+            child: MaterialApp(home: TradingPostItemPage(item: item)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Click here to try again'), findsOneWidget);
+        api.statusCodes.clear();
+        await tester.tap(find.text('Click here to try again'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump();
+        expect(find.text('No orders found'), findsOneWidget);
+        expect(
+          api.requests.where(
+            (r) => r.path == '${Urls.tradingPostListingsUrl}42',
+          ),
+          hasLength(1),
+        );
+        if (status == 403) {
+          api.responses[buying] = [];
+          bloc.add(LoadTradingPostEvent());
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Click here to try again'));
+          await tester.pumpAndSettle();
+          final previousRequests = api.requests
+              .where((r) => r.path == buying)
+              .length;
+          await tester.tap(find.text('Click here to try again'));
+          await tester.pumpAndSettle();
+          expect(
+            api.requests.where((r) => r.path == buying).length,
+            previousRequests + 1,
+          );
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+        }
+      },
+    );
+  }
 }
