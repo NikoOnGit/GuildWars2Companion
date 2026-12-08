@@ -40,8 +40,12 @@ class DioUtil {
       dio.interceptors.add(InterceptorsWrapper(
         onRequest: (RequestOptions options, RequestInterceptorHandler handler) async {
           try {
+            final token = await tokenService.getToken();
+            if (token == null || token.isEmpty) {
+              throw StateError('No account API key selected');
+            }
             options.headers.addAll({
-              'Authorization': 'Bearer ${await tokenService.getToken()}',
+              'Authorization': 'Bearer $token',
             });
             handler.next(options);
           } catch (error, stackTrace) {

@@ -15,12 +15,30 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
 
   AccountBloc({required this.accountRepository})
     : super(LoadingAccountState()) {
-    on<AuthenticateEvent>((event, emit) => _authenticate(event.token, emit));
-    on<SetupAccountEvent>((event, emit) => _setupAccount(emit));
-    on<AddTokenEvent>((event, emit) => _addToken(event.token, emit));
-    on<RemoveTokenEvent>((event, emit) => _removeToken(event.tokenId, emit));
-    on<UnauthenticateEvent>((event, emit) => _unauthenticate(emit));
+    on<AccountEvent>(
+      _onEvent,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
+    );
     add(SetupAccountEvent());
+  }
+
+  Future<void> _onEvent(AccountEvent event, Emitter<AccountState> emit) async {
+    try {
+      if (event is AuthenticateEvent) {
+        await _authenticate(event.token, emit);
+      } else if (event is SetupAccountEvent) {
+        await _setupAccount(emit);
+      } else if (event is AddTokenEvent) {
+        await _addToken(event.token, emit);
+      } else if (event is RemoveTokenEvent) {
+        await _removeToken(event.tokenId, emit);
+      } else if (event is UnauthenticateEvent) {
+        await _unauthenticate(emit);
+      }
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      emit(ErrorAccountState(event));
+    }
   }
 
   Future<void> _setupAccount(Emitter<AccountState> emit) async {
@@ -39,20 +57,27 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
 
   Future<void> _authenticate(String token, Emitter<AccountState> emit) async {
     emit(LoadingAccountState());
+    late final TokenInfo tokenInfo;
+    late final Account account;
     try {
-      final tokenInfo = await accountRepository.getTokenInfo(token);
-      emit(
-        AuthenticatedState(
-          await accountRepository.getAccount(token),
-          tokenInfo,
-        ),
-      );
-    } catch (exception) {
+      tokenInfo = await accountRepository.getTokenInfo(token);
+      account = await accountRepository.getAccount(token);
+    } catch (exception, stackTrace) {
+      addError(exception, stackTrace);
+      await accountRepository.removeCurrentToken();
       final message = exception is ApiException
           ? 'Api error: ${exception.apiMessage}'
           : 'Network error';
       emit(await _getUnauthenticated(message));
+      return;
     }
+    try {
+      await accountRepository.setCurrentToken(token);
+    } catch (_) {
+      await accountRepository.removeCurrentToken();
+      rethrow;
+    }
+    emit(AuthenticatedState(account, tokenInfo));
   }
 
   Future<void> _addToken(String token, Emitter<AccountState> emit) async {
@@ -67,7 +92,8 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
         ),
       );
       emit(await _getUnauthenticated('Api Key added', tokenAdded: true));
-    } catch (exception) {
+    } catch (exception, stackTrace) {
+      addError(exception, stackTrace);
       final message = exception is ApiException
           ? 'Api error: ${exception.apiMessage}'
           : 'Network error';
@@ -82,6 +108,7 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
   }
 
   Future<void> _unauthenticate(Emitter<AccountState> emit) async {
+    emit(LoadingAccountState());
     await accountRepository.removeCurrentToken();
     emit(await _getUnauthenticated(null));
   }

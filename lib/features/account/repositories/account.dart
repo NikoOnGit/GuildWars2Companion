@@ -22,12 +22,13 @@ class AccountRepository {
     return accountService.removeToken(tokenId);
   }
 
-  Future<TokenInfo> getTokenInfo(String token) async {
-    TokenInfo tokenInfo = await accountService.getTokenInfo(token);
+  Future<TokenInfo> getTokenInfo(String token) =>
+      accountService.getTokenInfo(token);
 
-    await tokenService.setToken(token);
-
-    return tokenInfo;
+  Future<void> setCurrentToken(String token) async {
+    if (!await tokenService.setToken(token)) {
+      throw StateError('Unable to save the selected API key');
+    }
   }
 
   Future<Account> getAccount(String token) {
@@ -42,7 +43,10 @@ class AccountRepository {
     return tokenService.getToken();
   }
 
-  Future<bool> removeCurrentToken() {
-    return tokenService.removeToken();
+  Future<bool> removeCurrentToken() async {
+    if (!await tokenService.removeToken()) {
+      throw StateError('Unable to clear the selected API key');
+    }
+    return true;
   }
 }

@@ -47,7 +47,7 @@ class Achievement {
       description = json['description'] as String?,
       requirement = json['requirement'] as String?,
       lockedText = json['locked_text'] as String?,
-      prerequisites = (json['prerequisites'] as List?)?.cast<int>() ?? [],
+      prerequisites = List<int>.from(json['prerequisites'] as List? ?? []),
       bits =
           (json['bits'] as List?)
               ?.map((value) => AchievementBits.fromJson(value))

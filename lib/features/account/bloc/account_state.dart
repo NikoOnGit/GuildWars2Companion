@@ -19,6 +19,12 @@ class UnauthenticatedState extends AccountState {
 
 class LoadingAccountState extends AccountState {}
 
+class ErrorAccountState extends AccountState {
+  final AccountEvent retryEvent;
+
+  ErrorAccountState(this.retryEvent);
+}
+
 class AuthenticatedState extends AccountState {
   final Account account;
   final TokenInfo tokenInfo;

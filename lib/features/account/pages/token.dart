@@ -3,12 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
-import 'package:guildwars2_companion/features/permissions/repositories/permission.dart';
 import 'package:guildwars2_companion/features/account/widgets/layout.dart';
 import 'package:guildwars2_companion/features/account/widgets/token_button.dart';
 import 'package:guildwars2_companion/features/configuration/pages/configuration.dart';
-import 'package:guildwars2_companion/features/tabs/bloc/tab_bloc.dart';
-import 'package:guildwars2_companion/features/tabs/pages/tab.dart';
+import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/features/account/pages/how_to.dart';
 import 'package:guildwars2_companion/features/account/pages/qr_code.dart';
 
@@ -17,7 +15,7 @@ class TokenPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: BlocConsumer<AccountBloc, AccountState>(
-        listenWhen: (previous, current) => current is AuthenticatedState || current is UnauthenticatedState,
+        listenWhen: (previous, current) => current is UnauthenticatedState,
         listener: (BuildContext context, state) {
           if (state is UnauthenticatedState) {
             final message = state.message;
@@ -32,23 +30,20 @@ class TokenPage extends StatelessWidget {
               ));
             }
 
-            return;
           }
-
-          // Load Bloc data
-          RepositoryProvider.of<PermissionRepository>(context).loadBlocsWithPermissions(
-            context: context,
-            permissions: (state as AuthenticatedState).tokenInfo.permissions
-          );
-          // Set tabs by permissions
-          BlocProvider.of<TabBloc>(context).add(SetAvailableTabsEvent(
-            permissions: state.tokenInfo.permissions
-          ));
-
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (BuildContext context) => TabPage()));
         },
         builder: (BuildContext context, state) {
+          if (state is ErrorAccountState) {
+            return TokenLayout(
+              child: Center(
+                child: CompanionError(
+                  title: 'saved accounts',
+                  onTryAgain: () =>
+                    context.read<AccountBloc>().add(state.retryEvent),
+                ),
+              ),
+            );
+          }
           if (state is UnauthenticatedState) {
             return TokenLayout(
               child: state.tokens.isEmpty

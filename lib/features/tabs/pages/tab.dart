@@ -4,14 +4,33 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/features/permissions/repositories/permission.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
-import 'package:guildwars2_companion/features/account/pages/token.dart';
 import 'package:guildwars2_companion/features/account/widgets/layout.dart';
 import 'package:guildwars2_companion/features/changelog/widgets/changelog.dart';
 import 'package:guildwars2_companion/features/tabs/bloc/tab_bloc.dart';
 import 'package:guildwars2_companion/features/tabs/models/tab.dart';
 import 'package:guildwars2_companion/features/tabs/widgets/bubble_navigation_bar.dart';
 
-class TabPage extends StatelessWidget {
+class TabPage extends StatefulWidget {
+  @override
+  State<TabPage> createState() => _TabPageState();
+}
+
+class _TabPageState extends State<TabPage> {
+  @override
+  void initState() {
+    super.initState();
+    final state = context.read<AccountBloc>().state;
+    if (state is AuthenticatedState) {
+      context.read<PermissionRepository>().loadBlocsWithPermissions(
+        context: context,
+        permissions: state.tokenInfo.permissions,
+      );
+      context.read<TabBloc>().add(
+        SetAvailableTabsEvent(permissions: state.tokenInfo.permissions),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
@@ -25,25 +44,7 @@ class TabPage extends StatelessWidget {
 
         return true;
       },
-      child: BlocConsumer<AccountBloc, AccountState>(
-        listenWhen: (previous, current) => current is UnauthenticatedState || current is AuthenticatedState,
-        listener: (BuildContext context, state) async {
-          if (state is AuthenticatedState) {
-            // Load Bloc data
-            RepositoryProvider.of<PermissionRepository>(context).loadBlocsWithPermissions(
-              context: context,
-              permissions: state.tokenInfo.permissions
-            );
-            // Set tabs by permissions
-            BlocProvider.of<TabBloc>(context).add(SetAvailableTabsEvent(
-              permissions: state.tokenInfo.permissions
-            ));
-            return;
-          }
-
-          Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (BuildContext context) => TokenPage()));
-        },
+      child: BlocBuilder<AccountBloc, AccountState>(
         buildWhen: (previous, current) => current is LoadingAccountState || current is AuthenticatedState,
         builder: (BuildContext context, state) {
           if (state is UnauthenticatedState) {

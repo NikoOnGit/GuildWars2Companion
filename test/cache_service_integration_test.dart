@@ -7,6 +7,8 @@ import 'package:guildwars2_companion/core/services/cache.dart';
 import 'package:guildwars2_companion/core/services/database_migration.dart';
 import 'package:guildwars2_companion/features/achievement/database_configurations/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
+import 'package:guildwars2_companion/features/achievement/models/achievement_progress.dart';
+import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
 import 'package:guildwars2_companion/features/build/database_configurations/skill.dart';
 import 'package:guildwars2_companion/features/build/models/skill_trait.dart';
 import 'package:guildwars2_companion/features/item/database_configurations/item.dart';
@@ -264,6 +266,50 @@ void main() {
     expect(item.description, isNull);
     expect(item.details.durationMs, isNull);
   });
+
+  test(
+    'account hydration cannot mutate shared achievement definitions',
+    () async {
+      final previousPath = await sqflite.getDatabasesPath();
+      await sqflite.databaseFactory.setDatabasesPath(directory.path);
+      addTearDown(() => sqflite.databaseFactory.setDatabasesPath(previousPath));
+      final config = AchievementConfiguration();
+      final database = await openDatabaseWithMigration(
+        await config.getPath(),
+        config.migrationConfig,
+      );
+      await database.insert('achievements', {
+        'id': 42,
+        'name': 'Shared definition',
+        'prerequisites': '1',
+        'bits': '[{"type":"Text","text":"Original bit"}]',
+        'tiers': '[{"count":10,"points":1}]',
+        'expiration_date': '29990101',
+        'cache_version': 1,
+      });
+      await database.close();
+      final service = AchievementService(dio: dio);
+      await service.loadCachedData();
+      final first = (await service.getAchievements([42])).single;
+      first.progress = AchievementProgress(id: 42, done: true);
+      first.loaded = true;
+      first.favorite = true;
+      first.categoryName = 'First account category';
+      first.prerequisites.add(2);
+      first.bits.single.text = 'First account bit';
+      first.tiers.single.points = 99;
+
+      final second = (await service.getAchievements([42])).single;
+      expect(second.progress, isNull);
+      expect(second.loaded, isFalse);
+      expect(second.favorite, isFalse);
+      expect(second.categoryName, isNull);
+      expect(second.prerequisites, [1]);
+      expect(second.bits.single.text, 'Original bit');
+      expect(second.tiers.single.points, 1);
+      expect(await service.getCachedAchievementsCount(), 1);
+    },
+  );
 
   test('loads an achievement cache row with no prerequisites', () async {
     final config = _AchievementConfiguration(await configuration.getPath());

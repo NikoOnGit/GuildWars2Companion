@@ -10,13 +10,14 @@ import 'package:guildwars2_companion/features/configuration/services/configurati
 class TestTokenService extends TokenService {
   int calls = 0;
   Object? error;
+  String? token = 'test-token';
 
   @override
-  Future<String> getToken() async {
+  Future<String?> getToken() async {
     calls++;
     final failure = error;
     if (failure != null) throw failure;
-    return 'test-token';
+    return token;
   }
 }
 
@@ -87,10 +88,30 @@ void main() {
       options: Options(headers: {'Authorization': 'Bearer explicit-token'}),
     );
 
-    expect(adapter.lastRequest!.headers.containsKey('Accept-Language'), isFalse);
-    expect(adapter.lastRequest!.headers['Authorization'], 'Bearer explicit-token');
+    expect(
+      adapter.lastRequest!.headers.containsKey('Accept-Language'),
+      isFalse,
+    );
+    expect(
+      adapter.lastRequest!.headers['Authorization'],
+      'Bearer explicit-token',
+    );
     expect(tokenService.calls, 0);
   });
+
+  for (final token in [null, '']) {
+    test(
+      'rejects missing selected token ($token) before network dispatch',
+      () async {
+        tokenService.token = token;
+        await expectLater(
+          createDio().get('/account'),
+          throwsA(isA<DioException>()),
+        );
+        expect(adapter.lastRequest, isNull);
+      },
+    );
+  }
 
   test('returns client errors and rejects server errors', () async {
     createDio(includeToken: false);
@@ -102,26 +123,33 @@ void main() {
     adapter.statusCode = 500;
     await expectLater(
       dio.get('/example'),
-      throwsA(isA<DioException>().having(
-        (error) => error.response?.statusCode,
-        'status',
-        500,
-      )),
+      throwsA(
+        isA<DioException>().having(
+          (error) => error.response?.statusCode,
+          'status',
+          500,
+        ),
+      ),
     );
   });
 
-  test('propagates token retrieval failures without sending a request', () async {
-    final failure = StateError('token unavailable');
-    tokenService.error = failure;
+  test(
+    'propagates token retrieval failures without sending a request',
+    () async {
+      final failure = StateError('token unavailable');
+      tokenService.error = failure;
 
-    await expectLater(
-      createDio().get('/account').timeout(const Duration(seconds: 2)),
-      throwsA(isA<DioException>().having(
-        (error) => error.error,
-        'cause',
-        same(failure),
-      )),
-    );
-    expect(adapter.lastRequest, isNull);
-  });
+      await expectLater(
+        createDio().get('/account').timeout(const Duration(seconds: 2)),
+        throwsA(
+          isA<DioException>().having(
+            (error) => error.error,
+            'cause',
+            same(failure),
+          ),
+        ),
+      );
+      expect(adapter.lastRequest, isNull);
+    },
+  );
 }

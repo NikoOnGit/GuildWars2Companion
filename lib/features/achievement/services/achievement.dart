@@ -33,8 +33,12 @@ class AchievementService {
 
   Future<int> getCachedAchievementsCount() => _cacheService.count();
 
-  Future<List<Achievement>> getAchievements(List<int> achievementIds) =>
-      _cacheService.getData(achievementIds);
+  Future<List<Achievement>> getAchievements(List<int> achievementIds) async {
+    final definitions = await _cacheService.getData(achievementIds);
+    return definitions
+        .map((definition) => Achievement.fromJson(definition.toJson()))
+        .toList();
+  }
 
   Future<List<AchievementProgress>> getAchievementProgress() async {
     final response = await dio.get(Urls.achievementProgressUrl);

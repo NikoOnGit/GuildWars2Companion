@@ -11,7 +11,6 @@ import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/profession.dart';
 import 'package:guildwars2_companion/features/character/models/title.dart';
 import 'package:guildwars2_companion/features/character/services/character.dart';
-import 'package:guildwars2_companion/features/tabs/pages/tab.dart';
 import 'support/account_fixture.dart';
 import 'package:guildwars2_companion/main.dart';
 
@@ -97,7 +96,6 @@ main() {
       await tester.pumpWidget(
         GuildWars2Companion(
           companionFactory: companionFactory,
-          page: TabPage(),
         ),
       );
 
@@ -174,7 +172,6 @@ main() {
       await tester.pumpWidget(
         GuildWars2Companion(
           companionFactory: companionFactory,
-          page: TabPage(),
         ),
       );
 
@@ -242,7 +239,6 @@ main() {
       await tester.pumpWidget(
         GuildWars2Companion(
           companionFactory: companionFactory,
-          page: TabPage(),
         ),
       );
 

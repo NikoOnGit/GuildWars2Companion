@@ -1,12 +1,13 @@
 import 'package:guildwars2_companion/features/account/models/account.dart';
 
 Account createTestAccount({
+  String id = 'test-id',
   String name = 'Test account',
   int age = 10000,
   int dailyAp = 0,
   int monthlyAp = 0,
 }) => Account(
-  id: 'test-id',
+  id: id,
   name: name,
   age: age,
   world: 1,

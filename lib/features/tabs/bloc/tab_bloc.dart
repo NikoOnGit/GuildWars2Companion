@@ -15,14 +15,19 @@ class TabBloc extends Bloc<TabEvent, TabState> {
   }) : super(TabInitialing()) {
     on<TabEvent>((event, emit) {
       if (event is ResetTabsEvent) {
+        index = 0;
+        _tabs = [];
         emit(TabInitialing());
       } else if (event is SetAvailableTabsEvent) {
+        index = 0;
         _tabs = tabRepository.getTabs(event.permissions);
         emit(getTabState());
       } else if (event is SelectTabEvent) {
-        index = event.index;
-        if (_tabs.isNotEmpty) {
+        if (event.index >= 0 && event.index < _tabs.length) {
+          index = event.index;
           emit(getTabState());
+        } else {
+          addError(RangeError.index(event.index, _tabs, 'index'));
         }
       }
     });

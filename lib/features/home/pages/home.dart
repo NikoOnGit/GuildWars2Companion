@@ -9,10 +9,8 @@ import 'package:guildwars2_companion/features/dungeon/widgets/button.dart';
 import 'package:guildwars2_companion/features/home/widgets/playtime_info_box.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/info_box.dart';
 import 'package:guildwars2_companion/features/meta_event/widgets/button.dart';
-import 'package:guildwars2_companion/features/pvp/bloc/pvp_bloc.dart';
 import 'package:guildwars2_companion/features/pvp/widgets/button.dart';
 import 'package:guildwars2_companion/features/raid/widgets/button.dart';
-import 'package:guildwars2_companion/features/tabs/bloc/tab_bloc.dart';
 import 'package:guildwars2_companion/features/wallet/widgets/button.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/header.dart';
@@ -65,8 +63,6 @@ class HomePage extends StatelessWidget {
                     size: 20.0,
                   ),
                   onPressed: () {
-                    BlocProvider.of<PvpBloc>(context).add(ResetPvpEvent());
-                    BlocProvider.of<TabBloc>(context).add(ResetTabsEvent());
                     BlocProvider.of<AccountBloc>(context).add(UnauthenticateEvent());
                   }
                 ),

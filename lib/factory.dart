@@ -272,6 +272,36 @@ class _BlocProviders extends StatelessWidget {
             accountRepository: RepositoryProvider.of<AccountRepository>(context),
           ),
         ),
+        BlocProvider<ChangelogBloc>(
+          create: (context) => ChangelogBloc(
+            changelogRepository: context.read<ChangelogRepository>(),
+          ),
+        ),
+        BlocProvider<ConfigurationBloc>(
+          create: (context) => ConfigurationBloc(
+            configurationRepository: context.read<ConfigurationRepository>(),
+          ),
+        ),
+        BlocProvider<NotificationBloc>(
+          create: (context) => NotificationBloc(
+            notificationRepository: context.read<NotificationRepository>(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class AccountSessionProviders extends StatelessWidget {
+  final Widget child;
+
+  const AccountSessionProviders({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      child: child,
+      providers: [
         BlocProvider<AchievementBloc>(
           create: (BuildContext context) => AchievementBloc(
             achievementRepository: RepositoryProvider.of<AchievementRepository>(context),
@@ -283,20 +313,10 @@ class _BlocProviders extends StatelessWidget {
             buildRepository: RepositoryProvider.of<BuildRepository>(context),
           ),
         ),
-        BlocProvider<ChangelogBloc>(
-          create: (BuildContext context) => ChangelogBloc(
-            changelogRepository: RepositoryProvider.of<ChangelogRepository>(context),
-          ),
-        ),
         BlocProvider<CharacterBloc>(
           create: (BuildContext context) => CharacterBloc(
             buildRepository: RepositoryProvider.of<BuildRepository>(context),
             characterRepository: RepositoryProvider.of<CharacterRepository>(context),
-          ),
-        ),
-        BlocProvider<ConfigurationBloc>(
-          create: (BuildContext context) => ConfigurationBloc(
-            configurationRepository: RepositoryProvider.of<ConfigurationRepository>(context),
           ),
         ),
         BlocProvider<DungeonBloc>(
@@ -307,11 +327,6 @@ class _BlocProviders extends StatelessWidget {
         BlocProvider<MetaEventBloc>(
           create: (BuildContext context) => MetaEventBloc(
             eventRepository: RepositoryProvider.of<MetaEventRepository>(context),
-          ),
-        ),
-        BlocProvider<NotificationBloc>(
-          create: (BuildContext context) => NotificationBloc(
-            notificationRepository: RepositoryProvider.of<NotificationRepository>(context),
           ),
         ),
         BlocProvider<PvpBloc>(
