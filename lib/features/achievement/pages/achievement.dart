@@ -32,7 +32,20 @@ class AchievementPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.blueGrey,
       child: Scaffold(
-        body: BlocBuilder<AchievementBloc, AchievementState>(
+        body: BlocConsumer<AchievementBloc, AchievementState>(
+          listenWhen: (previous, current) =>
+              previous is LoadingAchievementsState &&
+              current is LoadedAchievementsState,
+          listener: (context, state) {
+            if (state is LoadedAchievementsState &&
+                state.achievements.any(
+                  (entry) => entry.id == achievement.id && !entry.loaded,
+                )) {
+              BlocProvider.of<AchievementBloc>(
+                context,
+              ).add(LoadAchievementDetailsEvent(achievementId: achievement.id));
+            }
+          },
           builder: (context, state) {
             if (state is ErrorAchievementsState) {
               return _AchievementPageLayout(
@@ -65,9 +78,10 @@ class AchievementPage extends StatelessWidget {
                     title: 'the achievement',
                     onTryAgain: () =>
                         BlocProvider.of<AchievementBloc>(context).add(
-                          LoadAchievementDetailsEvent(
-                            achievementId: achievement.id,
-                          ),
+                          state.retryEvent ??
+                              LoadAchievementDetailsEvent(
+                                achievementId: achievement.id,
+                              ),
                         ),
                   ),
                 ),

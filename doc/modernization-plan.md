@@ -70,8 +70,11 @@ Mastery color follow-up: the user clarified that newer tracks appeared missing b
 - [x] Verify character/equipment, inventory and build-selection failures and retries. Keep detail routes open on failure, resolve refreshed models, and handle missing characters/equipment tabs explicitly.
 - [x] Verify bank/material failures, ordered retries, missing item metadata and permission-dependent storage actions without treating unrequested data as an empty successful load.
 - [x] Verify trading-post transaction/listing failures and retries, reject stale cached transactions after a failed reload, and keep disappeared orders in an explicit recoverable state.
+- [x] Verify ordered achievement loads, detail hydration, progress-refresh and favorite-save retries. Rehydrate open details after a full reload, preserve the requested progress scope on failure, and keep removed categories recoverable. Favorite saves must report failure and remain idempotent on retry.
 
 These are synthetic-account/HTTP-fixture checks plus existing-account startup/navigation smoke checks, not live switching between real accounts or in-game value comparisons. The user deferred live switching until a second real account is available. Broader account-feature verification remains open, so 3.4 stays unchecked.
+
+Emulator responsiveness follow-up: Android recorded a touch-dispatch ANR under heavy guest CPU pressure. Restarting the same virtual device restored navigation without erasing data; the underlying ANR trigger is not established. A separate APK-install failure was diagnosed as insufficient device storage. A smaller x86-64 profile APK installed and opened achievement details successfully without clearing caches or changing accounts. This is not a permanent ANR fix, a release-signing check or completion of deferred reminder/reboot verification.
 
 Release-highlights follow-up: replace the outdated startup message with at most four high-level highlights from the newest unseen feature release supported by the installed build. Keep all historical entries in Settings > Changelog. The upgrade uses preview version `1.7.0-dev.1+47`; dismissing the popup records that build, so ordinary subsequent launches do not repeat it. This preview does not declare modernization or Phase 3 complete.
 

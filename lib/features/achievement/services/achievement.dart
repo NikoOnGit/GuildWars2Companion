@@ -148,10 +148,13 @@ class AchievementService {
 
   Future<void> _setFavoriteAchievements(List<int> ids) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
+    final saved = await prefs.setStringList(
       'favorite_achievements',
       ids.map((i) => i.toString()).toList(),
     );
+    if (!saved) {
+      throw StateError('Could not save favorite achievements');
+    }
   }
 
   Future<List<int>> getFavoriteAchievements() async {
@@ -163,13 +166,15 @@ class AchievementService {
 
   Future<void> setFavoriteAchievement(int id) async {
     List<int> favoriteAchievementIds = await getFavoriteAchievements();
-    favoriteAchievementIds.add(id);
+    if (!favoriteAchievementIds.contains(id)) {
+      favoriteAchievementIds.add(id);
+    }
     await _setFavoriteAchievements(favoriteAchievementIds);
   }
 
   Future<void> removeFavoriteAchievement(int id) async {
     List<int> favoriteAchievementIds = await getFavoriteAchievements();
-    favoriteAchievementIds.remove(id);
+    favoriteAchievementIds.removeWhere((favoriteId) => favoriteId == id);
     await _setFavoriteAchievements(favoriteAchievementIds);
   }
 }

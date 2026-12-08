@@ -17,6 +17,7 @@ class LoadedAchievementsState extends AchievementState {
   final int achievementPoints;
   final int? masteryLevel;
   final bool hasError;
+  final AchievementEvent? retryEvent;
 
   LoadedAchievementsState({
     required this.achievementGroups,
@@ -30,6 +31,7 @@ class LoadedAchievementsState extends AchievementState {
     required this.achievementPoints,
     required this.masteryLevel,
     this.hasError = false,
+    this.retryEvent,
   });
 }
 

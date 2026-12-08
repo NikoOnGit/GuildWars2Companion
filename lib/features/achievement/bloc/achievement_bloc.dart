@@ -21,24 +21,32 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
 
   AchievementBloc({required this.achievementRepository})
     : super(LoadingAchievementsState()) {
-    on<LoadAchievementsEvent>(
-      (event, emit) => _loadAchievements(event.includeProgress, emit),
+    on<AchievementEvent>(
+      _onEvent,
+      transformer: (events, mapper) => events.asyncExpand(mapper),
     );
-    on<LoadAchievementDetailsEvent>(
-      (event, emit) => _loadAchievementDetails(event, emit),
-    );
-    on<RefreshAchievementProgressEvent>(
-      (event, emit) => _refreshAchievementProgress(event, emit),
-    );
-    on<ChangeFavoriteAchievementEvent>(
-      (event, emit) => _changeFavoriteAchievement(event, emit),
-    );
+  }
+
+  Future<void> _onEvent(
+    AchievementEvent event,
+    Emitter<AchievementState> emit,
+  ) async {
+    if (event is LoadAchievementsEvent) {
+      await _loadAchievements(event.includeProgress, emit);
+    } else if (event is LoadAchievementDetailsEvent) {
+      await _loadAchievementDetails(event, emit);
+    } else if (event is RefreshAchievementProgressEvent) {
+      await _refreshAchievementProgress(event, emit);
+    } else if (event is ChangeFavoriteAchievementEvent) {
+      await _changeFavoriteAchievement(event, emit);
+    }
   }
 
   Future<void> _loadAchievements(
     bool includeProgress,
     Emitter<AchievementState> emit,
   ) async {
+    _includeProgress = includeProgress;
     try {
       emit(LoadingAchievementsState());
       _hasLoadedData = false;
@@ -47,11 +55,11 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
         includeProgress,
       );
       _masteryData = await achievementRepository.getMasteries(includeProgress);
-      _includeProgress = includeProgress;
       _hasLoadedData = true;
 
       emit(_getLoadedAchievementsState());
-    } catch (_) {
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
       emit(ErrorAchievementsState(includeProgress));
     }
   }
@@ -67,7 +75,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
 
     final achievement = _findAchievement(event.achievementId);
     if (achievement == null) {
-      emit(_getLoadedAchievementsState(hasError: true));
+      emit(_getLoadedAchievementsState(retryEvent: event));
       return;
     }
 
@@ -82,11 +90,12 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       );
 
       emit(_getLoadedAchievementsState());
-    } catch (_) {
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
       achievement.loading = false;
       achievement.loaded = false;
 
-      emit(_getLoadedAchievementsState(hasError: true));
+      emit(_getLoadedAchievementsState(retryEvent: event));
     }
   }
 
@@ -101,7 +110,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
 
     final achievement = _findAchievement(event.achievementId);
     if (achievement == null) {
-      emit(_getLoadedAchievementsState(hasError: true));
+      emit(_getLoadedAchievementsState(retryEvent: event));
       return;
     }
 
@@ -113,10 +122,11 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       await achievementRepository.updateAchievementProgress(achievement);
 
       emit(_getLoadedAchievementsState());
-    } catch (_) {
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
       achievement.loading = false;
 
-      emit(_getLoadedAchievementsState(hasError: true));
+      emit(_getLoadedAchievementsState(retryEvent: event));
     }
   }
 
@@ -154,8 +164,9 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       );
 
       emit(_getLoadedAchievementsState());
-    } catch (_) {
-      emit(_getLoadedAchievementsState(hasError: true));
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      emit(_getLoadedAchievementsState(retryEvent: event));
     }
   }
 
@@ -168,7 +179,9 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
     return null;
   }
 
-  LoadedAchievementsState _getLoadedAchievementsState({bool hasError = false}) {
+  LoadedAchievementsState _getLoadedAchievementsState({
+    AchievementEvent? retryEvent,
+  }) {
     return LoadedAchievementsState(
       achievementGroups: _achievementData.achievementGroups,
       dailies: _achievementData.dailies,
@@ -180,7 +193,8 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       includesProgress: _includeProgress,
       achievementPoints: _achievementData.achievementPoints,
       masteryLevel: _masteryData.masteryLevel,
-      hasError: hasError,
+      hasError: retryEvent != null,
+      retryEvent: retryEvent,
     );
   }
 }

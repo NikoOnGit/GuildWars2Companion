@@ -39,8 +39,20 @@ class AchievementsPage extends StatelessWidget {
             }
 
             if (state is LoadedAchievementsState) {
-              AchievementCategory _achievementCategory =
-                  _getAchievementsCategory(state);
+              final _achievementCategory = _getAchievementsCategory(state);
+              if (_achievementCategory == null) {
+                return Center(
+                  child: CompanionError(
+                    title: 'the achievement category',
+                    onTryAgain: () =>
+                        BlocProvider.of<AchievementBloc>(context).add(
+                          LoadAchievementsEvent(
+                            includeProgress: state.includesProgress,
+                          ),
+                        ),
+                  ),
+                );
+              }
 
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
@@ -74,7 +86,7 @@ class AchievementsPage extends StatelessWidget {
     );
   }
 
-  AchievementCategory _getAchievementsCategory(LoadedAchievementsState state) {
+  AchievementCategory? _getAchievementsCategory(LoadedAchievementsState state) {
     for (final group in state.achievementGroups) {
       for (final category in group.categoriesInfo) {
         if (category.id == achievementCategory.id) {
@@ -82,8 +94,6 @@ class AchievementsPage extends StatelessWidget {
         }
       }
     }
-    throw StateError(
-      'Achievement category ${achievementCategory.id} was not returned',
-    );
+    return null;
   }
 }
