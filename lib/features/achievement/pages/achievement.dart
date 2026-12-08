@@ -18,8 +18,14 @@ class AchievementPage extends StatelessWidget {
   final Achievement achievement;
   final String? categoryIcon;
   final String? hero;
+  final bool includeProgression;
 
-  AchievementPage({required this.achievement, this.categoryIcon, this.hero});
+  AchievementPage({
+    required this.achievement,
+    this.categoryIcon,
+    this.hero,
+    this.includeProgression = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +39,7 @@ class AchievementPage extends StatelessWidget {
                 achievement: achievement,
                 categoryIcon: categoryIcon,
                 hero: hero,
+                includeProgression: includeProgression,
                 child: Center(
                   child: CompanionError(
                     title: 'the achievement',
@@ -52,6 +59,7 @@ class AchievementPage extends StatelessWidget {
                 achievement: achievement,
                 categoryIcon: categoryIcon,
                 hero: hero,
+                includeProgression: includeProgression,
                 child: Center(
                   child: CompanionError(
                     title: 'the achievement',
@@ -67,16 +75,29 @@ class AchievementPage extends StatelessWidget {
             }
 
             if (state is LoadedAchievementsState) {
-              Achievement _achievement = state.achievements.firstWhere(
-                (a) => a.id == achievement.id,
-              );
+              final _achievement = state.achievements
+                  .where((a) => a.id == achievement.id)
+                  .firstOrNull;
+
+              if (_achievement == null) {
+                return _AchievementPageLayout(
+                  achievement: achievement,
+                  categoryIcon: categoryIcon,
+                  hero: hero,
+                  includeProgression: false,
+                  child: const Center(
+                    child: Text('This achievement is no longer available.'),
+                  ),
+                );
+              }
 
               if (_achievement.loaded) {
-                if (state.includesProgress) {
+                if (state.includesProgress && includeProgression) {
                   return _AchievementPageLayout(
                     achievement: _achievement,
                     categoryIcon: categoryIcon,
                     hero: hero,
+                    includeProgression: true,
                     displayFavorite: true,
                     child: RefreshIndicator(
                       backgroundColor: Theme.of(context).colorScheme.secondary,
@@ -104,10 +125,11 @@ class AchievementPage extends StatelessWidget {
                   achievement: _achievement,
                   categoryIcon: categoryIcon,
                   hero: hero,
+                  includeProgression: false,
                   displayFavorite: true,
                   child: _AchievementPageContent(
                     achievement: _achievement,
-                    includeProgression: state.includesProgress,
+                    includeProgression: false,
                   ),
                 );
               }
@@ -117,6 +139,7 @@ class AchievementPage extends StatelessWidget {
               achievement: achievement,
               categoryIcon: categoryIcon,
               hero: hero,
+              includeProgression: includeProgression,
               child: Center(child: CircularProgressIndicator()),
             );
           },
@@ -132,6 +155,7 @@ class _AchievementPageLayout extends StatelessWidget {
   final String? hero;
   final Widget child;
   final bool displayFavorite;
+  final bool includeProgression;
 
   _AchievementPageLayout({
     required this.achievement,
@@ -139,11 +163,12 @@ class _AchievementPageLayout extends StatelessWidget {
     required this.hero,
     required this.child,
     this.displayFavorite = false,
+    this.includeProgression = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final progress = achievement.progress;
+    final progress = includeProgression ? achievement.progress : null;
     final categoryIcon = this.categoryIcon;
     Widget image =
         achievement.icon == null &&

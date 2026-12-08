@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
@@ -42,6 +44,8 @@ class _TradingPostPageState extends State<TradingPostPage> {
                     ? 4.0
                     : 0.0,
                 child: TabBar(
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Color(0xFFE0E0E0),
                   indicatorColor: Colors.white,
                   tabs: [
                     Tab(
@@ -97,7 +101,12 @@ class _TradingPostPageState extends State<TradingPostPage> {
                       return Stack(
                         children: <Widget>[
                           Padding(
-                            padding: EdgeInsets.only(bottom: 64.0),
+                            padding: EdgeInsets.only(
+                              bottom:
+                                  TradingPostExpandableDelivery.collapsedHeight(
+                                    context,
+                                  ),
+                            ),
                             child: TabBarView(
                               children:
                                   [
@@ -222,7 +231,10 @@ class _TransactionTab extends StatelessWidget {
                   ],
                 ),
                 subtitleWidgets: <Widget>[CompanionCoin(t.price)],
-                height: 64.0,
+                height: math.max(
+                  80.0,
+                  MediaQuery.textScalerOf(context).scale(80.0),
+                ),
                 title: t.itemInfo!.name,
                 color: Colors.white,
                 foregroundColor: Colors.black,

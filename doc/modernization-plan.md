@@ -1,6 +1,6 @@
 # Modernization plan
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Goal and order
 
@@ -48,8 +48,8 @@ Work on steps 2.1 and 2.2 together and commit related changes together, while tr
 ## Phase 3: repair existing functionality
 
 - [ ] **3.1 Separate achievement loading:** prevent legacy daily endpoint failures from taking down general achievements/masteries; show a meaningful unavailable state instead of fabricated empty success. Exercise network errors and partial availability.
-- [ ] **3.2 Restore current dailies:** implement and verify an account-specific Wizard's Vault view using [daily](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/daily), [weekly](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/weekly), and [special](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/special). All three document `account` and `progression` permissions. The page handles missing permissions, invalid keys, empty results and outages; compare displayed objectives and rewards against the game before completing this step.
-- [ ] **3.3 Resolve legacy behavior:** separately investigate current festival and fractal daily sources and the existing tomorrow view. Do not equate public objective definitions with an account's assigned objectives or promise a tomorrow view without API support. Decide and document the UX for unsupported functionality.
+- [ ] **3.2 Restore current dailies:** implement and verify an account-specific Wizard's Vault view using [daily](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/daily), [weekly](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/weekly), and [special](https://wiki.guildwars2.com/wiki/API:2/account/wizardsvault/special). All three document `account` and `progression` permissions. The page handles missing permissions, invalid keys, empty results and outages; the user reports correct data and progress, but direct in-game comparison remains unavailable on this system.
+- [ ] **3.3 Resolve legacy behavior:** the existing fractal view now uses the modern-schema [achievement categories API](https://wiki.guildwars2.com/wiki/API:2/achievements/categories) for today and tomorrow, without showing unverified completion. Validate the fractal lists and account progress against the game. Defer festival dailies until a festival is active, then determine how to identify it since festival categories also return lists out of season. Do not treat today's completion as tomorrow's or equate public objectives with account-specific Vault assignments. Decide and document the UX for unsupported functionality.
 - [ ] **3.4 Verify account features:** exercise token management and permission-dependent navigation, characters/builds/equipment, bank/materials, wallet, trading post, PvP, achievements and masteries against representative API responses. Add focused regression tests for failures and missing/unknown fields.
 - [ ] **3.5 Verify existing timers and notifications:** check bundled schedules against an authoritative source, UTC/local conversion, reset boundaries, offsets, repeating/single notifications, permissions, reboot and time-zone/DST behavior. Follow current Android notification and exact-alarm requirements where applicable; do not silently promise exact delivery.
 - [ ] **3.6 Verify progression:** check existing world-boss, raid and dungeon clear matching against live API identifiers, including an API outage or insufficient permissions. Avoid labeling unavailable data as completed or incomplete.

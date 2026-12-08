@@ -14,7 +14,7 @@ class BuildSpecializationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CompanionInfoCard(
-      title: 'Skills',
+      title: 'Specializations',
       child: Column(
         children: Iterable.generate(
           (characterBuild.specializations ?? []).length,

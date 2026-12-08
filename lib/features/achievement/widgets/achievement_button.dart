@@ -43,6 +43,7 @@ class AchievementButton extends StatelessWidget {
               achievement: achievement,
               categoryIcon: categoryIcon,
               hero: hero,
+              includeProgression: includeProgression,
             ),
           ),
         );

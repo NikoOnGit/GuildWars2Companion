@@ -6,6 +6,7 @@ class AchievementData {
   final List<AchievementGroup> achievementGroups;
   final DailyGroup? dailies;
   final DailyGroup? dailiesTomorrow;
+  final FractalDailies? fractalDailies;
   final List<Achievement> achievements;
   final List<Achievement> favoriteAchievements;
   final int achievementPoints;
@@ -14,6 +15,7 @@ class AchievementData {
     required this.achievementGroups,
     required this.dailies,
     required this.dailiesTomorrow,
+    required this.fractalDailies,
     required this.achievements,
     required this.favoriteAchievements,
     required this.achievementPoints,

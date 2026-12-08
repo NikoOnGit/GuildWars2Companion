@@ -148,6 +148,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
         achievements: _achievementData.achievements,
         dailies: _achievementData.dailies,
         dailiesTomorrow: _achievementData.dailiesTomorrow,
+        fractalDailies: _achievementData.fractalDailies,
         favoriteAchievements: await achievementRepository
             .getFavoriteAchievements(_achievementData.achievements),
       );
@@ -173,6 +174,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       dailies: _achievementData.dailies,
       masteries: _masteryData.masteries,
       dailiesTomorrow: _achievementData.dailiesTomorrow,
+      fractalDailies: _achievementData.fractalDailies,
       achievements: _achievementData.achievements,
       favoriteAchievements: _achievementData.favoriteAchievements,
       includesProgress: _includeProgress,

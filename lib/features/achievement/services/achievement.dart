@@ -94,6 +94,26 @@ class AchievementService {
     );
   }
 
+  Future<FractalDailies> getFractalDailies() async {
+    final response = await dio.get(
+      '/achievements/categories/88',
+      options: Options(
+        headers: {'X-Schema-Version': '2022-03-23T19:00:00.000Z'},
+      ),
+    );
+    if (response.statusCode != 200) {
+      throw DioException.badResponse(
+        statusCode: response.statusCode ?? 0,
+        requestOptions: response.requestOptions,
+        response: response,
+      );
+    }
+    if (response.data is! Map<String, dynamic>) {
+      throw const FormatException('Invalid fractal category response');
+    }
+    return FractalDailies.fromJson(response.data as Map<String, dynamic>);
+  }
+
   Future<List<Mastery>> getMasteries() async {
     final response = await dio.get(Urls.masteriesUrl);
 

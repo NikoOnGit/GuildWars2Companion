@@ -21,10 +21,7 @@ class ProgressionPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.orange,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Progression',
-          color: Colors.orange,
-        ),
+        appBar: CompanionAppBar(title: 'Progression', color: Colors.orange),
         body: Column(
           children: [
             _WizardsVaultButton(),
@@ -35,11 +32,12 @@ class ProgressionPage extends StatelessWidget {
                     return Center(
                       child: CompanionError(
                         title: 'the progression',
-                        onTryAgain: () => BlocProvider.of<AchievementBloc>(
-                          context,
-                        ).add(LoadAchievementsEvent(
-                          includeProgress: state.includesProgress,
-                        )),
+                        onTryAgain: () =>
+                            BlocProvider.of<AchievementBloc>(context).add(
+                              LoadAchievementsEvent(
+                                includeProgress: state.includesProgress,
+                              ),
+                            ),
                       ),
                     );
                   }
@@ -102,9 +100,11 @@ class _ProgressionButtonList extends StatelessWidget {
       children: <Widget>[
         CompanionButton(
           color: Colors.orange,
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (context) => AchievementCategoriesPage()
-          )),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => AchievementCategoriesPage(),
+            ),
+          ),
           title: 'Achievements',
           leading: Icon(
             GuildWarsIcons.achievement,
@@ -114,33 +114,25 @@ class _ProgressionButtonList extends StatelessWidget {
         ),
         CompanionButton(
           color: Colors.blue,
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (context) => FavoriteAchievementsPage()
-          )),
-          title: 'Favorite achievements',
-          leading: Icon(
-            Icons.star,
-            size: 42.0,
-            color: Colors.white,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => FavoriteAchievementsPage()),
           ),
+          title: 'Favorite achievements',
+          leading: Icon(Icons.star, size: 42.0, color: Colors.white),
         ),
         CompanionButton(
           color: Colors.indigo,
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (context) => DailyCategoriesPage()
-          )),
-          title: 'Legacy dailies',
-          leading: Icon(
-            GuildWarsIcons.daily,
-            size: 42.0,
-            color: Colors.white,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => DailyCategoriesPage()),
           ),
+          title: 'Daily achievements',
+          leading: Icon(GuildWarsIcons.daily, size: 42.0, color: Colors.white),
         ),
         CompanionButton(
           color: Colors.red,
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (context) => MasteriesPage()
-          )),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (context) => MasteriesPage())),
           title: 'Masteries',
           leading: Icon(
             GuildWarsIcons.mastery,

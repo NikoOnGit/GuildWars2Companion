@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
@@ -16,6 +18,9 @@ class TradingPostExpandableDelivery extends StatefulWidget {
     required this.expanded,
     required this.onExpand,
   });
+
+  static double collapsedHeight(BuildContext context) =>
+      math.max(64.0, MediaQuery.textScalerOf(context).scale(64.0));
 
   @override
   _TradingPostExpandableDeliveryState createState() =>
@@ -56,10 +61,13 @@ class _TradingPostExpandableDeliveryState
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
+      key: ValueKey(MediaQuery.textScalerOf(context)),
       curve: Curves.ease,
       duration: Duration(milliseconds: 350),
       width: double.infinity,
-      height: widget.expanded ? 400.0 : 64.0,
+      height: widget.expanded
+          ? 336.0 + TradingPostExpandableDelivery.collapsedHeight(context)
+          : TradingPostExpandableDelivery.collapsedHeight(context),
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
         boxShadow: [
@@ -144,7 +152,6 @@ class _TradingPostExpandableDeliveryState
                     ),
                   );
                 }
-
                 return Expanded(
                   child: ListView(
                     children: <Widget>[

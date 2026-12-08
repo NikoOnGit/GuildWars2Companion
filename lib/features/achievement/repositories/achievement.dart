@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_category.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_data.dart';
@@ -35,12 +36,14 @@ class AchievementRepository {
       achievementService.getAchievementCategories(),
       _getDailies(),
       _getDailies(tomorrow: true),
+      _getFractalDailies(),
     ]);
 
     List<AchievementGroup> achievementGroups = networkResults[0];
     List<AchievementCategory> achievementCategories = networkResults[1];
     DailyGroup? dailies = networkResults[2];
     DailyGroup? dailiesTomorrow = networkResults[3];
+    FractalDailies? fractalDailies = networkResults[4];
 
     List<int> achievementIds = [];
     achievementCategories.forEach((c) => achievementIds.addAll(c.achievements));
@@ -53,6 +56,12 @@ class AchievementRepository {
       ]) {
         achievementIds.add(daily.id);
       }
+    }
+    for (final daily in [
+      ...?fractalDailies?.today,
+      ...?fractalDailies?.tomorrow,
+    ]) {
+      achievementIds.add(daily.id);
     }
 
     List<Achievement> achievements = await achievementService.getAchievements(
@@ -125,6 +134,12 @@ class AchievementRepository {
         daily.achievementInfo = achievementsById[daily.id];
       }
     }
+    for (final daily in [
+      ...?fractalDailies?.today,
+      ...?fractalDailies?.tomorrow,
+    ]) {
+      daily.achievementInfo = achievementsById[daily.id];
+    }
 
     final categoriesById = {
       for (final entry in achievementCategories) entry.id: entry,
@@ -161,6 +176,7 @@ class AchievementRepository {
       favoriteAchievements: favoriteAchievements,
       dailies: dailies,
       dailiesTomorrow: dailiesTomorrow,
+      fractalDailies: fractalDailies,
     );
   }
 
@@ -168,6 +184,18 @@ class AchievementRepository {
     try {
       return await achievementService.getDailies(tomorrow: tomorrow);
     } on DioException {
+      return null;
+    }
+  }
+
+  Future<FractalDailies?> _getFractalDailies() async {
+    try {
+      return await achievementService.getFractalDailies();
+    } on DioException catch (error) {
+      debugPrint('Fractal dailies unavailable: $error');
+      return null;
+    } on FormatException catch (error) {
+      debugPrint('Invalid fractal dailies response: $error');
       return null;
     }
   }

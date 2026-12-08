@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -7,25 +8,43 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_category.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_group.dart';
+import 'package:guildwars2_companion/features/achievement/models/achievement_progress.dart';
 import 'package:guildwars2_companion/features/achievement/models/daily.dart';
 import 'package:guildwars2_companion/features/achievement/pages/dailies.dart';
 import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/bits_card.dart';
 import 'package:guildwars2_companion/features/character/services/character.dart';
+import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
+import 'package:guildwars2_companion/features/configuration/repositories/configuration.dart';
+import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
+import 'package:guildwars2_companion/features/mastery/models/mastery_progress.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _HttpAdapter implements HttpClientAdapter {
   int statusCode = 404;
+  String body = '{}';
+  RequestOptions? request;
 
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
-  ) async => ResponseBody.fromString('{}', statusCode);
+  ) async {
+    request = options;
+    return ResponseBody.fromString(
+      body,
+      statusCode,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
+  }
 
   @override
   void close({bool force = false}) {}
@@ -37,6 +56,9 @@ class _AchievementService extends AchievementService {
   bool failToday = false;
   bool failTomorrow = false;
   bool failGroups = false;
+  bool failFractals = false;
+  bool detailsLoaded = false;
+  FractalDailies fractals = FractalDailies(today: null, tomorrow: null);
 
   @override
   Future<void> loadCachedData() async {}
@@ -76,14 +98,36 @@ class _AchievementService extends AchievementService {
   }
 
   @override
-  Future<List<Achievement>> getAchievements(List<int> ids) async =>
-      ids.map((id) => Achievement(id: id, name: 'Achievement $id')).toList();
+  Future<FractalDailies> getFractalDailies() async {
+    if (failFractals) {
+      throw DioException(requestOptions: RequestOptions(path: '/fractals'));
+    }
+    return fractals;
+  }
+
+  @override
+  Future<List<AchievementProgress>> getAchievementProgress() async => [
+    AchievementProgress(id: 3, done: true),
+    AchievementProgress(id: 4, done: true),
+  ];
+
+  @override
+  Future<List<Achievement>> getAchievements(List<int> ids) async => ids
+      .map(
+        (id) =>
+            Achievement(id: id, name: 'Achievement $id')
+              ..loaded = detailsLoaded,
+      )
+      .toList();
 
   @override
   Future<List<int>> getFavoriteAchievements() async => [];
 
   @override
   Future<List<Mastery>> getMasteries() async => [];
+
+  @override
+  Future<List<MasteryProgress>?> getMasteryProgress() async => [];
 }
 
 void main() {
@@ -134,6 +178,65 @@ void main() {
   test('general achievement errors still propagate', () async {
     service.failGroups = true;
     await expectLater(repository.getAchievements(false), throwsStateError);
+  });
+
+  test('fractal categories use the modern schema and validate lists', () async {
+    final adapter = _HttpAdapter()
+      ..statusCode = 200
+      ..body = jsonEncode({
+        'achievements': [
+          {'id': 3},
+        ],
+        'tomorrow': [
+          {'id': 4},
+        ],
+      });
+    dio.options.baseUrl = 'https://example.test';
+    dio.httpClientAdapter = adapter;
+    final actualService = AchievementService(dio: dio);
+
+    final result = await actualService.getFractalDailies();
+    expect(adapter.request!.path, '/achievements/categories/88');
+    expect(
+      adapter.request!.headers['X-Schema-Version'],
+      '2022-03-23T19:00:00.000Z',
+    );
+    expect(result.today!.single.id, 3);
+    expect(result.tomorrow!.single.id, 4);
+
+    adapter.body = jsonEncode({
+      'achievements': [
+        {'id': 3},
+      ],
+    });
+    expect((await actualService.getFractalDailies()).tomorrow, isNull);
+    adapter.body = jsonEncode({
+      'achievements': [3],
+    });
+    await expectLater(actualService.getFractalDailies(), throwsFormatException);
+    adapter.statusCode = 503;
+    await expectLater(
+      actualService.getFractalDailies(),
+      throwsA(isA<DioException>()),
+    );
+  });
+
+  test('fractal lists remain independent of legacy daily failures', () async {
+    service.failToday = true;
+    service.failTomorrow = true;
+    service.fractals = FractalDailies(
+      today: [Daily(id: 3, requiredAccess: [])],
+      tomorrow: [Daily(id: 4, requiredAccess: [])],
+    );
+    final data = await repository.getAchievements(false);
+    expect(data.dailies, isNull);
+    expect(data.fractalDailies!.today!.single.achievementInfo!.id, 3);
+    expect(data.fractalDailies!.tomorrow!.single.achievementInfo!.id, 4);
+
+    service.failFractals = true;
+    final unavailable = await repository.getAchievements(false);
+    expect(unavailable.fractalDailies, isNull);
+    expect(unavailable.achievementGroups, isNotEmpty);
   });
 
   test(
@@ -190,6 +293,122 @@ void main() {
       findsNothing,
     );
     expect(find.text('Achievement 2'), findsOneWidget);
+  });
+
+  testWidgets('fractal tabs show separate lists without account completion', (
+    tester,
+  ) async {
+    service.failToday = true;
+    service.failTomorrow = true;
+    service.detailsLoaded = true;
+    service.fractals = FractalDailies(
+      today: [Daily(id: 3, requiredAccess: [])],
+      tomorrow: [Daily(id: 4, requiredAccess: [])],
+    );
+    SharedPreferences.setMockInitialValues({});
+    final configService = ConfigurationService();
+    await configService.loadConfiguration();
+    final configBloc = ConfigurationBloc(
+      configurationRepository: ConfigurationRepository(
+        configurationService: configService,
+      ),
+    );
+    addTearDown(configBloc.close);
+    final bloc = AchievementBloc(achievementRepository: repository);
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.where((s) => s is LoadedAchievementsState).first;
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await loaded;
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: bloc),
+          BlocProvider.value(value: configBloc),
+        ],
+        child: MaterialApp(home: DailiesPage('Fractals')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 3'), findsOneWidget);
+    expect(find.text('Completion status is not shown.'), findsOneWidget);
+    expect(
+      tester
+          .widget<AchievementButton>(find.byType(AchievementButton))
+          .includeProgression,
+      isFalse,
+    );
+
+    await tester.tap(find.text('Tomorrow'));
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 4'), findsOneWidget);
+    expect(
+      tester
+          .widget<AchievementButton>(find.byType(AchievementButton))
+          .includeProgression,
+      isFalse,
+    );
+    await tester.tap(find.text('Achievement 4'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 / 0'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    service.fractals = FractalDailies(
+      today: [Daily(id: 5, requiredAccess: [])],
+      tomorrow: [Daily(id: 6, requiredAccess: [])],
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 6'), findsOneWidget);
+    expect(find.text('Achievement 4'), findsNothing);
+    service.fractals = FractalDailies(
+      today: [Daily(id: 7, requiredAccess: [])],
+      tomorrow: [Daily(id: 8, requiredAccess: [])],
+    );
+    final now = DateTime.now().toUtc();
+    final nextReset = DateTime.utc(now.year, now.month, now.day + 1);
+    await tester.pump(nextReset.difference(now) + const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 8'), findsOneWidget);
+    expect(find.text('Achievement 6'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('fractal outage has retry without blocking other achievements', (
+    tester,
+  ) async {
+    service.failFractals = true;
+    final bloc = AchievementBloc(achievementRepository: repository);
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.where((s) => s is LoadedAchievementsState).first;
+    bloc.add(LoadAchievementsEvent(includeProgress: false));
+    await loaded;
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: DailiesPage('Fractals')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Fractal daily data for today is unavailable.'),
+      findsOneWidget,
+    );
+    service.failFractals = false;
+    service.fractals = FractalDailies(
+      today: [Daily(id: 3, requiredAccess: [])],
+      tomorrow: null,
+    );
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 3'), findsOneWidget);
+    await tester.tap(find.text('Tomorrow'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Fractal daily data for tomorrow is unavailable.'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('blank collection details are displayed as unavailable', (

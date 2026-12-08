@@ -37,6 +37,8 @@ void main() {
         ),
       ),
     );
+    expect(find.text('Specializations'), findsOneWidget);
+    expect(find.text('Skills'), findsOneWidget);
     expect(find.text('No specialization selected'), findsOneWidget);
     expect(find.bySemanticsLabel('No skill selected'), findsNWidgets(5));
   });

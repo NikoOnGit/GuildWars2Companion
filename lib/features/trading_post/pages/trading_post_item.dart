@@ -75,6 +75,8 @@ class TradingPostItemPage extends StatelessWidget {
                   ? 4.0
                   : 0.0,
               child: TabBar(
+                labelColor: Colors.white,
+                unselectedLabelColor: Color(0xFFE0E0E0),
                 indicatorColor: Colors.white,
                 tabs: [
                   Tab(child: Text('Buyers', style: TextStyle(fontSize: 16.0))),

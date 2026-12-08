@@ -1,5 +1,31 @@
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 
+class FractalDailies {
+  final List<Daily>? today;
+  final List<Daily>? tomorrow;
+
+  FractalDailies({required this.today, required this.tomorrow});
+
+  factory FractalDailies.fromJson(Map<String, dynamic> json) {
+    List<Daily>? readList(String key) {
+      final value = json[key];
+      if (value == null) return null;
+      if (value is! List) throw FormatException('Invalid fractal $key list');
+      return value.map((entry) {
+        if (entry is! Map || entry['id'] is! int) {
+          throw FormatException('Invalid fractal $key achievement');
+        }
+        return Daily(id: entry['id'] as int, requiredAccess: []);
+      }).toList();
+    }
+
+    return FractalDailies(
+      today: readList('achievements'),
+      tomorrow: readList('tomorrow'),
+    );
+  }
+}
+
 class DailyGroup {
   List<Daily> pve;
   List<Daily> pvp;

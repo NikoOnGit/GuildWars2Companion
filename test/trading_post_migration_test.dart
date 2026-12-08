@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
@@ -7,8 +8,10 @@ import 'package:guildwars2_companion/features/trading_post/models/delivery.dart'
 import 'package:guildwars2_companion/features/trading_post/models/listing.dart';
 import 'package:guildwars2_companion/features/trading_post/models/price.dart';
 import 'package:guildwars2_companion/features/trading_post/models/transaction.dart';
+import 'package:guildwars2_companion/features/trading_post/pages/trading_post.dart';
 import 'package:guildwars2_companion/features/trading_post/repositories/trading_post.dart';
 import 'package:guildwars2_companion/features/trading_post/services/trading_post.dart';
+import 'package:material_ui/material_ui.dart';
 
 TradingPostTransaction transaction(int id, int itemId) =>
     TradingPostTransaction.fromJson({
@@ -43,6 +46,7 @@ class _TradingService extends TradingPostService {
 class _ItemService extends ItemService {
   _ItemService(Dio dio) : super(dio: dio);
   bool missing = false;
+  String? itemName;
   List<int> requested = [];
 
   @override
@@ -54,7 +58,7 @@ class _ItemService extends ItemService {
               .map(
                 (id) => Item.fromJson({
                   'id': id,
-                  'name': 'Item $id',
+                  'name': itemName ?? 'Item $id',
                   'type': 'Consumable',
                   'level': 0,
                   'rarity': 'Basic',
@@ -91,6 +95,7 @@ void main() {
         tradingPostService: _TradingService(dio),
         itemService: items,
       );
+
       final data = await repository.getTradingPostData();
       expect(items.requested, [42]);
       expect(data.buying.single.itemInfo!.id, 42);
@@ -99,6 +104,51 @@ void main() {
       await expectLater(repository.getTradingPostData(), throwsStateError);
     },
   );
+
+  testWidgets('long transaction names fit and selected tabs remain readable', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final dio = Dio();
+    addTearDown(dio.close);
+    final items = _ItemService(dio)
+      ..itemName = 'Mighty Magician Mantle of the Lich';
+    final bloc = TradingPostBloc(
+      tradingPostRepository: TradingPostRepository(
+        tradingPostService: _TradingService(dio),
+        itemService: items,
+      ),
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.where((s) => s is LoadedTradingPostState).first;
+    bloc.add(LoadTradingPostEvent());
+    await loaded;
+
+    for (final scale in [1.0, 1.5]) {
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(scale)),
+              child: child!,
+            ),
+            home: TradingPostPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Mighty Magician Mantle of the Lich'), findsOneWidget);
+      final tabs = tester.widget<TabBar>(find.byType(TabBar));
+      expect(tabs.labelColor, Colors.white);
+      expect(tabs.unselectedLabelColor, const Color(0xFFE0E0E0));
+    }
+  });
 
   test(
     'listing updates matching transactions and resets loading on failure',

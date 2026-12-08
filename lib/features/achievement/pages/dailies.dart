@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
@@ -9,10 +11,72 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 import 'package:guildwars2_companion/features/achievement/models/daily.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
 
-class DailiesPage extends StatelessWidget {
+class DailiesPage extends StatefulWidget {
   final String category;
 
   DailiesPage(this.category);
+
+  @override
+  State<DailiesPage> createState() => _DailiesPageState();
+}
+
+class _DailiesPageState extends State<DailiesPage> with WidgetsBindingObserver {
+  Timer? _resetTimer;
+  bool _includeProgress = false;
+  String get category => widget.category;
+
+  @override
+  void initState() {
+    super.initState();
+    if (category == 'Fractals') {
+      final state = context.read<AchievementBloc>().state;
+      if (state is LoadedAchievementsState) {
+        _includeProgress = state.includesProgress;
+      }
+      WidgetsBinding.instance.addObserver(this);
+      _scheduleReset();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _refresh();
+      });
+    }
+  }
+
+  void _refresh() {
+    final bloc = context.read<AchievementBloc>();
+    final state = bloc.state;
+    if (state is LoadedAchievementsState) {
+      _includeProgress = state.includesProgress;
+    } else if (state is ErrorAchievementsState) {
+      _includeProgress = state.includesProgress;
+    }
+    bloc.add(LoadAchievementsEvent(includeProgress: _includeProgress));
+  }
+
+  void _scheduleReset() {
+    _resetTimer?.cancel();
+    final now = DateTime.now().toUtc();
+    final reset = DateTime.utc(now.year, now.month, now.day + 1);
+    _resetTimer = Timer(reset.difference(now), () {
+      if (!mounted) return;
+      _refresh();
+      _scheduleReset();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && category == 'Fractals') {
+      _scheduleReset();
+      _refresh();
+    }
+  }
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    if (category == 'Fractals') WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,13 +131,17 @@ class DailiesPage extends StatelessWidget {
                         children: <Widget>[
                           _DailyTab(
                             category: category,
-                            dailies: _getDailies(state.dailies),
+                            dailies: category == 'Fractals'
+                                ? state.fractalDailies?.today
+                                : _getDailies(state.dailies),
                             prefix: 'today',
                             includeProgression: state.includesProgress,
                           ),
                           _DailyTab(
                             category: category,
-                            dailies: _getDailies(state.dailiesTomorrow),
+                            dailies: category == 'Fractals'
+                                ? state.fractalDailies?.tomorrow
+                                : _getDailies(state.dailiesTomorrow),
                             prefix: 'tomorrow',
                             includeProgression: state.includesProgress,
                           ),
@@ -145,9 +213,29 @@ class _DailyTab extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Legacy daily data for $prefix is unavailable.'),
+            Text(
+              category == 'Fractals'
+                  ? 'Fractal daily data for $prefix is unavailable.'
+                  : 'Legacy daily data for $prefix is unavailable.',
+            ),
             TextButton(
-              onPressed: () => BlocProvider.of<AchievementBloc>(context).add(
+              onPressed: () => BlocProvider.of<AchievementBloc>(
+                context,
+              ).add(LoadAchievementsEvent(includeProgress: includeProgression)),
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (dailies.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('No $category dailies returned for $prefix.'),
+            TextButton(
+              onPressed: () => context.read<AchievementBloc>().add(
                 LoadAchievementsEvent(includeProgress: includeProgression),
               ),
               child: const Text('Try again'),
@@ -166,23 +254,29 @@ class _DailyTab extends StatelessWidget {
         await Future.delayed(Duration(milliseconds: 200), () {});
       },
       child: CompanionListView(
-        children: dailies
-            .map(
-              (d) => d.achievementInfo == null
-                  ? ListTile(title: Text('Achievement ${d.id} unavailable'))
-                  : AchievementButton(
-                      achievement: d.achievementInfo!,
-                      hero: '$prefix ${d.id} ${dailies.indexOf(d)}',
-                      includeProgression: includeProgression,
-                      levels: d.level == null
-                          ? null
-                          : d.level!.min == 80
-                          ? 'Level 80'
-                          : 'Level ${d.level!.min} - ${d.level!.max}',
-                      categoryIcon: _getIcon(),
-                    ),
-            )
-            .toList(),
+        children: [
+          if (category == 'Fractals')
+            const ListTile(
+              title: Text('Completion status is not shown.'),
+              subtitle: Text('Fractal dailies reset at 00:00 UTC.'),
+            ),
+          ...dailies.map(
+            (d) => d.achievementInfo == null
+                ? ListTile(title: Text('Achievement ${d.id} unavailable'))
+                : AchievementButton(
+                    achievement: d.achievementInfo!,
+                    hero: '$prefix ${d.id} ${dailies.indexOf(d)}',
+                    includeProgression:
+                        category != 'Fractals' && includeProgression,
+                    levels: d.level == null
+                        ? null
+                        : d.level!.min == 80
+                        ? 'Level 80'
+                        : 'Level ${d.level!.min} - ${d.level!.max}',
+                    categoryIcon: _getIcon(),
+                  ),
+          ),
+        ],
       ),
     );
   }
