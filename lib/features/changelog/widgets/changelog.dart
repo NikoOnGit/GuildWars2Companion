@@ -10,7 +10,8 @@ class ChangelogPopup extends StatefulWidget {
   _ChangelogPopupState createState() => _ChangelogPopupState();
 }
 
-class _ChangelogPopupState extends State<ChangelogPopup> with TickerProviderStateMixin {
+class _ChangelogPopupState extends State<ChangelogPopup>
+    with TickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -21,13 +22,9 @@ class _ChangelogPopupState extends State<ChangelogPopup> with TickerProviderStat
       duration: Duration(milliseconds: 250),
     );
 
-    _animation = Tween<double>(
-      begin: 0,
-      end: 1,
-    ).animate(CurvedAnimation(
-      curve: Curves.easeInOutSine,
-      parent: _controller,
-    ));
+    _animation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(curve: Curves.easeInOutSine, parent: _controller),
+    );
 
     super.initState();
 
@@ -51,7 +48,9 @@ class _ChangelogPopupState extends State<ChangelogPopup> with TickerProviderStat
           opacity: _animation.value,
           child: _ChangelogLayout(
             onDismiss: () {
-              BlocProvider.of<ChangelogBloc>(context).add(SetNewFeaturesSeenEvent());
+              BlocProvider.of<ChangelogBloc>(
+                context,
+              ).add(SetNewFeaturesSeenEvent());
               _controller.reverse();
             },
           ),
@@ -79,68 +78,75 @@ class _ChangelogLayout extends StatelessWidget {
         return Container(
           color: Colors.black87,
           child: SafeArea(
-            child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: <Widget>[
-                  Column(
-                    children: <Widget>[
-                      FaIcon(
-                        FontAwesomeIcons.smile,
-                        size: 48,
-                        color: Colors.white,
-                      ),
-                      Text(
-                        'Welcome back!',
-                        style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w500
-                        ),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    children: <Widget>[
-                      Text(
-                        'Since your last visit, the following new features have been added to the app:',
-                        style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                          color: Colors.white
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
                         child: Column(
-                          children: state.allChanges
-                            .map((c) => Row(
-                              children: <Widget>[
-                                Container(
-                                  width: 20.0,
-                                  child: FaIcon(
-                                    FontAwesomeIcons.solidCircle,
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            FaIcon(
+                              FontAwesomeIcons.faceSmile,
+                              size: 48,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              "What's new",
+                              style: Theme.of(context).textTheme.displayLarge
+                                  ?.copyWith(
                                     color: Colors.white,
-                                    size: 6.0,
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w500,
                                   ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Here are the highlights of this update:',
+                              style: Theme.of(context).textTheme.bodyLarge
+                                  ?.copyWith(color: Colors.white),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            ...state.allChanges.map(
+                              (change) => Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
                                 ),
-                                Expanded(
-                                  child: Text(
-                                    c,
-                                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                      color: Colors.white
+                                child: Row(
+                                  children: <Widget>[
+                                    SizedBox(
+                                      width: 20,
+                                      child: FaIcon(
+                                        FontAwesomeIcons.solidCircle,
+                                        color: Colors.white,
+                                        size: 6,
+                                      ),
                                     ),
-                                  ),
-                                )
-                              ],
-                            ))
-                            .toList()
+                                    Expanded(
+                                      child: Text(
+                                        change,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyLarge
+                                            ?.copyWith(color: Colors.white),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                  CompanionSimpleButton(
-                    text: 'Continue',
-                    onPressed: onDismiss,
-                  )
+                  const SizedBox(height: 16),
+                  CompanionSimpleButton(text: 'Continue', onPressed: onDismiss),
                 ],
               ),
             ),

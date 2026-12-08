@@ -61,6 +61,8 @@ Reminder verification stops at the successful native one-time delivery check by 
 
 Mastery color follow-up: the user clarified that newer tracks appeared missing because they shared a gray color. Match the [Mastery wiki](https://wiki.guildwars2.com/wiki/Mastery) point-icon color families: Secrets of the Obscure gold, Janthir Wilds blue and Visions of Eternity coral/orange. Use darker card shades for readable white text and lighter generic symbols for dark-theme identification; unknown future regions retain a neutral fallback.
 
+Release-highlights follow-up: replace the outdated startup message with at most four high-level highlights from the newest unseen feature release supported by the installed build. Keep all historical entries in Settings > Changelog. The upgrade uses preview version `1.7.0-dev.1+47`; dismissing the popup records that build, so ordinary subsequent launches do not repeat it. This preview does not declare modernization or Phase 3 complete.
+
 ## Phase 4: add newer game content
 
 - [ ] **4.1 Inventory current releases:** compare the game and API with the app at implementation time, including Secrets of the Obscure, Janthir Wilds, Visions of Eternity and any later releases. Record sources and dates rather than assuming this list stays complete.

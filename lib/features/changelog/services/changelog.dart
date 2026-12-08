@@ -11,9 +11,7 @@ class ChangelogService {
   Future<void> loadChangelogData() async {
     try {
       List changelogData = await Assets.loadDataAsset(Assets.changelog);
-      changelog = changelogData
-        .map((c) => Changelog.fromJson(c))
-        .toList();
+      changelog = changelogData.map((c) => Changelog.fromJson(c)).toList();
     } catch (_) {
       changelog = [];
     }
@@ -31,16 +29,22 @@ class ChangelogService {
     lastLaunchBuildNumber = currentBuildNumber;
   }
 
-  bool anyNewChanges() =>
-      currentBuildNumber > lastLaunchBuildNumber &&
-      changelog.any((c) => c.build > lastLaunchBuildNumber && c.newFeatures);
+  Changelog? get _latestUnseenFeatures {
+    Changelog? latest;
+    for (final release in changelog) {
+      if (release.newFeatures &&
+          release.build > lastLaunchBuildNumber &&
+          release.build <= currentBuildNumber &&
+          (latest == null || release.build > latest.build)) {
+        latest = release;
+      }
+    }
+    return latest;
+  }
+
+  bool anyNewChanges() => _latestUnseenFeatures != null;
 
   List<String> getNewFeatures() {
-    return changelog
-      .where((c) => c.newFeatures && c.build > lastLaunchBuildNumber)
-      .map((c) => c.changes)
-      .expand((i) => i)
-      .take(10)
-      .toList();
+    return _latestUnseenFeatures?.changes.take(4).toList() ?? [];
   }
 }

@@ -1,5 +1,16 @@
 [
     {
+        "version": "1.7.0-dev.1",
+        "build": 47,
+        "newFeatures": true,
+        "changes": [
+            "Wizard's Vault daily, weekly and special objectives.",
+            "Restored Fractal daily lists.",
+            "Clearer mastery regions and improved wallet information.",
+            "Improved Android compatibility and event reminders."
+        ]
+    },
+    {
         "version": "1.6.1",
         "build": 46,
         "newFeatures": true,
