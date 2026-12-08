@@ -50,6 +50,12 @@ class GuildWarsUtil {
         return Colors.blueAccent;
       case 'Jade':
         return Color(0xFF118E8A);
+      case 'Sky':
+        return Color(0xFF896B16);
+      case 'Wild':
+        return Color(0xFF355F96);
+      case 'Magic':
+        return Color(0xFFAC4934);
       default:
         return Colors.blueGrey;
     }

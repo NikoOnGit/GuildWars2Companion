@@ -18,7 +18,17 @@ class MasteryIcon extends StatelessWidget {
           '${GuildWarsUtil.masteryName(region)} mastery point'
           '${asset == null ? ' (regional icon unavailable)' : ''}',
       child: asset == null
-          ? Icon(GuildWarsIcons.mastery, size: size, color: color)
+          ? Icon(
+              GuildWarsIcons.mastery,
+              size: size,
+              color:
+                  color ??
+                  Color.lerp(
+                    GuildWarsUtil.regionColor(region),
+                    Colors.white,
+                    0.2,
+                  ),
+            )
           : Image.asset(asset, width: size, height: size),
     );
   }

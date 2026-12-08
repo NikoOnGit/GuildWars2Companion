@@ -82,11 +82,7 @@ class _MasteryButton extends StatelessWidget {
                           size: 32.0,
                           color: Colors.white,
                         )
-                      : MasteryIcon(
-                          region: mastery.region,
-                          size: 32.0,
-                          color: Colors.white,
-                        ),
+                      : MasteryIcon(region: mastery.region, size: 32.0),
                 ),
                 Column(
                   children: <Widget>[
@@ -105,11 +101,7 @@ class _MasteryButton extends StatelessWidget {
             )
           : (Theme.of(context).brightness == Brightness.light
                 ? Icon(GuildWarsIcons.mastery, size: 32.0, color: Colors.white)
-                : MasteryIcon(
-                    region: mastery.region,
-                    size: 32.0,
-                    color: Colors.white,
-                  )),
+                : MasteryIcon(region: mastery.region, size: 32.0)),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (context) => MasteryLevelsPage(mastery)),
       ),

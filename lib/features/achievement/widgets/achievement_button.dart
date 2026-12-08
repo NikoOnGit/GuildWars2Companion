@@ -119,8 +119,7 @@ class _Trailing extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              if (region != null)
-                MasteryIcon(region: region!, size: 16.0, color: Colors.white),
+              if (region != null) MasteryIcon(region: region!, size: 16.0),
               if (item)
                 Padding(
                   padding: EdgeInsets.only(left: 4.0),

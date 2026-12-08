@@ -91,7 +91,7 @@ class _AchievementGroupCard extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 8.0),
         child: Row(
           children: group.regions
-            .map((r) => MasteryIcon(region: r, size: 24.0, color: Colors.white))
+            .map((r) => MasteryIcon(region: r, size: 24.0))
             .toList(),
         ),
       ),

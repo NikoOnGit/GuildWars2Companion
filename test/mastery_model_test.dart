@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars_icons.dart';
+import 'package:guildwars2_companion/core/widgets/button.dart';
+import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
@@ -11,6 +14,7 @@ import 'package:guildwars2_companion/features/character/services/character.dart'
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery_progress.dart';
+import 'package:guildwars2_companion/features/mastery/pages/masteries.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,8 +70,95 @@ class _MasteryService extends AchievementService {
   }
 }
 
+class _LoadedMasteriesBloc extends AchievementBloc {
+  _LoadedMasteriesBloc({
+    required super.achievementRepository,
+    required List<Mastery> masteries,
+  }) {
+    emit(
+      LoadedAchievementsState(
+        achievementGroups: [],
+        dailies: null,
+        dailiesTomorrow: null,
+        fractalDailies: null,
+        achievements: [],
+        favoriteAchievements: [],
+        masteries: masteries,
+        includesProgress: false,
+        achievementPoints: 0,
+        masteryLevel: null,
+      ),
+    );
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'new mastery regions remain distinct and readable in both themes',
+    (tester) async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final bloc = _LoadedMasteriesBloc(
+        achievementRepository: AchievementRepository(
+          achievementService: _MasteryService(dio),
+          characterService: CharacterService(dio: dio),
+          itemService: ItemService(dio: dio),
+        ),
+        masteries: [
+          Mastery.fromJson(_track(36, 'Flight Training', 'Sky')),
+          Mastery.fromJson(_track(40, 'Homesteading', 'Wild')),
+          Mastery.fromJson(_track(45, 'Castoran Survivalist', 'Magic')),
+        ],
+      );
+      addTearDown(bloc.close);
+      for (final brightness in Brightness.values) {
+        await tester.pumpWidget(
+          BlocProvider<AchievementBloc>.value(
+            value: bloc,
+            child: MaterialApp(
+              theme: ThemeData(brightness: brightness),
+              home: MasteriesPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final cards = tester.widgetList<CompanionButton>(
+          find.byType(CompanionButton),
+        );
+        expect(cards.map((c) => c.color).toSet(), hasLength(3));
+        expect(
+          cards.every(
+            (c) => c.color != GuildWarsUtil.regionColor('FutureRegion'),
+          ),
+          isTrue,
+        );
+        for (final card in cards) {
+          expect(
+            1.05 / (card.color.computeLuminance() + 0.05),
+            greaterThanOrEqualTo(4.5),
+          );
+        }
+        if (brightness == Brightness.dark) {
+          final symbols = tester.widgetList<Icon>(
+            find.byIcon(GuildWarsIcons.mastery),
+          );
+          expect(symbols.map((i) => i.color).toSet(), hasLength(3));
+          for (final symbol in symbols) {
+            expect(symbol.color, isNot(Colors.white));
+            expect(
+              (symbol.color!.computeLuminance() + 0.05) /
+                  (const Color(0xFF323232).computeLuminance() + 0.05),
+              greaterThanOrEqualTo(3),
+            );
+          }
+        }
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   test(
     'groups current API regions without mixing track orders or inventing progress',
