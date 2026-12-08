@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars_icons.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -9,6 +8,7 @@ import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
+import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 
 import 'mastery_levels.dart';
 
@@ -82,9 +82,10 @@ class _MasteryButton extends StatelessWidget {
                           size: 32.0,
                           color: Colors.white,
                         )
-                      : Image.asset(
-                          Assets.getMasteryAsset(mastery.region),
-                          height: 32.0,
+                      : MasteryIcon(
+                          region: mastery.region,
+                          size: 32.0,
+                          color: Colors.white,
                         ),
                 ),
                 Column(
@@ -104,9 +105,10 @@ class _MasteryButton extends StatelessWidget {
             )
           : (Theme.of(context).brightness == Brightness.light
                 ? Icon(GuildWarsIcons.mastery, size: 32.0, color: Colors.white)
-                : Image.asset(
-                    Assets.getMasteryAsset(mastery.region),
-                    height: 32.0,
+                : MasteryIcon(
+                    region: mastery.region,
+                    size: 32.0,
+                    color: Colors.white,
                   )),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (context) => MasteryLevelsPage(mastery)),

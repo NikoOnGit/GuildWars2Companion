@@ -5,6 +5,7 @@ import 'package:guildwars2_companion/core/widgets/card.dart';
 import 'package:guildwars2_companion/core/widgets/coin.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
+import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 
 class AchievementRewardsCard extends StatelessWidget {
   final Achievement achievement;
@@ -62,20 +63,18 @@ class AchievementRewardsCard extends StatelessWidget {
                       if (r.region != null)
                         Padding(
                           padding: const EdgeInsets.all(4.0),
-                          child: Image.asset(
-                            Assets.getMasteryAsset(r.region!),
-                            height: 32.0,
-                            width: 32.0,
-                          ),
+                          child: MasteryIcon(region: r.region!, size: 32.0),
                         ),
-                      Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Text(
-                          r.region == null
-                              ? 'Mastery point'
-                              : '${GuildWarsUtil.masteryName(r.region!)} Mastery point',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          textAlign: TextAlign.center,
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.all(4.0),
+                          child: Text(
+                            r.region == null
+                                ? 'Mastery point'
+                                : '${GuildWarsUtil.masteryName(r.region!)} Mastery point',
+                            style: Theme.of(context).textTheme.bodyLarge,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       ),
                     ],

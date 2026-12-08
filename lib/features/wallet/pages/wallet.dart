@@ -78,7 +78,9 @@ class _CurrencyRow extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: Text(
-              currency.name.isEmpty
+              !currency.metadataAvailable
+                  ? 'Currency ${currency.id} (metadata unavailable)'
+                  : currency.name.isEmpty
                   ? 'Currency ${currency.id} (name unavailable)'
                   : currency.name,
               style: Theme.of(
@@ -112,12 +114,17 @@ class _CurrencyRow extends StatelessWidget {
                     width: 20.0,
                     height: 20.0,
                     margin: EdgeInsets.only(left: 8.0),
-                    child: CompanionCachedImage(
-                      imageUrl: currency.icon,
-                      color: Colors.orange,
-                      iconSize: 14,
-                      fit: BoxFit.cover,
-                    ),
+                    child: currency.icon.isEmpty
+                        ? const Tooltip(
+                            message: 'Currency icon unavailable',
+                            child: Icon(Icons.help_outline, size: 20.0),
+                          )
+                        : CompanionCachedImage(
+                            imageUrl: currency.icon,
+                            color: Colors.orange,
+                            iconSize: 14,
+                            fit: BoxFit.cover,
+                          ),
                   ),
                 ],
               ),

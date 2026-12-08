@@ -98,7 +98,7 @@ class MasteryLevelPage extends StatelessWidget {
                       children: [
                         CompanionInfoRow(
                           header: 'Region',
-                          text: mastery.region,
+                          text: GuildWarsUtil.masteryName(mastery.region),
                         ),
                         CompanionInfoRow(
                           header: 'Mastery points',

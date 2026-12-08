@@ -16,11 +16,25 @@ class GuildWarsUtil {
       case 'Tundra':
       case 'Icebrood':
         return 'Icebrood Saga';
-      case 'Unknown':
+      case 'Jade':
         return 'End of Dragons';
+      case 'Sky':
+        return 'Secrets of the Obscure';
+      case 'Wild':
+        return 'Janthir Wilds';
+      case 'Magic':
+        return 'Visions of Eternity';
       default:
         return mastery;
     }
+  }
+
+  static int masteryRegionOrder(String region) {
+    const regions = [
+      'Tyria', 'Maguuma', 'Desert', 'Tundra', 'Jade', 'Sky', 'Wild', 'Magic',
+    ];
+    final index = regions.indexOf(region == 'Icebrood' ? 'Tundra' : region);
+    return index < 0 ? regions.length : index;
   }
 
   static Color regionColor(String region) {
@@ -34,8 +48,10 @@ class GuildWarsUtil {
       case 'Tundra':
       case 'Icebrood':
         return Colors.blueAccent;
-      default:
+      case 'Jade':
         return Color(0xFF118E8A);
+      default:
+        return Colors.blueGrey;
     }
   }
 

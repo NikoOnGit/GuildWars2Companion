@@ -163,13 +163,16 @@ class Assets {
     }
   }
 
-  static String getMasteryAsset(String region) {
+  static String? getMasteryAsset(String region) {
     switch (region.toLowerCase()) {
       case 'desert': return progressionMasteryDesert;
       case 'maguuma': return progressionMasteryMaguuma;
       case 'tyria': return progressionMasteryTyria;
-      case 'tundra': return progressionMasteryTundra;
-      default: return progressionMasteryUnknown;
+      case 'tundra':
+      case 'icebrood': return progressionMasteryTundra;
+      // The bundled End of Dragons badge retains its historical asset name.
+      case 'jade': return progressionMasteryUnknown;
+      default: return null;
     }
   }
 

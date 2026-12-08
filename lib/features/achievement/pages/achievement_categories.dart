@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/core/widgets/expandable_card.dart';
@@ -10,6 +9,7 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 import 'package:guildwars2_companion/features/achievement/models/achievement_category.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_group.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_category_button.dart';
+import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 
 class AchievementCategoriesPage extends StatelessWidget {
   @override
@@ -91,11 +91,7 @@ class _AchievementGroupCard extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 8.0),
         child: Row(
           children: group.regions
-            .map((r) => Image.asset(
-              Assets.getMasteryAsset(r),
-              height: 24.0,
-              width: 24.0,
-            ))
+            .map((r) => MasteryIcon(region: r, size: 24.0, color: Colors.white))
             .toList(),
         ),
       ),

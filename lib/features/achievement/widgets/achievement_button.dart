@@ -8,6 +8,7 @@ import 'package:guildwars2_companion/core/widgets/coin.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/pages/achievement.dart';
+import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 
 class AchievementButton extends StatelessWidget {
   final bool includeProgression;
@@ -119,11 +120,7 @@ class _Trailing extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               if (region != null)
-                Image.asset(
-                  Assets.getMasteryAsset(region!),
-                  height: 16.0,
-                  width: 16.0,
-                ),
+                MasteryIcon(region: region!, size: 16.0, color: Colors.white),
               if (item)
                 Padding(
                   padding: EdgeInsets.only(left: 4.0),

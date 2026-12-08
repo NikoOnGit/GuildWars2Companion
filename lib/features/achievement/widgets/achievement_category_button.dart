@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/cached_image.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_category.dart';
 import 'package:guildwars2_companion/features/achievement/pages/achievements.dart';
+import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 
 class AchievementCategoryButton extends StatelessWidget {
   final AchievementCategory category;
@@ -23,13 +23,7 @@ class AchievementCategoryButton extends StatelessWidget {
       leading: _AchievementCategoryLeading(category: category),
       trailing: Row(
         children: category.regions
-            .map(
-              (r) => Image.asset(
-                Assets.getMasteryAsset(r),
-                height: 28.0,
-                width: 28.0,
-              ),
-            )
+            .map((r) => MasteryIcon(region: r, size: 28.0))
             .toList(),
       ),
     );

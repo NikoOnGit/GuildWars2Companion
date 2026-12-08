@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_category.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_data.dart';
@@ -253,13 +254,14 @@ class AchievementRepository {
         final progress = masteryProgress
             .where((m) => m.id == mastery.id)
             .firstOrNull;
-        if (progress == null) {
-          return;
+        final level = progress?.level;
+        if (level != null && (level < 0 || level >= mastery.levels.length)) {
+          throw StateError('Invalid level $level for mastery ${mastery.id}');
         }
 
-        mastery.level = progress.level + 1;
+        mastery.level = level == null ? 0 : level + 1;
         mastery.levels
-            .where((l) => mastery.levels.indexOf(l) <= progress.level)
+            .where((l) => mastery.levels.indexOf(l) < mastery.level!)
             .forEach((l) {
               l.done = true;
               masteryLevel = masteryLevel! + l.pointCost;
@@ -267,7 +269,16 @@ class AchievementRepository {
       });
     }
 
-    masteries.sort((a, b) => _getMasteryRate(a).compareTo(_getMasteryRate(b)));
+    masteries.sort((a, b) {
+      final region = GuildWarsUtil.masteryRegionOrder(
+        a.region,
+      ).compareTo(GuildWarsUtil.masteryRegionOrder(b.region));
+      if (region != 0) return region;
+      final name = a.region.compareTo(b.region);
+      if (name != 0) return name;
+      final order = a.order.compareTo(b.order);
+      return order != 0 ? order : a.id.compareTo(b.id);
+    });
 
     return MasteryData(masteries: masteries, masteryLevel: masteryLevel);
   }
@@ -378,25 +389,5 @@ class AchievementRepository {
     }
 
     return ((progress.points / achievement.maxPoints) * 100).round();
-  }
-
-  int _getMasteryRate(Mastery mastery) {
-    int region = 0;
-
-    switch (mastery.region) {
-      case 'Desert':
-        region = 20;
-        break;
-      case 'Maguuma':
-        region = 10;
-        break;
-      case 'Tyria':
-        break;
-      default:
-        region = 30;
-        break;
-    }
-
-    return region + mastery.order;
   }
 }
