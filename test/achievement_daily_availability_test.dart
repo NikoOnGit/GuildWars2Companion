@@ -54,6 +54,7 @@ class _AchievementService extends AchievementService {
   _AchievementService(Dio dio) : super(dio: dio);
 
   bool failToday = false;
+  Object? todayError;
   bool failTomorrow = false;
   bool failGroups = false;
   bool failFractals = false;
@@ -91,6 +92,8 @@ class _AchievementService extends AchievementService {
 
   @override
   Future<DailyGroup> getDailies({bool tomorrow = false}) async {
+    final error = todayError;
+    if (!tomorrow && error != null) throw error;
     if (tomorrow ? failTomorrow : failToday) {
       throw DioException(requestOptions: RequestOptions(path: '/daily'));
     }
@@ -179,6 +182,80 @@ void main() {
     service.failGroups = true;
     await expectLater(repository.getAchievements(false), throwsStateError);
   });
+
+  test('malformed legacy dailies do not block general achievements', () async {
+    service.todayError = const FormatException('Invalid legacy daily response');
+    final data = await repository.getAchievements(false);
+    expect(data.dailies, isNull);
+    expect(data.dailiesTomorrow!.pve.single.achievementInfo!.id, 2);
+    expect(
+      data.achievementGroups.single.categoriesInfo.single.name,
+      'Category',
+    );
+    service.todayError = null;
+    expect((await repository.getAchievements(false)).dailies, isNotNull);
+  });
+
+  test(
+    'daily service distinguishes malformed payloads from explicit empty lists',
+    () async {
+      final adapter = _HttpAdapter()..statusCode = 200;
+      dio.options.baseUrl = 'https://example.test';
+      dio.httpClientAdapter = adapter;
+      final actualService = AchievementService(dio: dio);
+      for (final body in <Object?>[
+        null,
+        [],
+        {},
+        {'text': 'Unavailable'},
+        {'pve': null},
+        {'pve': {}},
+        {
+          'pve': [1],
+        },
+        {
+          'pve': [
+            {'id': '2', 'required_access': []},
+          ],
+        },
+        {
+          'pve': [
+            {
+              'id': 2,
+              'required_access': [1],
+            },
+          ],
+        },
+        {
+          'pve': [
+            {
+              'id': 2,
+              'required_access': [],
+              'level': {'min': 1},
+            },
+          ],
+        },
+      ]) {
+        adapter.body = jsonEncode(body);
+        await expectLater(actualService.getDailies(), throwsFormatException);
+      }
+      adapter.body = jsonEncode({'pve': [], 'pvp': [], 'wvw': []});
+      expect((await actualService.getDailies()).pve, isEmpty);
+      adapter.body = jsonEncode({
+        'pve': [
+          {
+            'id': 2,
+            'required_access': ['GuildWars2'],
+            'level': {'min': 1, 'max': 80},
+          },
+        ],
+      });
+      final daily = (await actualService.getDailies()).pve.single;
+      expect(daily.id, 2);
+      expect(daily.requiredAccess, ['GuildWars2']);
+      expect(daily.level!.max, 80);
+    },
+  );
 
   test('fractal categories use the modern schema and validate lists', () async {
     final adapter = _HttpAdapter()

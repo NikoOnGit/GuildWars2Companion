@@ -88,7 +88,11 @@ class AchievementService {
     );
 
     if (response.statusCode == 200) {
-      return DailyGroup.fromJson(response.data);
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        throw const FormatException('Invalid legacy daily response');
+      }
+      return DailyGroup.fromJson(data);
     }
 
     throw DioException.badResponse(

@@ -41,15 +41,33 @@ class DailyGroup {
     this.special = const [],
   });
 
-  DailyGroup.fromJson(Map<String, dynamic> json)
-    : pve = _readDailies(json['pve']),
-      pvp = _readDailies(json['pvp']),
-      wvw = _readDailies(json['wvw']),
-      fractals = _readDailies(json['fractals']),
-      special = _readDailies(json['special']);
+  factory DailyGroup.fromJson(Map<String, dynamic> json) {
+    if (!['pve', 'pvp', 'wvw', 'fractals', 'special'].any(json.containsKey)) {
+      throw const FormatException('Missing legacy daily categories');
+    }
 
-  static List<Daily> _readDailies(dynamic value) =>
-      (value as List?)?.map((entry) => Daily.fromJson(entry)).toList() ?? [];
+    List<Daily> readList(String key) {
+      if (!json.containsKey(key)) return [];
+      final value = json[key];
+      if (value is! List) {
+        throw FormatException('Invalid legacy daily $key list');
+      }
+      return value.map((entry) {
+        if (entry is! Map<String, dynamic>) {
+          throw const FormatException('Invalid legacy daily objective');
+        }
+        return Daily.fromJson(entry);
+      }).toList();
+    }
+
+    return DailyGroup(
+      pve: readList('pve'),
+      pvp: readList('pvp'),
+      wvw: readList('wvw'),
+      fractals: readList('fractals'),
+      special: readList('special'),
+    );
+  }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
@@ -70,10 +88,30 @@ class Daily {
 
   Daily({required this.id, this.level, required this.requiredAccess});
 
-  Daily.fromJson(Map<String, dynamic> json)
-    : id = json['id'] as int,
-      level = json['level'] != null ? Level.fromJson(json['level']) : null,
-      requiredAccess = (json['required_access'] as List).cast<String>();
+  factory Daily.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final access = json['required_access'];
+    if (id is! int ||
+        access is! List ||
+        access.any((value) => value is! String)) {
+      throw const FormatException('Invalid legacy daily objective');
+    }
+    final rawLevel = json['level'];
+    Level? level;
+    if (rawLevel != null) {
+      if (rawLevel is! Map<String, dynamic> ||
+          rawLevel['min'] is! int ||
+          rawLevel['max'] is! int) {
+        throw const FormatException('Invalid legacy daily level range');
+      }
+      level = Level.fromJson(rawLevel);
+    }
+    return Daily(
+      id: id,
+      level: level,
+      requiredAccess: List<String>.from(access),
+    );
+  }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

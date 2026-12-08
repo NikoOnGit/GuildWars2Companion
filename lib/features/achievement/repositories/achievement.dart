@@ -184,7 +184,11 @@ class AchievementRepository {
   Future<DailyGroup?> _getDailies({bool tomorrow = false}) async {
     try {
       return await achievementService.getDailies(tomorrow: tomorrow);
-    } on DioException {
+    } on DioException catch (error) {
+      debugPrint('Legacy dailies unavailable: ${error.type.name}');
+      return null;
+    } on FormatException catch (error) {
+      debugPrint('Invalid legacy dailies response: ${error.message}');
       return null;
     }
   }
