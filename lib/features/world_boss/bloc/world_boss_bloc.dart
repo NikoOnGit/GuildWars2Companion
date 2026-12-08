@@ -57,7 +57,7 @@ class WorldBossBloc extends Bloc<WorldBossEvent, WorldBossState> {
 
       worldBosses.sort((a, b) => a.segment.time!.compareTo(b.segment.time!));
 
-      emit(LoadedWorldbossesState(worldBosses));
+      emit(LoadedWorldbossesState(worldBosses, includeProgress));
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       emit(ErrorWorldbossesState());

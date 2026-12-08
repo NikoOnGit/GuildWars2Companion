@@ -94,5 +94,26 @@ main() {
       expect(metaEventSequences.first.segments.first.times, hasLength(24));
       expect(metaEventSequences.first.segments.first.time, isNotNull);
     });
+
+    test('an expired phase before midnight advances past the current day', () {
+      final sequence = MetaEventSequence(
+        name: 'Late event',
+        offset: const Duration(minutes: 30),
+        segments: [
+          MetaEventSegment(id: 'event', duration: const Duration(minutes: 10)),
+          MetaEventSegment(duration: const Duration(minutes: 1430)),
+        ],
+      );
+      final repository = MetaEventRepository(eventService: _EventService([]));
+      repository.processMetaEventSequence(
+        sequence,
+        now: DateTime.utc(2026, 12, 31, 23, 59),
+      );
+      final event = sequence.segments.singleWhere((s) => s.id == 'event');
+      expect(event.time!.toUtc(), DateTime.utc(2027, 1, 1, 23, 30));
+      expect(event.times.map((t) => t.toUtc()), [
+        DateTime.utc(2026, 12, 31, 23, 30),
+      ]);
+    });
   });
 }

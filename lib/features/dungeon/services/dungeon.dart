@@ -13,8 +13,7 @@ class DungeonService {
     final response = await dio.get(Urls.completedDungeonsUrl);
 
     if (response.statusCode == 200) {
-      List dungeons = response.data;
-      return dungeons.map((a) => a.toString()).toList();
+      return List<String>.from(response.data as List);
     }
 
     throw Exception();

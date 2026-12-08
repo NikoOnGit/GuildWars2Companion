@@ -17,15 +17,28 @@ import 'package:guildwars2_companion/features/meta_event/services/event.dart';
 import 'package:guildwars2_companion/features/world_boss/bloc/world_boss_bloc.dart';
 import 'package:guildwars2_companion/features/world_boss/repositories/world_boss.dart';
 import 'package:guildwars2_companion/features/world_boss/services/world_boss.dart';
+import 'package:guildwars2_companion/features/world_boss/pages/world_bosses.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _WorldBossService extends WorldBossService {
   _WorldBossService({required super.dio});
   int progressCalls = 0;
+  bool fail = false;
+  List<String> completed = ['fire_elemental'];
   @override
   Future<List<String>> getCompletedWorldBosses() async {
     progressCalls++;
-    return ['fire_elemental'];
+    if (fail) throw StateError('world boss progress unavailable');
+    return completed;
+  }
+}
+
+class _LoadedWorldBossBloc extends WorldBossBloc {
+  _LoadedWorldBossBloc({
+    required super.eventRepository,
+    required super.worldBossRepository,
+  }) {
+    emit(LoadedWorldbossesState([], false));
   }
 }
 
@@ -89,6 +102,7 @@ void main() {
         eventRepository: eventRepository,
         worldBossRepository: WorldBossRepository(worldBossService: service),
       );
+
       addTearDown(bloc.close);
       var loaded = bloc.stream.where((s) => s is LoadedWorldbossesState).first;
       bloc.add(LoadWorldbossesEvent(true, true));
@@ -97,6 +111,7 @@ void main() {
         first.worldBosses.firstWhere((w) => w.id == 'fire_elemental').completed,
         isTrue,
       );
+      expect(first.includeProgress, isTrue);
       expect(first.worldBosses.every((w) => w.segment.time != null), isTrue);
       loaded = bloc.stream.where((s) => s is LoadedWorldbossesState).first;
       bloc.add(LoadWorldbossesEvent(false, null));
@@ -111,12 +126,110 @@ void main() {
       loaded = bloc.stream.where((s) => s is LoadedWorldbossesState).first;
       bloc.add(LoadWorldbossesEvent(true, false));
       final withoutProgress = await loaded as LoadedWorldbossesState;
+      expect(withoutProgress.includeProgress, isFalse);
       expect(service.progressCalls, 2);
       expect(withoutProgress.worldBosses.every((w) => !w.completed), isTrue);
       expect(
         first.worldBosses.firstWhere((w) => w.id == 'fire_elemental').completed,
         isTrue,
       );
+      service.completed = [];
+      loaded = bloc.stream.where((s) => s is LoadedWorldbossesState).first;
+      bloc.add(LoadWorldbossesEvent(true, true));
+      expect(
+        (await loaded as LoadedWorldbossesState).worldBosses.every(
+          (w) => !w.completed,
+        ),
+        isTrue,
+      );
+      service.fail = true;
+      final error = bloc.stream.where((s) => s is ErrorWorldbossesState).first;
+      bloc.add(LoadWorldbossesEvent(true, null));
+      expect(await error, isA<ErrorWorldbossesState>());
+      loaded = bloc.stream.where((s) => s is LoadedWorldbossesState).first;
+      bloc.add(LoadWorldbossesEvent(true, false));
+      expect((await loaded as LoadedWorldbossesState).includeProgress, isFalse);
+    },
+  );
+
+  testWidgets(
+    'world bosses explain unavailable clears without progression permission',
+    (tester) async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final config = ConfigurationBloc(
+        configurationRepository: ConfigurationRepository(
+          configurationService: ConfigurationService(),
+        ),
+      );
+      final bloc = _LoadedWorldBossBloc(
+        eventRepository: MetaEventRepository(eventService: EventService()),
+        worldBossRepository: WorldBossRepository(
+          worldBossService: _WorldBossService(dio: dio),
+        ),
+      );
+      addTearDown(config.close);
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: config),
+            BlocProvider<WorldBossBloc>.value(value: bloc),
+          ],
+          child: MaterialApp(home: WorldBossesPage()),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.textContaining('Daily clears unavailable', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  test(
+    'bundled UTC schedules retain active phases across the year reset',
+    () async {
+      // Sources: GW2 Wiki, World boss / Global schedule; Day and night.
+      final service = EventService();
+      final repository = MetaEventRepository(eventService: service);
+      final now = DateTime.utc(2026, 12, 31, 23, 59);
+      final dio = Dio();
+      addTearDown(dio.close);
+      final sequences = await WorldBossService(
+        dio: dio,
+      ).getWorldBossSequences();
+      final bosses = sequences.first;
+      repository.processMetaEventSequence(bosses, now: now);
+      expect(
+        bosses.segments
+            .singleWhere((s) => s.id == 'admiral_taidha_covington')
+            .time!
+            .toUtc(),
+        DateTime.utc(2027, 1, 1),
+      );
+      expect(
+        bosses.segments
+            .singleWhere((s) => s.id == 'fire_elemental')
+            .time!
+            .toUtc(),
+        DateTime.utc(2027, 1, 1, 0, 45),
+      );
+      for (final instant in [now, DateTime.utc(2027, 1, 1)]) {
+        final events = await service.getMetaEvents();
+        final dayNight = events.singleWhere((s) => s.id == 'day_night');
+        repository.processMetaEventSequence(dayNight, now: instant);
+        expect(dayNight.segments.first.id, 'night');
+        expect(
+          dayNight.segments.first.time!.toUtc(),
+          DateTime.utc(2026, 12, 31, 23, 45),
+        );
+        expect(
+          dayNight.segments.singleWhere((s) => s.id == 'dawn').time!.toUtc(),
+          DateTime.utc(2027, 1, 1, 0, 25),
+        );
+      }
     },
   );
 

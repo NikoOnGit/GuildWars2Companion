@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:guildwars2_companion/features/event/database_configurations/notification.dart';
 import 'package:guildwars2_companion/features/event/models/notification.dart';
 import 'package:path/path.dart';
@@ -12,13 +11,17 @@ import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;
+  final DateTime Function() _now;
   late final NotificationDetails _defaultNotificationDetails;
 
   List<ScheduledNotification> _scheduledNotifications = [];
 
-  NotificationService({FlutterLocalNotificationsPlugin? plugin})
-    : _flutterLocalNotificationsPlugin =
-          plugin ?? FlutterLocalNotificationsPlugin();
+  NotificationService({
+    FlutterLocalNotificationsPlugin? plugin,
+    DateTime Function()? now,
+  }) : _flutterLocalNotificationsPlugin =
+           plugin ?? FlutterLocalNotificationsPlugin(),
+       _now = now ?? DateTime.now;
 
   Future<void> initializeNotifications() async {
     final initialized = await _flutterLocalNotificationsPlugin.initialize(
@@ -65,14 +68,31 @@ class NotificationService {
         'Cannot schedule a stored notification without its event type.',
       );
     }
-    await _requestPermissions();
-    final localZone = await FlutterTimezone.getLocalTimezone();
-    final location = tz.getLocation(localZone.identifier);
-
-    notification.id = _getUniqueId();
+    final now = _now().toUtc();
     notification.dateTime = notification.spawnDateTime.subtract(
       notification.offset,
     );
+    if (notification.type == NotificationType.DAILY) {
+      final utcTime = notification.dateTime.toUtc();
+      var next = DateTime.utc(
+        now.year,
+        now.month,
+        now.day,
+        utcTime.hour,
+        utcTime.minute,
+        utcTime.second,
+        utcTime.millisecond,
+        utcTime.microsecond,
+      );
+      if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
+      notification.dateTime = next;
+      notification.spawnDateTime = next.add(notification.offset);
+    } else if (!notification.dateTime.isAfter(now)) {
+      throw StateError('The notification time must be in the future.');
+    }
+    await _requestPermissions();
+
+    notification.id = _getUniqueId();
     notification.eventName =
         notification.eventName +
         (notification.eventType == EventType.META_EVENT ? " event" : "");
@@ -95,7 +115,8 @@ class NotificationService {
       id: notification.id,
       title: notification.eventName,
       body: description,
-      scheduledDate: tz.TZDateTime.from(notification.dateTime, location),
+      // Game schedules repeat in UTC, not at a fixed local time across DST.
+      scheduledDate: tz.TZDateTime.from(notification.dateTime, tz.UTC),
       notificationDetails: _defaultNotificationDetails,
       androidScheduleMode: AndroidScheduleMode.exact,
       matchDateTimeComponents: notification.type == NotificationType.DAILY
@@ -141,7 +162,8 @@ class NotificationService {
     if (_scheduledNotifications.any(
       (n) =>
           n.type == NotificationType.SINGLE &&
-          n.dateTime.compareTo(DateTime.now()) <= 0,
+          n.dateTime.millisecondsSinceEpoch ~/ 60000 <
+              _now().millisecondsSinceEpoch ~/ 60000,
     )) {
       await _loadNotifications();
 
@@ -164,9 +186,10 @@ class NotificationService {
     try {
       await notificationDatabase.delete(
         'notifications',
-        where: "date_time <= ? and type = ?",
+        // Stored times have minute precision; keep the current minute.
+        where: "date_time < ? and type = ?",
         whereArgs: [
-          (DateTime.now().millisecondsSinceEpoch / 60000).floor(),
+          _now().millisecondsSinceEpoch ~/ 60000,
           NotificationType.SINGLE.index,
         ],
       );
@@ -206,7 +229,7 @@ class NotificationService {
   }
 
   int _getUniqueId() {
-    var id = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    var id = _now().millisecondsSinceEpoch ~/ 1000;
     final existingIds = _scheduledNotifications.map((n) => n.id).toSet();
     while (existingIds.contains(id)) {
       id++;

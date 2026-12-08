@@ -17,7 +17,6 @@ void main() {
   sqflite.databaseFactory = ffi.databaseFactoryFfi;
 
   const channel = MethodChannel('dexterous.com/flutter/local_notifications');
-  const timezoneChannel = MethodChannel('flutter_timezone');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late Directory directory;
@@ -26,6 +25,7 @@ void main() {
   late bool failScheduling;
   late bool allowNotifications;
   late bool allowExactAlarms;
+  late DateTime now;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp(
@@ -36,12 +36,9 @@ void main() {
     failScheduling = false;
     allowNotifications = true;
     allowExactAlarms = true;
+    now = DateTime.now().toUtc().add(const Duration(days: 1));
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     AndroidFlutterLocalNotificationsPlugin.registerWith();
-    messenger.setMockMethodCallHandler(
-      timezoneChannel,
-      (call) async => 'America/New_York',
-    );
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
       if (failScheduling && call.method == 'zonedSchedule') {
@@ -55,13 +52,12 @@ void main() {
       return null;
     });
     final plugin = FlutterLocalNotificationsPlugin();
-    service = NotificationService(plugin: plugin);
+    service = NotificationService(plugin: plugin, now: () => now);
     await service.initializeNotifications();
   });
 
   tearDown(() async {
     messenger.setMockMethodCallHandler(channel, null);
-    messenger.setMockMethodCallHandler(timezoneChannel, null);
     debugDefaultTargetPlatformOverride = null;
     await sqflite.deleteDatabase(path.join(directory.path, 'notifications.db'));
     await directory.delete();
@@ -73,7 +69,7 @@ void main() {
       eventId: 'example',
       eventName: 'Test boss',
       eventType: EventType.WORLD_BOSS,
-      spawnDateTime: DateTime.now().add(const Duration(days: 1)),
+      spawnDateTime: now.add(const Duration(days: 1)),
       offset: const Duration(minutes: 10),
     );
   }
@@ -90,7 +86,7 @@ void main() {
       DateTime.parse(args['scheduledDateTimeISO8601']).millisecondsSinceEpoch,
       item.dateTime.millisecondsSinceEpoch,
     );
-    expect(args['timeZoneName'], 'America/New_York');
+    expect(args['timeZoneName'], tz.UTC.name);
     expect(args['matchDateTimeComponents'], isNull);
     expect(args['title'], 'Test boss');
     expect(args['body'], 'Spawning in 10 minutes');
@@ -106,10 +102,7 @@ void main() {
         .singleWhere((call) => call.method == 'zonedSchedule')
         .arguments;
     expect(args['id'], item.id);
-    final scheduled = tz.TZDateTime.from(
-      item.dateTime,
-      tz.getLocation('America/New_York'),
-    );
+    final scheduled = tz.TZDateTime.from(item.dateTime, tz.UTC);
     expect(
       args['scheduledDateTime'],
       startsWith(
@@ -133,6 +126,70 @@ void main() {
       service.scheduleNotification(notification(NotificationType.SINGLE)),
       throwsA(isA<PlatformException>()),
     );
+    expect(service.getScheduledNotifications(), isEmpty);
+  });
+
+  for (final transition in [
+    DateTime.utc(2026, 3, 7),
+    DateTime.utc(2026, 10, 31),
+  ]) {
+    test('daily reminder stays on UTC across DST after $transition', () async {
+      now = transition;
+      final item = notification(NotificationType.DAILY)
+        ..spawnDateTime = transition.add(const Duration(hours: 12));
+      await service.scheduleNotification(item);
+      final args = calls
+          .singleWhere((call) => call.method == 'zonedSchedule')
+          .arguments;
+      expect(args['timeZoneName'], tz.UTC.name);
+      expect(args['matchDateTimeComponents'], DateTimeComponents.time.index);
+      final nextDay = item.dateTime.toUtc().add(const Duration(days: 1));
+      expect(nextDay.hour, 11);
+      expect(nextDay.minute, 50);
+      final newYork = tz.getLocation('America/New_York');
+      expect(
+        tz.TZDateTime.from(item.dateTime, newYork).timeZoneOffset,
+        isNot(tz.TZDateTime.from(nextDay, newYork).timeZoneOffset),
+      );
+    });
+  }
+
+  test(
+    'daily offset rolls to the next UTC occurrence across midnight',
+    () async {
+      now = DateTime.utc(2026, 12, 31, 23, 58);
+      final item = notification(NotificationType.DAILY)
+        ..spawnDateTime = DateTime.utc(2027, 1, 1, 0, 5);
+      await service.scheduleNotification(item);
+      expect(item.dateTime, DateTime.utc(2027, 1, 1, 23, 55));
+      expect(item.spawnDateTime, DateTime.utc(2027, 1, 2, 0, 5));
+      expect(
+        service.getScheduledNotifications().single.dateTime.toUtc(),
+        item.dateTime,
+      );
+    },
+  );
+
+  test('rejects a single reminder whose offset has already elapsed', () async {
+    final item = notification(NotificationType.SINGLE)
+      ..spawnDateTime = now.add(const Duration(minutes: 5));
+    await expectLater(service.scheduleNotification(item), throwsStateError);
+    expect(calls.where((call) => call.method == 'zonedSchedule'), isEmpty);
+    expect(service.getScheduledNotifications(), isEmpty);
+  });
+
+  test('keeps a single reminder until its stored minute has passed', () async {
+    final day = now.add(const Duration(days: 1));
+    now = DateTime.utc(day.year, day.month, day.day, 12, 0, 10);
+    final item = notification(NotificationType.SINGLE)
+      ..spawnDateTime = now.add(const Duration(minutes: 10, seconds: 30));
+    await service.scheduleNotification(item);
+    expect(service.getScheduledNotifications().single.id, item.id);
+    now = now.add(const Duration(seconds: 40));
+    expect(await service.removeExpiredNotifications(), isFalse);
+    expect(service.getScheduledNotifications().single.id, item.id);
+    now = now.add(const Duration(seconds: 10));
+    expect(await service.removeExpiredNotifications(), isTrue);
     expect(service.getScheduledNotifications(), isEmpty);
   });
 
@@ -197,7 +254,7 @@ void main() {
       final db = await sqflite.openDatabase(
         path.join(directory.path, 'notifications.db'),
       );
-      final time = DateTime.now().add(const Duration(days: 1));
+      final time = now.add(const Duration(days: 1));
       await db.insert('notifications', {
         'id': 42,
         'type': NotificationType.DAILY.index,
@@ -210,6 +267,7 @@ void main() {
       await db.close();
       final reloaded = NotificationService(
         plugin: FlutterLocalNotificationsPlugin(),
+        now: () => now,
       );
       await reloaded.initializeNotifications();
       expect(reloaded.getScheduledNotifications().single.id, 42);

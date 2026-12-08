@@ -1,10 +1,13 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/features/wallet/bloc/bloc.dart';
 import 'package:guildwars2_companion/features/wallet/models/currency.dart';
 import 'package:guildwars2_companion/features/wallet/models/wallet.dart';
+import 'package:guildwars2_companion/features/wallet/pages/wallet.dart';
 import 'package:guildwars2_companion/features/wallet/repositories/wallet.dart';
 import 'package:guildwars2_companion/features/wallet/services/wallet.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _WalletService extends WalletService {
   _WalletService(Dio dio) : super(dio: dio);
@@ -77,5 +80,40 @@ void main() {
     final error = bloc.stream.where((state) => state is ErrorWalletState).first;
     bloc.add(LoadWalletEvent());
     expect(await error, isA<ErrorWalletState>());
+  });
+
+  testWidgets('wallet retries failures and labels unnamed currency', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final service = _WalletService(dio)..fail = true;
+    final bloc = WalletBloc(
+      walletRepository: WalletRepository(walletService: service),
+    );
+    addTearDown(bloc.close);
+    final error = bloc.stream.where((s) => s is ErrorWalletState).first;
+    bloc.add(LoadWalletEvent());
+    await error;
+
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: WalletPage()),
+      ),
+    );
+    expect(
+      find.text('Something went wrong while loading the wallet'),
+      findsOneWidget,
+    );
+    service.fail = false;
+    final loaded = bloc.stream.where((s) => s is LoadedWalletState).first;
+    await tester.tap(find.text('Click here to try again'));
+    await loaded;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Currency 74 (name unavailable)'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
+    expect(find.text('Karma'), findsNothing);
   });
 }

@@ -15,8 +15,7 @@ class WorldBossService {
     final response = await dio.get(Urls.completedWorldBossesUrl);
 
     if (response.statusCode == 200) {
-      List worldBosses = response.data;
-      return worldBosses.map((a) => a.toString()).toList();
+      return List<String>.from(response.data as List);
     }
 
     throw Exception();

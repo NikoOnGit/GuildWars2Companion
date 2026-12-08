@@ -11,6 +11,7 @@ import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/core/widgets/second_ticker.dart';
+import 'package:guildwars2_companion/core/widgets/warning.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
 import 'package:guildwars2_companion/features/event/pages/event.dart';
 import 'package:guildwars2_companion/features/world_boss/bloc/world_boss_bloc.dart';
@@ -72,29 +73,36 @@ class _WorldBossesPageState extends State<WorldBossesPage> {
                       await Future.delayed(Duration(milliseconds: 200), () {});
                     },
                     child: CompanionListView(
-                      children: state.worldBosses
-                          .map(
-                            (w) => _Row(
-                              worldBoss: w,
-                              timeFormat: timeFormat,
-                              onRequiresRefresh: () {
-                                if (!_canRefresh) {
-                                  return;
-                                }
+                      children: [
+                        if (!state.includeProgress)
+                          CompanionWarning(
+                            warning:
+                                'Daily clears unavailable: this API key needs progression permission.',
+                          ),
+                        ...state.worldBosses
+                            .map(
+                              (w) => _Row(
+                                worldBoss: w,
+                                timeFormat: timeFormat,
+                                onRequiresRefresh: () {
+                                  if (!_canRefresh) {
+                                    return;
+                                  }
 
-                                _canRefresh = false;
-                                _timer = Timer(
-                                  Duration(seconds: 30),
-                                  () => _canRefresh = true,
-                                );
+                                  _canRefresh = false;
+                                  _timer = Timer(
+                                    Duration(seconds: 30),
+                                    () => _canRefresh = true,
+                                  );
 
-                                BlocProvider.of<WorldBossBloc>(
-                                  context,
-                                ).add(LoadWorldbossesEvent(false, null));
-                              },
-                            ),
-                          )
-                          .toList(),
+                                  BlocProvider.of<WorldBossBloc>(
+                                    context,
+                                  ).add(LoadWorldbossesEvent(false, null));
+                                },
+                              ),
+                            )
+                            .toList(),
+                      ],
                     ),
                   );
                 }

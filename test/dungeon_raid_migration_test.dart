@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,30 +11,146 @@ import 'package:guildwars2_companion/features/raid/bloc/raid_bloc.dart';
 import 'package:guildwars2_companion/features/raid/pages/raids.dart';
 import 'package:guildwars2_companion/features/raid/repositories/raid.dart';
 import 'package:guildwars2_companion/features/raid/services/raid.dart';
+import 'package:guildwars2_companion/features/world_boss/services/world_boss.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _DungeonService extends DungeonService {
   _DungeonService({required super.dio});
   bool fail = false;
+  List<String> completed = ['ac_story'];
+  int progressCalls = 0;
   @override
   Future<List<String>> getCompletedDungeons() async {
+    progressCalls++;
     if (fail) throw StateError('dungeon progress unavailable');
-    return ['ac_story'];
+    return completed;
   }
 }
 
 class _RaidService extends RaidService {
   _RaidService({required super.dio});
   bool fail = false;
+  List<String> completed = ['vale_guardian'];
+  int progressCalls = 0;
   @override
   Future<List<String>> getCompletedRaids() async {
+    progressCalls++;
     if (fail) throw StateError('raid progress unavailable');
-    return ['vale_guardian'];
+    return completed;
   }
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'matches path and encounter IDs, clears old progress and skips unauthorized requests',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final dungeonService = _DungeonService(dio: dio)
+        ..completed = ['hodgins', 'unknown_future_path'];
+      final raidService = _RaidService(dio: dio)
+        ..completed = ['gorseval', 'unknown_future_encounter'];
+      final dungeons = DungeonRepository(dungeonService: dungeonService);
+      final raids = RaidRepository(raidService: raidService);
+      final firstDungeons = await dungeons.getDungeons(true);
+      final firstRaids = await raids.getRaids(true);
+      expect(
+        firstDungeons
+            .expand((d) => d.paths)
+            .where((p) => p.completed)
+            .map((p) => p.id),
+        ['hodgins'],
+      );
+      expect(
+        firstRaids
+            .expand((r) => r.checkpoints)
+            .where((c) => c.completed)
+            .map((c) => c.id),
+        ['gorseval'],
+      );
+      dungeonService.completed = [];
+      raidService.completed = [];
+      expect(
+        (await dungeons.getDungeons(
+          true,
+        )).expand((d) => d.paths).any((p) => p.completed),
+        isFalse,
+      );
+      expect(
+        (await raids.getRaids(
+          true,
+        )).expand((r) => r.checkpoints).any((c) => c.completed),
+        isFalse,
+      );
+      dungeonService.fail = true;
+      raidService.fail = true;
+      await dungeons.getDungeons(false);
+      await raids.getRaids(false);
+      expect(dungeonService.progressCalls, 2);
+      expect(raidService.progressCalls, 2);
+      expect(
+        firstDungeons.first.paths
+            .singleWhere((p) => p.id == 'hodgins')
+            .completed,
+        isTrue,
+      );
+      expect(
+        firstRaids.first.checkpoints
+            .singleWhere((c) => c.id == 'gorseval')
+            .completed,
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'clear services reject denied, unavailable and malformed responses',
+    () async {
+      final dio = Dio(BaseOptions(validateStatus: (_) => true));
+      addTearDown(dio.close);
+      var status = 200;
+      Object body = <String>[];
+      final requests = <String>[];
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests.add(options.path);
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: status,
+                data: jsonDecode(jsonEncode(body)),
+              ),
+            );
+          },
+        ),
+      );
+      final loaders = {
+        '/account/dungeons': DungeonService(dio: dio).getCompletedDungeons,
+        '/account/raids': RaidService(dio: dio).getCompletedRaids,
+        '/account/worldbosses': WorldBossService(
+          dio: dio,
+        ).getCompletedWorldBosses,
+      };
+      for (final entry in loaders.entries) {
+        status = 200;
+        body = <String>[];
+        expect(await entry.value(), isEmpty);
+        expect(requests.last, entry.key);
+        body = ['hodgins', 'gorseval', 'admiral_taidha_covington'];
+        expect(await entry.value(), body);
+        body = [null, 123];
+        await expectLater(entry.value(), throwsA(isA<TypeError>()));
+        for (final code in [403, 503]) {
+          status = code;
+          body = {'text': 'unavailable'};
+          await expectLater(entry.value(), throwsException);
+        }
+      }
+    },
+  );
 
   test(
     'bundled dungeons and raids load without retaining account progress',
@@ -99,9 +217,7 @@ void main() {
       await raidService.getRaids();
     });
     final dungeonBloc = DungeonBloc(
-      dungeonRepository: DungeonRepository(
-        dungeonService: dungeonService,
-      ),
+      dungeonRepository: DungeonRepository(dungeonService: dungeonService),
     );
     final raidBloc = RaidBloc(
       raidRepository: RaidRepository(raidService: raidService),
@@ -116,7 +232,17 @@ void main() {
     dungeonBloc.add(LoadDungeonsEvent(true));
     await tester.pumpAndSettle();
     expect(find.text('Ascalonian Catacombs'), findsOneWidget);
+    expect(
+      find.textContaining('Daily clears unavailable', findRichText: true),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
+    dungeonBloc.add(LoadDungeonsEvent(false));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Daily clears unavailable', findRichText: true),
+      findsOneWidget,
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(value: raidBloc, child: RaidsPage()),
@@ -125,6 +251,16 @@ void main() {
     raidBloc.add(LoadRaidsEvent(true));
     await tester.pumpAndSettle();
     expect(find.text('Spirit Vale'), findsOneWidget);
+    expect(
+      find.textContaining('Weekly clears unavailable', findRichText: true),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
+    raidBloc.add(LoadRaidsEvent(false));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Weekly clears unavailable', findRichText: true),
+      findsOneWidget,
+    );
   });
 }

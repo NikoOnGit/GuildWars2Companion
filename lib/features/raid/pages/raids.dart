@@ -10,6 +10,7 @@ import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
+import 'package:guildwars2_companion/core/widgets/warning.dart';
 
 import 'raid.dart';
 
@@ -19,18 +20,16 @@ class RaidsPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.blue,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Raids',
-          color: Colors.blue,
-        ),
+        appBar: CompanionAppBar(title: 'Raids', color: Colors.blue),
         body: BlocBuilder<RaidBloc, RaidState>(
           builder: (context, state) {
             if (state is ErrorRaidsState) {
               return Center(
                 child: CompanionError(
                   title: 'the raids',
-                  onTryAgain: () =>
-                    BlocProvider.of<RaidBloc>(context).add(LoadRaidsEvent(state.includeProgress)),
+                  onTryAgain: () => BlocProvider.of<RaidBloc>(
+                    context,
+                  ).add(LoadRaidsEvent(state.includeProgress)),
                 ),
               );
             }
@@ -40,20 +39,25 @@ class RaidsPage extends StatelessWidget {
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<RaidBloc>(context).add(LoadRaidsEvent(state.includeProgress));
+                  BlocProvider.of<RaidBloc>(
+                    context,
+                  ).add(LoadRaidsEvent(state.includeProgress));
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: state.raids
-                    .map((r) => _RaidRow(raid: r))
-                    .toList(),
+                  children: [
+                    if (!state.includeProgress)
+                      CompanionWarning(
+                        warning:
+                            'Weekly clears unavailable: this API key needs progression permission.',
+                      ),
+                    ...state.raids.map((r) => _RaidRow(raid: r)).toList(),
+                  ],
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -73,49 +77,49 @@ class _RaidRow extends StatelessWidget {
       title: raid.name,
       height: null,
       hero: raid.id,
-      leading: Image.asset(
-        Assets.getRaidAsset(raid.id, square: false),
-      ),
+      leading: Image.asset(Assets.getRaidAsset(raid.id, square: false)),
       subtitleWidgets: raid.checkpoints
-        .map((c) => Padding(
-          padding: EdgeInsets.only(top: 4.0, bottom: 4.0),
-          child: Row(
-            children: <Widget>[
-              if (c.completed)
-                FaIcon(
-                  FontAwesomeIcons.check,
-                  color: Colors.white,
-                  size: 20.0,
-                )
-              else
-                Container(
-                  width: 20.0,
-                  child: FaIcon(
-                    FontAwesomeIcons.solidCircle,
-                    color: Colors.white,
-                    size: 6.0,
-                  ),
-                ),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(left: 4.0),
-                  child: Text(
-                    c.name,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Colors.white
+          .map(
+            (c) => Padding(
+              padding: EdgeInsets.only(top: 4.0, bottom: 4.0),
+              child: Row(
+                children: <Widget>[
+                  if (c.completed)
+                    FaIcon(
+                      FontAwesomeIcons.check,
+                      color: Colors.white,
+                      size: 20.0,
+                    )
+                  else
+                    Container(
+                      width: 20.0,
+                      child: FaIcon(
+                        FontAwesomeIcons.solidCircle,
+                        color: Colors.white,
+                        size: 6.0,
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 4.0),
+                      child: Text(
+                        c.name,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyLarge?.copyWith(color: Colors.white),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
-                ),
-              )
-            ],
-          ),
-        ))
-        .toList(),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (context) => RaidPage(raid),
-      )),
+                ],
+              ),
+            ),
+          )
+          .toList(),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (context) => RaidPage(raid))),
     );
   }
 }

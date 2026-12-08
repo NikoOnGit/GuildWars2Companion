@@ -22,7 +22,7 @@ class MetaEventRepository {
     return events;
   }
 
-  void processMetaEventSequence(MetaEventSequence sequence) {
+  void processMetaEventSequence(MetaEventSequence sequence, {DateTime? now}) {
     if (sequence.segments.isEmpty ||
         sequence.segments.any((segment) => segment.duration <= Duration.zero)) {
       throw StateError('Invalid event schedule: ${sequence.name}');
@@ -32,16 +32,16 @@ class MetaEventRepository {
       segment.times = [];
     });
 
-    DateTime now = DateTime.now().toUtc();
+    final utcNow = (now ?? DateTime.now()).toUtc();
     DateTime offset = DateTime.utc(
-      now.year,
-      now.month,
-      now.day,
+      utcNow.year,
+      utcNow.month,
+      utcNow.day,
     ).subtract(sequence.offset);
 
-    while (_getDayValue(offset) <= _getDayValue(now)) {
+    while (_getDayValue(offset) <= _getDayValue(utcNow)) {
       sequence.segments.forEach((segment) {
-        if (_getDayValue(offset) > _getDayValue(now)) {
+        if (_getDayValue(offset) > _getDayValue(utcNow)) {
           return;
         }
 
@@ -74,8 +74,10 @@ class MetaEventRepository {
       }
 
       segment.time = segment.times.firstWhere(
-        (t) => t.add(segment.duration).isAfter(now),
-        orElse: () => segment.times[0].add(Duration(days: 1)),
+        (t) => t.add(segment.duration).isAfter(utcNow),
+        orElse: () => segment.times
+            .map((t) => t.add(const Duration(days: 1)))
+            .firstWhere((t) => t.add(segment.duration).isAfter(utcNow)),
       );
     });
 
@@ -84,7 +86,7 @@ class MetaEventRepository {
     sequence.segments.sort((a, b) => a.time!.compareTo(b.time!));
 
     sequence.segments.forEach((s) {
-      s.times.removeWhere((t) => t.day != now.day);
+      s.times.removeWhere((t) => t.day != utcNow.day);
       s.time = s.time!.toLocal();
       s.times = s.times.map((s) => s.toLocal()).toList();
     });
