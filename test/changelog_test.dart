@@ -91,6 +91,12 @@ void main() {
     },
   );
 
+  test('an unchanged build does not require release metadata for a popup', () {
+    final service = ChangelogService();
+    expect(service.anyNewChanges(), isFalse);
+    expect(service.getNewFeatures(), isEmpty);
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('short popup fits small screens in $brightness', (
       tester,

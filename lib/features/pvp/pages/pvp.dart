@@ -126,6 +126,18 @@ class _Body extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (pvpStats.pvpRank < 80 &&
+                    (progressPoints == null || pointsNeeded == null))
+                  Tooltip(
+                    message:
+                        'The API rank points do not match the available rank thresholds.',
+                    child: Text(
+                      'Rank progress unavailable',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge?.copyWith(color: Colors.white),
+                    ),
+                  ),
                 Container(
                   width: double.infinity,
                   margin: EdgeInsets.only(top: 8.0),

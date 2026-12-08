@@ -10,9 +10,12 @@ import 'package:guildwars2_companion/features/pvp/models/season.dart';
 import 'package:guildwars2_companion/features/pvp/models/standing.dart';
 import 'package:guildwars2_companion/features/pvp/models/stats.dart';
 import 'package:guildwars2_companion/features/pvp/pages/seasons.dart';
+import 'package:guildwars2_companion/features/pvp/pages/games.dart';
+import 'package:guildwars2_companion/features/pvp/pages/pvp.dart';
 import 'package:guildwars2_companion/features/pvp/repositories/pvp.dart';
 import 'package:guildwars2_companion/features/pvp/services/map.dart';
 import 'package:guildwars2_companion/features/pvp/services/pvp.dart';
+import 'package:guildwars2_companion/features/pvp/widgets/pvp_season_rank.dart';
 
 final _standingJson = {
   'season_id': 'old',
@@ -48,7 +51,6 @@ final _gameJson = {
   'team': 'Blue',
   'profession': 'Guardian',
   'rating_type': 'Unranked',
-  'rating_change': 0,
   'scores': {'red': 10, 'blue': 20},
 };
 
@@ -56,10 +58,17 @@ class _PvpService extends PvpService {
   _PvpService({required super.dio});
   bool missingSeason = false;
   int points = 1250;
+  Object? failure;
+  bool empty = false;
+  int? rating;
+  List<PvpSeasonRank>? seasonRanks;
 
   @override
-  Future<PvpStats> getStats() async =>
-      PvpStats(pvpRank: 3, pvpRankPoints: points, pvpRankRollovers: 0);
+  Future<PvpStats> getStats() async {
+    if (failure != null) throw failure!;
+    return PvpStats(pvpRank: 3, pvpRankPoints: points, pvpRankRollovers: 0);
+  }
+
   @override
   Future<List<PvpRank>> getRanks() async => [
     PvpRank(
@@ -73,39 +82,84 @@ class _PvpService extends PvpService {
     ),
   ];
   @override
-  Future<List<PvpStanding>> getStandings() async => [
-    PvpStanding.fromJson(_standingJson),
-  ];
+  Future<List<PvpStanding>> getStandings() async => empty
+      ? []
+      : [PvpStanding.fromJson(_standingJson)..current.rating = rating];
   @override
-  Future<List<PvpGame>> getGames() async => [PvpGame.fromJson(_gameJson)];
+  Future<List<PvpGame>> getGames() async =>
+      empty ? [] : [PvpGame.fromJson(_gameJson)];
   @override
-  Future<List<PvpSeason>> getSeasons(List<String> ids) async =>
-      missingSeason ? [] : [PvpSeason.fromJson(_seasonJson)];
+  Future<List<PvpSeason>> getSeasons(List<String> ids) async => missingSeason
+      ? []
+      : [PvpSeason.fromJson(_seasonJson)..ranks = seasonRanks];
 }
 
 class _MapService extends MapService {
   _MapService({required super.dio});
   bool missingMap = false;
+  int calls = 0;
   @override
-  Future<List<GameMap>> getMaps(List<int> ids) async => missingMap
-      ? []
-      : [
-          GameMap(
-            id: 894,
-            name: 'Spirit Watch',
-            minLevel: 0,
-            maxLevel: 0,
-            defaultFloor: 26,
-            type: 'Pvp',
-            regionId: 6,
-            regionName: 'PvP',
-            continentId: 2,
-            continentName: 'Mists',
-          ),
-        ];
+  Future<List<GameMap>> getMaps(List<int> ids) async {
+    calls++;
+    return missingMap
+        ? []
+        : [
+            GameMap(
+              id: 894,
+              name: 'Spirit Watch',
+              minLevel: 0,
+              maxLevel: 0,
+              defaultFloor: 26,
+              type: 'Pvp',
+              regionId: 6,
+              regionName: 'PvP',
+              continentId: 2,
+              continentName: 'Mists',
+            ),
+          ];
+  }
 }
 
+List<PvpSeasonRank> _ranks({int offset = 0}) => [
+  for (final (name, upper) in [
+    ('Bronze', 899),
+    ('Silver', 1199),
+    ('Gold', 1499),
+    ('Platinum', 1799),
+    ('Legendary', 2099),
+  ])
+    PvpSeasonRank(
+      name: name,
+      description: '',
+      icon: '',
+      overlay: '',
+      overlaySmall: '',
+      tiers: [
+        for (final delta in [-200, -100, 0])
+          PvpRankTier(rating: upper + offset + delta),
+      ],
+    ),
+];
+
 void main() {
+  test('matches may omit rating changes without inventing zero', () {
+    for (final type in ['None', 'Unranked']) {
+      final game = PvpGame.fromJson({..._gameJson, 'rating_type': type});
+      expect(game.ratingChange, isNull);
+      expect(PvpGame.fromJson(game.toJson()).ratingChange, isNull);
+    }
+    final ranked = PvpGame.fromJson({
+      ..._gameJson,
+      'rating_type': 'Ranked',
+      'rating_change': -26,
+    });
+    expect(PvpGame.fromJson(ranked.toJson()).ratingChange, -26);
+    expect(
+      () => PvpGame.fromJson({..._gameJson, 'rating_change': 'invalid'}),
+      throwsA(isA<TypeError>()),
+    );
+  });
+
   test(
     'older seasons and unranked games round-trip without optional fields',
     () {
@@ -201,4 +255,175 @@ void main() {
     expect(find.text('Rewards'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('empty PvP histories remain explicit and skip map lookups', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final maps = _MapService(dio: dio);
+    final bloc = PvpBloc(
+      pvpRepository: PvpRepository(
+        mapService: maps,
+        pvpService: _PvpService(dio: dio)..empty = true,
+      ),
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere((state) => state is LoadedPvpState);
+    bloc.add(LoadPvpEvent());
+    await loaded;
+    expect(maps.calls, 0);
+    for (final page in [SeasonsPage(), PvpGamesPage()]) {
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(home: page),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          page is SeasonsPage
+              ? 'No ranked seasons with participation found'
+              : 'No pvp games found',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets(
+    'season badges use inclusive upper boundaries and the current tier',
+    (tester) async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _PvpService(dio: dio)..seasonRanks = _ranks();
+      final bloc = PvpBloc(
+        pvpRepository: PvpRepository(
+          mapService: _MapService(dio: dio),
+          pvpService: service,
+        ),
+      );
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(value: bloc, child: SeasonsPage()),
+        ),
+      );
+      for (final (rating, name, filled) in [
+        (0, 'Bronze', 1),
+        (699, 'Bronze', 1),
+        (700, 'Bronze', 2),
+        (899, 'Bronze', 3),
+        (900, 'Silver', 1),
+        (1199, 'Silver', 3),
+        (1200, 'Gold', 1),
+        (1300, 'Gold', 2),
+        (1499, 'Gold', 3),
+        (1500, 'Platinum', 1),
+        (1800, 'Legendary', 1),
+        (2500, 'Legendary', 3),
+      ]) {
+        service.rating = rating;
+        final loaded = bloc.stream.firstWhere(
+          (state) => state is LoadedPvpState,
+        );
+        bloc.add(LoadPvpEvent());
+        await tester.runAsync(() async {
+          await loaded;
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        final badge = find.byType(PvpSeasonRankBadge);
+        expect(
+          tester.widget<PvpSeasonRankBadge>(badge).rank.name,
+          name,
+          reason: 'Rating $rating',
+        );
+        final dots = tester
+            .widgetList<Container>(
+              find.descendant(of: badge, matching: find.byType(Container)),
+            )
+            .where((widget) => widget.decoration is BoxDecoration);
+        expect(
+          dots.where(
+            (dot) => (dot.decoration! as BoxDecoration).color == Colors.white,
+          ),
+          hasLength(filled),
+          reason: 'Rating $rating',
+        );
+        expect(tester.takeException(), isNull);
+      }
+      service
+        ..seasonRanks = _ranks(offset: 150)
+        ..rating = 1200;
+      final historical = bloc.stream.firstWhere(
+        (state) => state is LoadedPvpState,
+      );
+      bloc.add(LoadPvpEvent());
+      await tester.runAsync(() async {
+        await historical;
+      });
+      await tester.pump();
+      expect(
+        tester
+            .widget<PvpSeasonRankBadge>(find.byType(PvpSeasonRankBadge))
+            .rank
+            .name,
+        'Silver',
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  for (final status in [403, 503]) {
+    testWidgets(
+      'PvP reports HTTP $status and retries without losing the account',
+      (tester) async {
+        final dio = Dio();
+        addTearDown(dio.close);
+        final service = _PvpService(dio: dio)
+          ..failure = DioException(
+            requestOptions: RequestOptions(path: '/pvp/stats'),
+            response: Response(
+              requestOptions: RequestOptions(path: '/pvp/stats'),
+              statusCode: status,
+            ),
+            type: DioExceptionType.badResponse,
+          );
+        final bloc = PvpBloc(
+          pvpRepository: PvpRepository(
+            mapService: _MapService(dio: dio),
+            pvpService: service,
+          ),
+        );
+        addTearDown(bloc.close);
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: bloc,
+            child: MaterialApp(home: PvpPage()),
+          ),
+        );
+        bloc.add(LoadPvpEvent());
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Something went wrong while loading PvP Statistics'),
+          findsOneWidget,
+        );
+        service
+          ..failure = null
+          ..points = 100;
+        await tester.tap(find.text('Click here to try again'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Ranked seasons'), findsOneWidget);
+        expect(find.text('Game history'), findsOneWidget);
+        expect(find.text('Rank progress unavailable'), findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 }

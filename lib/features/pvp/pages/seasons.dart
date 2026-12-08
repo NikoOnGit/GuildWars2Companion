@@ -49,9 +49,10 @@ class SeasonsPage extends StatelessWidget {
                   final rating = s.current.rating;
                   PvpSeasonRank? rank;
                   if (ranks != null && ranks.isNotEmpty && rating != null) {
-                    rank = ranks.lastWhere(
-                      (r) => r.tiers.any((t) => t.rating <= rating),
-                      orElse: () => ranks.first,
+                    // The API tier ratings are inclusive upper bounds.
+                    rank = ranks.firstWhere(
+                      (r) => r.tiers.any((t) => rating <= t.rating),
+                      orElse: () => ranks.last,
                     );
                   }
                   return CompanionButton(

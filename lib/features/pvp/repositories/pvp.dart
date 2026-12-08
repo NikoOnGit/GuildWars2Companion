@@ -65,7 +65,9 @@ class PvpRepository {
               stats.pvpRankProgressPoints = progress;
               stats.pvpRankPointsNeeded = level.points;
             } else {
-              debugPrint('PvP rank points do not match rank ${stats.pvpRank}');
+              debugPrint(
+                'PvP rank progress unavailable: inconsistent API points',
+              );
             }
             break;
           }

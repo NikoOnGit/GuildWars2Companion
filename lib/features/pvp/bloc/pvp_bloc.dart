@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/features/pvp/models/data.dart';
 import 'package:guildwars2_companion/features/pvp/models/game.dart';
 import 'package:guildwars2_companion/features/pvp/models/standing.dart';
 import 'package:guildwars2_companion/features/pvp/models/stats.dart';
 import 'package:guildwars2_companion/features/pvp/repositories/pvp.dart';
-import 'package:meta/meta.dart';
 
 part 'pvp_event.dart';
 part 'pvp_state.dart';
@@ -36,6 +36,11 @@ class PvpBloc extends Bloc<PvpEvent, PvpState> {
           ),
         );
       } catch (error, stackTrace) {
+        debugPrintStack(
+          label: 'PvP load failed (${error.runtimeType})',
+          stackTrace: stackTrace,
+          maxFrames: 8,
+        );
         addError(error, stackTrace);
         emit(ErrorPvpState());
       }

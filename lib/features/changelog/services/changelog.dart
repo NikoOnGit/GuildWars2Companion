@@ -30,6 +30,7 @@ class ChangelogService {
   }
 
   Changelog? get _latestUnseenFeatures {
+    if (currentBuildNumber <= lastLaunchBuildNumber) return null;
     Changelog? latest;
     for (final release in changelog) {
       if (release.newFeatures &&

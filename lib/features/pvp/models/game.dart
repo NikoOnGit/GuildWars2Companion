@@ -10,7 +10,7 @@ class PvpGame {
   String team;
   String profession;
   String ratingType;
-  int ratingChange;
+  int? ratingChange;
   String? season;
   PvpScores scores;
 
@@ -23,7 +23,7 @@ class PvpGame {
     required this.team,
     required this.profession,
     required this.ratingType,
-    required this.ratingChange,
+    this.ratingChange,
     this.season,
     required this.scores,
   });
@@ -37,7 +37,7 @@ class PvpGame {
       team = json['team'] as String,
       profession = json['profession'] as String,
       ratingType = json['rating_type'] as String,
-      ratingChange = json['rating_change'] as int,
+      ratingChange = json['rating_change'] as int?,
       season = json['season'] as String?,
       scores = PvpScores.fromJson(json['scores']);
 
