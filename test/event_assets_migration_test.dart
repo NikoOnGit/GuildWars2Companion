@@ -12,6 +12,7 @@ import 'package:guildwars2_companion/features/event/repositories/notification.da
 import 'package:guildwars2_companion/features/event/services/notification.dart';
 import 'package:guildwars2_companion/features/meta_event/bloc/event_bloc.dart';
 import 'package:guildwars2_companion/features/meta_event/models/meta_event.dart';
+import 'package:guildwars2_companion/features/meta_event/pages/meta_events.dart';
 import 'package:guildwars2_companion/features/meta_event/repositories/event.dart';
 import 'package:guildwars2_companion/features/meta_event/services/event.dart';
 import 'package:guildwars2_companion/features/world_boss/bloc/world_boss_bloc.dart';
@@ -50,8 +51,119 @@ class _NotificationRepository extends NotificationRepository {
   Future<bool> removeExpiredNotifications() async => false;
 }
 
+class _LoadedMetaEventBloc extends MetaEventBloc {
+  _LoadedMetaEventBloc(List<MetaEventSequence> events)
+    : super(
+        eventRepository: MetaEventRepository(eventService: EventService()),
+      ) {
+    emit(LoadedMetaEventsState(events: events));
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'new wiki schedules retain UTC starts and next phases across reset',
+    () async {
+      // Wiki Widget:Event_timer/data.json, reviewed 2026-12-08.
+      // Each tuple is first UTC minute, repeat interval, and represented duration.
+      final expected = <String, Map<String, (int, int, int)>>{
+        'skywatch_archipelago': {'skywatch_wizard': (60, 120, 25)},
+        'wizards_tower': {
+          'tower_target': (60, 120, 40),
+          'tower_both': (100, 120, 15),
+          'tower_flight': (115, 120, 25),
+        },
+        'amnytas': {'amnytas_defense': (0, 120, 25)},
+        'janthir_syntri': {'syntri_mists': (30, 120, 25)},
+        'bava_nisos': {'bava_voyage': (80, 120, 25)},
+        'castora_day_night': {
+          'castora_night': (100, 120, 55),
+          'castora_dawn': (35, 120, 5),
+          'castora_day': (40, 120, 55),
+          'castora_dusk': (95, 120, 5),
+        },
+        'shipwreck_strand': {'shipwreck_rumble': (40, 120, 20)},
+        'starlit_weald': {'starlit_secrets': (100, 120, 35)},
+        'eternitys_garden': {'garden_shackles': (75, 120, 25)},
+        'leyspring_hollows': {'leyspring_depths': (120, 180, 30)},
+        'public_convergences': {
+          'convergence_balrior': (0, 180, 10),
+          'convergence_nexus': (60, 180, 10),
+          'convergence_nayos': (90, 180, 10),
+        },
+      };
+      final service = EventService();
+      final repository = MetaEventRepository(eventService: service);
+      final midnight = DateTime.utc(2026, 12, 31);
+      final now = midnight.add(const Duration(hours: 23, minutes: 59));
+      for (final entry in expected.entries) {
+        final events = await service.getMetaEvents();
+        final sequence = events.singleWhere((event) => event.id == entry.key);
+        repository.processMetaEventSequence(sequence, now: now);
+        for (final phase in entry.value.entries) {
+          final (first, interval, duration) = phase.value;
+          final segment = sequence.segments.singleWhere(
+            (s) => s.id == phase.key,
+          );
+          final starts = List.generate(
+            1440 ~/ interval,
+            (index) =>
+                midnight.add(Duration(minutes: first + index * interval)),
+          );
+          expect(segment.times.map((time) => time.toUtc()), starts);
+          expect(segment.duration, Duration(minutes: duration));
+          final next = [
+            ...starts,
+            ...starts.map((start) => start.add(const Duration(days: 1))),
+          ].firstWhere((start) => start.add(segment.duration).isAfter(now));
+          expect(segment.time!.toUtc(), next, reason: phase.key);
+        }
+      }
+    },
+  );
+
+  testWidgets('new expansion timer categories expose their events', (
+    tester,
+  ) async {
+    final events = await tester.runAsync(
+      () => MetaEventRepository(eventService: EventService()).getMetaEvents(),
+    );
+    final bloc = _LoadedMetaEventBloc(
+      events!
+          .where(
+            (event) => {
+              'amnytas',
+              'janthir_syntri',
+              'shipwreck_strand',
+            }.contains(event.id),
+          )
+          .toList(),
+    );
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      BlocProvider<MetaEventBloc>.value(
+        value: bloc,
+        child: MaterialApp(home: MetaEventsPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final entry in {
+      'Secrets of the Obscure': 'Amnytas',
+      'Janthir Wilds': 'Janthir Syntri',
+      'Visions of Eternity': 'Shipwreck Strand',
+    }.entries) {
+      await tester.ensureVisible(find.text(entry.key));
+      await tester.tap(find.text(entry.key));
+      await tester.pumpAndSettle();
+      expect(find.text(entry.value), findsOneWidget);
+      await tester.tap(find.text(entry.key));
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   test(
     'bundled timer assets preserve gaps and give independent schedules',

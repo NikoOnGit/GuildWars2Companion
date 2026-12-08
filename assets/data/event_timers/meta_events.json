@@ -550,5 +550,195 @@
                 "durationInMinutes": 60
             }
         ]
+    },
+    {
+        "id": "skywatch_archipelago",
+        "name": "Skywatch Archipelago",
+        "region": "Sky",
+        "offsetInMinutes": 60,
+        "segments": [
+            {
+                "id": "skywatch_wizard",
+                "name": "Unlocking the Wizard's Tower",
+                "durationInMinutes": 25
+            },
+            { "durationInMinutes": 95 }
+        ]
+    },
+    {
+        "id": "wizards_tower",
+        "name": "Wizard's Tower",
+        "region": "Sky",
+        "offsetInMinutes": 60,
+        "segments": [
+            {
+                "id": "tower_target",
+                "name": "Target Practice",
+                "durationInMinutes": 40
+            },
+            {
+                "id": "tower_both",
+                "name": "Target Practice & Fly by Night",
+                "durationInMinutes": 15
+            },
+            {
+                "id": "tower_flight",
+                "name": "Fly by Night",
+                "durationInMinutes": 25
+            },
+            { "durationInMinutes": 40 }
+        ]
+    },
+    {
+        "id": "amnytas",
+        "name": "Amnytas",
+        "region": "Sky",
+        "offsetInMinutes": 0,
+        "segments": [
+            {
+                "id": "amnytas_defense",
+                "name": "Defense of Amnytas",
+                "durationInMinutes": 25
+            },
+            { "durationInMinutes": 95 }
+        ]
+    },
+    {
+        "id": "janthir_syntri",
+        "name": "Janthir Syntri",
+        "region": "Wild",
+        "offsetInMinutes": 90,
+        "segments": [
+            {
+                "id": "syntri_mists",
+                "name": "Of Mists and Monsters",
+                "durationInMinutes": 25
+            },
+            { "durationInMinutes": 95 }
+        ]
+    },
+    {
+        "id": "bava_nisos",
+        "name": "Bava Nisos",
+        "region": "Wild",
+        "offsetInMinutes": 40,
+        "segments": [
+            {
+                "id": "bava_voyage",
+                "name": "A Titanic Voyage",
+                "durationInMinutes": 25
+            },
+            { "durationInMinutes": 95 }
+        ]
+    },
+    {
+        "id": "castora_day_night",
+        "name": "Castora: Day and Night",
+        "region": "Magic",
+        "offsetInMinutes": 20,
+        "segments": [
+            {
+                "id": "castora_night",
+                "name": "Night",
+                "durationInMinutes": 55
+            },
+            {
+                "id": "castora_dawn",
+                "name": "Dawn",
+                "durationInMinutes": 5
+            },
+            {
+                "id": "castora_day",
+                "name": "Day",
+                "durationInMinutes": 55
+            },
+            {
+                "id": "castora_dusk",
+                "name": "Dusk",
+                "durationInMinutes": 5
+            }
+        ]
+    },
+    {
+        "id": "shipwreck_strand",
+        "name": "Shipwreck Strand",
+        "region": "Magic",
+        "offsetInMinutes": 80,
+        "segments": [
+            {
+                "id": "shipwreck_rumble",
+                "name": "Hammerhart Rumble!",
+                "durationInMinutes": 20
+            },
+            { "durationInMinutes": 100 }
+        ]
+    },
+    {
+        "id": "starlit_weald",
+        "name": "Starlit Weald",
+        "region": "Magic",
+        "offsetInMinutes": 20,
+        "segments": [
+            {
+                "id": "starlit_secrets",
+                "name": "Secrets of the Weald",
+                "durationInMinutes": 35
+            },
+            { "durationInMinutes": 85 }
+        ]
+    },
+    {
+        "id": "eternitys_garden",
+        "name": "Eternity's Garden",
+        "region": "Magic",
+        "offsetInMinutes": 45,
+        "segments": [
+            {
+                "id": "garden_shackles",
+                "name": "Shackles of the Ancients",
+                "durationInMinutes": 25
+            },
+            { "durationInMinutes": 95 }
+        ]
+    },
+    {
+        "id": "leyspring_hollows",
+        "name": "Leyspring Hollows",
+        "region": "Magic",
+        "offsetInMinutes": 60,
+        "segments": [
+            {
+                "id": "leyspring_depths",
+                "name": "Depths of Cruelty",
+                "durationInMinutes": 30
+            },
+            { "durationInMinutes": 150 }
+        ]
+    },
+    {
+        "id": "public_convergences",
+        "name": "Public Convergence Entry",
+        "region": "Tyria",
+        "offsetInMinutes": 0,
+        "segments": [
+            {
+                "id": "convergence_balrior",
+                "name": "Mount Balrior entry",
+                "durationInMinutes": 10
+            },
+            { "durationInMinutes": 50 },
+            {
+                "id": "convergence_nexus",
+                "name": "Nexus of Eternity entry",
+                "durationInMinutes": 10
+            },
+            { "durationInMinutes": 20 },
+            {
+                "id": "convergence_nayos",
+                "name": "Outer Nayos entry",
+                "durationInMinutes": 10
+            },
+            { "durationInMinutes": 80 }
+        ]
     }
 ]

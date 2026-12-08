@@ -13,6 +13,7 @@ import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/core/widgets/second_ticker.dart';
+import 'package:guildwars2_companion/core/widgets/warning.dart';
 
 import 'meta_event.dart';
 
@@ -62,36 +63,21 @@ class _MetaEventsPageState extends State<MetaEventsPage> {
                 },
                 child: CompanionListView(
                   children: <Widget>[
-                    _MasteryCategoryButton(
-                      name: 'Tyria',
-                      region: 'Tyria',
-                      sequences: state.events,
-                      onRequiresRefresh: () => refreshMetaEvents(),
+                    CompanionWarning(
+                      warning:
+                          'Convergence timers show public-entry windows, not encounter duration or private instances. '
+                          'Inner Nayos metas depend on map progress; no fixed UTC schedule for Lowland Shore is included.',
                     ),
-                    _MasteryCategoryButton(
-                      name: 'Heart of Thorns',
-                      region: 'Maguuma',
-                      sequences: state.events,
-                      onRequiresRefresh: () => refreshMetaEvents(),
-                    ),
-                    _MasteryCategoryButton(
-                      name: 'Path of Fire',
-                      region: 'Desert',
-                      sequences: state.events,
-                      onRequiresRefresh: () => refreshMetaEvents(),
-                    ),
-                    _MasteryCategoryButton(
-                      name: 'Icebrood Saga',
-                      region: 'Icebrood',
-                      sequences: state.events,
-                      onRequiresRefresh: () => refreshMetaEvents(),
-                    ),
-                    _MasteryCategoryButton(
-                      name: 'End of Dragons',
-                      region: 'Cantha',
-                      sequences: state.events,
-                      onRequiresRefresh: () => refreshMetaEvents(),
-                    ),
+                    for (final region
+                        in state.events.map((event) => event.region!).toSet())
+                      _MasteryCategoryButton(
+                        name: region == 'Cantha'
+                            ? 'End of Dragons'
+                            : GuildWarsUtil.masteryName(region),
+                        region: region,
+                        sequences: state.events,
+                        onRequiresRefresh: () => refreshMetaEvents(),
+                      ),
                   ],
                 ),
               );
