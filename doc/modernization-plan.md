@@ -93,13 +93,26 @@ Release-highlights follow-up: replace the outdated startup message with at most 
 
 ## Phase 4: add newer game content
 
-- [ ] **4.1 Inventory current releases:** compare the game and API with the app at implementation time, including Secrets of the Obscure, Janthir Wilds, Visions of Eternity and any later releases. Record sources and dates rather than assuming this list stays complete.
+- [x] **4.1 Inventory current releases:** dated source/API inventory below covers Secrets of the Obscure, Janthir Wilds and the verified Visions of Eternity finale. The public raid API exposes one additional wing; public metadata already supplies newer mastery/currency definitions. Distinguish released game content from API coverage.
 - [ ] **4.2 Expand timers:** research each proposed Skywatch Archipelago, Amnytas, Inner Nayos, Lowland Shore, Janthir Syntri and Convergence schedule individually. Add only events with verified timing and a suitable schedule model; record source, time zone and refresh process.
 - [ ] **4.3 Expand encounter tracking:** inventory newer raid wings, strike missions and fractals; verify which clears are exposed by the API, their identifiers and reset rules before designing trackers. Where the API lacks data, describe the limitation instead of inferring clears.
 - [ ] **4.4 Update mastery and currency presentation:** add verified mappings or data-driven presentation for new releases, keeping a safe fallback for future API additions.
 - [ ] **4.5 Validate content:** test each added schedule, reset boundary and supported progression mapping with source-backed fixtures; review images and attribution/licensing.
 
 **Exit:** each shipped addition has verified source data, a maintainable update path and explicit API limitations.
+
+### 4.1 source inventory (2026-12-08)
+
+| Area | Verified gap and implementation boundary |
+| --- | --- |
+| Releases | ArenaNet's [2026-09-15 Visions of Eternity finale](https://www.guildwars2.com/news/play-the-finale-of-visions-of-eternity-today-with-code-of-creation) confirms Leyspring Hollows, Solitary Throne, Nexus of Eternity and Rift Amplification. This is the latest release verified for this inventory, not a promise that API coverage matches every released encounter. |
+| SotO schedules | The [wiki timer data](https://wiki.guildwars2.com/index.php?title=Widget:Event_timer/data.json&action=raw) supplies Skywatch Archipelago, Amnytas and Wizard's Tower activity patterns. Add verified represented phases, retaining gaps. |
+| Janthir schedules | The same source supplies Janthir Syntri and Bava Nisos patterns. [Lowland Shore](https://wiki.guildwars2.com/wiki/Lowland_Shore) has local event chains, but no supported fixed UTC schedule was established; do not invent a countdown. |
+| VoE schedules | Verified source patterns cover Castoran day/night, Shipwreck Strand, Starlit Weald, Eternity's Garden and Leyspring Hollows. Two- and three-hour cycles fit the existing timer model. |
+| Convergences | The source provides a three-hour public-entry pattern for Mount Balrior, Outer Nayos and Nexus of Eternity. These are ten-minute entry windows, not encounter-duration or private-instance timers. |
+| Unscheduled metas | [The Road to Heitor](https://wiki.guildwars2.com/wiki/The_Road_to_Heitor) depends on Inner Nayos map readiness; [Into the Spider's Lair](https://wiki.guildwars2.com/wiki/Into_the_Spider%27s_Lair) depends on preceding metas. Explain this limitation rather than generating a wall-clock schedule. |
+| Encounter clears | Live [raid definitions](https://api.guildwars2.com/v2/raids?ids=all) add Mount Balrior: `camp`, `greer`, `decima`, `ura`. Add those weekly clear IDs through the existing tracker. The [API route index](https://api.guildwars2.com/v2) exposes no dedicated strike/fractal account-clear endpoint; released VoE encounters are also absent from current raid definitions. Do not infer completion from unrelated achievements, Vault objectives or Convergence entry. |
+| Masteries/currencies | Live public metadata remains 40 tracks/eight regions and 79 currencies. Chapter 3 already handles Sky/Wild/Magic names, colors, order, unknown regions, absent account levels and unnamed currency 74. Reuse those dynamic paths; do not add redundant hardcoded balances or pretend new region artwork exists. |
 
 ## Phase 5: iOS and release readiness
 
