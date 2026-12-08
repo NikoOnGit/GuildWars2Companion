@@ -30,8 +30,8 @@ Leyspring Hollows and public Convergence entry windows.
 
 Use the same wiki data source above. Skywatch/Amnytas use `soto-sa`/`soto-am`,
 Wizard's Tower uses `soto-wt`, Janthir uses `jw-js`/`jw-bn`, Castora uses the
-`voe-*` rows, and Convergences use `public-con`. The eight existing expansion
-regions remain distinct in the timer list; categories follow the bundled data.
+`voe-*` rows, and Convergences use `public-con`. All eight timer regions
+remain distinct in the timer list; categories follow the bundled data.
 Source-backed regression cases check every added named phase's UTC starts,
 duration and next occurrence over a year boundary.
 

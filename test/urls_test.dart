@@ -1,6 +1,12 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
+import 'package:guildwars2_companion/core/widgets/header.dart';
+import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
+import 'package:guildwars2_companion/features/configuration/repositories/configuration.dart';
+import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -51,6 +57,35 @@ void main() {
     expect(launcher.checked, [url]);
     expect(launcher.launched, [url]);
     expect(launcher.lastOptions.mode, PreferredLaunchMode.externalApplication);
+  });
+
+  testWidgets('wiki search preserves combined activity names', (tester) async {
+    final config = ConfigurationBloc(
+      configurationRepository: ConfigurationRepository(
+        configurationService: ConfigurationService(),
+      ),
+    );
+    addTearDown(config.close);
+    const name = "Target Practice & Fly by Night";
+    await tester.pumpWidget(
+      BlocProvider<ConfigurationBloc>.value(
+        value: config,
+        child: MaterialApp(
+          home: Scaffold(
+            body: CompanionHeader(
+              color: Colors.orange,
+              wikiName: name,
+              child: const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(IconButton));
+    await tester.pumpAndSettle();
+    final uri = Uri.parse(launcher.launched.single);
+    expect(uri.queryParameters, {'search': name});
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   test('keeps the platform default for iOS links', () async {

@@ -209,7 +209,7 @@ class _Wiki extends StatelessWidget {
               size: 20.0,
             ),
             onPressed: () => Urls.launchUrl(
-              '${_getWikiUrl(state.configuration.language)}${wikiName.replaceAll(' ', '+')}',
+              '${_getWikiUrl(state.configuration.language)}${Uri.encodeQueryComponent(wikiName)}',
             ),
           ),
         );
