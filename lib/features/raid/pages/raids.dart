@@ -46,6 +46,12 @@ class RaidsPage extends StatelessWidget {
                 },
                 child: CompanionListView(
                   children: [
+                    CompanionWarning(
+                      warning:
+                          'Only raid clears exposed by the API are tracked. '
+                          'Strike, Fractal, difficulty-specific and unlisted newer raid clears are unavailable. '
+                          'Fractal dailies are available separately.',
+                    ),
                     if (!state.includeProgress)
                       CompanionWarning(
                         warning:

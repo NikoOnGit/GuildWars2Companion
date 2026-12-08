@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/features/dungeon/bloc/dungeon_bloc.dart';
 import 'package:guildwars2_companion/features/dungeon/pages/dungeons.dart';
 import 'package:guildwars2_companion/features/dungeon/repositories/dungeon.dart';
@@ -42,6 +43,98 @@ class _RaidService extends RaidService {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'Mount Balrior matches weekly clears without leaking reset state',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _RaidService(dio: dio)
+        ..completed = ['camp', 'decima', 'ura', 'future_encounter'];
+      final repository = RaidRepository(raidService: service);
+      final first = (await repository.getRaids(
+        true,
+      )).singleWhere((raid) => raid.id == 'mount_balrior');
+      expect(first.region, 'Wild');
+      expect(first.checkpoints.map((checkpoint) => checkpoint.id), [
+        'camp',
+        'greer',
+        'decima',
+        'ura',
+      ]);
+      expect(
+        first.checkpoints
+            .where((checkpoint) => checkpoint.completed)
+            .map((checkpoint) => checkpoint.id),
+        ['camp', 'decima', 'ura'],
+      );
+      service.completed = [];
+      final reset = (await repository.getRaids(
+        true,
+      )).singleWhere((raid) => raid.id == 'mount_balrior');
+      expect(
+        reset.checkpoints.any((checkpoint) => checkpoint.completed),
+        isFalse,
+      );
+      expect(
+        first.checkpoints.where((checkpoint) => checkpoint.completed),
+        hasLength(3),
+      );
+      service.fail = true;
+      final restricted = (await repository.getRaids(
+        false,
+      )).singleWhere((raid) => raid.id == 'mount_balrior');
+      expect(
+        restricted.checkpoints.any((checkpoint) => checkpoint.completed),
+        isFalse,
+      );
+    },
+  );
+
+  testWidgets(
+    'new raid is reachable with generic art and explicit API limits',
+    (tester) async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _RaidService(dio: dio);
+      await tester.runAsync(service.getRaids);
+      final bloc = RaidBloc(
+        raidRepository: RaidRepository(raidService: service),
+      );
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        BlocProvider<RaidBloc>.value(
+          value: bloc,
+          child: MaterialApp(home: RaidsPage()),
+        ),
+      );
+      bloc.add(LoadRaidsEvent(true));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Only raid clears exposed', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Mount Balrior'),
+        400,
+        scrollable: find.byType(Scrollable),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Greer'), findsOneWidget);
+      expect(find.text('Decima'), findsOneWidget);
+      final images = tester.widgetList<Image>(find.byType(Image));
+      expect(
+        images.any(
+          (image) =>
+              image.image is AssetImage &&
+              (image.image as AssetImage).assetName == Assets.buttonHeaderRaids,
+        ),
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   test(
     'matches path and encounter IDs, clears old progress and skips unauthorized requests',

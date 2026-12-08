@@ -185,7 +185,7 @@ class Assets {
       case 'spirit_vale': return square ? raidsSquareSpiritVale : raidsSpiritVale;
       case 'stronghold_of_the_faithful': return square ? raidsSquareStrongholdOfTheFaithful : raidsStrongholdOfTheFaithful;
       case 'the_key_of_ahdashim': return square ? raidsSquareTheKeyOfAhdashim : raidsTheKeyOfAhdashim;
-      default: return square ? raidsSquareBastionOfThePenitent : raidsBastionOfThePenitent;
+      default: return buttonHeaderRaids;
     }
   }
 
