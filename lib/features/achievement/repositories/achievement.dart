@@ -40,8 +40,14 @@ class AchievementRepository {
       _getFractalDailies(),
     ]);
 
-    List<AchievementGroup> achievementGroups = networkResults[0];
-    List<AchievementCategory> achievementCategories = networkResults[1];
+    final groupsCatalog =
+        networkResults[0] as AchievementCatalog<AchievementGroup>;
+    final categoriesCatalog =
+        networkResults[1] as AchievementCatalog<AchievementCategory>;
+    final achievementGroups = groupsCatalog.entries;
+    final achievementCategories = categoriesCatalog.entries;
+    final incompleteCatalog =
+        groupsCatalog.incomplete || categoriesCatalog.incomplete;
     DailyGroup? dailies = networkResults[2];
     DailyGroup? dailiesTomorrow = networkResults[3];
     FractalDailies? fractalDailies = networkResults[4];
@@ -180,7 +186,8 @@ class AchievementRepository {
     return AchievementData(
       achievementGroups: achievementGroups,
       achievementPoints:
-          achievementCategories.any(
+          incompleteCatalog ||
+              achievementCategories.any(
                 (c) => c.unavailableAchievementIds.isNotEmpty,
               ) ||
               achievementGroups.any((g) => g.unavailableCategoryIds.isNotEmpty)
@@ -188,6 +195,7 @@ class AchievementRepository {
           : achievementPoints,
       achievements: achievements,
       favoriteAchievements: favoriteAchievements,
+      incompleteCatalog: incompleteCatalog,
       dailies: dailies,
       dailiesTomorrow: dailiesTomorrow,
       fractalDailies: fractalDailies,

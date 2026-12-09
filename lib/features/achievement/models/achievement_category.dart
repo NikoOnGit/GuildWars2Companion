@@ -27,7 +27,7 @@ class AchievementCategory {
       description = json['description'] as String,
       order = json['order'] as int,
       icon = json['icon'] as String,
-      achievements = (json['achievements'] as List).cast<int>();
+      achievements = List<int>.from(json['achievements'] as List);
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

@@ -260,6 +260,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       _achievementData = AchievementData(
         achievementGroups: achievementData.achievementGroups,
         achievementPoints: achievementData.achievementPoints,
+        incompleteCatalog: achievementData.incompleteCatalog,
         achievements: achievementData.achievements,
         dailies: achievementData.dailies,
         dailiesTomorrow: achievementData.dailiesTomorrow,
@@ -302,6 +303,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       retryEvent: _achievementRetryEvent,
       achievementStatus: _achievementStatus,
       masteryStatus: _masteryStatus,
+      incompleteCatalog: _achievementData?.incompleteCatalog ?? false,
     );
   }
 }

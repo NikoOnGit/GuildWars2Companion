@@ -10,6 +10,7 @@ class AchievementData {
   final List<Achievement> achievements;
   final List<Achievement> favoriteAchievements;
   final int? achievementPoints;
+  final bool incompleteCatalog;
 
   AchievementData({
     required this.achievementGroups,
@@ -19,5 +20,6 @@ class AchievementData {
     required this.achievements,
     required this.favoriteAchievements,
     required this.achievementPoints,
+    this.incompleteCatalog = false,
   });
 }

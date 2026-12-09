@@ -22,6 +22,7 @@ class LoadedAchievementsState extends AchievementState {
   final AchievementEvent? retryEvent;
   final ProgressionDataStatus achievementStatus;
   final ProgressionDataStatus masteryStatus;
+  final bool incompleteCatalog;
 
   LoadedAchievementsState({
     required this.achievementGroups,
@@ -38,6 +39,7 @@ class LoadedAchievementsState extends AchievementState {
     this.retryEvent,
     this.achievementStatus = ProgressionDataStatus.available,
     this.masteryStatus = ProgressionDataStatus.available,
+    this.incompleteCatalog = false,
   });
 }
 

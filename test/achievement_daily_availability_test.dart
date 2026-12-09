@@ -61,36 +61,50 @@ class _AchievementService extends AchievementService {
   bool detailsLoaded = false;
   final missingAchievementIds = <int>{};
   bool missingCategory = false;
+  bool incompleteGroups = false;
+  bool incompleteCategories = false;
+  AchievementCatalog<AchievementGroup>? groupsOverride;
+  AchievementCatalog<AchievementCategory>? categoriesOverride;
   FractalDailies fractals = FractalDailies(today: null, tomorrow: null);
 
   @override
   Future<void> loadCachedData() async {}
 
   @override
-  Future<List<AchievementGroup>> getAchievementGroups() async {
+  Future<AchievementCatalog<AchievementGroup>> getAchievementGroups() async {
     if (failGroups) throw StateError('groups unavailable');
-    return [
-      AchievementGroup(
-        id: 'group',
-        name: 'Group',
-        description: '',
-        order: 0,
-        categories: [1, if (missingCategory) 99],
-      ),
-    ];
+    if (groupsOverride != null) return groupsOverride!;
+    return AchievementCatalog(
+      incomplete: incompleteGroups,
+      entries: [
+        AchievementGroup(
+          id: 'group',
+          name: 'Group',
+          description: '',
+          order: 0,
+          categories: [1, if (missingCategory) 99],
+        ),
+      ],
+    );
   }
 
   @override
-  Future<List<AchievementCategory>> getAchievementCategories() async => [
-    AchievementCategory(
-      id: 1,
-      name: 'Category',
-      description: '',
-      order: 0,
-      icon: '',
-      achievements: [1, if (missingAchievementIds.isNotEmpty) 5],
-    ),
-  ];
+  Future<AchievementCatalog<AchievementCategory>>
+  getAchievementCategories() async =>
+      categoriesOverride ??
+      AchievementCatalog(
+        incomplete: incompleteCategories,
+        entries: [
+          AchievementCategory(
+            id: 1,
+            name: 'Category',
+            description: '',
+            order: 0,
+            icon: '',
+            achievements: [1, if (missingAchievementIds.isNotEmpty) 5],
+          ),
+        ],
+      );
 
   @override
   Future<DailyGroup> getDailies({bool tomorrow = false}) async {
@@ -218,6 +232,98 @@ void main() {
         isEmpty,
       );
       expect(recovered.achievementPoints, isNotNull);
+    },
+  );
+
+  test(
+    'incomplete catalogs suppress totals even without referenced IDs',
+    () async {
+      service.incompleteGroups = true;
+      var data = await repository.getAchievements(true);
+      expect(data.incompleteCatalog, isTrue);
+      expect(data.achievementGroups.single.name, 'Group');
+      expect(data.achievementPoints, isNull);
+      service.incompleteGroups = false;
+      service.incompleteCategories = true;
+      data = await repository.getAchievements(true);
+      expect(data.incompleteCatalog, isTrue);
+      expect(data.achievementPoints, isNull);
+      service.incompleteCategories = false;
+      data = await repository.getAchievements(true);
+      expect(data.incompleteCatalog, isFalse);
+      expect(data.achievementPoints, isNotNull);
+    },
+  );
+
+  test(
+    'catalog parsing isolates malformed records and validates nested IDs',
+    () async {
+      final adapter = _HttpAdapter()..statusCode = 200;
+      dio.httpClientAdapter = adapter;
+      final api = AchievementService(dio: dio);
+      final group = {
+        'id': 'group',
+        'name': 'Group',
+        'description': '',
+        'order': 0,
+        'categories': [1, 2],
+        'future_field': true,
+      };
+      adapter.body = jsonEncode([
+        group,
+        {
+          ...group,
+          'id': 'broken',
+          'categories': [1, 'bad'],
+        },
+        null,
+      ]);
+      final groups = await api.getAchievementGroups();
+      expect(groups.entries.map((entry) => entry.id), ['group']);
+      expect(groups.incomplete, isTrue);
+
+      final category = {
+        'id': 1,
+        'name': 'Category',
+        'description': '',
+        'order': 0,
+        'icon': '',
+        'achievements': [7],
+      };
+      adapter.body = jsonEncode([
+        category,
+        {
+          ...category,
+          'id': 2,
+          'achievements': [8, 'bad'],
+        },
+        {'id': 3},
+      ]);
+      final categories = await api.getAchievementCategories();
+      expect(categories.entries.map((entry) => entry.id), [1]);
+      expect(categories.incomplete, isTrue);
+      service
+        ..groupsOverride = groups
+        ..categoriesOverride = categories;
+      final partial = await repository.getAchievements(true);
+      expect(partial.achievementGroups.single.categoriesInfo.single.id, 1);
+      expect(partial.achievementGroups.single.unavailableCategoryIds, [2]);
+      expect(partial.incompleteCatalog, isTrue);
+      expect(partial.achievementPoints, isNull);
+      adapter.body = '[]';
+      expect((await api.getAchievementGroups()).incomplete, isFalse);
+      adapter.statusCode = 206;
+      adapter.body = jsonEncode([group]);
+      final partialResponse = await api.getAchievementGroups();
+      expect(partialResponse.entries.single.id, 'group');
+      expect(partialResponse.incomplete, isTrue);
+      adapter.body = jsonEncode([category]);
+      final partialCategories = await api.getAchievementCategories();
+      expect(partialCategories.entries.single.id, 1);
+      expect(partialCategories.incomplete, isTrue);
+      adapter.statusCode = 200;
+      adapter.body = '{}';
+      await expectLater(api.getAchievementCategories(), throwsFormatException);
     },
   );
 

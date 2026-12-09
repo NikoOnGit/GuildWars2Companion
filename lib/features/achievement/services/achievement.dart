@@ -12,6 +12,13 @@ import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery_progress.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class AchievementCatalog<T> {
+  final List<T> entries;
+  final bool incomplete;
+
+  AchievementCatalog({required this.entries, this.incomplete = false});
+}
+
 class AchievementService {
   final Dio dio;
   late final CacheService<Achievement> _cacheService;
@@ -58,32 +65,60 @@ class AchievementService {
     throw Exception();
   }
 
-  Future<List<AchievementCategory>> getAchievementCategories() async {
+  Future<AchievementCatalog<AchievementCategory>>
+  getAchievementCategories() async {
     final response = await dio.get(Urls.achievementCategoriesUrl);
 
-    if (response.statusCode == 200) {
-      List categories = response.data;
-      return categories
-          .where((a) => a != null)
-          .map((a) => AchievementCategory.fromJson(a))
-          .toList();
+    if (response.statusCode == 200 || response.statusCode == 206) {
+      return _parseCatalog(
+        response.data,
+        'achievement category',
+        AchievementCategory.fromJson,
+        incomplete: response.statusCode == 206,
+      );
     }
 
     throw Exception();
   }
 
-  Future<List<AchievementGroup>> getAchievementGroups() async {
+  Future<AchievementCatalog<AchievementGroup>> getAchievementGroups() async {
     final response = await dio.get(Urls.achievementGroupsUrl);
 
-    if (response.statusCode == 200) {
-      List groups = response.data;
-      return groups
-          .where((a) => a != null)
-          .map((a) => AchievementGroup.fromJson(a))
-          .toList();
+    if (response.statusCode == 200 || response.statusCode == 206) {
+      return _parseCatalog(
+        response.data,
+        'achievement group',
+        AchievementGroup.fromJson,
+        incomplete: response.statusCode == 206,
+      );
     }
 
     throw Exception();
+  }
+
+  AchievementCatalog<T> _parseCatalog<T>(
+    dynamic data,
+    String description,
+    T Function(Map<String, dynamic>) parse, {
+    bool incomplete = false,
+  }) {
+    if (data is! List) {
+      throw FormatException('Invalid $description collection');
+    }
+    if (incomplete) debugPrint('Partial $description collection returned');
+    final entries = <T>[];
+    for (final entry in data) {
+      try {
+        entries.add(parse(entry as Map<String, dynamic>));
+      } on TypeError catch (error) {
+        incomplete = true;
+        debugPrint('Invalid $description: $error');
+      } on FormatException catch (error) {
+        incomplete = true;
+        debugPrint('Invalid $description: $error');
+      }
+    }
+    return AchievementCatalog(entries: entries, incomplete: incomplete);
   }
 
   Future<DailyGroup> getDailies({bool tomorrow = false}) async {

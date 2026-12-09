@@ -33,6 +33,7 @@ class _Repository extends Fake implements AchievementRepository {
   bool failFavorite = false;
   bool removeCategory = false;
   bool partialData = false;
+  bool incompleteCatalog = false;
   int revision = 1;
   int detailCalls = 0;
   int progressCalls = 0;
@@ -84,7 +85,8 @@ class _Repository extends Fake implements AchievementRepository {
           ..categoriesInfo = removeCategory ? [] : [category]
           ..unavailableCategoryIds = partialData ? [2] : [],
       ],
-      achievementPoints: 0,
+      achievementPoints: incompleteCatalog ? null : 0,
+      incompleteCatalog: incompleteCatalog,
       achievements: [achievement],
       favoriteAchievements: await getFavoriteAchievements([achievement]),
     );
@@ -242,6 +244,37 @@ void main() {
     );
     expect(find.text('Achievement'), findsOneWidget);
     expect(repository.progressScopes, [true, true]);
+  });
+
+  testWidgets('incomplete catalog shows a retry without reloading masteries', (
+    tester,
+  ) async {
+    repository.incompleteCatalog = true;
+    createBloc();
+    await tester.pumpWidget(app(AchievementCategoriesPage()));
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Group'), findsOneWidget);
+    expect(
+      find.text('Some achievement groups or categories are unavailable.'),
+      findsOneWidget,
+    );
+    expect((bloc.state as LoadedAchievementsState).achievementPoints, isNull);
+    bloc.add(ChangeFavoriteAchievementEvent(addAchievementId: 7));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Some achievement groups or categories are unavailable.'),
+      findsOneWidget,
+    );
+    repository.incompleteCatalog = false;
+    await tester.tap(find.text('Retry loading achievements'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Some achievement groups or categories are unavailable.'),
+      findsNothing,
+    );
+    expect(repository.progressScopes, [true, true]);
+    expect(repository.masteryScopes, [true]);
   });
 
   test(

@@ -58,18 +58,25 @@ class AchievementCategoriesPage extends StatelessWidget {
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: state.achievementGroups
-                      .where(
-                        (g) =>
-                            g.unavailableCategoryIds.isNotEmpty ||
-                            g.categoriesInfo.any(
-                              (c) =>
-                                  c.achievementsInfo.isNotEmpty ||
-                                  c.unavailableAchievementIds.isNotEmpty,
-                            ),
-                      )
-                      .map((g) => _AchievementGroupCard(group: g))
-                      .toList(),
+                  children: [
+                    if (state.incompleteCatalog)
+                      const AchievementUnavailableCard(
+                        message:
+                            'Some achievement groups or categories are unavailable.',
+                      ),
+                    ...state.achievementGroups
+                        .where(
+                          (g) =>
+                              g.unavailableCategoryIds.isNotEmpty ||
+                              g.categoriesInfo.any(
+                                (c) =>
+                                    c.achievementsInfo.isNotEmpty ||
+                                    c.unavailableAchievementIds.isNotEmpty,
+                              ),
+                        )
+                        .map((g) => _AchievementGroupCard(group: g))
+                        .toList(),
+                  ],
                 ),
               );
             }
