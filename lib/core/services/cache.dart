@@ -17,6 +17,7 @@ class CacheService<T> {
   final int Function(T) idOf;
   final String url;
   final Dio dio;
+  final void Function(Object error, StackTrace stackTrace)? onInvalidEntry;
 
   CacheService({
     required this.databaseConfiguration,
@@ -26,6 +27,7 @@ class CacheService<T> {
     required this.idOf,
     required this.url,
     required this.dio,
+    this.onInvalidEntry,
   });
 
   Future<void> load() {
@@ -108,11 +110,30 @@ class CacheService<T> {
     List<T> data = [];
 
     for (var idsString in idsStringList) {
-      final response = await dio.get(url + idsString);
+      Response response;
+      try {
+        response = await dio.get(url + idsString);
+      } on DioException catch (error, stackTrace) {
+        if (error.response?.statusCode != 404 || onInvalidEntry == null) {
+          rethrow;
+        }
+        onInvalidEntry!(error, stackTrace);
+        continue;
+      }
 
       if (response.statusCode == 200 || response.statusCode == 206) {
         List responseData = response.data;
-        data.addAll(responseData.map((a) => fromJson(a)));
+        for (final value in responseData) {
+          try {
+            data.add(fromJson(value as Map<String, dynamic>));
+          } on TypeError catch (error, stackTrace) {
+            if (onInvalidEntry == null) rethrow;
+            onInvalidEntry!(error, stackTrace);
+          } on FormatException catch (error, stackTrace) {
+            if (onInvalidEntry == null) rethrow;
+            onInvalidEntry!(error, stackTrace);
+          }
+        }
         continue;
       }
 

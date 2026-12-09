@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/achievement/database_configurations/achievement.dart';
 import 'package:guildwars2_companion/core/services/cache.dart';
@@ -24,6 +25,9 @@ class AchievementService {
       idOf: (achievement) => achievement.id,
       url: Urls.achievementsUrl,
       dio: dio,
+      onInvalidEntry: (error, stackTrace) {
+        debugPrint('Achievement definition unavailable: $error');
+      },
     );
   }
 

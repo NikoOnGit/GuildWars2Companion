@@ -18,21 +18,22 @@ class AchievementInfoBox extends StatelessWidget {
         if (state is LoadedAchievementsState) {
           return CompanionInfoBox(
             header: 'Achievements',
-            text: GuildWarsUtil.intToString(state.achievementPoints + account.dailyAp + account.monthlyAp),
+            text: state.achievementPoints == null
+                ? '?'
+                : GuildWarsUtil.intToString(
+                    state.achievementPoints! +
+                        account.dailyAp +
+                        account.monthlyAp,
+                  ),
             loading: false,
           );
         }
 
         if (state is ErrorAchievementsState) {
-          return CompanionInfoBox(
-            header: 'Achievements',
-            loading: false,
-          );
+          return CompanionInfoBox(header: 'Achievements', loading: false);
         }
 
-        return CompanionInfoBox(
-          header: 'Achievements',
-        );
+        return CompanionInfoBox(header: 'Achievements');
       },
     );
   }

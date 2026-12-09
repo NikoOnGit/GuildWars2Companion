@@ -101,6 +101,60 @@ void main() {
   }
 
   test(
+    'achievement cache isolates invalid definitions and retries missing IDs',
+    () async {
+      final config = _AchievementConfiguration(await configuration.getPath());
+      final errors = <Object>[];
+      var valid = false;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            final ids = options.uri.queryParameters['ids']!;
+            if (ids == '3') {
+              handler.reject(
+                DioException.badResponse(
+                  statusCode: 404,
+                  requestOptions: options,
+                  response: Response(requestOptions: options, statusCode: 404),
+                ),
+              );
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 206,
+                data: [
+                  if (ids.contains('1')) {'id': 1, 'name': 'Available'},
+                  if (ids.contains('2'))
+                    {'id': 2, if (valid) 'name': 'Recovered'},
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      final cache = CacheService<Achievement>(
+        databaseConfiguration: config,
+        fromJson: Achievement.fromJson,
+        fromMap: Achievement.fromDb,
+        toMap: (entry) => entry.toDb(),
+        idOf: (entry) => entry.id,
+        url: 'https://example.invalid/achievements?ids=',
+        dio: dio,
+        onInvalidEntry: (error, stackTrace) => errors.add(error),
+      );
+      await cache.load();
+      expect((await cache.getData([1, 2])).map((entry) => entry.id), [1]);
+      expect(errors, hasLength(1));
+      valid = true;
+      expect((await cache.getData([1, 2])).map((entry) => entry.id), [1, 2]);
+      expect(await cache.getData([3]), isEmpty);
+      expect(errors, hasLength(2));
+    },
+  );
+
+  test(
     'loads valid stored entries once and removes expired or old entries',
     () async {
       final database = await openDatabaseWithMigration(

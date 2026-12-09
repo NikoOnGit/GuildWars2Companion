@@ -8,6 +8,7 @@ class AchievementGroup {
   List<int> categories;
   List<String> regions = [];
   List<AchievementCategory> categoriesInfo = [];
+  List<int> unavailableCategoryIds = [];
 
   AchievementGroup({
     required this.id,

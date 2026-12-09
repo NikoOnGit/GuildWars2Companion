@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 import 'package:guildwars2_companion/features/achievement/models/achievement_category.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_group.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_category_button.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 
 class AchievementCategoriesPage extends StatelessWidget {
@@ -17,10 +18,7 @@ class AchievementCategoriesPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.orange,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Achievements',
-          color: Colors.orange,
-        ),
+        appBar: CompanionAppBar(title: 'Achievements', color: Colors.orange),
         body: BlocBuilder<AchievementBloc, AchievementState>(
           builder: (context, state) {
             if (state is ErrorAchievementsState) {
@@ -28,9 +26,11 @@ class AchievementCategoriesPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'the achievements',
                   onTryAgain: () =>
-                    BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                      includeProgress: state.includesProgress
-                    )),
+                      BlocProvider.of<AchievementBloc>(context).add(
+                        LoadAchievementsEvent(
+                          includeProgress: state.includesProgress,
+                        ),
+                      ),
                 ),
               );
             }
@@ -40,23 +40,36 @@ class AchievementCategoriesPage extends StatelessWidget {
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                    includeProgress: state.includesProgress
-                  ));
+                  BlocProvider.of<AchievementBloc>(context).add(
+                    LoadAchievementsEvent(
+                      includeProgress: state.includesProgress,
+                    ),
+                  );
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
                   children: state.achievementGroups
-                    .where((g) => g.categoriesInfo.any((c) => c.achievementsInfo.isNotEmpty))
-                    .map((g) => _AchievementGroupCard(group: g))
-                    .toList(),
+                      .where(
+                        (g) =>
+                            g.unavailableCategoryIds.isNotEmpty ||
+                            g.categoriesInfo.any(
+                              (c) =>
+                                  c.achievementsInfo.isNotEmpty ||
+                                  c.unavailableAchievementIds.isNotEmpty,
+                            ),
+                      )
+                      .map(
+                        (g) => _AchievementGroupCard(
+                          group: g,
+                          includeProgress: state.includesProgress,
+                        ),
+                      )
+                      .toList(),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -66,33 +79,45 @@ class AchievementCategoriesPage extends StatelessWidget {
 
 class _AchievementGroupCard extends StatelessWidget {
   final AchievementGroup group;
+  final bool includeProgress;
 
-  _AchievementGroupCard({required this.group});
+  _AchievementGroupCard({required this.group, required this.includeProgress});
 
   @override
   Widget build(BuildContext context) {
     List<AchievementCategory> categories = group.categoriesInfo
-      .where((c) => c.achievementsInfo.isNotEmpty)
-      .toList();
+        .where(
+          (c) =>
+              c.achievementsInfo.isNotEmpty ||
+              c.unavailableAchievementIds.isNotEmpty,
+        )
+        .toList();
 
     return CompanionExpandableCard(
       title: group.name,
       foreground: Colors.white,
-      background: Theme.of(context).brightness == Brightness.light ? Colors.blueGrey : Colors.white30,
+      background: Theme.of(context).brightness == Brightness.light
+          ? Colors.blueGrey
+          : Colors.white30,
       child: Padding(
         padding: EdgeInsets.only(bottom: 4.0),
         child: Column(
-          children: categories
-            .map((c) => AchievementCategoryButton(category: c))
-            .toList()
+          children: [
+            ...categories.map((c) => AchievementCategoryButton(category: c)),
+            if (group.unavailableCategoryIds.isNotEmpty)
+              AchievementUnavailableCard(
+                message: 'Some categories in this group are unavailable.',
+                includeProgress: includeProgress,
+              ),
+          ],
         ),
       ),
       trailing: Padding(
         padding: EdgeInsets.symmetric(horizontal: 8.0),
         child: Row(
           children: group.regions
-            .map((r) => MasteryIcon(region: r, size: 24.0))
-            .toList(),
+              .map((r) => MasteryIcon(region: r, size: 24.0))
+              .toList(),
         ),
       ),
     );

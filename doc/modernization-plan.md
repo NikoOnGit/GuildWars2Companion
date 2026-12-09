@@ -118,7 +118,17 @@ All five implementation steps are complete on `phase-4-new-game-content`, with s
 | Encounter clears | Live [raid definitions](https://api.guildwars2.com/v2/raids?ids=all) add Mount Balrior: `camp`, `greer`, `decima`, `ura`. Add those weekly clear IDs through the existing tracker. The [API route index](https://api.guildwars2.com/v2) exposes no dedicated strike/fractal account-clear endpoint; released VoE encounters are also absent from current raid definitions. Do not infer completion from unrelated achievements, Vault objectives or Convergence entry. |
 | Masteries/currencies | Live public metadata remains 40 tracks/eight regions and 79 currencies. Chapter 3 already handles Sky/Wild/Magic names, colors, order, unknown regions, absent account levels and unnamed currency 74. Reuse those dynamic paths; do not add redundant hardcoded balances or pretend new region artwork exists. |
 
+## API resilience follow-up
+
+- [x] Isolate missing or malformed individual achievement definitions and missing category references: retain available achievements, identify incomplete sections with a retry, and do not display partial achievement totals or completion percentages as complete. Retry currently reloads the achievement data rather than only the failed IDs.
+- [ ] Map independent API-dependent sections and design partial-failure handling before implementation. Preserve parallel requests where possible, show an error and retry for affected sections, and distinguish unavailable or stale data from current results.
+- [ ] Keep Hall of Monuments within the existing Achievements view, rather than adding a separate screen. Support additional categories and fields as the API evolves; isolate incompatible or missing data so other achievements and app features remain usable. Avoid inventing unavailable objective or reward status.
+- [ ] Investigate filtering inactive bonus-event achievements later, using a reliable event-active source if available. Do not infer activity from populated achievement categories or hide content when activity cannot be established.
+- [ ] Once implemented and verified, include improved partial availability and recovery in the release notes; describe only behavior actually delivered.
+
 ## Phase 5: iOS and release readiness
+
+Postponed at the user's request on 2026-12-08 because a Mac is not currently available. Android physical-device testing can proceed separately; release signing remains an explicit prerequisite for release APKs.
 
 - [ ] **5.1 Prepare iOS:** on a Mac, select a supported minimum deployment target from the chosen Flutter/plugins, update Xcode/Podfile/CocoaPods settings and resolve plugin migrations.
 - [ ] **5.2 Verify iOS:** build and run, verify API permissions, storage upgrades and notification behavior on simulator/device; document any platform differences.

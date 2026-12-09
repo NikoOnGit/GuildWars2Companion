@@ -90,13 +90,14 @@ class AchievementRepository {
     achievementCategories.forEach((c) {
       c.achievementsInfo = [];
       c.regions = [];
+      c.unavailableAchievementIds = [];
       c.completedAchievements = includeProgress ? 0 : null;
       c.achievements.forEach((i) {
         final achievement = achievementsById[i];
         if (achievement == null) {
-          throw StateError(
-            'Achievement $i in category ${c.id} was not returned',
-          );
+          c.unavailableAchievementIds.add(i);
+          debugPrint('Achievement $i in category ${c.id} was not returned');
+          return;
         }
 
         c.achievementsInfo.add(achievement);
@@ -122,6 +123,9 @@ class AchievementRepository {
           a.progress,
         ).compareTo(_getProgressionRate(b, b.progress)),
       );
+      if (c.unavailableAchievementIds.isNotEmpty) {
+        c.completedAchievements = null;
+      }
       c.regions = c.regions.toSet().toList();
     });
 
@@ -148,13 +152,16 @@ class AchievementRepository {
     achievementGroups.forEach((g) {
       g.categoriesInfo = [];
       g.regions = [];
+      g.unavailableCategoryIds = [];
 
       g.categories.forEach((c) {
         final category = categoriesById[c];
         if (category == null) {
-          throw StateError(
+          g.unavailableCategoryIds.add(c);
+          debugPrint(
             'Achievement category $c in group ${g.id} was not returned',
           );
+          return;
         }
 
         g.categoriesInfo.add(category);
@@ -172,7 +179,13 @@ class AchievementRepository {
 
     return AchievementData(
       achievementGroups: achievementGroups,
-      achievementPoints: achievementPoints,
+      achievementPoints:
+          achievementCategories.any(
+                (c) => c.unavailableAchievementIds.isNotEmpty,
+              ) ||
+              achievementGroups.any((g) => g.unavailableCategoryIds.isNotEmpty)
+          ? null
+          : achievementPoints,
       achievements: achievements,
       favoriteAchievements: favoriteAchievements,
       dailies: dailies,

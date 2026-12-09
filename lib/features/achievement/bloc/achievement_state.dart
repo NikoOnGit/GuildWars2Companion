@@ -14,7 +14,7 @@ class LoadedAchievementsState extends AchievementState {
   final List<Achievement> favoriteAchievements;
   final List<Mastery> masteries;
   final bool includesProgress;
-  final int achievementPoints;
+  final int? achievementPoints;
   final int? masteryLevel;
   final bool hasError;
   final AchievementEvent? retryEvent;

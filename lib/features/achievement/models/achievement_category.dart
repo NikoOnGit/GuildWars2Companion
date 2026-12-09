@@ -9,6 +9,7 @@ class AchievementCategory {
   List<int> achievements;
   List<String> regions = [];
   List<Achievement> achievementsInfo = [];
+  List<int> unavailableAchievementIds = [];
   int? completedAchievements;
 
   AchievementCategory({

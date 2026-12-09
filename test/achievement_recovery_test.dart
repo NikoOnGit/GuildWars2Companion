@@ -11,6 +11,7 @@ import 'package:guildwars2_companion/features/achievement/models/achievement_dat
 import 'package:guildwars2_companion/features/achievement/models/achievement_group.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_progress.dart';
 import 'package:guildwars2_companion/features/achievement/pages/achievement.dart';
+import 'package:guildwars2_companion/features/achievement/pages/achievement_categories.dart';
 import 'package:guildwars2_companion/features/achievement/pages/achievements.dart';
 import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
@@ -27,6 +28,7 @@ class _Repository extends Fake implements AchievementRepository {
   bool failProgress = false;
   bool failFavorite = false;
   bool removeCategory = false;
+  bool partialData = false;
   int revision = 1;
   int detailCalls = 0;
   int progressCalls = 0;
@@ -49,26 +51,31 @@ class _Repository extends Fake implements AchievementRepository {
       name: 'Achievement',
       description: 'Details revision $revision',
     )..maxPoints = 10;
-    category = AchievementCategory(
-      id: 1,
-      name: 'Category',
-      description: '',
-      order: 0,
-      icon: Assets.progressionAp,
-      achievements: [7],
-    )..achievementsInfo = [achievement];
+    category =
+        AchievementCategory(
+            id: 1,
+            name: 'Category',
+            description: '',
+            order: 0,
+            icon: Assets.progressionAp,
+            achievements: [7],
+          )
+          ..achievementsInfo = [achievement]
+          ..unavailableAchievementIds = partialData ? [8] : [];
     return AchievementData(
       dailies: null,
       dailiesTomorrow: null,
       fractalDailies: null,
       achievementGroups: [
         AchievementGroup(
-          id: 'group',
-          name: 'Group',
-          description: '',
-          order: 0,
-          categories: removeCategory ? [] : [1],
-        )..categoriesInfo = removeCategory ? [] : [category],
+            id: 'group',
+            name: 'Group',
+            description: '',
+            order: 0,
+            categories: removeCategory ? [] : [1],
+          )
+          ..categoriesInfo = removeCategory ? [] : [category]
+          ..unavailableCategoryIds = partialData ? [2] : [],
       ],
       achievementPoints: 0,
       achievements: [achievement],
@@ -184,6 +191,43 @@ void main() {
     bloc.add(LoadAchievementsEvent(includeProgress: true));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('partial achievement sections show errors and retry', (
+    tester,
+  ) async {
+    repository.partialData = true;
+    createBloc();
+    await tester.pumpWidget(app(AchievementCategoriesPage()));
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Group'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Category'), findsOneWidget);
+    expect(
+      find.text('Some categories in this group are unavailable.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Category'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Achievement'), findsOneWidget);
+    expect(
+      find.text('Some achievements in this category are unavailable.'),
+      findsOneWidget,
+    );
+    repository.partialData = false;
+    await tester.tap(find.text('Retry loading achievements'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      find.text('Some achievements in this category are unavailable.'),
+      findsNothing,
+    );
+    expect(find.text('Achievement'), findsOneWidget);
+    expect(repository.progressScopes, [true, true]);
+  });
 
   test(
     'full load, detail and favorite events share one ordered queue',

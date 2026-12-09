@@ -9,7 +9,7 @@ class AchievementData {
   final FractalDailies? fractalDailies;
   final List<Achievement> achievements;
   final List<Achievement> favoriteAchievements;
-  final int achievementPoints;
+  final int? achievementPoints;
 
   AchievementData({
     required this.achievementGroups,

@@ -59,6 +59,8 @@ class _AchievementService extends AchievementService {
   bool failGroups = false;
   bool failFractals = false;
   bool detailsLoaded = false;
+  final missingAchievementIds = <int>{};
+  bool missingCategory = false;
   FractalDailies fractals = FractalDailies(today: null, tomorrow: null);
 
   @override
@@ -73,7 +75,7 @@ class _AchievementService extends AchievementService {
         name: 'Group',
         description: '',
         order: 0,
-        categories: [1],
+        categories: [1, if (missingCategory) 99],
       ),
     ];
   }
@@ -86,7 +88,7 @@ class _AchievementService extends AchievementService {
       description: '',
       order: 0,
       icon: '',
-      achievements: [1],
+      achievements: [1, if (missingAchievementIds.isNotEmpty) 5],
     ),
   ];
 
@@ -116,6 +118,7 @@ class _AchievementService extends AchievementService {
 
   @override
   Future<List<Achievement>> getAchievements(List<int> ids) async => ids
+      .where((id) => !missingAchievementIds.contains(id))
       .map(
         (id) =>
             Achievement(id: id, name: 'Achievement $id')
@@ -182,6 +185,41 @@ void main() {
     service.failGroups = true;
     await expectLater(repository.getAchievements(false), throwsStateError);
   });
+
+  test(
+    'missing definitions and categories remain isolated and recover',
+    () async {
+      service.missingAchievementIds.add(5);
+      service.missingCategory = true;
+      final partial = await repository.getAchievements(true);
+      final group = partial.achievementGroups.single;
+      final category = group.categoriesInfo.single;
+      expect(group.unavailableCategoryIds, [99]);
+      expect(category.unavailableAchievementIds, [5]);
+      expect(category.achievementsInfo.map((entry) => entry.id), [1]);
+      expect(category.completedAchievements, isNull);
+      expect(partial.achievementPoints, isNull);
+      expect(partial.dailies, isNotNull);
+
+      service.missingAchievementIds.clear();
+      service.missingCategory = false;
+      final recovered = await repository.getAchievements(true);
+      expect(
+        recovered.achievementGroups.single.unavailableCategoryIds,
+        isEmpty,
+      );
+      expect(
+        recovered
+            .achievementGroups
+            .single
+            .categoriesInfo
+            .single
+            .unavailableAchievementIds,
+        isEmpty,
+      );
+      expect(recovered.achievementPoints, isNotNull);
+    },
+  );
 
   test('malformed legacy dailies do not block general achievements', () async {
     service.todayError = const FormatException('Invalid legacy daily response');
