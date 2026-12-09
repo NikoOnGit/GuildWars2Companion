@@ -40,10 +40,20 @@ class CacheService<T> {
   Future<void> _load() async {
     try {
       final database = await _getDatabase(clearInvalid: true);
-      late final List<T> data;
+      final data = <T>[];
       try {
         final rows = await database.query(databaseConfiguration.tableName);
-        data = rows.map(fromMap).toList();
+        for (final row in rows) {
+          try {
+            data.add(fromMap(row));
+          } on TypeError catch (error, stackTrace) {
+            if (onInvalidEntry == null) rethrow;
+            onInvalidEntry!(error, stackTrace);
+          } on FormatException catch (error, stackTrace) {
+            if (onInvalidEntry == null) rethrow;
+            onInvalidEntry!(error, stackTrace);
+          }
+        }
       } finally {
         await database.close();
       }
@@ -114,15 +124,28 @@ class CacheService<T> {
       try {
         response = await dio.get(url + idsString);
       } on DioException catch (error, stackTrace) {
-        if (error.response?.statusCode != 404 || onInvalidEntry == null) {
+        if (onInvalidEntry == null ||
+            error.type == DioExceptionType.cancel ||
+            error.type == DioExceptionType.unknown) {
           rethrow;
         }
         onInvalidEntry!(error, stackTrace);
+        final status = error.response?.statusCode;
+        if (status == null || status == 401 || status == 403 || status == 429) {
+          break;
+        }
         continue;
       }
 
       if (response.statusCode == 200 || response.statusCode == 206) {
-        List responseData = response.data;
+        if (response.data is! List && onInvalidEntry != null) {
+          final error = FormatException(
+            'Invalid ${databaseConfiguration.tableName} response',
+          );
+          onInvalidEntry!(error, StackTrace.current);
+          continue;
+        }
+        final List responseData = response.data;
         for (final value in responseData) {
           try {
             data.add(fromJson(value as Map<String, dynamic>));
@@ -137,7 +160,19 @@ class CacheService<T> {
         continue;
       }
 
-      if (response.statusCode != 404) {
+      if (onInvalidEntry != null) {
+        final error = DioException.badResponse(
+          statusCode: response.statusCode ?? 0,
+          requestOptions: response.requestOptions,
+          response: response,
+        );
+        onInvalidEntry!(error, StackTrace.current);
+        if (response.statusCode == 401 ||
+            response.statusCode == 403 ||
+            response.statusCode == 429) {
+          break;
+        }
+      } else if (response.statusCode != 404) {
         throw Exception(
           "Failed to get ${databaseConfiguration.tableName} with ids $idsString",
         );
@@ -150,29 +185,27 @@ class CacheService<T> {
 
     Database database = await _getDatabase();
 
-    String expirationDate = DateFormat(
-      'yyyyMMdd',
-    ).format(DateTime.now().add(Duration(days: 31)).toUtc());
-    int version = databaseConfiguration.migrationConfig.migrationScripts.length;
-
-    Batch batch = database.batch();
-
-    data.forEach((object) {
-      Map<String, dynamic> map = toMap(object);
-
-      map['expiration_date'] = expirationDate;
-      map['cache_version'] = version;
-
-      batch.insert(
-        databaseConfiguration.tableName,
-        map,
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-    });
-
-    await batch.commit(noResult: true);
-
-    await database.close();
+    try {
+      String expirationDate = DateFormat(
+        'yyyyMMdd',
+      ).format(DateTime.now().add(Duration(days: 31)).toUtc());
+      int version =
+          databaseConfiguration.migrationConfig.migrationScripts.length;
+      Batch batch = database.batch();
+      data.forEach((object) {
+        Map<String, dynamic> map = toMap(object);
+        map['expiration_date'] = expirationDate;
+        map['cache_version'] = version;
+        batch.insert(
+          databaseConfiguration.tableName,
+          map,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      });
+      await batch.commit(noResult: true);
+    } finally {
+      await database.close();
+    }
 
     _data.addAll(data);
 

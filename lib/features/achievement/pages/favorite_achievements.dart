@@ -63,6 +63,11 @@ class FavoriteAchievementsPage extends StatelessWidget {
                         message:
                             'Some favorites may be unavailable because achievement categories could not be loaded.',
                       ),
+                    if (state.definitionsIncomplete)
+                      const AchievementUnavailableCard(
+                        message:
+                            'Some favorites may be unavailable because achievement definitions could not be loaded.',
+                      ),
                     if (state.achievementProgressUnavailable)
                       const AchievementUnavailableCard(
                         message: 'Achievement progress is unavailable.',

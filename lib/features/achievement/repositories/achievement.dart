@@ -92,6 +92,9 @@ class AchievementRepository {
     final achievementsById = {
       for (final entry in achievements) entry.id: entry,
     };
+    final definitionsIncomplete = achievementIds.any(
+      (id) => !achievementsById.containsKey(id),
+    );
 
     achievements.forEach((a) {
       a.progress = progressById[a.id];
@@ -199,6 +202,7 @@ class AchievementRepository {
       achievementGroups: achievementGroups,
       achievementPoints:
           progressUnavailable ||
+              definitionsIncomplete ||
               groupsUnavailable ||
               categoriesUnavailable ||
               incompleteCatalog ||
@@ -214,6 +218,7 @@ class AchievementRepository {
       progressUnavailable: progressUnavailable,
       groupsUnavailable: groupsUnavailable,
       categoriesUnavailable: categoriesUnavailable,
+      definitionsIncomplete: definitionsIncomplete,
       dailies: dailies,
       dailiesTomorrow: dailiesTomorrow,
       fractalDailies: fractalDailies,

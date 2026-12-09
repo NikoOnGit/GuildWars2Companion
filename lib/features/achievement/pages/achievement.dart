@@ -90,7 +90,7 @@ class AchievementPage extends StatelessWidget {
             }
 
             if (state is LoadedAchievementsState &&
-                state.categoriesUnavailable &&
+                (state.categoriesUnavailable || state.definitionsIncomplete) &&
                 !state.achievements.any(
                   (entry) => entry.id == achievement.id,
                 )) {
@@ -99,10 +99,11 @@ class AchievementPage extends StatelessWidget {
                 categoryIcon: categoryIcon,
                 hero: hero,
                 includeProgression: false,
-                child: const Center(
+                child: Center(
                   child: AchievementUnavailableCard(
-                    message:
-                        'This achievement is unavailable because achievement categories could not be loaded.',
+                    message: state.categoriesUnavailable
+                        ? 'This achievement is unavailable because achievement categories could not be loaded.'
+                        : 'This achievement definition is unavailable.',
                   ),
                 ),
               );

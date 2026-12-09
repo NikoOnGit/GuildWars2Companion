@@ -283,6 +283,10 @@ class _DailyTab extends StatelessWidget {
               title: Text('Completion status is not shown.'),
               subtitle: Text('Fractal dailies reset at 00:00 UTC.'),
             ),
+          if (dailies.any((daily) => daily.achievementInfo == null))
+            const AchievementUnavailableCard(
+              message: 'Some daily achievement details are unavailable.',
+            ),
           ...dailies.map(
             (d) => d.achievementInfo == null
                 ? ListTile(title: Text('Achievement ${d.id} unavailable'))

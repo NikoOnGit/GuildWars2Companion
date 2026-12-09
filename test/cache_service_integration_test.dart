@@ -155,6 +155,326 @@ void main() {
   );
 
   test(
+    'failed definition batch retains cached and later batches and retries',
+    () async {
+      final config = _AchievementConfiguration(await configuration.getPath());
+      final database = await openDatabaseWithMigration(
+        await config.getPath(),
+        config.migrationConfig,
+      );
+      await database.insert('achievements', {
+        ...Achievement(id: 1, name: 'Cached').toDb(),
+        'expiration_date': '29990101',
+        'cache_version': 1,
+      });
+      await database.close();
+      final requests = <List<int>>[];
+      final errors = <Object>[];
+      var fail = true;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            final ids = options.uri.queryParameters['ids']!
+                .split(',')
+                .map(int.parse)
+                .toList();
+            requests.add(ids);
+            if (fail && ids.first == 2) {
+              handler.reject(
+                DioException.badResponse(
+                  statusCode: 503,
+                  requestOptions: options,
+                  response: Response(requestOptions: options, statusCode: 503),
+                ),
+              );
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: [
+                  for (final id in ids) {'id': id, 'name': 'Achievement $id'},
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      final cache = CacheService<Achievement>(
+        databaseConfiguration: config,
+        fromJson: Achievement.fromJson,
+        fromMap: Achievement.fromDb,
+        toMap: (entry) => entry.toDb(),
+        idOf: (entry) => entry.id,
+        url: 'https://example.invalid/achievements?ids=',
+        dio: dio,
+        onInvalidEntry: (error, stackTrace) => errors.add(error),
+      );
+      final ids = List.generate(301, (index) => index + 1);
+      await cache.load();
+      final partial = await cache.getData(ids);
+      expect(partial.map((entry) => entry.id), [
+        1,
+        ...List.generate(150, (i) => i + 152),
+      ]);
+      expect(errors.single, isA<DioException>());
+      expect(requests, hasLength(2));
+      fail = false;
+      final recovered = await cache.getData(ids);
+      expect(recovered.map((entry) => entry.id).toSet(), ids.toSet());
+      expect(requests, hasLength(3));
+      expect(requests.last, List.generate(150, (i) => i + 2));
+    },
+  );
+
+  test(
+    'invalid cached achievement is retained on disk and refetched',
+    () async {
+      final config = _AchievementConfiguration(await configuration.getPath());
+      final database = await openDatabaseWithMigration(
+        await config.getPath(),
+        config.migrationConfig,
+      );
+      await database.insert('achievements', {
+        'id': 1,
+        'name': 'Broken',
+        'bits': 'not json',
+        'expiration_date': '29990101',
+        'cache_version': 1,
+      });
+      await database.insert('achievements', {
+        ...Achievement(id: 2, name: 'Cached').toDb(),
+        'expiration_date': '29990101',
+        'cache_version': 1,
+      });
+      await database.close();
+      final errors = <Object>[];
+      var available = false;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            if (!available) {
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  type: DioExceptionType.connectionError,
+                ),
+              );
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: [
+                  {'id': 1, 'name': 'Recovered'},
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      final cache = CacheService<Achievement>(
+        databaseConfiguration: config,
+        fromJson: Achievement.fromJson,
+        fromMap: Achievement.fromDb,
+        toMap: (entry) => entry.toDb(),
+        idOf: (entry) => entry.id,
+        url: 'https://example.invalid/achievements?ids=',
+        dio: dio,
+        onInvalidEntry: (error, stackTrace) => errors.add(error),
+      );
+      await cache.load();
+      expect((await cache.getData([1, 2])).single.id, 2);
+      final reopened = await openDatabaseWithMigration(
+        await config.getPath(),
+        config.migrationConfig,
+      );
+      expect(
+        (await reopened.query(
+          'achievements',
+          where: 'id = ?',
+          whereArgs: [1],
+        )).single['bits'],
+        'not json',
+      );
+      await reopened.close();
+      expect(errors, hasLength(2));
+      available = true;
+      expect((await cache.getData([1, 2])).map((entry) => entry.id).toSet(), {
+        1,
+        2,
+      });
+    },
+  );
+
+  test(
+    'connection failure stops subsequent batches but retains cached data',
+    () async {
+      final database = await openDatabaseWithMigration(
+        await configuration.getPath(),
+        configuration.migrationConfig,
+      );
+      await database.insert('entries', {
+        'id': 1,
+        'name': 'Cached',
+        'expiration_date': '29990101',
+        'cache_version': 1,
+      });
+      await database.close();
+      final errors = <Object>[];
+      var requests = 0;
+      var failureType = DioExceptionType.connectionError;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests++;
+            handler.reject(
+              DioException(requestOptions: options, type: failureType),
+            );
+          },
+        ),
+      );
+      final cache = CacheService<Map<String, dynamic>>(
+        databaseConfiguration: configuration,
+        fromJson: (json) => json,
+        fromMap: (row) => row,
+        toMap: (entry) => entry,
+        idOf: (entry) => entry['id'] as int,
+        url: 'https://example.invalid/entries?ids=',
+        dio: dio,
+        onInvalidEntry: (error, stackTrace) => errors.add(error),
+      );
+      await cache.load();
+      expect(
+        (await cache.getData(
+          List.generate(301, (i) => i + 1),
+        )).map((entry) => entry['id']),
+        [1],
+      );
+      expect(requests, 1);
+      expect(errors.single, isA<DioException>());
+      final strict = createCache();
+      await strict.load();
+      await expectLater(strict.getData([2]), throwsA(isA<DioException>()));
+      for (final type in [DioExceptionType.cancel, DioExceptionType.unknown]) {
+        failureType = type;
+        await expectLater(
+          cache.getData([2]),
+          throwsA(
+            isA<DioException>().having((error) => error.type, 'type', type),
+          ),
+        );
+      }
+    },
+  );
+
+  test(
+    'returned errors and malformed collections are reported per batch',
+    () async {
+      final errors = <Object>[];
+      var requests = 0;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests++;
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: requests == 1 ? 500 : 200,
+                data: requests == 2 ? {} : <Object>[],
+              ),
+            );
+          },
+        ),
+      );
+      final cache = CacheService<Map<String, dynamic>>(
+        databaseConfiguration: configuration,
+        fromJson: (json) => json,
+        fromMap: (row) => row,
+        toMap: (entry) => entry,
+        idOf: (entry) => entry['id'] as int,
+        url: 'https://example.invalid/entries?ids=',
+        dio: dio,
+        onInvalidEntry: (error, stackTrace) => errors.add(error),
+      );
+      await cache.load();
+      expect(await cache.getData(List.generate(301, (i) => i + 1)), isEmpty);
+      expect(requests, 3);
+      expect(errors[0], isA<DioException>());
+      expect(errors[1], isA<FormatException>());
+    },
+  );
+
+  test('rate limiting stops further requests and remains retryable', () async {
+    final errors = <Object>[];
+    var requests = 0;
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          requests++;
+          handler.resolve(Response(requestOptions: options, statusCode: 429));
+        },
+      ),
+    );
+    final cache = CacheService<Map<String, dynamic>>(
+      databaseConfiguration: configuration,
+      fromJson: (json) => json,
+      fromMap: (row) => row,
+      toMap: (entry) => entry,
+      idOf: (entry) => entry['id'] as int,
+      url: 'https://example.invalid/entries?ids=',
+      dio: dio,
+      onInvalidEntry: (error, stackTrace) => errors.add(error),
+    );
+    await cache.load();
+    expect(await cache.getData(List.generate(301, (i) => i + 1)), isEmpty);
+    expect(requests, 1);
+    expect((errors.single as DioException).response?.statusCode, 429);
+  });
+
+  test(
+    'cache write errors propagate and cached entries remain retryable',
+    () async {
+      var failWrite = true;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: [
+                  {'id': 1, 'name': 'Downloaded'},
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      final cache = CacheService<Map<String, dynamic>>(
+        databaseConfiguration: configuration,
+        fromJson: (json) => json,
+        fromMap: (row) => row,
+        toMap: (entry) => {...entry, if (failWrite) 'unknown_column': 'bad'},
+        idOf: (entry) => entry['id'] as int,
+        url: 'https://example.invalid/entries?ids=',
+        dio: dio,
+        onInvalidEntry: (error, stackTrace) => fail('Unexpected: $error'),
+      );
+      await cache.load();
+      await expectLater(
+        cache.getData([1]),
+        throwsA(isA<sqflite.DatabaseException>()),
+      );
+      expect(await cache.count(), 0);
+      failWrite = false;
+      expect((await cache.getData([1])).single['name'], 'Downloaded');
+    },
+  );
+
+  test(
     'loads valid stored entries once and removes expired or old entries',
     () async {
       final database = await openDatabaseWithMigration(

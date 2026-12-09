@@ -371,6 +371,7 @@ void main() {
       expect(category.achievementsInfo.map((entry) => entry.id), [1]);
       expect(category.completedAchievements, isNull);
       expect(partial.achievementPoints, isNull);
+      expect(partial.definitionsIncomplete, isTrue);
       expect(partial.dailies, isNotNull);
 
       service.missingAchievementIds.clear();
@@ -390,6 +391,7 @@ void main() {
         isEmpty,
       );
       expect(recovered.achievementPoints, isNotNull);
+      expect(recovered.definitionsIncomplete, isFalse);
     },
   );
 
@@ -708,6 +710,96 @@ void main() {
     expect(find.text('Achievement progress is unavailable.'), findsNothing);
     expect((bloc.state as LoadedAchievementsState).includesProgress, isTrue);
     expect(service.progressCalls, 2);
+  });
+
+  testWidgets('missing daily definitions show retry and recover', (
+    tester,
+  ) async {
+    service.missingAchievementIds.add(2);
+    final bloc = AchievementBloc(achievementRepository: repository);
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere(
+      (s) =>
+          s is LoadedAchievementsState &&
+          s.achievementStatus == ProgressionDataStatus.available,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await loaded;
+    expect((bloc.state as LoadedAchievementsState).achievementPoints, isNull);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: DailiesPage('PvE')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 2 unavailable'), findsOneWidget);
+    expect(
+      find.text('Some daily achievement details are unavailable.'),
+      findsOneWidget,
+    );
+    service.missingAchievementIds.clear();
+    await tester.tap(find.text('Retry loading achievements'));
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 2'), findsOneWidget);
+    expect(
+      find.text('Some daily achievement details are unavailable.'),
+      findsNothing,
+    );
+    expect((bloc.state as LoadedAchievementsState).includesProgress, isTrue);
+  });
+
+  testWidgets('favorites warn about missing definitions and recover', (
+    tester,
+  ) async {
+    service.categoriesOverride = AchievementCatalog(
+      entries: [
+        AchievementCategory(
+          id: 1,
+          name: 'Category',
+          description: '',
+          order: 0,
+          icon: '',
+          achievements: [1, 5],
+        ),
+      ],
+    );
+    service.missingAchievementIds.add(5);
+    service.favoriteIds.addAll([1, 5]);
+    final bloc = AchievementBloc(achievementRepository: repository);
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere(
+      (s) =>
+          s is LoadedAchievementsState &&
+          s.achievementStatus == ProgressionDataStatus.available,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: false));
+    await loaded;
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: FavoriteAchievementsPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 1'), findsOneWidget);
+    expect(
+      find.text(
+        'Some favorites may be unavailable because achievement definitions could not be loaded.',
+      ),
+      findsOneWidget,
+    );
+    service.missingAchievementIds.clear();
+    await tester.tap(find.text('Retry loading achievements'));
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 5'), findsOneWidget);
+    expect(
+      find.text(
+        'Some favorites may be unavailable because achievement definitions could not be loaded.',
+      ),
+      findsNothing,
+    );
+    expect((bloc.state as LoadedAchievementsState).includesProgress, isFalse);
   });
 
   testWidgets(

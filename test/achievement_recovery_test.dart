@@ -37,6 +37,7 @@ class _Repository extends Fake implements AchievementRepository {
   bool progressUnavailable = false;
   bool withProgress = false;
   bool categoriesUnavailable = false;
+  bool definitionsIncomplete = false;
   bool groupsUnavailable = false;
   int revision = 1;
   int detailCalls = 0;
@@ -105,10 +106,13 @@ class _Repository extends Fake implements AchievementRepository {
       incompleteCatalog: incompleteCatalog,
       progressUnavailable: progressUnavailable,
       categoriesUnavailable: categoriesUnavailable,
+      definitionsIncomplete: definitionsIncomplete,
       groupsUnavailable: groupsUnavailable,
-      achievements: categoriesUnavailable ? [] : [achievement],
+      achievements: categoriesUnavailable || definitionsIncomplete
+          ? []
+          : [achievement],
       favoriteAchievements: await getFavoriteAchievements(
-        categoriesUnavailable ? [] : [achievement],
+        categoriesUnavailable || definitionsIncomplete ? [] : [achievement],
       ),
     );
   }
@@ -267,6 +271,26 @@ void main() {
     expect(repository.progressScopes, [true, true]);
   });
 
+  test('favorite changes preserve incomplete-definition state', () async {
+    repository.definitionsIncomplete = true;
+    createBloc();
+    final loaded = bloc.stream.firstWhere(
+      (state) =>
+          state is LoadedAchievementsState &&
+          state.achievementStatus == ProgressionDataStatus.available,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: false));
+    await loaded;
+    final changed = bloc.stream.firstWhere(
+      (state) =>
+          state is LoadedAchievementsState && repository.favoriteCalls == 1,
+    );
+    bloc.add(ChangeFavoriteAchievementEvent(addAchievementId: 7));
+    final state = await changed as LoadedAchievementsState;
+    expect(state.definitionsIncomplete, isTrue);
+    expect(state.includesProgress, isFalse);
+  });
+
   testWidgets('incomplete catalog shows a retry without reloading masteries', (
     tester,
   ) async {
@@ -371,6 +395,25 @@ void main() {
     expect(find.text('Details revision 1'), findsOneWidget);
     expect(repository.progressScopes, [true, true, true]);
     expect(repository.masteryScopes, [true, true]);
+  });
+
+  testWidgets('open achievement recovers when its definition is missing', (
+    tester,
+  ) async {
+    await mountDetails(tester);
+    repository.definitionsIncomplete = true;
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('This achievement definition is unavailable.'),
+      findsOneWidget,
+    );
+    expect(find.text('This achievement is no longer available.'), findsNothing);
+    repository.definitionsIncomplete = false;
+    await tester.tap(find.text('Retry loading achievements'));
+    await tester.pumpAndSettle();
+    expect(find.text('Details revision 1'), findsOneWidget);
+    expect(repository.progressScopes, [true, true, true]);
   });
 
   test(

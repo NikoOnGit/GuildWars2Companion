@@ -14,6 +14,7 @@ class AchievementData {
   final bool progressUnavailable;
   final bool groupsUnavailable;
   final bool categoriesUnavailable;
+  final bool definitionsIncomplete;
 
   AchievementData({
     required this.achievementGroups,
@@ -27,5 +28,6 @@ class AchievementData {
     this.progressUnavailable = false,
     this.groupsUnavailable = false,
     this.categoriesUnavailable = false,
+    this.definitionsIncomplete = false,
   });
 }
