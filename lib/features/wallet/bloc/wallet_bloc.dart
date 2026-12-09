@@ -9,7 +9,13 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     on<LoadWalletEvent>((event, emit) async {
       try {
         emit(LoadingWalletState());
-        emit(LoadedWalletState(await walletRepository.getWallet()));
+        final data = await walletRepository.getWallet();
+        emit(
+          LoadedWalletState(
+            data.currencies,
+            metadataIncomplete: data.metadataIncomplete,
+          ),
+        );
       } catch (error, stackTrace) {
         addError(error, stackTrace);
         emit(ErrorWalletState());

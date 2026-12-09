@@ -39,13 +39,31 @@ class WalletPage extends StatelessWidget {
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: List.generate(
-                    state.currencies.length,
-                    (index) => _CurrencyRow(
-                      currency: state.currencies[index],
-                      highlight: index % 2 == 1,
+                  children: [
+                    if (state.metadataIncomplete)
+                      Card(
+                        child: Column(
+                          children: [
+                            const Text(
+                              'Some currency details are unavailable.',
+                            ),
+                            TextButton(
+                              onPressed: () => context.read<WalletBloc>().add(
+                                LoadWalletEvent(),
+                              ),
+                              child: const Text('Retry loading wallet'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ...List.generate(
+                      state.currencies.length,
+                      (index) => _CurrencyRow(
+                        currency: state.currencies[index],
+                        highlight: index % 2 == 1,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               );
             }

@@ -1,3 +1,12 @@
+import 'package:guildwars2_companion/features/wallet/models/currency.dart';
+
+class WalletData {
+  final List<Currency> currencies;
+  final bool metadataIncomplete;
+
+  WalletData({required this.currencies, required this.metadataIncomplete});
+}
+
 class WalletEntry {
   int id;
   int value;

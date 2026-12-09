@@ -120,15 +120,17 @@ class _Wallet extends Fake implements WalletService {
   _Wallet(this.tokens);
 
   @override
-  Future<List<Currency>> getCurrency() async => [
-    Currency(
-      id: 42,
-      name: 'Fixture currency',
-      description: '',
-      order: 0,
-      icon: '',
-    ),
-  ];
+  Future<CurrencyCatalog> getCurrency() async => CurrencyCatalog(
+    currencies: [
+      Currency(
+        id: 42,
+        name: 'Fixture currency',
+        description: '',
+        order: 0,
+        icon: '',
+      ),
+    ],
+  );
 
   @override
   Future<List<WalletEntry>> getWallet() async {

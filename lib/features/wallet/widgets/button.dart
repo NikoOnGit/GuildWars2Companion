@@ -42,12 +42,21 @@ class WalletButton extends StatelessWidget {
                               width: 20.0,
                               height: 20.0,
                               margin: EdgeInsets.symmetric(horizontal: 8.0),
-                              child: CompanionCachedImage(
-                                imageUrl: c.icon,
-                                color: Colors.white,
-                                iconSize: 14,
-                                fit: BoxFit.cover,
-                              ),
+                              child: c.icon.isEmpty
+                                  ? const Tooltip(
+                                      message: 'Currency icon unavailable',
+                                      child: Icon(
+                                        Icons.help_outline,
+                                        size: 18,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : CompanionCachedImage(
+                                      imageUrl: c.icon,
+                                      color: Colors.white,
+                                      iconSize: 14,
+                                      fit: BoxFit.cover,
+                                    ),
                             ),
                             if (c.name == 'Coin' || c.id == 1)
                               Text(

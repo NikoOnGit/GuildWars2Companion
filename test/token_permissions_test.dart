@@ -11,6 +11,8 @@ import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/profession.dart';
 import 'package:guildwars2_companion/features/character/models/title.dart';
 import 'package:guildwars2_companion/features/character/services/character.dart';
+import 'package:guildwars2_companion/features/wallet/models/wallet.dart';
+import 'package:guildwars2_companion/features/wallet/services/wallet.dart';
 import 'support/account_fixture.dart';
 import 'package:guildwars2_companion/main.dart';
 
@@ -63,6 +65,15 @@ class _CharacterService extends Fake implements CharacterService {
   Future<List<AccountTitle>> getTitles() async => [];
 }
 
+class _WalletService extends Fake implements WalletService {
+  @override
+  Future<CurrencyCatalog> getCurrency() async =>
+      CurrencyCatalog(currencies: []);
+
+  @override
+  Future<List<WalletEntry>> getWallet() async => [];
+}
+
 main() {
   group('Token Permissions', () {
     late CompanionFactory companionFactory;
@@ -77,6 +88,7 @@ main() {
       companionFactory.accountService = accountService;
       companionFactory.tokenService = _TokenService();
       companionFactory.characterService = _CharacterService();
+      companionFactory.walletService = _WalletService();
     });
 
     testWidgets('All permissions', (WidgetTester tester) async {
