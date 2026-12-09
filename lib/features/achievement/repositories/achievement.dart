@@ -33,8 +33,8 @@ class AchievementRepository {
     await achievementService.loadCachedData();
 
     List networkResults = await Future.wait([
-      achievementService.getAchievementGroups(),
-      achievementService.getAchievementCategories(),
+      _getCatalog('groups', achievementService.getAchievementGroups),
+      _getCatalog('categories', achievementService.getAchievementCategories),
       _getDailies(),
       _getDailies(tomorrow: true),
       _getFractalDailies(),
@@ -42,13 +42,17 @@ class AchievementRepository {
     ]);
 
     final groupsCatalog =
-        networkResults[0] as AchievementCatalog<AchievementGroup>;
+        networkResults[0] as AchievementCatalog<AchievementGroup>?;
     final categoriesCatalog =
-        networkResults[1] as AchievementCatalog<AchievementCategory>;
-    final achievementGroups = groupsCatalog.entries;
-    final achievementCategories = categoriesCatalog.entries;
+        networkResults[1] as AchievementCatalog<AchievementCategory>?;
+    final achievementGroups = groupsCatalog?.entries ?? <AchievementGroup>[];
+    final achievementCategories =
+        categoriesCatalog?.entries ?? <AchievementCategory>[];
+    final groupsUnavailable = groupsCatalog == null;
+    final categoriesUnavailable = categoriesCatalog == null;
     final incompleteCatalog =
-        groupsCatalog.incomplete || categoriesCatalog.incomplete;
+        (groupsCatalog?.incomplete ?? false) ||
+        (categoriesCatalog?.incomplete ?? false);
     DailyGroup? dailies = networkResults[2];
     DailyGroup? dailiesTomorrow = networkResults[3];
     FractalDailies? fractalDailies = networkResults[4];
@@ -195,6 +199,8 @@ class AchievementRepository {
       achievementGroups: achievementGroups,
       achievementPoints:
           progressUnavailable ||
+              groupsUnavailable ||
+              categoriesUnavailable ||
               incompleteCatalog ||
               achievementCategories.any(
                 (c) => c.unavailableAchievementIds.isNotEmpty,
@@ -206,10 +212,28 @@ class AchievementRepository {
       favoriteAchievements: favoriteAchievements,
       incompleteCatalog: incompleteCatalog,
       progressUnavailable: progressUnavailable,
+      groupsUnavailable: groupsUnavailable,
+      categoriesUnavailable: categoriesUnavailable,
       dailies: dailies,
       dailiesTomorrow: dailiesTomorrow,
       fractalDailies: fractalDailies,
     );
+  }
+
+  Future<AchievementCatalog<T>?> _getCatalog<T>(
+    String name,
+    Future<AchievementCatalog<T>> Function() load,
+  ) async {
+    try {
+      return await load();
+    } on DioException catch (error) {
+      debugPrint('Achievement $name unavailable: ${error.type.name}');
+    } on FormatException catch (error) {
+      debugPrint('Invalid achievement $name: ${error.message}');
+    } on TypeError catch (error) {
+      debugPrint('Invalid achievement $name: $error');
+    }
+    return null;
   }
 
   Future<List<AchievementProgress>?> _getAchievementProgress() async {

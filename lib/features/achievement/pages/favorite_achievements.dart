@@ -58,6 +58,11 @@ class FavoriteAchievementsPage extends StatelessWidget {
                 },
                 child: CompanionListView(
                   children: [
+                    if (state.categoriesUnavailable)
+                      const AchievementUnavailableCard(
+                        message:
+                            'Some favorites may be unavailable because achievement categories could not be loaded.',
+                      ),
                     if (state.achievementProgressUnavailable)
                       const AchievementUnavailableCard(
                         message: 'Achievement progress is unavailable.',

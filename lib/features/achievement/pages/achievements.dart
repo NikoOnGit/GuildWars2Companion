@@ -52,6 +52,15 @@ class AchievementsPage extends StatelessWidget {
               }
               final _achievementCategory = _getAchievementsCategory(state);
               if (_achievementCategory == null) {
+                if (state.groupsUnavailable || state.categoriesUnavailable) {
+                  return Center(
+                    child: AchievementUnavailableCard(
+                      message: state.categoriesUnavailable
+                          ? 'Achievement categories are unavailable.'
+                          : 'Achievement groups are unavailable.',
+                    ),
+                  );
+                }
                 return Center(
                   child: CompanionError(
                     title: 'the achievement category',

@@ -36,6 +36,8 @@ class _Repository extends Fake implements AchievementRepository {
   bool incompleteCatalog = false;
   bool progressUnavailable = false;
   bool withProgress = false;
+  bool categoriesUnavailable = false;
+  bool groupsUnavailable = false;
   int revision = 1;
   int detailCalls = 0;
   int progressCalls = 0;
@@ -80,22 +82,34 @@ class _Repository extends Fake implements AchievementRepository {
       dailies: null,
       dailiesTomorrow: null,
       fractalDailies: null,
-      achievementGroups: [
-        AchievementGroup(
-            id: 'group',
-            name: 'Group',
-            description: '',
-            order: 0,
-            categories: removeCategory ? [] : [1],
-          )
-          ..categoriesInfo = removeCategory ? [] : [category]
-          ..unavailableCategoryIds = partialData ? [2] : [],
-      ],
+      achievementGroups: groupsUnavailable
+          ? []
+          : [
+              AchievementGroup(
+                  id: 'group',
+                  name: 'Group',
+                  description: '',
+                  order: 0,
+                  categories: removeCategory ? [] : [1],
+                )
+                ..categoriesInfo = removeCategory || categoriesUnavailable
+                    ? []
+                    : [category]
+                ..unavailableCategoryIds = categoriesUnavailable
+                    ? [1]
+                    : partialData
+                    ? [2]
+                    : [],
+            ],
       achievementPoints: incompleteCatalog || progressUnavailable ? null : 0,
       incompleteCatalog: incompleteCatalog,
       progressUnavailable: progressUnavailable,
-      achievements: [achievement],
-      favoriteAchievements: await getFavoriteAchievements([achievement]),
+      categoriesUnavailable: categoriesUnavailable,
+      groupsUnavailable: groupsUnavailable,
+      achievements: categoriesUnavailable ? [] : [achievement],
+      favoriteAchievements: await getFavoriteAchievements(
+        categoriesUnavailable ? [] : [achievement],
+      ),
     );
   }
 
@@ -305,6 +319,59 @@ void main() {
       expect(repository.masteryScopes, [true, true]);
     },
   );
+
+  for (final failedCategories in [false, true]) {
+    testWidgets(
+      'open category recovers from ${failedCategories ? 'category' : 'group'} outage',
+      (tester) async {
+        await mountDetails(tester);
+        await tester.pumpWidget(app(AchievementsPage(repository.category)));
+        repository
+          ..groupsUnavailable = !failedCategories
+          ..categoriesUnavailable = failedCategories;
+        bloc.add(LoadAchievementsEvent(includeProgress: true));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            failedCategories
+                ? 'Achievement categories are unavailable.'
+                : 'Achievement groups are unavailable.',
+          ),
+          findsOneWidget,
+        );
+        repository
+          ..groupsUnavailable = false
+          ..categoriesUnavailable = false;
+        await tester.tap(find.text('Retry loading achievements'));
+        await tester.pumpAndSettle();
+        expect(find.text('Achievement'), findsOneWidget);
+        expect(repository.progressScopes, [true, true, true]);
+        expect(repository.masteryScopes, [true, true]);
+      },
+    );
+  }
+
+  testWidgets('open achievement remains recoverable during a category outage', (
+    tester,
+  ) async {
+    await mountDetails(tester);
+    repository.categoriesUnavailable = true;
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'This achievement is unavailable because achievement categories could not be loaded.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('This achievement is no longer available.'), findsNothing);
+    repository.categoriesUnavailable = false;
+    await tester.tap(find.text('Retry loading achievements'));
+    await tester.pumpAndSettle();
+    expect(find.text('Details revision 1'), findsOneWidget);
+    expect(repository.progressScopes, [true, true, true]);
+    expect(repository.masteryScopes, [true, true]);
+  });
 
   test(
     'full load, detail and favorite events share one ordered queue',

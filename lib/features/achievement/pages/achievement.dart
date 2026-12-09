@@ -89,6 +89,25 @@ class AchievementPage extends StatelessWidget {
               );
             }
 
+            if (state is LoadedAchievementsState &&
+                state.categoriesUnavailable &&
+                !state.achievements.any(
+                  (entry) => entry.id == achievement.id,
+                )) {
+              return _AchievementPageLayout(
+                achievement: achievement,
+                categoryIcon: categoryIcon,
+                hero: hero,
+                includeProgression: false,
+                child: const Center(
+                  child: AchievementUnavailableCard(
+                    message:
+                        'This achievement is unavailable because achievement categories could not be loaded.',
+                  ),
+                ),
+              );
+            }
+
             if (state is LoadedAchievementsState && state.hasError) {
               return _AchievementPageLayout(
                 achievement: achievement,

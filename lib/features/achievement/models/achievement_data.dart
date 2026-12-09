@@ -12,6 +12,8 @@ class AchievementData {
   final int? achievementPoints;
   final bool incompleteCatalog;
   final bool progressUnavailable;
+  final bool groupsUnavailable;
+  final bool categoriesUnavailable;
 
   AchievementData({
     required this.achievementGroups,
@@ -23,5 +25,7 @@ class AchievementData {
     required this.achievementPoints,
     this.incompleteCatalog = false,
     this.progressUnavailable = false,
+    this.groupsUnavailable = false,
+    this.categoriesUnavailable = false,
   });
 }

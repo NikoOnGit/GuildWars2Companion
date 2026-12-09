@@ -120,6 +120,14 @@ class _ProgressionButtonList extends StatelessWidget {
         ),
         if (state.achievementStatus == ProgressionDataStatus.unavailable)
           const ProgressionUnavailable(masteries: false),
+        if (state.groupsUnavailable)
+          const AchievementUnavailableCard(
+            message: 'Achievement groups are unavailable.',
+          ),
+        if (state.categoriesUnavailable)
+          const AchievementUnavailableCard(
+            message: 'Achievement categories are unavailable.',
+          ),
         if (state.achievementProgressUnavailable)
           const AchievementUnavailableCard(
             message: 'Achievement progress is unavailable.',

@@ -12,6 +12,8 @@ import 'package:guildwars2_companion/features/achievement/models/achievement_gro
 import 'package:guildwars2_companion/features/achievement/models/achievement_progress.dart';
 import 'package:guildwars2_companion/features/achievement/models/daily.dart';
 import 'package:guildwars2_companion/features/achievement/pages/dailies.dart';
+import 'package:guildwars2_companion/features/achievement/pages/achievement_categories.dart';
+import 'package:guildwars2_companion/features/achievement/pages/favorite_achievements.dart';
 import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
@@ -58,9 +60,12 @@ class _AchievementService extends AchievementService {
   Object? todayError;
   bool failTomorrow = false;
   bool failGroups = false;
+  Object? groupsError;
+  Object? categoriesError;
   bool failFractals = false;
   bool detailsLoaded = false;
   final missingAchievementIds = <int>{};
+  final favoriteIds = <int>[];
   bool missingCategory = false;
   bool incompleteGroups = false;
   bool incompleteCategories = false;
@@ -78,6 +83,8 @@ class _AchievementService extends AchievementService {
   Future<AchievementCatalog<AchievementGroup>> getAchievementGroups() async {
     await pendingGroups?.future;
     if (failGroups) throw StateError('groups unavailable');
+    final error = groupsError;
+    if (error != null) throw error;
     if (groupsOverride != null) return groupsOverride!;
     return AchievementCatalog(
       incomplete: incompleteGroups,
@@ -95,21 +102,24 @@ class _AchievementService extends AchievementService {
 
   @override
   Future<AchievementCatalog<AchievementCategory>>
-  getAchievementCategories() async =>
-      categoriesOverride ??
-      AchievementCatalog(
-        incomplete: incompleteCategories,
-        entries: [
-          AchievementCategory(
-            id: 1,
-            name: 'Category',
-            description: '',
-            order: 0,
-            icon: '',
-            achievements: [1, if (missingAchievementIds.isNotEmpty) 5],
-          ),
-        ],
-      );
+  getAchievementCategories() async {
+    final error = categoriesError;
+    if (error != null) throw error;
+    return categoriesOverride ??
+        AchievementCatalog(
+          incomplete: incompleteCategories,
+          entries: [
+            AchievementCategory(
+              id: 1,
+              name: 'Category',
+              description: '',
+              order: 0,
+              icon: '',
+              achievements: [1, if (missingAchievementIds.isNotEmpty) 5],
+            ),
+          ],
+        );
+  }
 
   @override
   Future<DailyGroup> getDailies({bool tomorrow = false}) async {
@@ -152,7 +162,7 @@ class _AchievementService extends AchievementService {
       .toList();
 
   @override
-  Future<List<int>> getFavoriteAchievements() async => [];
+  Future<List<int>> getFavoriteAchievements() async => favoriteIds;
 
   @override
   Future<List<Mastery>> getMasteries() async => [];
@@ -210,6 +220,60 @@ void main() {
     service.failGroups = true;
     await expectLater(repository.getAchievements(false), throwsStateError);
   });
+
+  test(
+    'catalog HTTP errors are surfaced even when Dio accepts the status',
+    () async {
+      final adapter = _HttpAdapter()..statusCode = 404;
+      dio.httpClientAdapter = adapter;
+      dio.options.validateStatus = (_) => true;
+      final api = AchievementService(dio: dio);
+      await expectLater(
+        api.getAchievementGroups(),
+        throwsA(isA<DioException>()),
+      );
+      await expectLater(
+        api.getAchievementCategories(),
+        throwsA(isA<DioException>()),
+      );
+    },
+  );
+
+  test(
+    'catalog outages leave daily and fractal data usable and recover',
+    () async {
+      service.fractals = FractalDailies(
+        today: [Daily(id: 3, requiredAccess: [])],
+        tomorrow: [Daily(id: 4, requiredAccess: [])],
+      );
+      final outage = DioException(
+        requestOptions: RequestOptions(path: '/groups'),
+      );
+      for (final broken in ['groups', 'categories', 'both']) {
+        service.groupsError = broken != 'categories' ? outage : null;
+        service.categoriesError = broken != 'groups'
+            ? const FormatException('invalid categories')
+            : null;
+        final data = await repository.getAchievements(true);
+        expect(data.groupsUnavailable, broken != 'categories');
+        expect(data.categoriesUnavailable, broken != 'groups');
+        expect(data.achievementPoints, isNull);
+        expect(data.dailies!.pve.single.achievementInfo!.id, 2);
+        expect(data.fractalDailies!.today!.single.achievementInfo!.id, 3);
+        expect(data.fractalDailies!.tomorrow!.single.achievementInfo!.id, 4);
+        if (broken == 'categories') {
+          expect(data.achievementGroups.single.unavailableCategoryIds, [1]);
+        }
+      }
+      service.groupsError = null;
+      service.categoriesError = null;
+      final recovered = await repository.getAchievements(true);
+      expect(recovered.groupsUnavailable, isFalse);
+      expect(recovered.categoriesUnavailable, isFalse);
+      expect(recovered.achievementGroups.single.categoriesInfo.single.id, 1);
+      expect(recovered.achievementPoints, isNotNull);
+    },
+  );
 
   test(
     'account progress failures preserve definitions and recover without fake totals',
@@ -644,6 +708,83 @@ void main() {
     expect(find.text('Achievement progress is unavailable.'), findsNothing);
     expect((bloc.state as LoadedAchievementsState).includesProgress, isTrue);
     expect(service.progressCalls, 2);
+  });
+
+  testWidgets(
+    'catalog outage shows a retry while daily achievements remain usable',
+    (tester) async {
+      service.groupsError = DioException(
+        requestOptions: RequestOptions(path: '/groups'),
+      );
+      service.categoriesError = const FormatException('invalid categories');
+      final bloc = AchievementBloc(achievementRepository: repository);
+      addTearDown(bloc.close);
+      final loaded = bloc.stream.firstWhere(
+        (s) =>
+            s is LoadedAchievementsState &&
+            s.achievementStatus == ProgressionDataStatus.available &&
+            s.masteryStatus == ProgressionDataStatus.available,
+      );
+      bloc.add(LoadAchievementsEvent(includeProgress: true));
+      await loaded;
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(home: DailiesPage('PvE')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Achievement 2'), findsOneWidget);
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(home: AchievementCategoriesPage()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Achievement groups are unavailable.'), findsOneWidget);
+      expect(
+        find.text('Achievement categories are unavailable.'),
+        findsOneWidget,
+      );
+      service.groupsError = null;
+      service.categoriesError = null;
+      await tester.tap(find.text('Retry loading achievements').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Group'), findsOneWidget);
+      expect(find.text('Achievement groups are unavailable.'), findsNothing);
+      expect((bloc.state as LoadedAchievementsState).includesProgress, isTrue);
+    },
+  );
+
+  testWidgets('favorites warn about an incomplete list during category outage', (
+    tester,
+  ) async {
+    service.categoriesError = const FormatException('invalid categories');
+    service.favoriteIds.addAll([2, 99]);
+    final bloc = AchievementBloc(achievementRepository: repository);
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere(
+      (s) =>
+          s is LoadedAchievementsState &&
+          s.achievementStatus == ProgressionDataStatus.available,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await loaded;
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: FavoriteAchievementsPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement 2'), findsOneWidget);
+    expect(
+      find.text(
+        'Some favorites may be unavailable because achievement categories could not be loaded.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('fractal tabs show separate lists without account completion', (

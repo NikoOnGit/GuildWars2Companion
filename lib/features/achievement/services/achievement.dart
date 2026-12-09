@@ -84,7 +84,11 @@ class AchievementService {
       );
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<AchievementCatalog<AchievementGroup>> getAchievementGroups() async {
@@ -99,7 +103,11 @@ class AchievementService {
       );
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   AchievementCatalog<T> _parseCatalog<T>(
