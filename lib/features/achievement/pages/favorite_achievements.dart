@@ -7,6 +7,7 @@ import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
 
 class FavoriteAchievementsPage extends StatelessWidget {
   @override
@@ -56,14 +57,20 @@ class FavoriteAchievementsPage extends StatelessWidget {
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: state.favoriteAchievements
-                      .map(
-                        (a) => AchievementButton(
-                          achievement: a,
-                          includeProgression: state.includesProgress,
-                        ),
-                      )
-                      .toList(),
+                  children: [
+                    if (state.achievementProgressUnavailable)
+                      const AchievementUnavailableCard(
+                        message: 'Achievement progress is unavailable.',
+                      ),
+                    ...state.favoriteAchievements
+                        .map(
+                          (a) => AchievementButton(
+                            achievement: a,
+                            includeProgression: state.includesProgress,
+                          ),
+                        )
+                        .toList(),
+                  ],
                 ),
               );
             }

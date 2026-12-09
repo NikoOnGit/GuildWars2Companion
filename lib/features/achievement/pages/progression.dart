@@ -15,6 +15,7 @@ import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/wizards_vault/pages/wizards_vault.dart';
 import 'package:guildwars2_companion/features/wizards_vault/services/wizards_vault.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
 
 class ProgressionPage extends StatelessWidget {
   @override
@@ -119,6 +120,10 @@ class _ProgressionButtonList extends StatelessWidget {
         ),
         if (state.achievementStatus == ProgressionDataStatus.unavailable)
           const ProgressionUnavailable(masteries: false),
+        if (state.achievementProgressUnavailable)
+          const AchievementUnavailableCard(
+            message: 'Achievement progress is unavailable.',
+          ),
         CompanionButton(
           color: Colors.blue,
           onTap: () => Navigator.of(context).push(

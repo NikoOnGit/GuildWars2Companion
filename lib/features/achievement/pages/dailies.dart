@@ -11,6 +11,7 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 import 'package:guildwars2_companion/features/achievement/models/daily.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
 
 class DailiesPage extends StatefulWidget {
   final String category;
@@ -138,23 +139,34 @@ class _DailiesPageState extends State<DailiesPage> with WidgetsBindingObserver {
                           child: ProgressionUnavailable(masteries: false),
                         );
                       }
-                      return TabBarView(
+                      return Column(
                         children: <Widget>[
-                          _DailyTab(
-                            category: category,
-                            dailies: category == 'Fractals'
-                                ? state.fractalDailies?.today
-                                : _getDailies(state.dailies),
-                            prefix: 'today',
-                            includeProgression: state.includesProgress,
-                          ),
-                          _DailyTab(
-                            category: category,
-                            dailies: category == 'Fractals'
-                                ? state.fractalDailies?.tomorrow
-                                : _getDailies(state.dailiesTomorrow),
-                            prefix: 'tomorrow',
-                            includeProgression: state.includesProgress,
+                          if (category != 'Fractals' &&
+                              state.achievementProgressUnavailable)
+                            const AchievementUnavailableCard(
+                              message: 'Achievement progress is unavailable.',
+                            ),
+                          Expanded(
+                            child: TabBarView(
+                              children: <Widget>[
+                                _DailyTab(
+                                  category: category,
+                                  dailies: category == 'Fractals'
+                                      ? state.fractalDailies?.today
+                                      : _getDailies(state.dailies),
+                                  prefix: 'today',
+                                  includeProgression: state.includesProgress,
+                                ),
+                                _DailyTab(
+                                  category: category,
+                                  dailies: category == 'Fractals'
+                                      ? state.fractalDailies?.tomorrow
+                                      : _getDailies(state.dailiesTomorrow),
+                                  prefix: 'tomorrow',
+                                  includeProgression: state.includesProgress,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       );

@@ -261,6 +261,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
         achievementGroups: achievementData.achievementGroups,
         achievementPoints: achievementData.achievementPoints,
         incompleteCatalog: achievementData.incompleteCatalog,
+        progressUnavailable: achievementData.progressUnavailable,
         achievements: achievementData.achievements,
         dailies: achievementData.dailies,
         dailiesTomorrow: achievementData.dailiesTomorrow,
@@ -304,6 +305,8 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       achievementStatus: _achievementStatus,
       masteryStatus: _masteryStatus,
       incompleteCatalog: _achievementData?.incompleteCatalog ?? false,
+      achievementProgressUnavailable:
+          _achievementData?.progressUnavailable ?? false,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -63,6 +64,9 @@ class _AchievementService extends AchievementService {
   bool missingCategory = false;
   bool incompleteGroups = false;
   bool incompleteCategories = false;
+  Object? progressError;
+  int progressCalls = 0;
+  Completer<void>? pendingGroups;
   AchievementCatalog<AchievementGroup>? groupsOverride;
   AchievementCatalog<AchievementCategory>? categoriesOverride;
   FractalDailies fractals = FractalDailies(today: null, tomorrow: null);
@@ -72,6 +76,7 @@ class _AchievementService extends AchievementService {
 
   @override
   Future<AchievementCatalog<AchievementGroup>> getAchievementGroups() async {
+    await pendingGroups?.future;
     if (failGroups) throw StateError('groups unavailable');
     if (groupsOverride != null) return groupsOverride!;
     return AchievementCatalog(
@@ -125,10 +130,16 @@ class _AchievementService extends AchievementService {
   }
 
   @override
-  Future<List<AchievementProgress>> getAchievementProgress() async => [
-    AchievementProgress(id: 3, done: true),
-    AchievementProgress(id: 4, done: true),
-  ];
+  Future<List<AchievementProgress>> getAchievementProgress() async {
+    progressCalls++;
+    final error = progressError;
+    if (error != null) throw error;
+    return [
+      AchievementProgress(id: 1, done: true),
+      AchievementProgress(id: 3, done: true),
+      AchievementProgress(id: 4, done: true),
+    ];
+  }
 
   @override
   Future<List<Achievement>> getAchievements(List<int> ids) async => ids
@@ -198,6 +209,89 @@ void main() {
   test('general achievement errors still propagate', () async {
     service.failGroups = true;
     await expectLater(repository.getAchievements(false), throwsStateError);
+  });
+
+  test(
+    'account progress failures preserve definitions and recover without fake totals',
+    () async {
+      service.progressError = DioException(
+        requestOptions: RequestOptions(path: '/account/achievements'),
+      );
+      var data = await repository.getAchievements(true);
+      final category = data.achievementGroups.single.categoriesInfo.single;
+      expect(data.progressUnavailable, isTrue);
+      expect(data.achievements.first.progress, isNull);
+      expect(category.completedAchievements, isNull);
+      expect(data.achievementPoints, isNull);
+      expect(data.dailies, isNotNull);
+      service.progressError = const FormatException('bad progress');
+      expect(
+        (await repository.getAchievements(true)).progressUnavailable,
+        isTrue,
+      );
+      service.progressError = null;
+      data = await repository.getAchievements(true);
+      expect(data.progressUnavailable, isFalse);
+      expect(
+        data
+            .achievementGroups
+            .single
+            .categoriesInfo
+            .single
+            .completedAchievements,
+        1,
+      );
+      expect(data.achievementPoints, isNotNull);
+      final calls = service.progressCalls;
+      data = await repository.getAchievements(false);
+      expect(service.progressCalls, calls);
+      expect(data.progressUnavailable, isFalse);
+      expect(
+        data
+            .achievementGroups
+            .single
+            .categoriesInfo
+            .single
+            .completedAchievements,
+        isNull,
+      );
+    },
+  );
+
+  test('account progress starts alongside the catalog requests', () async {
+    final pending = Completer<void>();
+    service.pendingGroups = pending;
+    final load = repository.getAchievements(true);
+    await Future<void>.delayed(Duration.zero);
+    expect(service.progressCalls, 1);
+    pending.complete();
+    await load;
+  });
+
+  test('progress API validates the whole response and nested bits', () async {
+    final adapter = _HttpAdapter()..statusCode = 200;
+    dio.httpClientAdapter = adapter;
+    final api = AchievementService(dio: dio);
+    adapter.body = '[]';
+    expect(await api.getAchievementProgress(), isEmpty);
+    adapter.body = '{}';
+    await expectLater(api.getAchievementProgress(), throwsFormatException);
+    adapter.body = '[null]';
+    await expectLater(api.getAchievementProgress(), throwsA(isA<TypeError>()));
+    adapter.body = jsonEncode([
+      {
+        'id': 1,
+        'done': true,
+        'bits': [1, 'bad'],
+      },
+    ]);
+    await expectLater(api.getAchievementProgress(), throwsA(isA<TypeError>()));
+    adapter.statusCode = 206;
+    adapter.body = '[]';
+    await expectLater(
+      api.getAchievementProgress(),
+      throwsA(isA<DioException>()),
+    );
   });
 
   test(
@@ -518,6 +612,38 @@ void main() {
       findsNothing,
     );
     expect(find.text('Achievement 2'), findsOneWidget);
+  });
+
+  testWidgets('daily data remains usable during a progress outage', (
+    tester,
+  ) async {
+    service.progressError = DioException(
+      requestOptions: RequestOptions(path: '/account/achievements'),
+    );
+    final bloc = AchievementBloc(achievementRepository: repository);
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere(
+      (s) =>
+          s is LoadedAchievementsState &&
+          s.achievementStatus == ProgressionDataStatus.available,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await loaded;
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: DailiesPage('PvE')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement progress is unavailable.'), findsOneWidget);
+    expect(find.text('Achievement 2'), findsOneWidget);
+    service.progressError = null;
+    await tester.tap(find.text('Retry loading achievements'));
+    await tester.pumpAndSettle();
+    expect(find.text('Achievement progress is unavailable.'), findsNothing);
+    expect((bloc.state as LoadedAchievementsState).includesProgress, isTrue);
+    expect(service.progressCalls, 2);
   });
 
   testWidgets('fractal tabs show separate lists without account completion', (

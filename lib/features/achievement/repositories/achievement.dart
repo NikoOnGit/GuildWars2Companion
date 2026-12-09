@@ -38,6 +38,7 @@ class AchievementRepository {
       _getDailies(),
       _getDailies(tomorrow: true),
       _getFractalDailies(),
+      if (includeProgress) _getAchievementProgress(),
     ]);
 
     final groupsCatalog =
@@ -51,6 +52,10 @@ class AchievementRepository {
     DailyGroup? dailies = networkResults[2];
     DailyGroup? dailiesTomorrow = networkResults[3];
     FractalDailies? fractalDailies = networkResults[4];
+    final progress = includeProgress
+        ? networkResults[5] as List<AchievementProgress>?
+        : null;
+    final progressUnavailable = includeProgress && progress == null;
 
     List<int> achievementIds = [];
     achievementCategories.forEach((c) => achievementIds.addAll(c.achievements));
@@ -77,10 +82,9 @@ class AchievementRepository {
 
     int achievementPoints = 0;
 
-    final progress = includeProgress
-        ? await achievementService.getAchievementProgress()
-        : <AchievementProgress>[];
-    final progressById = {for (final entry in progress) entry.id: entry};
+    final progressById = {
+      for (final entry in progress ?? <AchievementProgress>[]) entry.id: entry,
+    };
     final achievementsById = {
       for (final entry in achievements) entry.id: entry,
     };
@@ -97,7 +101,9 @@ class AchievementRepository {
       c.achievementsInfo = [];
       c.regions = [];
       c.unavailableAchievementIds = [];
-      c.completedAchievements = includeProgress ? 0 : null;
+      c.completedAchievements = includeProgress && !progressUnavailable
+          ? 0
+          : null;
       c.achievements.forEach((i) {
         final achievement = achievementsById[i];
         if (achievement == null) {
@@ -109,7 +115,8 @@ class AchievementRepository {
         c.achievementsInfo.add(achievement);
         achievement.categoryName = c.name;
 
-        if ((achievement.progress?.done != true) &&
+        if (!progressUnavailable &&
+            (achievement.progress?.done != true) &&
             achievement.rewards.any((r) => r.type == 'Mastery')) {
           c.regions.addAll(
             achievement.rewards
@@ -119,7 +126,8 @@ class AchievementRepository {
           );
         }
 
-        if (includeProgress && achievement.progress?.done == true) {
+        if (c.completedAchievements != null &&
+            achievement.progress?.done == true) {
           c.completedAchievements = c.completedAchievements! + 1;
         }
       });
@@ -186,7 +194,8 @@ class AchievementRepository {
     return AchievementData(
       achievementGroups: achievementGroups,
       achievementPoints:
-          incompleteCatalog ||
+          progressUnavailable ||
+              incompleteCatalog ||
               achievementCategories.any(
                 (c) => c.unavailableAchievementIds.isNotEmpty,
               ) ||
@@ -196,10 +205,24 @@ class AchievementRepository {
       achievements: achievements,
       favoriteAchievements: favoriteAchievements,
       incompleteCatalog: incompleteCatalog,
+      progressUnavailable: progressUnavailable,
       dailies: dailies,
       dailiesTomorrow: dailiesTomorrow,
       fractalDailies: fractalDailies,
     );
+  }
+
+  Future<List<AchievementProgress>?> _getAchievementProgress() async {
+    try {
+      return await achievementService.getAchievementProgress();
+    } on DioException catch (error) {
+      debugPrint('Achievement progress unavailable: ${error.type.name}');
+    } on FormatException catch (error) {
+      debugPrint('Invalid achievement progress: ${error.message}');
+    } on TypeError catch (error) {
+      debugPrint('Invalid achievement progress: $error');
+    }
+    return null;
   }
 
   Future<DailyGroup?> _getDailies({bool tomorrow = false}) async {

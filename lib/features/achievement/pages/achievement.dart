@@ -14,6 +14,7 @@ import 'package:guildwars2_companion/features/achievement/widgets/bits_card.dart
 import 'package:guildwars2_companion/features/achievement/widgets/prerequisites_card.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/rewards_card.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
 
 class AchievementPage extends StatelessWidget {
   final Achievement achievement;
@@ -93,7 +94,8 @@ class AchievementPage extends StatelessWidget {
                 achievement: achievement,
                 categoryIcon: categoryIcon,
                 hero: hero,
-                includeProgression: includeProgression,
+                includeProgression:
+                    includeProgression && !state.achievementProgressUnavailable,
                 child: Center(
                   child: CompanionError(
                     title: 'the achievement',
@@ -127,7 +129,9 @@ class AchievementPage extends StatelessWidget {
               }
 
               if (_achievement.loaded) {
-                if (state.includesProgress && includeProgression) {
+                if (state.includesProgress &&
+                    includeProgression &&
+                    !state.achievementProgressUnavailable) {
                   return _AchievementPageLayout(
                     achievement: _achievement,
                     categoryIcon: categoryIcon,
@@ -165,6 +169,9 @@ class AchievementPage extends StatelessWidget {
                   child: _AchievementPageContent(
                     achievement: _achievement,
                     includeProgression: false,
+                    progressUnavailable:
+                        includeProgression &&
+                        state.achievementProgressUnavailable,
                   ),
                 );
               }
@@ -317,10 +324,12 @@ class _AchievementPageLayout extends StatelessWidget {
 class _AchievementPageContent extends StatelessWidget {
   final Achievement achievement;
   final bool includeProgression;
+  final bool progressUnavailable;
 
   _AchievementPageContent({
     required this.achievement,
     required this.includeProgression,
+    this.progressUnavailable = false,
   });
 
   @override
@@ -330,6 +339,10 @@ class _AchievementPageContent extends StatelessWidget {
     final requirement = achievement.requirement;
     return CompanionListView(
       children: <Widget>[
+        if (progressUnavailable)
+          const AchievementUnavailableCard(
+            message: 'Achievement progress is unavailable.',
+          ),
         if (description != null && description.isNotEmpty)
           CompanionInfoCard(
             title: 'Description',

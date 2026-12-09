@@ -34,6 +34,8 @@ class _Repository extends Fake implements AchievementRepository {
   bool removeCategory = false;
   bool partialData = false;
   bool incompleteCatalog = false;
+  bool progressUnavailable = false;
+  bool withProgress = false;
   int revision = 1;
   int detailCalls = 0;
   int progressCalls = 0;
@@ -59,6 +61,10 @@ class _Repository extends Fake implements AchievementRepository {
       name: 'Achievement',
       description: 'Details revision $loadRevision',
     )..maxPoints = 10;
+    if (includeProgress && withProgress && !progressUnavailable) {
+      achievement.progress = AchievementProgress(id: 7, done: true)
+        ..points = 10;
+    }
     category =
         AchievementCategory(
             id: 1,
@@ -85,8 +91,9 @@ class _Repository extends Fake implements AchievementRepository {
           ..categoriesInfo = removeCategory ? [] : [category]
           ..unavailableCategoryIds = partialData ? [2] : [],
       ],
-      achievementPoints: incompleteCatalog ? null : 0,
+      achievementPoints: incompleteCatalog || progressUnavailable ? null : 0,
       incompleteCatalog: incompleteCatalog,
+      progressUnavailable: progressUnavailable,
       achievements: [achievement],
       favoriteAchievements: await getFavoriteAchievements([achievement]),
     );
@@ -276,6 +283,28 @@ void main() {
     expect(repository.progressScopes, [true, true]);
     expect(repository.masteryScopes, [true]);
   });
+
+  testWidgets(
+    'open achievement shows public details during progress outage and recovers',
+    (tester) async {
+      repository.withProgress = true;
+      await mountDetails(tester);
+      expect(find.text('10 / 10'), findsOneWidget);
+      repository.progressUnavailable = true;
+      bloc.add(LoadAchievementsEvent(includeProgress: true));
+      await tester.pumpAndSettle();
+      expect(find.text('Achievement progress is unavailable.'), findsOneWidget);
+      expect(find.text('Details revision 1'), findsOneWidget);
+      expect(find.text('10 / 10'), findsNothing);
+      repository.progressUnavailable = false;
+      await tester.tap(find.text('Retry loading achievements'));
+      await tester.pumpAndSettle();
+      expect(find.text('Achievement progress is unavailable.'), findsNothing);
+      expect(find.text('10 / 10'), findsOneWidget);
+      expect(repository.progressScopes, [true, true, true]);
+      expect(repository.masteryScopes, [true, true]);
+    },
+  );
 
   test(
     'full load, detail and favorite events share one ordered queue',

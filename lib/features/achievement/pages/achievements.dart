@@ -78,6 +78,10 @@ class AchievementsPage extends StatelessWidget {
                 },
                 child: CompanionListView(
                   children: [
+                    if (state.achievementProgressUnavailable)
+                      const AchievementUnavailableCard(
+                        message: 'Achievement progress is unavailable.',
+                      ),
                     ..._achievementCategory.achievementsInfo.map(
                       (a) => AchievementButton(
                         achievement: a,

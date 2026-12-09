@@ -55,14 +55,20 @@ class AchievementService {
     final response = await dio.get(Urls.achievementProgressUrl);
 
     if (response.statusCode == 200) {
-      List progress = response.data;
+      final progress = response.data;
+      if (progress is! List) {
+        throw const FormatException('Invalid achievement progress collection');
+      }
       return progress
-          .where((a) => a != null)
-          .map((a) => AchievementProgress.fromJson(a))
+          .map((a) => AchievementProgress.fromJson(a as Map<String, dynamic>))
           .toList();
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<AchievementCatalog<AchievementCategory>>

@@ -21,7 +21,7 @@ class AchievementProgress {
 
   AchievementProgress.fromJson(Map<String, dynamic> json)
     : id = json['id'] as int,
-      bits = (json['bits'] as List?)?.cast<int>() ?? [],
+      bits = json['bits'] == null ? [] : List<int>.from(json['bits'] as List),
       current = json['current'] as int?,
       max = json['max'] as int?,
       repeated = (json['repeated'] as int?) ?? 0,
