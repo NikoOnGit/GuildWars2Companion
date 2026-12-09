@@ -16,6 +16,7 @@ import 'package:guildwars2_companion/features/wizards_vault/pages/wizards_vault.
 import 'package:guildwars2_companion/features/wizards_vault/services/wizards_vault.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
+import 'package:guildwars2_companion/features/mastery/widgets/progress_unavailable.dart';
 
 class ProgressionPage extends StatelessWidget {
   @override
@@ -162,6 +163,8 @@ class _ProgressionButtonList extends StatelessWidget {
         ),
         if (state.masteryStatus == ProgressionDataStatus.unavailable)
           const ProgressionUnavailable(masteries: true),
+        if (state.masteryProgressUnavailable)
+          const MasteryProgressUnavailable(),
       ],
     );
   }

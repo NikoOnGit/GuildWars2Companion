@@ -190,17 +190,27 @@ class AchievementService {
     final response = await dio.get(Urls.masteryProgressUrl);
 
     if (response.statusCode == 200) {
-      List masteries = response.data;
-      return masteries.map((a) => MasteryProgress.fromJson(a)).toList();
+      final masteries = response.data;
+      if (masteries is! List) {
+        throw const FormatException('Invalid mastery progress collection');
+      }
+      return masteries
+          .map((a) => MasteryProgress.fromJson(a as Map<String, dynamic>))
+          .toList();
     }
 
     if (response.statusCode == 400 &&
-        response.data != null &&
+        response.data is Map &&
         response.data['text'] == 'endpoint broken') {
+      debugPrint('Mastery progress unavailable: endpoint broken');
       return null;
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<void> _setFavoriteAchievements(List<int> ids) async {

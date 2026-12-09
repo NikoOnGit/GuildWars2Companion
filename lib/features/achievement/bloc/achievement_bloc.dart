@@ -313,6 +313,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
       groupsUnavailable: _achievementData?.groupsUnavailable ?? false,
       categoriesUnavailable: _achievementData?.categoriesUnavailable ?? false,
       definitionsIncomplete: _achievementData?.definitionsIncomplete ?? false,
+      masteryProgressUnavailable: _masteryData?.progressUnavailable ?? false,
     );
   }
 }

@@ -254,6 +254,23 @@ class AchievementRepository {
     return null;
   }
 
+  Future<List<MasteryProgress>?> _getMasteryProgress() async {
+    try {
+      return await achievementService.getMasteryProgress();
+    } on DioException catch (error) {
+      if (error.type == DioExceptionType.cancel ||
+          error.type == DioExceptionType.unknown) {
+        rethrow;
+      }
+      debugPrint('Mastery progress unavailable: ${error.type.name}');
+    } on FormatException catch (error) {
+      debugPrint('Invalid mastery progress: ${error.message}');
+    } on TypeError catch (error) {
+      debugPrint('Invalid mastery progress: $error');
+    }
+    return null;
+  }
+
   Future<DailyGroup?> _getDailies({bool tomorrow = false}) async {
     try {
       return await achievementService.getDailies(tomorrow: tomorrow);
@@ -316,26 +333,41 @@ class AchievementRepository {
   Future<MasteryData> getMasteries(bool includeProgress) async {
     List networkResults = await Future.wait([
       achievementService.getMasteries(),
-      if (includeProgress) achievementService.getMasteryProgress(),
+      if (includeProgress) _getMasteryProgress(),
     ]);
 
     List<Mastery> masteries = networkResults[0];
 
     int? masteryLevel;
 
-    if (includeProgress && networkResults[1] != null) {
-      List<MasteryProgress> masteryProgress = networkResults[1];
+    List<MasteryProgress>? masteryProgress = includeProgress
+        ? networkResults[1]
+        : null;
+    if (masteryProgress != null) {
+      final byId = {for (final mastery in masteries) mastery.id: mastery};
+      final seen = <int>{};
+      for (final progress in masteryProgress) {
+        final mastery = byId[progress.id];
+        final level = progress.level;
+        if (mastery == null ||
+            !seen.add(progress.id) ||
+            (level != null && (level < 0 || level >= mastery.levels.length))) {
+          debugPrint('Invalid mastery progress for track ${progress.id}');
+          masteryProgress = null;
+          break;
+        }
+      }
+    }
+
+    if (masteryProgress != null) {
+      final validProgress = masteryProgress;
       masteryLevel = 0;
 
       masteries.forEach((mastery) {
-        final progress = masteryProgress
+        final progress = validProgress
             .where((m) => m.id == mastery.id)
             .firstOrNull;
         final level = progress?.level;
-        if (level != null && (level < 0 || level >= mastery.levels.length)) {
-          throw StateError('Invalid level $level for mastery ${mastery.id}');
-        }
-
         mastery.level = level == null ? 0 : level + 1;
         mastery.levels
             .where((l) => mastery.levels.indexOf(l) < mastery.level!)
@@ -357,7 +389,11 @@ class AchievementRepository {
       return order != 0 ? order : a.id.compareTo(b.id);
     });
 
-    return MasteryData(masteries: masteries, masteryLevel: masteryLevel);
+    return MasteryData(
+      masteries: masteries,
+      masteryLevel: masteryLevel,
+      progressUnavailable: includeProgress && masteryProgress == null,
+    );
   }
 
   Future<void> loadAchievementDetails(

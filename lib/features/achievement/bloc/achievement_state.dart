@@ -27,6 +27,7 @@ class LoadedAchievementsState extends AchievementState {
   final bool groupsUnavailable;
   final bool categoriesUnavailable;
   final bool definitionsIncomplete;
+  final bool masteryProgressUnavailable;
 
   LoadedAchievementsState({
     required this.achievementGroups,
@@ -48,6 +49,7 @@ class LoadedAchievementsState extends AchievementState {
     this.groupsUnavailable = false,
     this.categoriesUnavailable = false,
     this.definitionsIncomplete = false,
+    this.masteryProgressUnavailable = false,
   });
 }
 

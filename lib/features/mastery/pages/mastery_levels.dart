@@ -12,6 +12,7 @@ import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
+import 'package:guildwars2_companion/features/mastery/widgets/progress_unavailable.dart';
 
 import 'mastery_level.dart';
 
@@ -75,66 +76,67 @@ class MasteryLevelsPage extends StatelessWidget {
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: _mastery.levels
-                      .map(
-                        (l) => CompanionButton(
-                          title: l.name,
-                          height: 64.0,
-                          color: GuildWarsUtil.regionColor(_mastery.region),
-                          hero: l.name,
-                          leading: Stack(
-                            children: <Widget>[
-                              CompanionCachedImage(
-                                imageUrl: l.icon,
-                                color: Colors.white,
-                                iconSize: 28,
-                                fit: BoxFit.fill,
-                              ),
-                              if (l.done)
-                                Container(
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                  color: Colors.white60,
-                                  alignment: Alignment.center,
-                                  child: FaIcon(
-                                    FontAwesomeIcons.check,
-                                    color: Colors.black87,
-                                    size: 28.0,
-                                  ),
+                  children: [
+                    if (state.masteryProgressUnavailable)
+                      const MasteryProgressUnavailable(),
+                    ..._mastery.levels.map(
+                      (l) => CompanionButton(
+                        title: l.name,
+                        height: 64.0,
+                        color: GuildWarsUtil.regionColor(_mastery.region),
+                        hero: l.name,
+                        leading: Stack(
+                          children: <Widget>[
+                            CompanionCachedImage(
+                              imageUrl: l.icon,
+                              color: Colors.white,
+                              iconSize: 28,
+                              fit: BoxFit.fill,
+                            ),
+                            if (l.done)
+                              Container(
+                                width: double.infinity,
+                                height: double.infinity,
+                                color: Colors.white60,
+                                alignment: Alignment.center,
+                                child: FaIcon(
+                                  FontAwesomeIcons.check,
+                                  color: Colors.black87,
+                                  size: 28.0,
                                 ),
+                              ),
+                          ],
+                        ),
+                        trailing: Padding(
+                          padding: EdgeInsets.only(top: 2.0),
+                          child: Row(
+                            children: <Widget>[
+                              Text(
+                                l.pointCost.toString(),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18.0,
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.only(left: 4.0),
+                                child: Icon(
+                                  GuildWarsIcons.mastery,
+                                  size: 18.0,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ],
                           ),
-                          trailing: Padding(
-                            padding: EdgeInsets.only(top: 2.0),
-                            child: Row(
-                              children: <Widget>[
-                                Text(
-                                  l.pointCost.toString(),
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18.0,
-                                  ),
-                                ),
-                                Padding(
-                                  padding: EdgeInsets.only(left: 4.0),
-                                  child: Icon(
-                                    GuildWarsIcons.mastery,
-                                    size: 18.0,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  MasteryLevelPage(_mastery, l),
-                            ),
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => MasteryLevelPage(_mastery, l),
                           ),
                         ),
-                      )
-                      .toList(),
+                      ),
+                    ),
+                  ],
                 ),
               );
             }

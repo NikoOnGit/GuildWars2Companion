@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +10,7 @@ import 'package:guildwars2_companion/core/utils/guild_wars_icons.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
+import 'package:guildwars2_companion/features/achievement/models/achievement_data.dart';
 import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/rewards_card.dart';
@@ -15,6 +19,8 @@ import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery_progress.dart';
 import 'package:guildwars2_companion/features/mastery/pages/masteries.dart';
+import 'package:guildwars2_companion/features/mastery/pages/mastery_level.dart';
+import 'package:guildwars2_companion/features/mastery/pages/mastery_levels.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,28 +52,80 @@ class _MasteryService extends AchievementService {
   _MasteryService(Dio dio) : super(dio: dio);
 
   int progressCalls = 0;
+  Object? progressError;
+  Completer<void>? pendingDefinitions;
   List<MasteryProgress>? progress = [
     MasteryProgress(id: 40, level: 0),
     MasteryProgress(id: 29),
   ];
 
   @override
-  Future<List<Mastery>> getMasteries() async => [
-    _track(9001, 'Future track', 'FutureRegion', order: 0),
-    _track(45, 'Castoran Survivalist', 'Magic'),
-    _track(40, 'Homesteading', 'Wild', order: 3),
-    _track(29, 'Skiff Piloting', 'Jade'),
-    _track(4, 'Pact Commander', 'Tyria'),
-    _track(22, 'Resilience Essence Manipulation', 'Tundra'),
-    _track(36, 'Flight Training', 'Sky'),
-    _track(42, 'Lowland Kodan', 'Wild', order: 1),
-  ].map(Mastery.fromJson).toList();
+  Future<List<Mastery>> getMasteries() async {
+    await pendingDefinitions?.future;
+    return [
+      _track(9001, 'Future track', 'FutureRegion', order: 0),
+      _track(45, 'Castoran Survivalist', 'Magic'),
+      _track(40, 'Homesteading', 'Wild', order: 3),
+      _track(29, 'Skiff Piloting', 'Jade'),
+      _track(4, 'Pact Commander', 'Tyria'),
+      _track(22, 'Resilience Essence Manipulation', 'Tundra'),
+      _track(36, 'Flight Training', 'Sky'),
+      _track(42, 'Lowland Kodan', 'Wild', order: 1),
+    ].map(Mastery.fromJson).toList();
+  }
 
   @override
   Future<List<MasteryProgress>?> getMasteryProgress() async {
     progressCalls++;
+    if (progressError != null) throw progressError!;
     return progress;
   }
+}
+
+class _MasteryRepository extends AchievementRepository {
+  int achievementLoads = 0;
+
+  _MasteryRepository(Dio dio, _MasteryService service)
+    : super(
+        achievementService: service,
+        characterService: CharacterService(dio: dio),
+        itemService: ItemService(dio: dio),
+      );
+
+  @override
+  Future<AchievementData> getAchievements(bool includeProgress) async {
+    achievementLoads++;
+    return AchievementData(
+      achievementGroups: [],
+      achievementPoints: null,
+      achievements: [],
+      favoriteAchievements: [],
+      dailies: null,
+      dailiesTomorrow: null,
+      fractalDailies: null,
+    );
+  }
+}
+
+class _ProgressAdapter implements HttpClientAdapter {
+  int status = 200;
+  String body = '[]';
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    body,
+    status,
+    headers: {
+      Headers.contentTypeHeader: ['application/json'],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
 }
 
 class _LoadedMasteriesBloc extends AchievementBloc {
@@ -199,11 +257,156 @@ void main() {
       );
       expect(service.progressCalls, 1);
       service.progress = null;
-      expect((await repository.getMasteries(true)).masteryLevel, isNull);
-      service.progress = [MasteryProgress(id: 40, level: 1)];
-      await expectLater(repository.getMasteries(true), throwsStateError);
+      final unavailable = await repository.getMasteries(true);
+      expect(unavailable.masteryLevel, isNull);
+      expect(unavailable.progressUnavailable, isTrue);
+      for (final invalid in [
+        [MasteryProgress(id: 40, level: 0), MasteryProgress(id: 29, level: 1)],
+        [MasteryProgress(id: 9999, level: 0)],
+        [MasteryProgress(id: 40, level: 0), MasteryProgress(id: 40, level: 0)],
+      ]) {
+        service.progress = invalid;
+        final partial = await repository.getMasteries(true);
+        expect(partial.progressUnavailable, isTrue);
+        expect(partial.masteryLevel, isNull);
+        expect(partial.masteries.every((m) => m.level == null), isTrue);
+        expect(
+          partial.masteries.every((m) => m.levels.every((l) => !l.done)),
+          isTrue,
+        );
+      }
     },
   );
+
+  test(
+    'mastery progress failures retain public tracks and retry in parallel',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _MasteryService(dio)
+        ..pendingDefinitions = Completer<void>()
+        ..progressError = DioException(
+          requestOptions: RequestOptions(path: '/account/masteries'),
+          type: DioExceptionType.connectionError,
+        );
+      final repository = _MasteryRepository(dio, service);
+      final loading = repository.getMasteries(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(service.progressCalls, 1);
+      service.pendingDefinitions!.complete();
+      final data = await loading;
+      expect(data.masteries, isNotEmpty);
+      expect(data.progressUnavailable, isTrue);
+      expect(data.masteryLevel, isNull);
+      expect(data.masteries.every((m) => m.level == null), isTrue);
+      service.progressError = null;
+      final recovered = await repository.getMasteries(true);
+      expect(recovered.progressUnavailable, isFalse);
+      expect(recovered.masteryLevel, 2);
+      final calls = service.progressCalls;
+      expect(
+        (await repository.getMasteries(false)).progressUnavailable,
+        isFalse,
+      );
+      expect(service.progressCalls, calls);
+    },
+  );
+
+  test('mastery progress API validates response shape and status', () async {
+    final dio = Dio(
+      BaseOptions(baseUrl: 'https://example.test', validateStatus: (_) => true),
+    );
+    addTearDown(dio.close);
+    final adapter = _ProgressAdapter();
+    dio.httpClientAdapter = adapter;
+    final service = AchievementService(dio: dio);
+    expect(await service.getMasteryProgress(), isEmpty);
+    adapter.body = '{}';
+    await expectLater(service.getMasteryProgress(), throwsFormatException);
+    adapter.body = '[null]';
+    await expectLater(service.getMasteryProgress(), throwsA(isA<TypeError>()));
+    adapter.body = '[]';
+    adapter.status = 206;
+    await expectLater(
+      service.getMasteryProgress(),
+      throwsA(isA<DioException>()),
+    );
+    adapter.status = 400;
+    adapter.body = '{"text":"endpoint broken"}';
+    expect(await service.getMasteryProgress(), isNull);
+  });
+
+  testWidgets('mastery pages preserve tracks and refresh open progress', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final service = _MasteryService(dio);
+    final repository = _MasteryRepository(dio, service);
+    final bloc = AchievementBloc(achievementRepository: repository);
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere(
+      (state) =>
+          state is LoadedAchievementsState &&
+          state.masteryStatus == ProgressionDataStatus.available &&
+          state.achievementStatus == ProgressionDataStatus.available,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await loaded;
+    final original = (bloc.state as LoadedAchievementsState).masteries
+        .singleWhere((m) => m.id == 40);
+    Widget app(Widget page) => BlocProvider.value(
+      value: bloc,
+      child: MaterialApp(home: page),
+    );
+    await tester.pumpWidget(
+      app(MasteryLevelPage(original, original.levels.single)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Completed'), findsOneWidget);
+    service.progressError = DioException(
+      requestOptions: RequestOptions(path: '/account/masteries'),
+      type: DioExceptionType.connectionError,
+    );
+    bloc.add(RetryMasteriesEvent());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Completed'), findsNothing);
+    expect(find.text('Mastery progress is unavailable.'), findsOneWidget);
+    service.progressError = null;
+    await tester.tap(find.text('Retry loading masteries'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Mastery progress is unavailable.'), findsNothing);
+    service.progressError = DioException(
+      requestOptions: RequestOptions(path: '/account/masteries'),
+      type: DioExceptionType.connectionError,
+    );
+    bloc.add(RetryMasteriesEvent());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpWidget(app(MasteryLevelsPage(original)));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Level'), findsOneWidget);
+    expect(find.text('Mastery progress is unavailable.'), findsOneWidget);
+    await tester.pumpWidget(app(MasteriesPage()));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Mastery progress is unavailable.'), findsOneWidget);
+    service.progressError = null;
+    await tester.tap(find.text('Retry loading masteries'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Mastery progress is unavailable.'), findsNothing);
+    expect((bloc.state as LoadedAchievementsState).masteryLevel, 2);
+    expect((bloc.state as LoadedAchievementsState).includesProgress, isTrue);
+    expect(repository.achievementLoads, 1);
+    await tester.pumpWidget(
+      app(MasteryLevelPage(original, original.levels.single)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Completed'), findsOneWidget);
+  });
 
   test('preserves modern mastery API names and icons through parsing', () {
     // Reduced public /v2/masteries/36 sample; only the first level is needed.

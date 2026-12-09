@@ -10,6 +10,7 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
+import 'package:guildwars2_companion/features/mastery/widgets/progress_unavailable.dart';
 
 import 'mastery_levels.dart';
 
@@ -54,9 +55,13 @@ class MasteriesPage extends StatelessWidget {
                 await Future.delayed(Duration(milliseconds: 200), () {});
               },
               child: CompanionListView(
-                children: state.masteries
-                    .map((mastery) => _MasteryButton(mastery: mastery))
-                    .toList(),
+                children: [
+                  if (state.masteryProgressUnavailable)
+                    const MasteryProgressUnavailable(),
+                  ...state.masteries.map(
+                    (mastery) => _MasteryButton(mastery: mastery),
+                  ),
+                ],
               ),
             );
           }
@@ -81,30 +86,28 @@ class _MasteryButton extends StatelessWidget {
       height: 64.0,
       leading: mastery.levels.isNotEmpty && mastery.level != null
           ? Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Padding(
-                  padding: EdgeInsets.only(top: 8.0),
-                  child: Theme.of(context).brightness == Brightness.light
-                      ? Icon(
-                          GuildWarsIcons.mastery,
-                          size: 32.0,
-                          color: Colors.white,
-                        )
-                      : MasteryIcon(region: mastery.region, size: 32.0),
+                Expanded(
+                  child: Center(
+                    child: Theme.of(context).brightness == Brightness.light
+                        ? Icon(
+                            GuildWarsIcons.mastery,
+                            size: 28.0,
+                            color: Colors.white,
+                          )
+                        : MasteryIcon(region: mastery.region, size: 28.0),
+                  ),
                 ),
-                Column(
-                  children: <Widget>[
-                    Text(
-                      '${mastery.level} / ${mastery.levels.length}',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                    LinearProgressIndicator(
-                      value: mastery.level! / mastery.levels.length,
-                      color: Colors.white,
-                      backgroundColor: Colors.transparent,
-                    ),
-                  ],
+                FittedBox(
+                  child: Text(
+                    '${mastery.level} / ${mastery.levels.length}',
+                    style: TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                ),
+                LinearProgressIndicator(
+                  value: mastery.level! / mastery.levels.length,
+                  color: Colors.white,
+                  backgroundColor: Colors.transparent,
                 ),
               ],
             )
