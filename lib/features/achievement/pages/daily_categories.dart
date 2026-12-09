@@ -7,6 +7,7 @@ import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 
 import 'dailies.dart';
 
@@ -34,6 +35,15 @@ class DailyCategoriesPage extends StatelessWidget {
             }
 
             if (state is LoadedAchievementsState) {
+              if (state.achievementStatus == ProgressionDataStatus.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state.achievementStatus ==
+                  ProgressionDataStatus.unavailable) {
+                return const Center(
+                  child: ProgressionUnavailable(masteries: false),
+                );
+              }
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,

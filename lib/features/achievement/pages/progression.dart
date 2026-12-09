@@ -14,6 +14,7 @@ import 'package:guildwars2_companion/features/mastery/pages/masteries.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/wizards_vault/pages/wizards_vault.dart';
 import 'package:guildwars2_companion/features/wizards_vault/services/wizards_vault.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 
 class ProgressionPage extends StatelessWidget {
   @override
@@ -54,7 +55,7 @@ class ProgressionPage extends StatelessWidget {
                         );
                         await Future.delayed(Duration(milliseconds: 200));
                       },
-                      child: _ProgressionButtonList(),
+                      child: _ProgressionButtonList(state: state),
                     );
                   }
 
@@ -94,6 +95,10 @@ class _WizardsVaultButton extends StatelessWidget {
 }
 
 class _ProgressionButtonList extends StatelessWidget {
+  final LoadedAchievementsState state;
+
+  const _ProgressionButtonList({required this.state});
+
   @override
   Widget build(BuildContext context) {
     return CompanionListView(
@@ -112,6 +117,8 @@ class _ProgressionButtonList extends StatelessWidget {
             color: Colors.white,
           ),
         ),
+        if (state.achievementStatus == ProgressionDataStatus.unavailable)
+          const ProgressionUnavailable(masteries: false),
         CompanionButton(
           color: Colors.blue,
           onTap: () => Navigator.of(context).push(
@@ -140,6 +147,8 @@ class _ProgressionButtonList extends StatelessWidget {
             color: Colors.white,
           ),
         ),
+        if (state.masteryStatus == ProgressionDataStatus.unavailable)
+          const ProgressionUnavailable(masteries: true),
       ],
     );
   }

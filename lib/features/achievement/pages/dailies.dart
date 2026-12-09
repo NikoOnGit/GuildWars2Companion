@@ -10,6 +10,7 @@ import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/models/daily.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 
 class DailiesPage extends StatefulWidget {
   final String category;
@@ -127,6 +128,16 @@ class _DailiesPageState extends State<DailiesPage> with WidgetsBindingObserver {
                     }
 
                     if (state is LoadedAchievementsState) {
+                      if (state.achievementStatus ==
+                          ProgressionDataStatus.loading) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (state.achievementStatus ==
+                          ProgressionDataStatus.unavailable) {
+                        return const Center(
+                          child: ProgressionUnavailable(masteries: false),
+                        );
+                      }
                       return TabBarView(
                         children: <Widget>[
                           _DailyTab(

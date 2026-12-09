@@ -121,6 +121,7 @@ All five implementation steps are complete on `phase-4-new-game-content`, with s
 ## API resilience follow-up
 
 - [x] Isolate missing or malformed individual achievement definitions and missing category references: retain available achievements, identify incomplete sections with a retry, and do not display partial achievement totals or completion percentages as complete. Retry currently reloads the achievement data rather than only the failed IDs.
+- [x] Load Achievements and Masteries independently, retaining the working section and showing section-specific errors and retries. Start independent requests in parallel; distinguish loading, unavailable and successfully empty data. Guard against obsolete results and keep missing mastery details recoverable.
 - [ ] Map independent API-dependent sections and design partial-failure handling before implementation. Preserve parallel requests where possible, show an error and retry for affected sections, and distinguish unavailable or stale data from current results.
 - [ ] Keep Hall of Monuments within the existing Achievements view, rather than adding a separate screen. Support additional categories and fields as the API evolves; isolate incompatible or missing data so other achievements and app features remain usable. Avoid inventing unavailable objective or reward status.
 - [ ] Investigate filtering inactive bonus-event achievements later, using a reliable event-active source if available. Do not infer activity from populated achievement categories or hide content when activity cannot be established.
@@ -139,6 +140,7 @@ Postponed at the user's request on 2026-12-08 because a Mac is not currently ava
 ## Final task after porting: UI polish
 
 - [ ] Investigate the user-reported invisible selected-tab label somewhere in Achievements. The text may match the selected background; the exact page and theme are not yet confirmed. Check selected/unselected label contrast in both themes and with enlarged text. Defer this fix until porting is finished.
+- [ ] Improve the appearance of the achievement error card during UI polish; the current card is acceptable for now.
 
 ## References
 

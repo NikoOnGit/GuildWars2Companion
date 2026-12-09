@@ -10,6 +10,9 @@ class MasteryInfoBox extends StatelessWidget {
     return BlocBuilder<AchievementBloc, AchievementState>(
       builder: (context, state) {
         if (state is LoadedAchievementsState) {
+          if (state.masteryStatus == ProgressionDataStatus.loading) {
+            return CompanionInfoBox(header: 'Mastery level');
+          }
           return CompanionInfoBox(
             header: 'Mastery level',
             text: state.masteryLevel == null

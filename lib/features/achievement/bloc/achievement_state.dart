@@ -5,6 +5,8 @@ abstract class AchievementState {}
 
 class LoadingAchievementsState extends AchievementState {}
 
+enum ProgressionDataStatus { loading, available, unavailable }
+
 class LoadedAchievementsState extends AchievementState {
   final List<AchievementGroup> achievementGroups;
   final DailyGroup? dailies;
@@ -18,6 +20,8 @@ class LoadedAchievementsState extends AchievementState {
   final int? masteryLevel;
   final bool hasError;
   final AchievementEvent? retryEvent;
+  final ProgressionDataStatus achievementStatus;
+  final ProgressionDataStatus masteryStatus;
 
   LoadedAchievementsState({
     required this.achievementGroups,
@@ -32,6 +36,8 @@ class LoadedAchievementsState extends AchievementState {
     required this.masteryLevel,
     this.hasError = false,
     this.retryEvent,
+    this.achievementStatus = ProgressionDataStatus.available,
+    this.masteryStatus = ProgressionDataStatus.available,
   });
 }
 

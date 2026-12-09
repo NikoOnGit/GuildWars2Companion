@@ -10,6 +10,7 @@ import 'package:guildwars2_companion/features/achievement/models/achievement_cat
 import 'package:guildwars2_companion/features/achievement/models/achievement_group.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_category_button.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 
 class AchievementCategoriesPage extends StatelessWidget {
@@ -36,6 +37,15 @@ class AchievementCategoriesPage extends StatelessWidget {
             }
 
             if (state is LoadedAchievementsState) {
+              if (state.achievementStatus == ProgressionDataStatus.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state.achievementStatus ==
+                  ProgressionDataStatus.unavailable) {
+                return const Center(
+                  child: ProgressionUnavailable(masteries: false),
+                );
+              }
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
@@ -58,12 +68,7 @@ class AchievementCategoriesPage extends StatelessWidget {
                                   c.unavailableAchievementIds.isNotEmpty,
                             ),
                       )
-                      .map(
-                        (g) => _AchievementGroupCard(
-                          group: g,
-                          includeProgress: state.includesProgress,
-                        ),
-                      )
+                      .map((g) => _AchievementGroupCard(group: g))
                       .toList(),
                 ),
               );
@@ -79,9 +84,8 @@ class AchievementCategoriesPage extends StatelessWidget {
 
 class _AchievementGroupCard extends StatelessWidget {
   final AchievementGroup group;
-  final bool includeProgress;
 
-  _AchievementGroupCard({required this.group, required this.includeProgress});
+  _AchievementGroupCard({required this.group});
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +111,6 @@ class _AchievementGroupCard extends StatelessWidget {
             if (group.unavailableCategoryIds.isNotEmpty)
               AchievementUnavailableCard(
                 message: 'Some categories in this group are unavailable.',
-                includeProgress: includeProgress,
               ),
           ],
         ),

@@ -385,7 +385,11 @@ void main() {
     service.failToday = true;
     final bloc = AchievementBloc(achievementRepository: repository);
     addTearDown(bloc.close);
-    final loaded = bloc.stream.where((s) => s is LoadedAchievementsState).first;
+    final loaded = bloc.stream.firstWhere(
+      (s) =>
+          s is LoadedAchievementsState &&
+          s.achievementStatus == ProgressionDataStatus.available,
+    );
     bloc.add(LoadAchievementsEvent(includeProgress: false));
     await loaded;
 
@@ -431,7 +435,11 @@ void main() {
     addTearDown(configBloc.close);
     final bloc = AchievementBloc(achievementRepository: repository);
     addTearDown(bloc.close);
-    final loaded = bloc.stream.where((s) => s is LoadedAchievementsState).first;
+    final loaded = bloc.stream.firstWhere(
+      (s) =>
+          s is LoadedAchievementsState &&
+          s.achievementStatus == ProgressionDataStatus.available,
+    );
     bloc.add(LoadAchievementsEvent(includeProgress: true));
     await loaded;
 
@@ -495,7 +503,11 @@ void main() {
     service.failFractals = true;
     final bloc = AchievementBloc(achievementRepository: repository);
     addTearDown(bloc.close);
-    final loaded = bloc.stream.where((s) => s is LoadedAchievementsState).first;
+    final loaded = bloc.stream.firstWhere(
+      (s) =>
+          s is LoadedAchievementsState &&
+          s.achievementStatus == ProgressionDataStatus.available,
+    );
     bloc.add(LoadAchievementsEvent(includeProgress: false));
     await loaded;
     await tester.pumpWidget(

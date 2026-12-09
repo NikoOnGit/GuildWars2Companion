@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 
 import 'mastery_levels.dart';
 
@@ -33,6 +34,14 @@ class MasteriesPage extends StatelessWidget {
           }
 
           if (state is LoadedAchievementsState) {
+            if (state.masteryStatus == ProgressionDataStatus.loading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state.masteryStatus == ProgressionDataStatus.unavailable) {
+              return const Center(
+                child: ProgressionUnavailable(masteries: true),
+              );
+            }
             return RefreshIndicator(
               backgroundColor: Theme.of(context).colorScheme.secondary,
               color: Theme.of(context).cardColor,

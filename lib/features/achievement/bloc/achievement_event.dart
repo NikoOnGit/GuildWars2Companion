@@ -9,6 +9,33 @@ class LoadAchievementsEvent extends AchievementEvent {
   LoadAchievementsEvent({required this.includeProgress});
 }
 
+class RetryAchievementsEvent extends AchievementEvent {}
+
+class RetryMasteriesEvent extends AchievementEvent {}
+
+class _AchievementsResult extends AchievementEvent {
+  final int generation;
+  final AchievementData? data;
+  final Object? error;
+  final StackTrace? stackTrace;
+
+  _AchievementsResult(
+    this.generation, {
+    this.data,
+    this.error,
+    this.stackTrace,
+  });
+}
+
+class _MasteriesResult extends AchievementEvent {
+  final int generation;
+  final MasteryData? data;
+  final Object? error;
+  final StackTrace? stackTrace;
+
+  _MasteriesResult(this.generation, {this.data, this.error, this.stackTrace});
+}
+
 class LoadAchievementDetailsEvent extends AchievementEvent {
   final int achievementId;
 

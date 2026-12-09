@@ -13,17 +13,21 @@ import 'package:guildwars2_companion/features/achievement/models/achievement_pro
 import 'package:guildwars2_companion/features/achievement/pages/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/pages/achievement_categories.dart';
 import 'package:guildwars2_companion/features/achievement/pages/achievements.dart';
+import 'package:guildwars2_companion/features/achievement/pages/progression.dart';
 import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
 import 'package:guildwars2_companion/features/configuration/repositories/configuration.dart';
 import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery_data.dart';
+import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
+import 'package:guildwars2_companion/features/mastery/pages/mastery_levels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Repository extends Fake implements AchievementRepository {
   bool failLoad = false;
+  bool failMasteries = false;
   bool failDetails = false;
   bool failProgress = false;
   bool failFavorite = false;
@@ -35,7 +39,9 @@ class _Repository extends Fake implements AchievementRepository {
   int favoriteCalls = 0;
   final favoriteIds = <int>{};
   final progressScopes = <bool>[];
+  final masteryScopes = <bool>[];
   Completer<void>? pendingLoad;
+  Completer<void>? pendingMasteries;
   final loadStarted = Completer<void>();
   late Achievement achievement;
   late AchievementCategory category;
@@ -43,13 +49,14 @@ class _Repository extends Fake implements AchievementRepository {
   @override
   Future<AchievementData> getAchievements(bool includeProgress) async {
     progressScopes.add(includeProgress);
+    final loadRevision = revision;
     if (!loadStarted.isCompleted) loadStarted.complete();
     await pendingLoad?.future;
     if (failLoad) throw StateError('Achievements unavailable');
     achievement = Achievement(
       id: 7,
       name: 'Achievement',
-      description: 'Details revision $revision',
+      description: 'Details revision $loadRevision',
     )..maxPoints = 10;
     category =
         AchievementCategory(
@@ -84,8 +91,12 @@ class _Repository extends Fake implements AchievementRepository {
   }
 
   @override
-  Future<MasteryData> getMasteries(bool includeProgress) async =>
-      MasteryData(masteries: [], masteryLevel: includeProgress ? 0 : null);
+  Future<MasteryData> getMasteries(bool includeProgress) async {
+    masteryScopes.add(includeProgress);
+    await pendingMasteries?.future;
+    if (failMasteries) throw StateError('Masteries unavailable');
+    return MasteryData(masteries: [], masteryLevel: includeProgress ? 0 : null);
+  }
 
   @override
   Future<void> loadAchievementDetails(
@@ -161,14 +172,18 @@ void main() {
   Future<void> loadDetails() async {
     createBloc();
     final loaded = bloc.stream.firstWhere(
-      (state) => state is LoadedAchievementsState,
+      (state) =>
+          state is LoadedAchievementsState &&
+          state.achievementStatus == ProgressionDataStatus.available &&
+          state.masteryStatus == ProgressionDataStatus.available,
     );
     bloc.add(LoadAchievementsEvent(includeProgress: true));
     await loaded;
-    final ready = bloc.stream
-        .where((state) => state is LoadedAchievementsState)
-        .skip(1)
-        .first;
+    final ready = bloc.stream.firstWhere(
+      (state) =>
+          state is LoadedAchievementsState &&
+          state.achievements.any((achievement) => achievement.loaded),
+    );
     bloc.add(LoadAchievementDetailsEvent(achievementId: 7));
     await ready;
   }
@@ -266,9 +281,18 @@ void main() {
         ..add(LoadAchievementDetailsEvent(achievementId: 7));
       await Future<void>.delayed(Duration.zero);
       await subscription.cancel();
-      expect(states.whereType<LoadedAchievementsState>(), isEmpty);
-      expect(bloc.state, isA<ErrorAchievementsState>());
-      expect((bloc.state as ErrorAchievementsState).includesProgress, isFalse);
+      final state = bloc.state as LoadedAchievementsState;
+      expect(state.achievementStatus, ProgressionDataStatus.unavailable);
+      expect(state.masteryStatus, ProgressionDataStatus.available);
+      expect(state.achievements, isEmpty);
+      expect(state.includesProgress, isFalse);
+      expect(
+        states
+            .skipWhile((state) => state is! LoadingAchievementsState)
+            .whereType<LoadedAchievementsState>()
+            .every((state) => state.achievements.isEmpty),
+        isTrue,
+      );
       expect(repository.detailCalls, 1);
     },
   );
@@ -280,11 +304,11 @@ void main() {
       repository.failLoad = true;
       bloc.add(LoadAchievementsEvent(includeProgress: true));
       await tester.pumpAndSettle();
-      expect(find.text('Click here to try again'), findsOneWidget);
+      expect(find.text('Achievements are unavailable.'), findsOneWidget);
       repository
         ..failLoad = false
         ..revision = 2;
-      await tester.tap(find.text('Click here to try again'));
+      await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(find.text('Details revision 2'), findsOneWidget);
       expect(repository.detailCalls, 2);
@@ -296,6 +320,269 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
     },
   );
+
+  test(
+    'sections load concurrently and achievements stay usable while mastery waits',
+    () async {
+      createBloc();
+      repository.pendingMasteries = Completer<void>();
+      final achievementReady = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.achievementStatus == ProgressionDataStatus.available,
+      );
+      bloc.add(LoadAchievementsEvent(includeProgress: true));
+      final state = await achievementReady as LoadedAchievementsState;
+      expect(repository.masteryScopes, [true]);
+      expect(state.masteryStatus, ProgressionDataStatus.loading);
+      final detailReady = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.achievements.any((achievement) => achievement.loaded),
+      );
+      bloc.add(LoadAchievementDetailsEvent(achievementId: 7));
+      await detailReady;
+      expect(repository.detailCalls, 1);
+      repository.pendingMasteries!.complete();
+    },
+  );
+
+  test(
+    'section failures and retries preserve the other section and scope',
+    () async {
+      createBloc();
+      repository.failLoad = true;
+      repository.failMasteries = true;
+      final bothFailed = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.achievementStatus == ProgressionDataStatus.unavailable &&
+            state.masteryStatus == ProgressionDataStatus.unavailable,
+      );
+      bloc.add(LoadAchievementsEvent(includeProgress: true));
+      final failed = await bothFailed as LoadedAchievementsState;
+      expect(failed.achievementPoints, isNull);
+      expect(failed.masteryLevel, isNull);
+
+      repository.failMasteries = false;
+      final masteriesReady = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.masteryStatus == ProgressionDataStatus.available,
+      );
+      bloc.add(RetryMasteriesEvent());
+      final masteryState = await masteriesReady as LoadedAchievementsState;
+      expect(masteryState.achievementStatus, ProgressionDataStatus.unavailable);
+      expect(masteryState.masteryLevel, 0);
+      expect(repository.progressScopes, [true]);
+
+      repository.failLoad = false;
+      final achievementsReady = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.achievementStatus == ProgressionDataStatus.available,
+      );
+      bloc.add(RetryAchievementsEvent());
+      final recovered = await achievementsReady as LoadedAchievementsState;
+      expect(recovered.masteryStatus, ProgressionDataStatus.available);
+      expect(recovered.masteryLevel, 0);
+      expect(recovered.achievements.single.id, 7);
+      expect(repository.progressScopes, [true, true]);
+      expect(repository.masteryScopes, [true, true]);
+    },
+  );
+
+  test(
+    'mastery failure leaves achievements usable and retry does not reload them',
+    () async {
+      createBloc();
+      repository.failMasteries = true;
+      final partial = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.achievementStatus == ProgressionDataStatus.available &&
+            state.masteryStatus == ProgressionDataStatus.unavailable,
+      );
+      bloc.add(LoadAchievementsEvent(includeProgress: false));
+      final before = await partial as LoadedAchievementsState;
+      repository.failMasteries = false;
+      final ready = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.masteryStatus == ProgressionDataStatus.available,
+      );
+      bloc.add(RetryMasteriesEvent());
+      final after = await ready as LoadedAchievementsState;
+      expect(identical(after.achievements, before.achievements), isTrue);
+      expect(after.includesProgress, isFalse);
+      expect(repository.progressScopes, [false]);
+      expect(repository.masteryScopes, [false, false]);
+    },
+  );
+
+  test(
+    'a later mastery result does not dismiss an achievement operation error',
+    () async {
+      createBloc();
+      repository.pendingMasteries = Completer<void>();
+      repository.failDetails = true;
+      final achievementReady = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.achievementStatus == ProgressionDataStatus.available,
+      );
+      bloc.add(LoadAchievementsEvent(includeProgress: true));
+      await achievementReady;
+      final detailFailed = bloc.stream.firstWhere(
+        (state) => state is LoadedAchievementsState && state.hasError,
+      );
+      bloc.add(LoadAchievementDetailsEvent(achievementId: 7));
+      await detailFailed;
+      final masteriesReady = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.masteryStatus == ProgressionDataStatus.available,
+      );
+      repository.pendingMasteries!.complete();
+      final state = await masteriesReady as LoadedAchievementsState;
+      expect(state.hasError, isTrue);
+      expect(state.retryEvent, isA<LoadAchievementDetailsEvent>());
+    },
+  );
+
+  test(
+    'late results from an older load cannot replace the current scope',
+    () async {
+      createBloc();
+      final oldLoad = Completer<void>();
+      repository.pendingLoad = oldLoad;
+      bloc.add(LoadAchievementsEvent(includeProgress: true));
+      await repository.loadStarted.future;
+      repository
+        ..pendingLoad = null
+        ..revision = 2;
+      final masteryReady = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            !state.includesProgress &&
+            state.masteryStatus == ProgressionDataStatus.available,
+      );
+      final current = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            !state.includesProgress &&
+            state.achievementStatus == ProgressionDataStatus.available,
+      );
+      bloc.add(LoadAchievementsEvent(includeProgress: false));
+      await masteryReady;
+      oldLoad.complete();
+      await current;
+      await Future<void>.delayed(Duration.zero);
+      final state = bloc.state as LoadedAchievementsState;
+      expect(state.includesProgress, isFalse);
+      expect(state.achievements.single.description, 'Details revision 2');
+    },
+  );
+
+  test('late mastery results cannot replace a newer scope', () async {
+    createBloc();
+    final oldMasteries = Completer<void>();
+    repository.pendingMasteries = oldMasteries;
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await repository.loadStarted.future;
+    repository.pendingMasteries = null;
+    final current = bloc.stream.firstWhere(
+      (state) =>
+          state is LoadedAchievementsState &&
+          !state.includesProgress &&
+          state.masteryStatus == ProgressionDataStatus.available,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: false));
+    await current;
+    oldMasteries.complete();
+    await Future<void>.delayed(Duration.zero);
+    final state = bloc.state as LoadedAchievementsState;
+    expect(state.includesProgress, isFalse);
+    expect(state.masteryLevel, isNull);
+  });
+
+  testWidgets('removed mastery track is handled without throwing', (
+    tester,
+  ) async {
+    createBloc();
+    final ready = bloc.stream.firstWhere(
+      (state) =>
+          state is LoadedAchievementsState &&
+          state.masteryStatus == ProgressionDataStatus.available,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: false));
+    await ready;
+    final mastery = Mastery(
+      id: 1,
+      name: 'Old mastery',
+      requirement: '',
+      order: 0,
+      background: '',
+      region: 'Tyria',
+      levels: [],
+    );
+    await tester.pumpWidget(app(MasteryLevelsPage(mastery)));
+    expect(find.text('This mastery is no longer available.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mastery detail shows a retry on outage', (tester) async {
+    createBloc();
+    repository.failMasteries = true;
+    final failed = bloc.stream.firstWhere(
+      (state) =>
+          state is LoadedAchievementsState &&
+          state.masteryStatus == ProgressionDataStatus.unavailable,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await failed;
+    final mastery = Mastery(
+      id: 1,
+      name: 'Old mastery',
+      requirement: '',
+      order: 0,
+      background: '',
+      region: 'Tyria',
+      levels: [],
+    );
+    await tester.pumpWidget(app(MasteryLevelsPage(mastery)));
+    expect(find.text('Masteries are unavailable.'), findsOneWidget);
+    repository.failMasteries = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('This mastery is no longer available.'), findsOneWidget);
+    expect(repository.progressScopes, [true]);
+    expect(repository.masteryScopes, [true, true]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('progression keeps the working section and Vault visible', (
+    tester,
+  ) async {
+    repository.failMasteries = true;
+    createBloc();
+    await tester.pumpWidget(app(ProgressionPage()));
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await tester.pumpAndSettle();
+    expect(find.text("Wizard's Vault"), findsOneWidget);
+    expect(find.text('Masteries are unavailable.'), findsOneWidget);
+    await tester.tap(find.text('Achievements'));
+    await tester.pumpAndSettle();
+    expect(find.text('Group'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    repository.failMasteries = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Masteries are unavailable.'), findsNothing);
+    expect(repository.progressScopes, [true]);
+    expect(repository.masteryScopes, [true, true]);
+  });
 
   testWidgets('failed detail hydration retries without another full load', (
     tester,

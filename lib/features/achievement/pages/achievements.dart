@@ -8,6 +8,7 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 import 'package:guildwars2_companion/features/achievement/models/achievement_category.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 
 class AchievementsPage extends StatelessWidget {
   final AchievementCategory achievementCategory;
@@ -40,6 +41,15 @@ class AchievementsPage extends StatelessWidget {
             }
 
             if (state is LoadedAchievementsState) {
+              if (state.achievementStatus == ProgressionDataStatus.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state.achievementStatus ==
+                  ProgressionDataStatus.unavailable) {
+                return const Center(
+                  child: ProgressionUnavailable(masteries: false),
+                );
+              }
               final _achievementCategory = _getAchievementsCategory(state);
               if (_achievementCategory == null) {
                 return Center(
@@ -81,7 +91,6 @@ class AchievementsPage extends StatelessWidget {
                       AchievementUnavailableCard(
                         message:
                             'Some achievements in this category are unavailable.',
-                        includeProgress: state.includesProgress,
                       ),
                   ],
                 ),

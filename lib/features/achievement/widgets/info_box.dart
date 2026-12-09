@@ -16,6 +16,9 @@ class AchievementInfoBox extends StatelessWidget {
     return BlocBuilder<AchievementBloc, AchievementState>(
       builder: (context, state) {
         if (state is LoadedAchievementsState) {
+          if (state.achievementStatus == ProgressionDataStatus.loading) {
+            return CompanionInfoBox(header: 'Achievements');
+          }
           return CompanionInfoBox(
             header: 'Achievements',
             text: state.achievementPoints == null

@@ -4,13 +4,8 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 
 class AchievementUnavailableCard extends StatelessWidget {
   final String message;
-  final bool includeProgress;
 
-  const AchievementUnavailableCard({
-    required this.message,
-    required this.includeProgress,
-    super.key,
-  });
+  const AchievementUnavailableCard({required this.message, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,9 +16,8 @@ class AchievementUnavailableCard extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center),
             TextButton(
-              onPressed: () => context.read<AchievementBloc>().add(
-                LoadAchievementsEvent(includeProgress: includeProgress),
-              ),
+              onPressed: () =>
+                  context.read<AchievementBloc>().add(RetryAchievementsEvent()),
               child: const Text('Retry loading achievements'),
             ),
           ],

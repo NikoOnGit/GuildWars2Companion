@@ -6,6 +6,7 @@ import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 
 class FavoriteAchievementsPage extends StatelessWidget {
   @override
@@ -24,37 +25,50 @@ class FavoriteAchievementsPage extends StatelessWidget {
                 child: CompanionError(
                   title: 'the achievements',
                   onTryAgain: () =>
-                    BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                      includeProgress: state.includesProgress
-                    )),
+                      BlocProvider.of<AchievementBloc>(context).add(
+                        LoadAchievementsEvent(
+                          includeProgress: state.includesProgress,
+                        ),
+                      ),
                 ),
               );
             }
 
             if (state is LoadedAchievementsState) {
+              if (state.achievementStatus == ProgressionDataStatus.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state.achievementStatus ==
+                  ProgressionDataStatus.unavailable) {
+                return const Center(
+                  child: ProgressionUnavailable(masteries: false),
+                );
+              }
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
                 onRefresh: () async {
-                  BlocProvider.of<AchievementBloc>(context).add(LoadAchievementsEvent(
-                    includeProgress: state.includesProgress
-                  ));
+                  BlocProvider.of<AchievementBloc>(context).add(
+                    LoadAchievementsEvent(
+                      includeProgress: state.includesProgress,
+                    ),
+                  );
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
                   children: state.favoriteAchievements
-                    .map((a) => AchievementButton(
-                      achievement: a,
-                      includeProgression: state.includesProgress,
-                    ))
-                    .toList(),
+                      .map(
+                        (a) => AchievementButton(
+                          achievement: a,
+                          includeProgression: state.includesProgress,
+                        ),
+                      )
+                      .toList(),
                 ),
               );
             }
 
-            return Center(
-              child: CircularProgressIndicator(),
-            );
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),

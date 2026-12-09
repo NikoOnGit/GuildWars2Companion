@@ -13,6 +13,7 @@ import 'package:guildwars2_companion/features/achievement/models/achievement.dar
 import 'package:guildwars2_companion/features/achievement/widgets/bits_card.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/prerequisites_card.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/rewards_card.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 
 class AchievementPage extends StatelessWidget {
   final Achievement achievement;
@@ -34,8 +35,12 @@ class AchievementPage extends StatelessWidget {
       child: Scaffold(
         body: BlocConsumer<AchievementBloc, AchievementState>(
           listenWhen: (previous, current) =>
-              previous is LoadingAchievementsState &&
-              current is LoadedAchievementsState,
+              current is LoadedAchievementsState &&
+              current.achievementStatus == ProgressionDataStatus.available &&
+              (previous is LoadingAchievementsState ||
+                  (previous is LoadedAchievementsState &&
+                      previous.achievementStatus !=
+                          ProgressionDataStatus.available)),
           listener: (context, state) {
             if (state is LoadedAchievementsState &&
                 state.achievements.any(
@@ -63,6 +68,22 @@ class AchievementPage extends StatelessWidget {
                           ),
                         ),
                   ),
+                ),
+              );
+            }
+
+            if (state is LoadedAchievementsState &&
+                state.achievementStatus != ProgressionDataStatus.available) {
+              return _AchievementPageLayout(
+                achievement: achievement,
+                categoryIcon: categoryIcon,
+                hero: hero,
+                includeProgression: false,
+                child: Center(
+                  child:
+                      state.achievementStatus == ProgressionDataStatus.loading
+                      ? const CircularProgressIndicator()
+                      : const ProgressionUnavailable(masteries: false),
                 ),
               );
             }
@@ -153,7 +174,7 @@ class AchievementPage extends StatelessWidget {
               achievement: achievement,
               categoryIcon: categoryIcon,
               hero: hero,
-              includeProgression: includeProgression,
+              includeProgression: false,
               child: Center(child: CircularProgressIndicator()),
             );
           },
