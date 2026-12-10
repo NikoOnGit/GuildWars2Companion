@@ -84,7 +84,10 @@ class CacheService<T> {
     return _data.length;
   }
 
-  Future<List<T>> getData(List<int> ids) async {
+  Future<List<T>> getData(
+    List<int> ids, {
+    void Function(Object error, StackTrace stackTrace)? onFailure,
+  }) async {
     List<T> data = [];
     List<int> newIds = [];
 
@@ -99,7 +102,13 @@ class CacheService<T> {
     });
 
     if (newIds.isNotEmpty) {
-      data.addAll(await _getNewData(newIds));
+      data.addAll(
+        await _getNewData(
+          newIds,
+          onFailure: onFailure ?? onInvalidEntry,
+          validateIds: onFailure != null,
+        ),
+      );
     }
 
     return data;
@@ -115,21 +124,28 @@ class CacheService<T> {
     return null;
   }
 
-  Future<List<T>> _getNewData(List<int> ids) async {
+  Future<List<T>> _getNewData(
+    List<int> ids, {
+    required void Function(Object error, StackTrace stackTrace)? onFailure,
+    required bool validateIds,
+  }) async {
     List<String> idsStringList = Urls.divideIdLists(ids);
     List<T> data = [];
+    final requested = ids.toSet();
+    final seen = <int>{};
+    final duplicates = <int>{};
 
     for (var idsString in idsStringList) {
       Response response;
       try {
         response = await dio.get(url + idsString);
       } on DioException catch (error, stackTrace) {
-        if (onInvalidEntry == null ||
+        if (onFailure == null ||
             error.type == DioExceptionType.cancel ||
             error.type == DioExceptionType.unknown) {
           rethrow;
         }
-        onInvalidEntry!(error, stackTrace);
+        onFailure(error, stackTrace);
         final status = error.response?.statusCode;
         if (status == null || status == 401 || status == 403 || status == 429) {
           break;
@@ -138,35 +154,60 @@ class CacheService<T> {
       }
 
       if (response.statusCode == 200 || response.statusCode == 206) {
-        if (response.data is! List && onInvalidEntry != null) {
+        if (response.statusCode == 206 && validateIds) {
+          onFailure!(
+            FormatException('Incomplete $url response'),
+            StackTrace.current,
+          );
+        }
+        if (response.data is! List && onFailure != null) {
           final error = FormatException(
             'Invalid ${databaseConfiguration.tableName} response',
           );
-          onInvalidEntry!(error, StackTrace.current);
+          onFailure(error, StackTrace.current);
           continue;
         }
         final List responseData = response.data;
         for (final value in responseData) {
           try {
-            data.add(fromJson(value as Map<String, dynamic>));
+            final item = fromJson(value as Map<String, dynamic>);
+            if (validateIds) {
+              final id = idOf(item);
+              if (!requested.contains(id)) {
+                onFailure!(
+                  FormatException('Unexpected $url id $id'),
+                  StackTrace.current,
+                );
+                continue;
+              }
+              if (!seen.add(id)) {
+                duplicates.add(id);
+                onFailure!(
+                  FormatException('Duplicate $url id $id'),
+                  StackTrace.current,
+                );
+                continue;
+              }
+            }
+            data.add(item);
           } on TypeError catch (error, stackTrace) {
-            if (onInvalidEntry == null) rethrow;
-            onInvalidEntry!(error, stackTrace);
+            if (onFailure == null) rethrow;
+            onFailure(error, stackTrace);
           } on FormatException catch (error, stackTrace) {
-            if (onInvalidEntry == null) rethrow;
-            onInvalidEntry!(error, stackTrace);
+            if (onFailure == null) rethrow;
+            onFailure(error, stackTrace);
           }
         }
         continue;
       }
 
-      if (onInvalidEntry != null) {
+      if (onFailure != null) {
         final error = DioException.badResponse(
           statusCode: response.statusCode ?? 0,
           requestOptions: response.requestOptions,
           response: response,
         );
-        onInvalidEntry!(error, StackTrace.current);
+        onFailure(error, StackTrace.current);
         if (response.statusCode == 401 ||
             response.statusCode == 403 ||
             response.statusCode == 429) {
@@ -179,6 +220,9 @@ class CacheService<T> {
       }
     }
 
+    if (duplicates.isNotEmpty) {
+      data.removeWhere((item) => duplicates.contains(idOf(item)));
+    }
     if (data.length == 0) {
       return [];
     }

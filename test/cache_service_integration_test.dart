@@ -101,6 +101,115 @@ void main() {
   }
 
   test(
+    'per-request partial cache retains valid entries and retries rejected IDs',
+    () async {
+      final database = await openDatabaseWithMigration(
+        await configuration.getPath(),
+        configuration.migrationConfig,
+      );
+      await database.insert('entries', {
+        'id': 1,
+        'name': 'Cached',
+        'expiration_date': '29990101',
+        'cache_version': 1,
+      });
+      await database.close();
+      var recovered = false;
+      final requested = <String>[];
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requested.add(options.uri.queryParameters['ids']!);
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: recovered ? 200 : 206,
+                data: recovered
+                    ? [
+                        {'id': 2, 'name': 'Recovered 2'},
+                        {'id': 4, 'name': 'Recovered 4'},
+                      ]
+                    : [
+                        {'id': 2, 'name': 'Duplicate A'},
+                        {'id': 2, 'name': 'Duplicate B'},
+                        {'id': 3, 'name': 'Valid'},
+                        {'id': 99, 'name': 'Unexpected'},
+                        null,
+                      ],
+              ),
+            );
+          },
+        ),
+      );
+      final cache = createCache();
+      await cache.load();
+      final errors = <Object>[];
+      final partial = await cache.getData([
+        1,
+        2,
+        3,
+        4,
+      ], onFailure: (error, stackTrace) => errors.add(error));
+      expect(partial.map((entry) => entry['id']), [1, 3]);
+      expect(errors.length, 4);
+      recovered = true;
+      errors.clear();
+      final complete = await cache.getData([
+        1,
+        2,
+        3,
+        4,
+      ], onFailure: (error, stackTrace) => errors.add(error));
+      expect(complete.map((entry) => entry['id']).toSet(), {1, 2, 3, 4});
+      expect(requested.last.split(',').toSet(), {'2', '4'});
+      expect(errors, isEmpty);
+    },
+  );
+
+  test(
+    'per-request partial cache preserves cached data on connection failure',
+    () async {
+      final database = await openDatabaseWithMigration(
+        await configuration.getPath(),
+        configuration.migrationConfig,
+      );
+      await database.insert('entries', {
+        'id': 1,
+        'name': 'Cached',
+        'expiration_date': '29990101',
+        'cache_version': 1,
+      });
+      await database.close();
+      var type = DioExceptionType.connectionError;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            handler.reject(DioException(requestOptions: options, type: type));
+          },
+        ),
+      );
+      final cache = createCache();
+      await cache.load();
+      final errors = <Object>[];
+      final partial = await cache.getData([
+        1,
+        2,
+      ], onFailure: (error, stackTrace) => errors.add(error));
+      expect(partial.single['id'], 1);
+      expect(errors.single, isA<DioException>());
+      for (final fatal in [DioExceptionType.cancel, DioExceptionType.unknown]) {
+        type = fatal;
+        await expectLater(
+          cache.getData([
+            2,
+          ], onFailure: (error, stackTrace) => errors.add(error)),
+          throwsA(isA<DioException>()),
+        );
+      }
+    },
+  );
+
+  test(
     'achievement cache isolates invalid definitions and retries missing IDs',
     () async {
       final config = _AchievementConfiguration(await configuration.getPath());

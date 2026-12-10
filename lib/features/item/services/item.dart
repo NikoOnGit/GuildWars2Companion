@@ -74,6 +74,16 @@ class ItemService {
   Future<List<Skin>> getSkins(List<int> skinIds) =>
       _skinCacheService.getData(skinIds);
 
+  Future<List<Item>> getAvailableItems(
+    List<int> itemIds, {
+    required void Function(Object error, StackTrace stackTrace) onFailure,
+  }) => _itemCacheService.getData(itemIds, onFailure: onFailure);
+
+  Future<List<Skin>> getAvailableSkins(
+    List<int> skinIds, {
+    required void Function(Object error, StackTrace stackTrace) onFailure,
+  }) => _skinCacheService.getData(skinIds, onFailure: onFailure);
+
   Future<List<Mini>> getMinis(List<int> miniIds) =>
       _miniCacheService.getData(miniIds);
 

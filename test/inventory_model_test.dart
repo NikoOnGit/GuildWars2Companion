@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/features/bank/models/material.dart';
-import 'package:guildwars2_companion/features/bank/models/material_category.dart';
 import 'package:guildwars2_companion/features/bank/repositories/bank.dart';
 import 'package:guildwars2_companion/features/bank/services/bank.dart';
 import 'package:guildwars2_companion/features/character/models/bags.dart';
@@ -37,7 +36,8 @@ class _BankService extends BankService {
   @override
   Future<List<Material>> getMaterials() async => [];
   @override
-  Future<List<MaterialCategory>> getMaterialCategories() async => [];
+  Future<MaterialCategoryCatalog> getMaterialCategories() async =>
+      MaterialCategoryCatalog(categories: []);
 }
 
 class _ItemService extends ItemService {
@@ -56,6 +56,18 @@ class _ItemService extends ItemService {
     requestedSkins = ids;
     return [];
   }
+
+  @override
+  Future<List<Item>> getAvailableItems(
+    List<int> ids, {
+    required void Function(Object, StackTrace) onFailure,
+  }) => getItems(ids);
+
+  @override
+  Future<List<Skin>> getAvailableSkins(
+    List<int> ids, {
+    required void Function(Object, StackTrace) onFailure,
+  }) => getSkins(ids);
 }
 
 void main() {
@@ -93,12 +105,13 @@ void main() {
       itemService: items,
     ).getBankData();
 
-    expect(result.bank.map((entry) => entry.id), [-1, 42]);
+    final bank = result.bank!;
+    expect(bank.map((entry) => entry.id), [-1, 42]);
     expect(items.requestedItems, [42, 8, 7]);
     expect(items.requestedSkins, isEmpty);
-    expect(result.bank.last.itemInfo?.id, 42);
-    expect(result.bank.last.upgradesInfo.single.id, 7);
-    expect(result.bank.last.infusionsInfo.single.id, 8);
+    expect(bank.last.itemInfo?.id, 42);
+    expect(bank.last.upgradesInfo.single.id, 7);
+    expect(bank.last.infusionsInfo.single.id, 8);
   });
 
   test('missing inventory references are reported', () {

@@ -41,7 +41,7 @@ class BankPage extends StatelessWidget {
                 },
                 child: CompanionListView(
                   children: <Widget>[
-                    if (state.bank != null)
+                    if (state.bankRequested)
                       CompanionButton(
                         color: Colors.green,
                         onTap: () {
@@ -59,7 +59,7 @@ class BankPage extends StatelessWidget {
                           color: Colors.white,
                         ),
                       ),
-                    if (state.materialCategories != null)
+                    if (state.bankRequested)
                       CompanionButton(
                         color: Colors.deepOrange,
                         onTap: () {
@@ -76,7 +76,7 @@ class BankPage extends StatelessWidget {
                           color: Colors.white,
                         ),
                       ),
-                    if (state.inventory != null)
+                    if (state.bankRequested)
                       CompanionButton(
                         color: Colors.blue,
                         onTap: () {
@@ -94,7 +94,7 @@ class BankPage extends StatelessWidget {
                           color: Colors.white,
                         ),
                       ),
-                    if (state.builds != null)
+                    if (state.buildsRequested)
                       CompanionButton(
                         color: Colors.purple,
                         onTap: () {

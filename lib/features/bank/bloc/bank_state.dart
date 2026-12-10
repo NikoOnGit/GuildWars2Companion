@@ -10,12 +10,18 @@ class LoadedBankState extends BankState {
   final List<InventoryItem>? inventory;
   final List<MaterialCategory>? materialCategories;
   final List<Build>? builds;
+  final bool bankRequested;
+  final bool buildsRequested;
+  final bool metadataIncomplete;
 
   LoadedBankState({
     this.bank,
     this.inventory,
     this.materialCategories,
     this.builds,
+    this.bankRequested = false,
+    this.buildsRequested = false,
+    this.metadataIncomplete = false,
   });
 }
 

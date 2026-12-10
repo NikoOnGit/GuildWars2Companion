@@ -30,6 +30,16 @@ class BankBuildSelectionPage extends StatelessWidget {
             }
 
             if (state is LoadedBankState) {
+              final builds = state.builds;
+              if (builds == null) {
+                return Center(
+                  child: CompanionError(
+                    title: 'the build storage',
+                    onTryAgain: () =>
+                        context.read<BankBloc>().add(LoadBankEvent()),
+                  ),
+                );
+              }
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
@@ -38,7 +48,7 @@ class BankBuildSelectionPage extends StatelessWidget {
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: (state.builds ?? const [])
+                  children: builds
                       .map(
                         (b) => CompanionButton(
                           color: GuildWarsUtil.getProfessionColor(b.profession),

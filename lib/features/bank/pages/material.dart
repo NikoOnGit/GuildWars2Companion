@@ -6,8 +6,9 @@ import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/bank/bloc/bank_bloc.dart';
 import 'package:guildwars2_companion/features/bank/models/material_category.dart';
+import 'package:guildwars2_companion/features/bank/widgets/bank_item_box.dart';
+import 'package:guildwars2_companion/features/bank/widgets/metadata_unavailable.dart';
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
-import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
 
 class MaterialBankPage extends StatelessWidget {
   @override
@@ -29,6 +30,16 @@ class MaterialBankPage extends StatelessWidget {
             }
 
             if (state is LoadedBankState) {
+              final categories = state.materialCategories;
+              if (categories == null) {
+                return Center(
+                  child: CompanionError(
+                    title: 'the material storage',
+                    onTryAgain: () =>
+                        context.read<BankBloc>().add(LoadBankEvent()),
+                  ),
+                );
+              }
               return RefreshIndicator(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
                 color: Theme.of(context).cardColor,
@@ -37,9 +48,13 @@ class MaterialBankPage extends StatelessWidget {
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: (state.materialCategories ?? const [])
-                      .map((c) => _MaterialCategoryCard(category: c))
-                      .toList(),
+                  children: [
+                    if (state.metadataIncomplete)
+                      const BankMetadataUnavailable(),
+                    ...categories.map(
+                      (c) => _MaterialCategoryCard(category: c),
+                    ),
+                  ],
                 ),
               );
             }
@@ -79,11 +94,11 @@ class _MaterialCategoryCard extends StatelessWidget {
               runSpacing: 4.0,
               children: category.materials
                   .map(
-                    (i) => ItemBox(
+                    (i) => BankItemBox(
+                      id: i.id,
                       item: i.itemInfo,
                       quantity: i.count,
                       hero: '${i.id} ${category.materials.indexOf(i)}',
-                      includeMargin: false,
                       section: ItemSection.MATERIAL,
                     ),
                   )

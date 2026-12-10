@@ -14,6 +14,7 @@ class InventoryItem {
   int? charges;
   Item? itemInfo;
   Skin? skinInfo;
+  bool metadataIncomplete = false;
 
   InventoryItem({
     required this.id,
