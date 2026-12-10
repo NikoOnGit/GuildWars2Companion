@@ -18,6 +18,8 @@ class CacheService<T> {
   final String url;
   final Dio dio;
   final void Function(Object error, StackTrace stackTrace)? onInvalidEntry;
+  final void Function(Object error, StackTrace stackTrace)?
+  onInvalidCachedEntry;
 
   CacheService({
     required this.databaseConfiguration,
@@ -28,6 +30,7 @@ class CacheService<T> {
     required this.url,
     required this.dio,
     this.onInvalidEntry,
+    this.onInvalidCachedEntry,
   });
 
   Future<void> load() {
@@ -38,6 +41,7 @@ class CacheService<T> {
   }
 
   Future<void> _load() async {
+    final invalidCachedEntry = onInvalidCachedEntry ?? onInvalidEntry;
     try {
       final database = await _getDatabase(clearInvalid: true);
       final data = <T>[];
@@ -47,11 +51,11 @@ class CacheService<T> {
           try {
             data.add(fromMap(row));
           } on TypeError catch (error, stackTrace) {
-            if (onInvalidEntry == null) rethrow;
-            onInvalidEntry!(error, stackTrace);
+            if (invalidCachedEntry == null) rethrow;
+            invalidCachedEntry(error, stackTrace);
           } on FormatException catch (error, stackTrace) {
-            if (onInvalidEntry == null) rethrow;
-            onInvalidEntry!(error, stackTrace);
+            if (invalidCachedEntry == null) rethrow;
+            invalidCachedEntry(error, stackTrace);
           }
         }
       } finally {

@@ -10,9 +10,14 @@ import 'package:guildwars2_companion/features/achievement/models/achievement.dar
 import 'package:guildwars2_companion/features/achievement/models/achievement_progress.dart';
 import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
 import 'package:guildwars2_companion/features/build/database_configurations/skill.dart';
+import 'package:guildwars2_companion/features/build/database_configurations/traits.dart';
 import 'package:guildwars2_companion/features/build/models/skill_trait.dart';
+import 'package:guildwars2_companion/features/build/services/build.dart';
 import 'package:guildwars2_companion/features/item/database_configurations/item.dart';
+import 'package:guildwars2_companion/features/item/database_configurations/mini.dart';
+import 'package:guildwars2_companion/features/item/database_configurations/skin.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
+import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' as ffi;
@@ -99,6 +104,204 @@ void main() {
       dio: dio,
     );
   }
+
+  test(
+    'startup skips malformed public cache rows and repairs them on demand',
+    () async {
+      final previousPath = await sqflite.getDatabasesPath();
+      await sqflite.databaseFactory.setDatabasesPath(directory.path);
+      addTearDown(() => sqflite.databaseFactory.setDatabasesPath(previousPath));
+      final configs = <DatabaseConfiguration>[
+        ItemConfiguration(),
+        SkinConfiguration(),
+        MiniConfiguration(),
+        SkillConfiguration(),
+        TraitConfiguration(),
+      ];
+      for (final config in configs) {
+        final db = await openDatabaseWithMigration(
+          await config.getPath(),
+          config.migrationConfig,
+        );
+        final shared = <String, Object?>{
+          'expiration_date': '29990101',
+          'cache_version': config.migrationConfig.migrationScripts.length,
+        };
+        final fields = <String, Object?>{
+          if (config.tableName == 'items' || config.tableName == 'skins') ...{
+            'type': 'Consumable',
+            'rarity': 'Basic',
+          },
+          if (config.tableName == 'items') ...{'level': 0, 'vendorValue': 1},
+        };
+        await db.insert(config.tableName, {
+          ...shared,
+          ...fields,
+          'id': 1,
+          'name': 'Valid ${config.tableName}',
+        });
+        await db.insert(config.tableName, {
+          ...shared,
+          ...fields,
+          'id': 2,
+          'name': config.tableName == 'skills' ? 'Invalid skill' : null,
+          if (config.tableName == 'skills') 'facts': 'not valid json',
+        });
+        await db.close();
+      }
+
+      final requested = <String>[];
+      dio.options.baseUrl = 'https://example.invalid';
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requested.add(
+              '${options.uri.path}:${options.uri.queryParameters['ids']}',
+            );
+            final response = <String, Object?>{
+              'id': 2,
+              'name': 'Recovered',
+              if (options.uri.path == '/items' ||
+                  options.uri.path == '/skins') ...{
+                'type': 'Consumable',
+                'rarity': 'Basic',
+              },
+              if (options.uri.path == '/items') ...{
+                'level': 0,
+                'vendor_value': 1,
+              },
+            };
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: [response],
+              ),
+            );
+          },
+        ),
+      );
+      final items = ItemService(dio: dio);
+      final builds = BuildService(dio: dio);
+      await items.loadCachedData();
+      await builds.loadCachedData();
+      expect(await items.getCachedItemsCount(), 1);
+      expect(await items.getCachedSkinsCount(), 1);
+      expect(await items.getCachedMinisCount(), 1);
+      expect(await builds.getCachedSkillsCount(), 1);
+      expect(await builds.getCachedTraitsCount(), 1);
+      for (final config in configs) {
+        final db = await sqflite.openDatabase(await config.getPath());
+        expect(await db.query(config.tableName), hasLength(2));
+        await db.close();
+      }
+      expect((await items.getItems([1, 2])).map((item) => item.name), [
+        'Valid items',
+        'Recovered',
+      ]);
+      expect((await items.getSkins([1, 2])).map((skin) => skin.name), [
+        'Valid skins',
+        'Recovered',
+      ]);
+      expect((await items.getMinis([1, 2])).map((mini) => mini.name), [
+        'Valid minis',
+        'Recovered',
+      ]);
+      expect((await builds.getSkills([1, 2])).map((skill) => skill.name), [
+        'Valid skills',
+        'Recovered',
+      ]);
+      expect((await builds.getTraits([1, 2])).map((trait) => trait.name), [
+        'Valid traits',
+        'Recovered',
+      ]);
+      expect(requested.toSet(), {
+        '/items:2',
+        '/skins:2',
+        '/minis:2',
+        '/skills:2',
+        '/traits:2',
+      });
+      for (final config in configs) {
+        final db = await sqflite.openDatabase(await config.getPath());
+        final repaired = await db.query(
+          config.tableName,
+          where: 'id = ?',
+          whereArgs: [2],
+        );
+        expect(repaired.single['name'], 'Recovered');
+        await db.close();
+      }
+    },
+  );
+
+  test(
+    'cached-row recovery does not hide network errors for strict callers',
+    () async {
+      final previousPath = await sqflite.getDatabasesPath();
+      await sqflite.databaseFactory.setDatabasesPath(directory.path);
+      addTearDown(() => sqflite.databaseFactory.setDatabasesPath(previousPath));
+      dio.options.baseUrl = 'https://example.invalid';
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            handler.reject(
+              DioException(
+                requestOptions: options,
+                type: DioExceptionType.connectionError,
+              ),
+            );
+          },
+        ),
+      );
+      final items = ItemService(dio: dio);
+      final builds = BuildService(dio: dio);
+      await items.loadCachedData();
+      await builds.loadCachedData();
+      await expectLater(items.getItems([3]), throwsA(isA<DioException>()));
+      await expectLater(builds.getSkills([3]), throwsA(isA<DioException>()));
+      dio.interceptors.clear();
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) => handler.resolve(
+            Response(requestOptions: options, statusCode: 200, data: [null]),
+          ),
+        ),
+      );
+      await expectLater(items.getItems([3]), throwsA(isA<TypeError>()));
+      await expectLater(builds.getSkills([3]), throwsA(isA<TypeError>()));
+    },
+  );
+
+  test(
+    'unreadable item cache stays intact and reports the database error',
+    () async {
+      final previousPath = await sqflite.getDatabasesPath();
+      await sqflite.databaseFactory.setDatabasesPath(directory.path);
+      addTearDown(() => sqflite.databaseFactory.setDatabasesPath(previousPath));
+      final config = ItemConfiguration();
+      final dbPath = await config.getPath();
+      final db = await sqflite.openDatabase(
+        dbPath,
+        version: config.migrationConfig.version,
+        onCreate: (db, version) async {
+          await db.execute('CREATE TABLE other (id INTEGER PRIMARY KEY)');
+          await db.insert('other', {'id': 42});
+        },
+      );
+      await db.close();
+      await expectLater(
+        ItemService(dio: dio).loadCachedData(),
+        throwsA(isA<sqflite.DatabaseException>()),
+      );
+      expect(await File(dbPath).exists(), isTrue);
+      final reopened = await sqflite.openDatabase(dbPath);
+      expect(await reopened.query('other'), [
+        {'id': 42},
+      ]);
+      await reopened.close();
+    },
+  );
 
   test(
     'per-request partial cache retains valid entries and retries rejected IDs',

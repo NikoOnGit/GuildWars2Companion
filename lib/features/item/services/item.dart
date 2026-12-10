@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/core/services/cache.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
@@ -27,6 +28,8 @@ class ItemService {
       idOf: (item) => item.id,
       url: Urls.itemsUrl,
       dio: dio,
+      onInvalidCachedEntry: (error, stackTrace) =>
+          debugPrint('Invalid cached item: ${error.runtimeType}'),
     );
 
     this._skinCacheService = CacheService<Skin>(
@@ -37,6 +40,8 @@ class ItemService {
       idOf: (skin) => skin.id,
       url: Urls.skinsUrl,
       dio: dio,
+      onInvalidCachedEntry: (error, stackTrace) =>
+          debugPrint('Invalid cached skin: ${error.runtimeType}'),
     );
 
     this._miniCacheService = CacheService<Mini>(
@@ -47,6 +52,8 @@ class ItemService {
       idOf: (mini) => mini.id,
       url: Urls.minisUrl,
       dio: dio,
+      onInvalidCachedEntry: (error, stackTrace) =>
+          debugPrint('Invalid cached mini: ${error.runtimeType}'),
     );
   }
 

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/build/database_configurations/skill.dart';
 import 'package:guildwars2_companion/features/build/database_configurations/traits.dart';
@@ -24,6 +25,8 @@ class BuildService {
       idOf: (skillTrait) => skillTrait.id,
       url: Urls.skillsUrl,
       dio: dio,
+      onInvalidCachedEntry: (error, stackTrace) =>
+          debugPrint('Invalid cached skill: ${error.runtimeType}'),
     );
 
     this._traitCacheService = CacheService<SkillTrait>(
@@ -34,6 +37,8 @@ class BuildService {
       idOf: (skillTrait) => skillTrait.id,
       url: Urls.traitsUrl,
       dio: dio,
+      onInvalidCachedEntry: (error, stackTrace) =>
+          debugPrint('Invalid cached trait: ${error.runtimeType}'),
     );
   }
 
