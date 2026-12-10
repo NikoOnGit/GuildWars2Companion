@@ -34,6 +34,7 @@ class PvpBloc extends Bloc<PvpEvent, PvpState> {
             pvpStandings: pvpData.pvpStandings,
             pvpStats: pvpData.pvpStats,
             mapMetadataIncomplete: pvpData.mapMetadataIncomplete,
+            seasonMetadataIncomplete: pvpData.seasonMetadataIncomplete,
           ),
         );
       } catch (error, stackTrace) {

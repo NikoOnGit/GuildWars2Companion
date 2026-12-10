@@ -4,7 +4,7 @@ class PvpStanding {
   PvpStandingStats current;
   PvpStandingStats best;
   String seasonId;
-  late PvpSeason season;
+  PvpSeason? season;
 
   PvpStanding({
     required this.current,

@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/features/pvp/bloc/pvp_bloc.dart';
-import 'package:guildwars2_companion/features/pvp/models/season.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/pvp/widgets/pvp_season_rank.dart';
+import 'package:guildwars2_companion/features/pvp/widgets/season_unavailable.dart';
 import 'package:intl/intl.dart';
 
 import 'season.dart';
@@ -44,37 +44,41 @@ class SeasonsPage extends StatelessWidget {
 
             if (state is LoadedPvpState) {
               return CompanionListView(
-                children: state.pvpStandings.map((s) {
-                  final ranks = s.season.ranks;
-                  final rating = s.current.rating;
-                  PvpSeasonRank? rank;
-                  if (ranks != null && ranks.isNotEmpty && rating != null) {
-                    // The API tier ratings are inclusive upper bounds.
-                    rank = ranks.firstWhere(
-                      (r) => r.tiers.any((t) => rating <= t.rating),
-                      orElse: () => ranks.last,
-                    );
-                  }
-                  return CompanionButton(
-                    hero: s.seasonId,
-                    leading: rank == null
-                        ? null
-                        : PvpSeasonRankBadge(rank: rank, standing: s),
-                    subtitles: [
-                      _dateFormat.format(DateTime.parse(s.season.start)) +
-                          (' - ' +
-                              _dateFormat.format(DateTime.parse(s.season.end))),
-                    ],
-                    color: Colors.blueGrey,
-                    title: s.season.name,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            SeasonPage(rank: rank, standing: s),
+                children: [
+                  if (state.seasonMetadataIncomplete)
+                    const PvpSeasonUnavailable(),
+                  ...state.pvpStandings.map((s) {
+                    final season = s.season;
+                    final rank = seasonRankForStanding(s);
+                    return CompanionButton(
+                      hero: s.seasonId,
+                      leading: rank == null
+                          ? null
+                          : PvpSeasonRankBadge(rank: rank, standing: s),
+                      subtitles: season == null
+                          ? [
+                              if (s.current.rating != null)
+                                'Rating: ${s.current.rating}',
+                            ]
+                          : [
+                              _dateFormat.format(DateTime.parse(season.start)) +
+                                  (' - ' +
+                                      _dateFormat.format(
+                                        DateTime.parse(season.end),
+                                      )),
+                            ],
+                      color: Colors.blueGrey,
+                      title:
+                          season?.name ??
+                          'Season ${s.seasonId} (details unavailable)',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => SeasonPage(standing: s),
+                        ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  }),
+                ],
               );
             }
 

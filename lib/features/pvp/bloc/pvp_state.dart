@@ -10,12 +10,14 @@ class LoadedPvpState extends PvpState {
   final List<PvpStanding> pvpStandings;
   final List<PvpGame> pvpGames;
   final bool mapMetadataIncomplete;
+  final bool seasonMetadataIncomplete;
 
   LoadedPvpState({
     required this.pvpStats,
     required this.pvpStandings,
     required this.pvpGames,
     this.mapMetadataIncomplete = false,
+    this.seasonMetadataIncomplete = false,
   });
 }
 

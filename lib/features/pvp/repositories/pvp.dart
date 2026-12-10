@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/features/pvp/models/data.dart';
 import 'package:guildwars2_companion/features/pvp/models/game.dart';
 import 'package:guildwars2_companion/features/pvp/models/rank.dart';
-import 'package:guildwars2_companion/features/pvp/models/season.dart';
 import 'package:guildwars2_companion/features/pvp/models/standing.dart';
 import 'package:guildwars2_companion/features/pvp/models/stats.dart';
 import 'package:guildwars2_companion/features/pvp/services/map.dart';
@@ -39,12 +38,12 @@ class PvpRepository {
       else
         mapService.getMaps(mapIds.toSet().toList()),
       if (seasonIds.isEmpty)
-        Future.value(<PvpSeason>[])
+        Future.value(PvpSeasonCatalog(seasons: []))
       else
         pvpService.getSeasons(seasonIds.toSet().toList()),
     ]);
     final mapCatalog = metadata[0] as PvpMapCatalog;
-    final seasons = metadata[1] as List<PvpSeason>;
+    final seasonCatalog = metadata[1] as PvpSeasonCatalog;
 
     stats.rank = ranks.firstWhere(
       (r) => r.levels.any(
@@ -82,14 +81,23 @@ class PvpRepository {
       }
     }
 
-    standings.forEach((standing) {
-      standing.season = seasons.firstWhere(
-        (s) => s.id == standing.seasonId,
-        orElse: () =>
-            throw StateError('Missing PvP season ${standing.seasonId}'),
-      );
+    final seasonsById = {
+      for (final season in seasonCatalog.seasons) season.id: season,
+    };
+    for (final standing in standings) {
+      standing.season = seasonsById[standing.seasonId];
+      if (standing.season == null) {
+        debugPrint('PvP season ${standing.seasonId} was not returned');
+      }
+    }
+    standings.sort((a, b) {
+      final aStart = a.season?.start;
+      final bStart = b.season?.start;
+      if (aStart == null && bStart != null) return 1;
+      if (aStart != null && bStart == null) return -1;
+      final order = bStart == null ? 0 : bStart.compareTo(aStart!);
+      return order != 0 ? order : a.seasonId.compareTo(b.seasonId);
     });
-    standings.sort((a, b) => -a.season.start.compareTo(b.season.start));
 
     final mapsById = {for (final map in mapCatalog.maps) map.id: map};
     for (final game in games) {
@@ -105,6 +113,9 @@ class PvpRepository {
       pvpStandings: standings,
       mapMetadataIncomplete:
           mapCatalog.incomplete || games.any((game) => game.map == null),
+      seasonMetadataIncomplete:
+          seasonCatalog.incomplete ||
+          standings.any((standing) => standing.season == null),
     );
   }
 }

@@ -7,11 +7,13 @@ class PvpData {
   final List<PvpStanding> pvpStandings;
   final List<PvpGame> pvpGames;
   final bool mapMetadataIncomplete;
+  final bool seasonMetadataIncomplete;
 
   PvpData({
     required this.pvpStats,
     required this.pvpStandings,
     required this.pvpGames,
     this.mapMetadataIncomplete = false,
+    this.seasonMetadataIncomplete = false,
   });
 }
