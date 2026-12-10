@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:guildwars2_companion/features/pvp/models/map.dart';
 import 'package:guildwars2_companion/features/pvp/models/data.dart';
 import 'package:guildwars2_companion/features/pvp/models/game.dart';
 import 'package:guildwars2_companion/features/pvp/models/rank.dart';
@@ -34,12 +33,18 @@ class PvpRepository {
     games.forEach((g) => mapIds.add(g.mapId));
     standings.forEach((s) => seasonIds.add(s.seasonId));
 
-    List<GameMap> maps = mapIds.isEmpty
-        ? []
-        : await mapService.getMaps(mapIds.toSet().toList());
-    List<PvpSeason> seasons = seasonIds.isEmpty
-        ? []
-        : await pvpService.getSeasons(seasonIds.toSet().toList());
+    final metadata = await Future.wait([
+      if (mapIds.isEmpty)
+        Future.value(PvpMapCatalog(maps: []))
+      else
+        mapService.getMaps(mapIds.toSet().toList()),
+      if (seasonIds.isEmpty)
+        Future.value(<PvpSeason>[])
+      else
+        pvpService.getSeasons(seasonIds.toSet().toList()),
+    ]);
+    final mapCatalog = metadata[0] as PvpMapCatalog;
+    final seasons = metadata[1] as List<PvpSeason>;
 
     stats.rank = ranks.firstWhere(
       (r) => r.levels.any(
@@ -86,14 +91,20 @@ class PvpRepository {
     });
     standings.sort((a, b) => -a.season.start.compareTo(b.season.start));
 
-    games.forEach((game) {
-      game.map = maps.firstWhere(
-        (m) => m.id == game.mapId,
-        orElse: () => throw StateError('Missing PvP map ${game.mapId}'),
-      );
-    });
+    final mapsById = {for (final map in mapCatalog.maps) map.id: map};
+    for (final game in games) {
+      game.map = mapsById[game.mapId];
+      if (game.map == null)
+        debugPrint('PvP map ${game.mapId} was not returned');
+    }
     games.sort((a, b) => -a.started.compareTo(b.started));
 
-    return PvpData(pvpStats: stats, pvpGames: games, pvpStandings: standings);
+    return PvpData(
+      pvpStats: stats,
+      pvpGames: games,
+      pvpStandings: standings,
+      mapMetadataIncomplete:
+          mapCatalog.incomplete || games.any((game) => game.map == null),
+    );
   }
 }

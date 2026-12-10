@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -62,6 +64,7 @@ class _PvpService extends PvpService {
   bool empty = false;
   int? rating;
   List<PvpSeasonRank>? seasonRanks;
+  int seasonCalls = 0;
 
   @override
   Future<PvpStats> getStats() async {
@@ -89,34 +92,45 @@ class _PvpService extends PvpService {
   Future<List<PvpGame>> getGames() async =>
       empty ? [] : [PvpGame.fromJson(_gameJson)];
   @override
-  Future<List<PvpSeason>> getSeasons(List<String> ids) async => missingSeason
-      ? []
-      : [PvpSeason.fromJson(_seasonJson)..ranks = seasonRanks];
+  Future<List<PvpSeason>> getSeasons(List<String> ids) async {
+    seasonCalls++;
+    return missingSeason
+        ? []
+        : [PvpSeason.fromJson(_seasonJson)..ranks = seasonRanks];
+  }
 }
 
 class _MapService extends MapService {
   _MapService({required super.dio});
   bool missingMap = false;
+  bool incomplete = false;
+  Object? failure;
+  Completer<void>? pending;
   int calls = 0;
   @override
-  Future<List<GameMap>> getMaps(List<int> ids) async {
+  Future<PvpMapCatalog> getMaps(List<int> ids) async {
     calls++;
-    return missingMap
-        ? []
-        : [
-            GameMap(
-              id: 894,
-              name: 'Spirit Watch',
-              minLevel: 0,
-              maxLevel: 0,
-              defaultFloor: 26,
-              type: 'Pvp',
-              regionId: 6,
-              regionName: 'PvP',
-              continentId: 2,
-              continentName: 'Mists',
-            ),
-          ];
+    await pending?.future;
+    if (failure != null) throw failure!;
+    return PvpMapCatalog(
+      incomplete: incomplete,
+      maps: missingMap
+          ? []
+          : [
+              GameMap(
+                id: 894,
+                name: 'Spirit Watch',
+                minLevel: 0,
+                maxLevel: 0,
+                defaultFloor: 26,
+                type: 'Pvp',
+                regionId: 6,
+                regionName: 'PvP',
+                continentId: 2,
+                continentName: 'Mists',
+              ),
+            ],
+    );
   }
 }
 
@@ -183,32 +197,165 @@ void main() {
     },
   );
 
+  test('hydration preserves matches when map references are missing', () async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final service = _PvpService(dio: dio);
+    final maps = _MapService(dio: dio);
+    final repository = PvpRepository(mapService: maps, pvpService: service);
+    final data = await repository.getPvpData();
+    expect(data.pvpStats.pvpRankPoints, 1250);
+    expect(data.pvpStats.pvpRankProgressPoints, 250);
+    expect(data.pvpStats.pvpRankPointsNeeded, 500);
+    expect(data.pvpStandings.single.season.ranks, isNull);
+    expect(data.pvpGames.single.map!.name, 'Spirit Watch');
+    service.missingSeason = true;
+    await expectLater(repository.getPvpData(), throwsStateError);
+    service.missingSeason = false;
+    maps.missingMap = true;
+    final withoutMap = await repository.getPvpData();
+    expect(withoutMap.mapMetadataIncomplete, isTrue);
+    expect(withoutMap.pvpGames.single.map, isNull);
+    expect(withoutMap.pvpGames.single.result, 'Victory');
+    expect(withoutMap.pvpStandings.single.season.name, 'Old season');
+    maps.missingMap = false;
+    maps.incomplete = true;
+    expect((await repository.getPvpData()).mapMetadataIncomplete, isTrue);
+    maps.incomplete = false;
+    service.points = 100;
+    final inconsistent = await repository.getPvpData();
+    expect(inconsistent.pvpStats.pvpRankPoints, 100);
+    expect(inconsistent.pvpStats.pvpRankProgressPoints, isNull);
+  });
+
+  test('map batches isolate failures and reject cancellation', () async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final requests = <List<int>>[];
+    var status = 503;
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final ids = options.uri.queryParameters['ids']!
+              .split(',')
+              .map(int.parse)
+              .toList();
+          requests.add(ids);
+          if (ids.first == 1) {
+            handler.reject(
+              DioException.badResponse(
+                statusCode: status,
+                requestOptions: options,
+                response: Response(requestOptions: options, statusCode: status),
+              ),
+            );
+            return;
+          }
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              statusCode: 206,
+              data: [
+                {
+                  'id': 151,
+                  'name': 'Map 151',
+                  'min_level': 0,
+                  'max_level': 80,
+                  'default_floor': 0,
+                  'type': 'Pvp',
+                  'region_id': 1,
+                  'region_name': 'Region',
+                  'continent_id': 1,
+                  'continent_name': 'Continent',
+                },
+                {'id': 152},
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    final service = MapService(dio: dio);
+    final partial = await service.getMaps(List.generate(151, (i) => i + 1));
+    expect(partial.maps.single.id, 151);
+    expect(partial.incomplete, isTrue);
+    expect(requests, hasLength(2));
+    requests.clear();
+    status = 429;
+    final limited = await service.getMaps(List.generate(151, (i) => i + 1));
+    expect(limited.maps, isEmpty);
+    expect(limited.incomplete, isTrue);
+    expect(requests, hasLength(1));
+    dio.interceptors.clear();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          handler.reject(
+            DioException(
+              requestOptions: options,
+              type: DioExceptionType.cancel,
+            ),
+          );
+        },
+      ),
+    );
+    await expectLater(service.getMaps([1]), throwsA(isA<DioException>()));
+  });
+
   test(
-    'hydration preserves old seasons and raw rank points; missing references fail',
+    'map and season lookups run in parallel and unexpected errors surface',
     () async {
       final dio = Dio();
       addTearDown(dio.close);
       final service = _PvpService(dio: dio);
-      final maps = _MapService(dio: dio);
+      final maps = _MapService(dio: dio)..pending = Completer<void>();
       final repository = PvpRepository(mapService: maps, pvpService: service);
-      final data = await repository.getPvpData();
-      expect(data.pvpStats.pvpRankPoints, 1250);
-      expect(data.pvpStats.pvpRankProgressPoints, 250);
-      expect(data.pvpStats.pvpRankPointsNeeded, 500);
-      expect(data.pvpStandings.single.season.ranks, isNull);
-      expect(data.pvpGames.single.map.name, 'Spirit Watch');
-      service.missingSeason = true;
+      final loading = repository.getPvpData();
+      await Future<void>.delayed(Duration.zero);
+      expect(service.seasonCalls, 1);
+      maps.pending!.complete();
+      expect((await loading).pvpGames.single.map!.name, 'Spirit Watch');
+      maps.failure = StateError('unexpected');
       await expectLater(repository.getPvpData(), throwsStateError);
-      service.missingSeason = false;
-      maps.missingMap = true;
-      await expectLater(repository.getPvpData(), throwsStateError);
-      maps.missingMap = false;
-      service.points = 100;
-      final inconsistent = await repository.getPvpData();
-      expect(inconsistent.pvpStats.pvpRankPoints, 100);
-      expect(inconsistent.pvpStats.pvpRankProgressPoints, isNull);
     },
   );
+
+  testWidgets('missing map shows match details and retry recovers', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final maps = _MapService(dio: dio)..missingMap = true;
+    final bloc = PvpBloc(
+      pvpRepository: PvpRepository(
+        mapService: maps,
+        pvpService: _PvpService(dio: dio),
+      ),
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere((state) => state is LoadedPvpState);
+    bloc.add(LoadPvpEvent());
+    await loaded;
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: PvpGamesPage()),
+      ),
+    );
+    expect(find.text('Some PvP map details are unavailable.'), findsOneWidget);
+    expect(find.text('Map 894 (details unavailable)'), findsOneWidget);
+    expect(find.text('Victory'), findsOneWidget);
+    expect(find.text('20'), findsOneWidget);
+    maps.missingMap = false;
+    final recovered = bloc.stream.firstWhere(
+      (state) => state is LoadedPvpState,
+    );
+    await tester.tap(find.text('Retry loading PvP'));
+    await tester.runAsync(() async => recovered);
+    await tester.pump();
+    expect(find.text('Spirit Watch'), findsOneWidget);
+    expect(find.text('Some PvP map details are unavailable.'), findsNothing);
+  });
 
   test('PvP bloc loads and reports repository errors', () async {
     final dio = Dio();

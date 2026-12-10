@@ -6,10 +6,12 @@ class PvpData {
   final PvpStats pvpStats;
   final List<PvpStanding> pvpStandings;
   final List<PvpGame> pvpGames;
+  final bool mapMetadataIncomplete;
 
   PvpData({
     required this.pvpStats,
     required this.pvpStandings,
     required this.pvpGames,
+    this.mapMetadataIncomplete = false,
   });
 }

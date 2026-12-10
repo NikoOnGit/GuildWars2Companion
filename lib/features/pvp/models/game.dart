@@ -3,7 +3,7 @@ import 'package:guildwars2_companion/features/pvp/models/map.dart';
 class PvpGame {
   String id;
   int mapId;
-  late GameMap map;
+  GameMap? map;
   String started;
   String ended;
   String result;

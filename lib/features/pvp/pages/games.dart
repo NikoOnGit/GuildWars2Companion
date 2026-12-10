@@ -40,86 +40,98 @@ class PvpGamesPage extends StatelessWidget {
 
             if (state is LoadedPvpState) {
               return CompanionListView(
-                children: state.pvpGames
-                    .map(
-                      (g) => CompanionCard(
-                        child: ConstrainedBox(
-                          constraints: new BoxConstraints(minHeight: 42.0),
-                          child: Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Column(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceEvenly,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      g.map.name,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.displayMedium,
-                                    ),
-                                    Text(
-                                      _dateFormat.format(
-                                        DateTime.parse(g.started),
-                                      ),
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodyLarge,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Column(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: <Widget>[
-                                  Text(
-                                    g.result,
-                                    style: Theme.of(context).textTheme.bodyLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w500,
-                                          color: _getGameResultColor(g.result),
-                                        ),
-                                  ),
-                                  Text(
-                                    g.ratingType,
-                                    style: Theme.of(context).textTheme.bodyLarge
-                                        ?.copyWith(fontWeight: FontWeight.w500),
-                                  ),
-                                ],
-                              ),
-                              Container(width: 8.0),
-                              Column(
+                children: [
+                  if (state.mapMetadataIncomplete)
+                    Card(
+                      child: Column(
+                        children: [
+                          const Text('Some PvP map details are unavailable.'),
+                          TextButton(
+                            onPressed: () =>
+                                context.read<PvpBloc>().add(LoadPvpEvent()),
+                            child: const Text('Retry loading PvP'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ...state.pvpGames.map(
+                    (g) => CompanionCard(
+                      child: ConstrainedBox(
+                        constraints: new BoxConstraints(minHeight: 42.0),
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Column(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    g.scores.blue.toString(),
-                                    style: Theme.of(context).textTheme.bodyLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.blue,
-                                        ),
+                                    g.map?.name ??
+                                        'Map ${g.mapId} (details unavailable)',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.displayMedium,
                                   ),
                                   Text(
-                                    g.scores.red.toString(),
-                                    style: Theme.of(context).textTheme.bodyLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.red,
-                                        ),
+                                    _dateFormat.format(
+                                      DateTime.parse(g.started),
+                                    ),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge,
                                   ),
                                 ],
                               ),
-                            ],
-                          ),
+                            ),
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: <Widget>[
+                                Text(
+                                  g.result,
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w500,
+                                        color: _getGameResultColor(g.result),
+                                      ),
+                                ),
+                                Text(
+                                  g.ratingType,
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(fontWeight: FontWeight.w500),
+                                ),
+                              ],
+                            ),
+                            Container(width: 8.0),
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  g.scores.blue.toString(),
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.blue,
+                                      ),
+                                ),
+                                Text(
+                                  g.scores.red.toString(),
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.red,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                    )
-                    .toList(),
+                    ),
+                  ),
+                ],
               );
             }
 
