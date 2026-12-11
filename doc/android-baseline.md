@@ -8,7 +8,7 @@ Initial assessment: 2026-12-03. The current Android baseline below supersedes th
 - `flutter doctor -v` reports Android licenses accepted and Android platform 37.0 installed. The Puro SDK differs from the Flutter/Dart executables on PATH; use the explicit Puro commands below. Multiple ADB binaries are present; no device settings were changed.
 - The [Play target requirements](https://support.google.com/googleplay/android-developer/answer/11926878), checked 2026-12-11, require API 36 or newer for new phone app submissions and updates. Recheck before release.
 - Application ID remains `com.danielscholte.guildwars2_companion`. The original release-signing identity and availability of a protected test-data backup are not confirmed. No signing material or account data was collected or backed up in this review.
-- Previous authenticated emulator navigation used the existing account; suitability of that account for all remaining acceptance tests has not been confirmed. Use sanitized fixtures where possible and never record account keys.
+- Previous authenticated emulator navigation used an existing account; the user confirmed it is not suitable for all remaining acceptance tests. Identify a suitable account before those checks. Use sanitized fixtures where possible and never record account keys.
 
 ### Direct dependencies
 
@@ -63,7 +63,7 @@ puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 fl
 
 Changing the active cache may require restarting a Kotlin compiler daemon holding old incremental caches. The shared cache and global Puro configuration were not changed.
 
-The updated GitHub Actions workflow uses Flutter 3.50.1, Temurin JDK 21, Android SDK packages `platforms;android-37.0` and `build-tools;36.0.0`, and the committed dependency lockfile. It runs analysis with warnings fatal and informational notices non-fatal, the full test suite, and an Android debug build. Its GitHub-hosted Linux run remains unverified; the corresponding commands passed locally on Windows with offline dependency resolution.
+The updated GitHub Actions workflow uses Flutter 3.50.1, Temurin JDK 21, Android SDK packages `platforms;android-37.0` and `build-tools;36.0.0`, and the committed dependency lockfile. It runs analysis with warnings fatal and informational notices non-fatal, the full test suite, and an Android debug build. Its GitHub-hosted Linux run remains unverified; the corresponding commands passed locally on Windows with offline dependency resolution. On 2026-12-11, the owner account's API reported Actions enabled but no registered workflows or runs, and the pushed commit had no check suites. The user saw "This workflow has not run yet" in the Actions UI. The cause is not established.
 
 ## Candidate toolchain
 
