@@ -82,6 +82,14 @@ class _DailiesPageState extends State<DailiesPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final tabBackground = Theme.of(context).brightness == Brightness.light
+        ? _getColor()
+        : Theme.of(context).cardColor;
+    // Choose the higher-contrast foreground for the tab background.
+    final tabForeground = tabBackground.computeLuminance() > 0.179
+        ? Colors.black
+        : Colors.white;
+
     return CompanionAccent(
       lightColor: _getColor(),
       child: DefaultTabController(
@@ -95,14 +103,18 @@ class _DailiesPageState extends State<DailiesPage> with WidgetsBindingObserver {
           body: Column(
             children: <Widget>[
               Material(
-                color: Theme.of(context).brightness == Brightness.light
-                    ? _getColor()
-                    : Theme.of(context).cardColor,
+                color: tabBackground,
                 elevation: Theme.of(context).brightness == Brightness.light
                     ? 4.0
                     : 0.0,
                 child: TabBar(
-                  indicatorColor: Colors.white,
+                  labelColor: tabForeground,
+                  unselectedLabelColor: tabForeground,
+                  labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+                  unselectedLabelStyle: const TextStyle(
+                    fontWeight: FontWeight.normal,
+                  ),
+                  indicatorColor: tabForeground,
                   tabs: [
                     Tab(child: Text('Today', style: TextStyle(fontSize: 16.0))),
                     Tab(

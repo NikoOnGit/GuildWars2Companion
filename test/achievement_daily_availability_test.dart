@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guildwars2_companion/core/themes/dark.dart';
+import 'package:guildwars2_companion/core/themes/light.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_category.dart';
@@ -189,6 +191,89 @@ void main() {
   });
 
   tearDown(() => dio.close());
+
+  testWidgets(
+    'daily tab labels remain readable in both themes and selections',
+    (tester) async {
+      final bloc = AchievementBloc(achievementRepository: repository);
+      addTearDown(bloc.close);
+      final loaded = bloc.stream.firstWhere(
+        (state) =>
+            state is LoadedAchievementsState &&
+            state.achievementStatus == ProgressionDataStatus.available,
+      );
+      bloc.add(LoadAchievementsEvent(includeProgress: false));
+      await loaded;
+
+      for (final theme in [lightTheme, darkTheme]) {
+        for (final category in ['PvE', 'PvP', 'WvW', 'Fractals', 'Other']) {
+          await tester.pumpWidget(
+            BlocProvider.value(
+              value: bloc,
+              child: MaterialApp(
+                theme: theme,
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: const TextScaler.linear(1.5)),
+                  child: child!,
+                ),
+                home: DailiesPage(category),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final tabBar = find.byType(TabBar);
+          final background = tester
+              .widget<Material>(
+                find
+                    .ancestor(of: tabBar, matching: find.byType(Material))
+                    .first,
+              )
+              .color!;
+
+          TextStyle expectReadable(String label) {
+            final richText = tester.widget<RichText>(
+              find.descendant(
+                of: find.text(label),
+                matching: find.byType(RichText),
+              ),
+            );
+            final color = richText.text.style!.color!;
+            final foreground = Color.alphaBlend(color, background);
+            final lighter =
+                foreground.computeLuminance() > background.computeLuminance()
+                ? foreground.computeLuminance()
+                : background.computeLuminance();
+            final darker =
+                foreground.computeLuminance() < background.computeLuminance()
+                ? foreground.computeLuminance()
+                : background.computeLuminance();
+            expect(
+              (lighter + 0.05) / (darker + 0.05),
+              greaterThanOrEqualTo(4.5),
+              reason: '$category ${theme.brightness}: $label',
+            );
+            return richText.text.style!;
+          }
+
+          expect(
+            expectReadable('Today').fontWeight!.value,
+            greaterThan(expectReadable('Tomorrow').fontWeight!.value),
+          );
+          await tester.tap(find.text('Tomorrow'));
+          await tester.pumpAndSettle();
+          expect(DefaultTabController.of(tester.element(tabBar)).index, 1);
+          expect(
+            expectReadable('Tomorrow').fontWeight!.value,
+            greaterThan(expectReadable('Today').fontWeight!.value),
+          );
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      }
+    },
+  );
 
   test(
     'achievement title metadata fails independently and refreshes on retry',
