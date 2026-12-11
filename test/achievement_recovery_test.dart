@@ -31,6 +31,7 @@ class _Repository extends Fake implements AchievementRepository {
   bool failDetails = false;
   bool failProgress = false;
   bool failFavorite = false;
+  bool incompleteItems = false;
   bool removeCategory = false;
   bool partialData = false;
   bool incompleteCatalog = false;
@@ -132,6 +133,7 @@ class _Repository extends Fake implements AchievementRepository {
   ) async {
     detailCalls++;
     if (failDetails) throw StateError('Details unavailable');
+    achievement.itemDetailsIncomplete = incompleteItems;
     achievement.loading = false;
     achievement.loaded = true;
   }
@@ -233,6 +235,26 @@ void main() {
     bloc.add(LoadAchievementsEvent(includeProgress: true));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('achievement item warning retries details and recovers', (
+    tester,
+  ) async {
+    repository.incompleteItems = true;
+    await mountDetails(tester);
+    expect(
+      find.text('Some achievement item details are unavailable.'),
+      findsOneWidget,
+    );
+    final initialCalls = repository.detailCalls;
+    repository.incompleteItems = false;
+    await tester.tap(find.text('Retry item details'));
+    await tester.pumpAndSettle();
+    expect(repository.detailCalls, initialCalls + 1);
+    expect(
+      find.text('Some achievement item details are unavailable.'),
+      findsNothing,
+    );
+  });
 
   testWidgets('partial achievement sections show errors and retry', (
     tester,

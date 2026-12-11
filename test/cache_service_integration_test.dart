@@ -8,7 +8,10 @@ import 'package:guildwars2_companion/core/services/database_migration.dart';
 import 'package:guildwars2_companion/features/achievement/database_configurations/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement_progress.dart';
+import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
+import 'package:guildwars2_companion/features/character/models/title.dart';
+import 'package:guildwars2_companion/features/character/services/character.dart';
 import 'package:guildwars2_companion/features/build/database_configurations/skill.dart';
 import 'package:guildwars2_companion/features/build/database_configurations/traits.dart';
 import 'package:guildwars2_companion/features/build/models/skill_trait.dart';
@@ -71,6 +74,11 @@ class _AchievementConfiguration extends AchievementConfiguration {
   Future<String> getPath() async => databasePath;
 }
 
+class _Characters extends Fake implements CharacterService {
+  @override
+  Future<List<AccountTitle>> getTitles() async => [];
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   ffi.sqfliteFfiInit();
@@ -104,6 +112,69 @@ void main() {
       dio: dio,
     );
   }
+
+  test(
+    'achievement details retain a missing reward and retry the item lookup',
+    () async {
+      final previousPath = await sqflite.getDatabasesPath();
+      await sqflite.databaseFactory.setDatabasesPath(directory.path);
+      addTearDown(() => sqflite.databaseFactory.setDatabasesPath(previousPath));
+      dio.options.baseUrl = 'https://example.invalid';
+      var recovered = false;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            if (!recovered) {
+              handler.reject(
+                DioException.badResponse(
+                  statusCode: 404,
+                  requestOptions: options,
+                  response: Response(requestOptions: options, statusCode: 404),
+                ),
+              );
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: [
+                  {
+                    'id': 110644,
+                    'name': 'Recovered reward',
+                    'type': 'Consumable',
+                    'rarity': 'Basic',
+                    'level': 0,
+                    'vendor_value': 1,
+                  },
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      final items = ItemService(dio: dio);
+      await items.loadCachedData();
+      final repository = AchievementRepository(
+        achievementService: AchievementService(dio: dio),
+        characterService: _Characters(),
+        itemService: items,
+      );
+      final achievement = Achievement(
+        id: 9639,
+        name: 'Hall of Monuments Mastery',
+        rewards: [AchievementRewards(type: 'Item', id: 110644)],
+      );
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.loaded, isTrue);
+      expect(achievement.itemDetailsIncomplete, isTrue);
+      expect(achievement.rewards.single.item, isNull);
+      recovered = true;
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.itemDetailsIncomplete, isFalse);
+      expect(achievement.rewards.single.item!.name, 'Recovered reward');
+    },
+  );
 
   test(
     'startup skips malformed public cache rows and repairs them on demand',

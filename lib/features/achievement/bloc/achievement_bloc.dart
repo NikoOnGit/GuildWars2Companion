@@ -180,6 +180,7 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
 
     try {
       achievement.loading = true;
+      achievement.loaded = false;
 
       emit(_getLoadedAchievementsState());
 

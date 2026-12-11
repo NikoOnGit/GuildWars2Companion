@@ -363,6 +363,23 @@ class _AchievementPageContent extends StatelessWidget {
           const AchievementUnavailableCard(
             message: 'Achievement progress is unavailable.',
           ),
+        if (achievement.itemDetailsIncomplete)
+          Card(
+            child: Column(
+              children: [
+                const Text(
+                  'Some achievement item details are unavailable.',
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: () => context.read<AchievementBloc>().add(
+                    LoadAchievementDetailsEvent(achievementId: achievement.id),
+                  ),
+                  child: const Text('Retry item details'),
+                ),
+              ],
+            ),
+          ),
         if (description != null && description.isNotEmpty)
           CompanionInfoCard(
             title: 'Description',

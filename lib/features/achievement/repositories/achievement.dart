@@ -433,9 +433,22 @@ class AchievementRepository {
       }
     });
 
+    var itemDetailsIncomplete = false;
     List<Item> items = itemIds.isEmpty
         ? []
-        : await itemService.getItems(itemIds);
+        : await itemService.getAvailableItems(
+            itemIds.toSet().toList(),
+            onFailure: (error, stackTrace) {
+              itemDetailsIncomplete = true;
+              debugPrint(
+                'Achievement item metadata unavailable: ${error.runtimeType}',
+              );
+            },
+          );
+    if (itemIds.any((id) => !items.any((item) => item.id == id))) {
+      itemDetailsIncomplete = true;
+      debugPrint('Some achievement item metadata was not returned');
+    }
     List<Skin> skins = skinIds.isEmpty
         ? []
         : await itemService.getSkins(skinIds);
@@ -469,6 +482,7 @@ class AchievementRepository {
       }
     });
 
+    achievement.itemDetailsIncomplete = itemDetailsIncomplete;
     achievement.loading = false;
     achievement.loaded = true;
 
