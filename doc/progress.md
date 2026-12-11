@@ -27,6 +27,8 @@ The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch start
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-11 | Add delivered API resilience improvements to the in-app changelog. | Describe partial availability and retries without claiming every screen or dependency is isolated. Keep existing upgrade-popup highlights and release history unchanged. |
+| 2026-12-11 | Defer seasonal and bonus-event activity identification to the end of the task list. | No simple standalone activity signal has been identified. Keep achievements visible when activity cannot be established; revisit a reliable source after the other planned work. |
 | 2026-12-11 | Review remaining shared API dependencies before adding further isolation. | Documented concrete character, build storage, Trading Post, raid, dungeon, world-boss, achievement, PvP and bank coupling and retry scopes in the plan. This was a code review, not a live outage test; further changes remain separate tasks. |
 | 2026-12-11 | Isolate achievement collection mini metadata failures. | Preserve available minis and achievement details, identify unavailable minis and offer a retry. The retry reloads achievement details and requests uncached minis again; other mini callers stay strict and database errors remain explicit. |
 | 2026-12-11 | Isolate achievement collection skin metadata failures. | Preserve available skins and achievement details, identify unavailable skins and offer a retry. The retry reloads achievement details and requests uncached skins again; database errors remain explicit. Mini metadata remains separate. |

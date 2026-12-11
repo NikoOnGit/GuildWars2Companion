@@ -149,8 +149,7 @@ All five implementation steps are complete on `phase-4-new-game-content`, with s
 - [ ] Prioritize and implement any further isolation from this review in bounded tasks. Keep account permission scope and database failures explicit, retain parallelism where possible, and distinguish unavailable completion or metadata from real empty data.
 - [ ] Keep Hall of Monuments within the existing Achievements view, rather than adding a separate screen. Support additional categories and fields as the API evolves; isolate incompatible or missing data so other achievements and app features remain usable. Avoid inventing unavailable objective or reward status.
   - On 2026-12-11 a subsequent public response listed 119 distinct achievements across five categories, compared with 98 on December 9. All 119 parsed, round-tripped through the cache model and hydrated into category pages; the introduction detail was exercised in a widget check. One referenced item (110644) returned HTTP 404 and now has a retryable fallback. Account progress, actual cache freshness and in-game coverage remain unverified.
-- [ ] Investigate filtering inactive bonus-event achievements later, using a reliable event-active source if available. Do not infer activity from populated achievement categories or hide content when activity cannot be established.
-- [ ] Once implemented and verified, include improved partial availability and recovery in the release notes; describe only behavior actually delivered.
+- [x] Include delivered partial availability and recovery improvements in the release notes; describe only behavior actually delivered.
 
 ## Phase 5: iOS and release readiness
 
@@ -167,10 +166,14 @@ Postponed at the user's request on 2026-12-08 because a Mac is not currently ava
 - [ ] Investigate and fix the reported non-working wiki button at the top right. Confirm the affected screen and launch behavior before diagnosing the cause.
 - [ ] Investigate and fix the reported overlap between the bottom app menu and Android's on-screen navigation buttons. Verify the layout with three-button and gesture navigation without hiding controls.
 
-## Final task after porting: UI polish
+## Deferred UI polish after porting
 
 - [ ] Investigate the user-reported invisible selected-tab label somewhere in Achievements. The text may match the selected background; the exact page and theme are not yet confirmed. Check selected/unselected label contrast in both themes and with enlarged text. Defer this fix until porting is finished.
 - [ ] Improve the appearance of the achievement error card during UI polish; the current card is acceptable for now.
+
+## Final deferred follow-up: event activity
+
+- [ ] Revisit filtering inactive bonus-event achievements after the other planned work. No simple standalone activity signal has been identified. Investigate a reliable source; do not infer activity from populated categories or hide content when activity cannot be established.
 
 ## References
 

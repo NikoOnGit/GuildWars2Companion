@@ -7,7 +7,10 @@
             "Wizard's Vault daily, weekly and special objectives.",
             "Restored Fractal daily lists.",
             "Clearer mastery regions and improved wallet information.",
-            "Improved Android compatibility and event reminders."
+            "Improved Android compatibility and event reminders.",
+            "Achievements and masteries remain accessible when some data is unavailable, with retry options for affected sections and details.",
+            "Wallet balances, bank items, materials and PvP information remain visible when supporting details are unavailable.",
+            "Improved recovery from incompatible cached item, skin, mini, skill and trait details without clearing saved accounts."
         ]
     },
     {
