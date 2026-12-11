@@ -4,7 +4,7 @@ Initial assessment: 2026-12-03. The current Android baseline below supersedes th
 
 ## Current Android baseline (2026-12-11)
 
-- The selected local and CI toolchain is Flutter 3.50.1 / Dart 3.14.0, Android Studio JDK 21.0.10, Gradle 9.5.0, AGP 9.3.1 and Kotlin 2.4.20. The app uses compile SDK 37, target SDK 36 and minimum SDK 24. Local debug and multi-architecture profile builds passed; GitHub-hosted CI is not yet verified.
+- The selected local and CI toolchain is Flutter 3.50.1 / Dart 3.14.0, Android Studio JDK 21.0.10, Gradle 9.5.0, AGP 9.3.1 and Kotlin 2.4.20. The app uses compile SDK 37, target SDK 36 and minimum SDK 24. Local debug and multi-architecture profile builds passed; the GitHub-hosted debug build passed on revision `3b9625e`.
 - `flutter doctor -v` reports Android licenses accepted and Android platform 37.0 installed. The Puro SDK differs from the Flutter/Dart executables on PATH; use the explicit Puro commands below. Multiple ADB binaries are present; no device settings were changed.
 - The [Play target requirements](https://support.google.com/googleplay/android-developer/answer/11926878), checked 2026-12-11, require API 36 or newer for new phone app submissions and updates. Recheck before release.
 - Application ID remains `com.danielscholte.guildwars2_companion`. The original release-signing identity and availability of a protected test-data backup are not confirmed. No signing material or account data was collected or backed up in this review.
@@ -34,7 +34,7 @@ puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 fl
 puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 flutter build apk --debug --no-pub
 ```
 
-These are also the commands selected for CI. The previous full local run passed 298 tests; physical-device acceptance, old signed upgrades and GitHub-hosted execution remain separate.
+These are also the commands selected for CI. The previous full local run passed 298 tests. The [GitHub-hosted run for `3b9625e`](https://github.com/NikoOnGit/GuildWars2Companion/actions/runs/48854180997) passed locked dependency resolution, analysis, tests and the Android debug build. CI uses a 3 GB Gradle heap and two workers for the build after the prior run exhausted the Java heap during Jetifier. Physical-device acceptance and old signed upgrades remain separate.
 
 ## Historical installed environment and migration record
 
@@ -63,7 +63,7 @@ puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 fl
 
 Changing the active cache may require restarting a Kotlin compiler daemon holding old incremental caches. The shared cache and global Puro configuration were not changed.
 
-The updated GitHub Actions workflow uses Flutter 3.50.1, Temurin JDK 21, Android SDK packages `platforms;android-37.0` and `build-tools;36.0.0`, and the committed dependency lockfile. It runs analysis with warnings fatal and informational notices non-fatal, the full test suite, and an Android debug build. Its GitHub-hosted Linux run remains unverified; the corresponding commands passed locally on Windows with offline dependency resolution. On 2026-12-11, the owner account's API reported Actions enabled but no registered workflows or runs, and the pushed commit had no check suites. The user saw "This workflow has not run yet" in the Actions UI. The cause is not established.
+The updated GitHub Actions workflow uses Flutter 3.50.1, Temurin JDK 21, Android SDK packages `platforms;android-37.0` and `build-tools;36.0.0`, and the committed dependency lockfile. It runs analysis with warnings fatal and informational notices non-fatal, the full test suite, and an Android debug build. The GitHub-hosted Linux run passed for `3b9625e` after the CI-only Gradle heap adjustment described above. An earlier absence of visible runs remains unexplained.
 
 ## Candidate toolchain
 

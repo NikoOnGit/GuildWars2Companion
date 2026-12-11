@@ -16,7 +16,7 @@ Phase 1 environment and dependency findings are in [android-baseline.md](android
 | Dependencies | The package set has been upgraded for Dart 3, including Flutter Bloc 9 and `mobile_scanner` 7.5.0 in place of `qr_code_scanner`. The former Git-hosted SQLite migration dependency, `timer_builder` and Dart-3-incompatible `bubble_bottom_bar` have also been removed or replaced; broader runtime verification remains open. |
 | Android | The modern debug build uses AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5.0, JDK 21, compile SDK 37, target SDK 36 and minimum SDK 24. It launches on an API 36 emulator; signing, release readiness and old-install upgrades remain unverified. |
 | iOS | The Xcode project targets iOS 9.0; the Podfile has its iOS platform declaration commented out. iOS builds require a Mac with Xcode and CocoaPods and have not been tested here. |
-| CI and tests | The pushed workflow pins Flutter 3.50.1, Java 21 and Android SDK 37.0, enforces the lockfile, analyzes, tests and builds a debug APK. Its commands pass locally. The owner account reports Actions enabled but no registered workflows or runs; the user also saw no runs in the UI. The cause remains unverified. |
+| CI and tests | The workflow pins Flutter 3.50.1, Java 21 and Android SDK 37.0, enforces the lockfile, analyzes, tests and builds a debug APK. These checks passed in [GitHub Actions for `3b9625e`](https://github.com/NikoOnGit/GuildWars2Companion/actions/runs/48854180997). |
 | Achievements and dailies | Both public legacy daily URLs returned HTTP 503; the [GW2 Wiki](https://wiki.guildwars2.com/wiki/API:2/achievements/daily) marks the old system historical. Step 3.1 separates daily request failures from general achievements. A Wizard's Vault page now displays account-specific daily, weekly and special data; broader game comparison remains open. |
 | Game data | Bundled meta-event schedules now contain 35 sequences through SotO/Janthir/VoE and public Convergence entry; raid tracking contains eight wings/30 API IDs. Source-backed schedules and clear mappings have regressions and Android navigation checks. Fractal dailies use the modern category schema; unsupported strike/Fractal and unlisted raid clears are explained rather than fabricated. |
 | Masteries and wallet | Current public metadata contains 40 mastery tracks across eight regions and 79 currencies. Region names/colors/order and unknown-region fallbacks are repaired. Currency 74 has a blank API name and is explicitly labelled; missing metadata preserves real balances without inventing a name. Game comparisons remain final acceptance checks. |
@@ -27,7 +27,7 @@ HTTP 503 is a point-in-time observation, not proof that every response or remain
 ## Phase 1: establish an Android baseline
 
 - [ ] **1.1 Inventory and preserve:** record installed Flutter, Android SDK, JDK, devices and signing requirements; back up test data. Check whether an existing release signing key and app identity must be preserved; do not put credentials in the project.
-- [x] **1.2 Choose a compatible toolchain:** selected and documented the locally built Flutter/Dart, JDK, Gradle, AGP, Kotlin and SDK set. The current Play target requirement was checked on 2026-12-11; recheck before release. GitHub-hosted verification remains open under 2.4.
+- [x] **1.2 Choose a compatible toolchain:** selected and documented the locally built Flutter/Dart, JDK, Gradle, AGP, Kotlin and SDK set. The current Play target requirement was checked on 2026-12-11; recheck before release. GitHub-hosted CI also passed for `3b9625e`.
 - [x] **1.3 Map dependencies:** documented resolved direct versions, replacements, migration notes, root licenses and Android plugin minima in the baseline. This is not a transitive license audit or a claim that iOS was verified.
 - [ ] **1.4 Establish verification:** define reproducible commands and an Android emulator or device. Identify a safe test account with appropriate API permissions; never store its API key in documentation, logs or fixtures.
 
@@ -40,14 +40,14 @@ The user reports the original signing identity and backup status are unknown, an
 - [ ] **2.1 Migrate Dart:** convert application and tests to sound null safety, including nullable API fields and plugin interfaces. Resolve removed Flutter APIs and Bloc/Dio breaking changes without changing intended behavior.
 - [ ] **2.2 Upgrade dependencies:** migrate packages in compatible groups; replace unmaintained packages only where required. Preserve existing database schemas, token selection, preferences and notification records or add explicit migrations.
 - [ ] **2.3 Modernize Android:** migrate to Flutter's supported Gradle plugin layout and compatible wrapper/AGP/Kotlin/JDK; set namespace and supported SDK levels, remove obsolete repositories and update manifest/plugin configuration. Keep application ID unless an explicit decision changes it.
-- [ ] **2.4 Restore quality gates:** update CI to the selected toolchain; run dependency resolution, static analysis, existing tests and a debug Android build. Fix regressions introduced by the migration.
+- [x] **2.4 Restore quality gates:** update CI to the selected toolchain; run dependency resolution, static analysis, existing tests and a debug Android build. Fix regressions introduced by the migration.
 - [ ] **2.5 Launch and upgrade check:** run on an emulator/device, verify startup and navigation, then test upgrade from an existing install when an old signed build and suitable device are available. Confirm saved accounts, settings, favorites and notifications remain usable.
 
 **Exit:** a reproducible Android debug build starts, automated checks pass, and local-data migration is verified or its remaining blocker recorded.
 
 Work on steps 2.1 and 2.2 together and commit related changes together, while tracking their completion separately. Broader runtime and upgrade checks remain open.
 
-Step 2.4 progress: the updated workflow and its pinned actions await a GitHub-hosted run. Analysis fails on errors and warnings while reporting informational deprecations without failing; five existing unused-import warnings were removed. The local offline lockfile check, analysis, tests and debug build passed on Windows. The owner account reports Actions enabled but no registered workflows or runs; the user saw "This workflow has not run yet". The cause and GitHub-hosted Linux build remain unverified.
+Step 2.4: analysis fails on errors and warnings while reporting informational deprecations without failing; five existing unused-import warnings were removed. The local offline lockfile check, analysis, tests and debug build passed on Windows. The first hosted run exhausted the Java heap during Jetifier; a CI-only 3 GB Gradle heap and two-worker limit were added. The [hosted run for `3b9625e`](https://github.com/NikoOnGit/GuildWars2Companion/actions/runs/48854180997) passed dependency resolution, analysis, tests and the Android debug build.
 
 ## Phase 3: repair existing functionality
 
@@ -61,7 +61,7 @@ Step 2.4 progress: the updated workflow and its pinned actions await a GitHub-ho
 
 **Exit:** existing supported features work on Android or explicitly explain why unavailable; tests cover repaired behaviors and an authenticated smoke test is documented without secrets.
 
-All seven implementation/recovery reviews are complete. This is not a release-readiness declaration: the final acceptance checklist below, deferred festival repair, earlier CI/upgrade gates and later phases remain open.
+All seven implementation/recovery reviews are complete. This is not a release-readiness declaration: the final acceptance checklist below, deferred festival repair, signed-upgrade checks and later phases remain open.
 
 Reminder verification stops at the successful native one-time delivery check by user decision. Long-term daily recurrence, reboot recovery and on-device DST/time-zone behavior remain unverified; further reminder testing is deferred, not a prerequisite for continuing with 3.6.
 
