@@ -77,4 +77,52 @@ void main() {
       Icons.settings,
     );
   });
+
+  testWidgets('keeps tab controls above changing bottom system insets', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final selected = <int>[];
+    final tabs = [
+      TabEntry(const SizedBox(), 'Home', Icons.home, 24, Colors.blue),
+      TabEntry(const SizedBox(), 'Settings', Icons.settings, 24, Colors.orange),
+    ];
+
+    for (final inset in [0.0, 24.0, 48.0]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              padding: EdgeInsets.only(bottom: inset),
+              viewPadding: EdgeInsets.only(bottom: inset),
+            ),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: const SizedBox.expand(key: Key('body')),
+            bottomNavigationBar: BubbleNavigationBar(
+              tabs: tabs,
+              currentIndex: 0,
+              onTap: selected.add,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final tab = find.byKey(const ValueKey('Tab_Settings'));
+      expect(tester.getBottomLeft(tab).dy, lessThanOrEqualTo(640 - inset));
+      expect(
+        tester.getTopLeft(tab).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byKey(const Key('body'))).dy,
+        ),
+      );
+      await tester.tap(tab);
+      expect(selected.last, 1);
+      expect(tester.takeException(), isNull);
+    }
+  });
 }

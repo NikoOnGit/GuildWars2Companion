@@ -1,7 +1,5 @@
 // @dart=2.12
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/tabs/models/tab.dart';
@@ -21,17 +19,16 @@ class BubbleNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bottomPadding =
-        math.max(MediaQuery.of(context).padding.bottom - 8, 0).toDouble();
-
     return Material(
       color: theme.scaffoldBackgroundColor,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: 56 + bottomPadding),
-          child: Padding(
-            padding: EdgeInsets.only(bottom: bottomPadding),
+      child: SafeArea(
+        top: false,
+        left: false,
+        right: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: SizedBox(
+            height: 56,
             child: Row(
               children: [
                 for (var index = 0; index < tabs.length; index++)
