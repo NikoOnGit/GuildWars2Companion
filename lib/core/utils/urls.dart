@@ -3,6 +3,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart' as url_launcher;
 
+class UrlLaunchException implements Exception {
+  const UrlLaunchException();
+}
+
 class Urls {
   static final String repositoryUrl = 'https://github.com/DanielScholte/GuildWars2Companion';
   static final String emailUrl = 'danielscholte@outlook.com';
@@ -83,15 +87,14 @@ class Urls {
 
   static Future<void> launchUrl(String url) async {
     final uri = Uri.parse(url);
-    if (await url_launcher.canLaunchUrl(uri)) {
-      await url_launcher.launchUrl(
-        uri,
-        mode: defaultTargetPlatform == TargetPlatform.android
-            ? url_launcher.LaunchMode.externalApplication
-            : url_launcher.LaunchMode.platformDefault,
-      );
-    } else {
-      throw 'Could not launch $url';
+    final launched = await url_launcher.launchUrl(
+      uri,
+      mode: defaultTargetPlatform == TargetPlatform.android
+          ? url_launcher.LaunchMode.externalApplication
+          : url_launcher.LaunchMode.platformDefault,
+    );
+    if (!launched) {
+      throw const UrlLaunchException();
     }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
@@ -48,6 +49,18 @@ class CompanionHeader extends StatelessWidget {
         child: Stack(
           alignment: Alignment.topCenter,
           children: <Widget>[
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 16.0,
+                  right: 16.0,
+                  bottom: 16.0,
+                  top: 14.0,
+                ),
+                child: child,
+              ),
+            ),
             if (includeBack)
               SafeArea(
                 child: Align(
@@ -92,18 +105,6 @@ class CompanionHeader extends StatelessWidget {
                   ),
                 ),
               ),
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: 16.0,
-                  right: 16.0,
-                  bottom: 16.0,
-                  top: 14.0,
-                ),
-                child: child,
-              ),
-            ),
           ],
         ),
       ),
@@ -208,9 +209,27 @@ class _Wiki extends StatelessWidget {
               color: foregroundColor,
               size: 20.0,
             ),
-            onPressed: () => Urls.launchUrl(
-              '${_getWikiUrl(state.configuration.language)}${Uri.encodeQueryComponent(wikiName)}',
-            ),
+            onPressed: () async {
+              try {
+                await Urls.launchUrl(
+                  '${_getWikiUrl(state.configuration.language)}${Uri.encodeQueryComponent(wikiName)}',
+                );
+              } on UrlLaunchException {
+                debugPrint(
+                  'Could not open wiki: no application handled the URL',
+                );
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Could not open the wiki.')),
+                );
+              } on PlatformException catch (error) {
+                debugPrint('Could not open wiki: ${error.code}');
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Could not open the wiki.')),
+                );
+              }
+            },
           ),
         );
       },

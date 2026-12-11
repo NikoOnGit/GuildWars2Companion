@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
@@ -12,6 +13,8 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 
 class FakeUrlLauncher extends UrlLauncherPlatform {
   bool available = true;
+  bool launchSucceeds = true;
+  bool throwsPlatformException = false;
   final List<String> checked = [];
   final List<String> launched = [];
   late LaunchOptions lastOptions;
@@ -29,7 +32,10 @@ class FakeUrlLauncher extends UrlLauncherPlatform {
   Future<bool> launchUrl(String url, LaunchOptions options) async {
     launched.add(url);
     lastOptions = options;
-    return true;
+    if (throwsPlatformException) {
+      throw PlatformException(code: 'launch_failed');
+    }
+    return launchSucceeds;
   }
 }
 
@@ -49,15 +55,22 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  test('launches an available URL', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    const url = 'https://wiki.guildwars2.com/index.php?search=World+boss';
-    await Urls.launchUrl(url);
+  test(
+    'launches on Android even when the visibility check would fail',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      launcher.available = false;
+      const url = 'https://wiki.guildwars2.com/index.php?search=World+boss';
+      await Urls.launchUrl(url);
 
-    expect(launcher.checked, [url]);
-    expect(launcher.launched, [url]);
-    expect(launcher.lastOptions.mode, PreferredLaunchMode.externalApplication);
-  });
+      expect(launcher.checked, isEmpty);
+      expect(launcher.launched, [url]);
+      expect(
+        launcher.lastOptions.mode,
+        PreferredLaunchMode.externalApplication,
+      );
+    },
+  );
 
   testWidgets('wiki search preserves combined activity names', (tester) async {
     final config = ConfigurationBloc(
@@ -75,7 +88,11 @@ void main() {
             body: CompanionHeader(
               color: Colors.orange,
               wikiName: name,
-              child: const SizedBox.shrink(),
+              child: Container(
+                color: Colors.blue,
+                width: double.infinity,
+                height: 100,
+              ),
             ),
           ),
         ),
@@ -95,12 +112,44 @@ void main() {
     expect(launcher.lastOptions.mode, PreferredLaunchMode.platformDefault);
   });
 
-  test('reports an unavailable URL without launching it', () async {
-    launcher.available = false;
+  test('reports an unsuccessful launch', () async {
+    launcher.launchSucceeds = false;
     const url = 'mailto:example@example.invalid';
 
-    await expectLater(Urls.launchUrl(url), throwsA('Could not launch $url'));
-    expect(launcher.checked, [url]);
-    expect(launcher.launched, isEmpty);
+    await expectLater(Urls.launchUrl(url), throwsA(isA<UrlLaunchException>()));
+    expect(launcher.launched, [url]);
   });
+
+  for (final platformError in [false, true]) {
+    testWidgets(
+      'wiki launch failure is visible (platform error: $platformError)',
+      (tester) async {
+        launcher.launchSucceeds = false;
+        launcher.throwsPlatformException = platformError;
+        final config = ConfigurationBloc(
+          configurationRepository: ConfigurationRepository(
+            configurationService: ConfigurationService(),
+          ),
+        );
+        addTearDown(config.close);
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: config,
+            child: MaterialApp(
+              home: Scaffold(
+                body: CompanionHeader(
+                  wikiName: 'Test',
+                  child: const SizedBox(height: 100),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byType(IconButton));
+        await tester.pumpAndSettle();
+        expect(find.text('Could not open the wiki.'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 }

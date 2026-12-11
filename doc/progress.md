@@ -27,6 +27,7 @@ The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch start
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-11 | Make shared wiki buttons reliably tappable and report launch failures. | Header controls are above content, and URL launch no longer relies on Android's potentially restricted availability check; a failed wiki launch shows a message. The originally reported screen and physical-device cause remain unverified. |
 | 2026-12-11 | Add delivered API resilience improvements to the in-app changelog. | Describe partial availability and retries without claiming every screen or dependency is isolated. Keep existing upgrade-popup highlights and release history unchanged. |
 | 2026-12-11 | Defer seasonal and bonus-event activity identification to the end of the task list. | No simple standalone activity signal has been identified. Keep achievements visible when activity cannot be established; revisit a reliable source after the other planned work. |
 | 2026-12-11 | Review remaining shared API dependencies before adding further isolation. | Documented concrete character, build storage, Trading Post, raid, dungeon, world-boss, achievement, PvP and bank coupling and retry scopes in the plan. This was a code review, not a live outage test; further changes remain separate tasks. |

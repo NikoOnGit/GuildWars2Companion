@@ -163,7 +163,7 @@ Postponed at the user's request on 2026-12-08 because a Mac is not currently ava
 
 ## Deferred Android follow-up
 
-- [ ] Investigate and fix the reported non-working wiki button at the top right. Confirm the affected screen and launch behavior before diagnosing the cause.
+- [ ] Verify the reported wiki-button issue on the affected Android device and screen. The shared header now keeps controls above its content, launches directly without an Android package-visibility precheck and reports launch failures; the original device-specific cause remains unconfirmed.
 - [ ] Investigate and fix the reported overlap between the bottom app menu and Android's on-screen navigation buttons. Verify the layout with three-button and gesture navigation without hiding controls.
 
 ## Deferred UI polish after porting
