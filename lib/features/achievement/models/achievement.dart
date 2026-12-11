@@ -23,6 +23,7 @@ class Achievement {
   bool loading = false;
   bool loaded = false;
   bool itemDetailsIncomplete = false;
+  bool titleDetailsIncomplete = false;
   String? categoryName;
   bool favorite = false;
   int maxPoints = 0;

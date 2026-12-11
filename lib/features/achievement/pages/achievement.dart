@@ -380,6 +380,23 @@ class _AchievementPageContent extends StatelessWidget {
               ],
             ),
           ),
+        if (achievement.titleDetailsIncomplete)
+          Card(
+            child: Column(
+              children: [
+                const Text(
+                  'Some achievement title details are unavailable.',
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: () => context.read<AchievementBloc>().add(
+                    LoadAchievementDetailsEvent(achievementId: achievement.id),
+                  ),
+                  child: const Text('Retry title details'),
+                ),
+              ],
+            ),
+          ),
         if (description != null && description.isNotEmpty)
           CompanionInfoCard(
             title: 'Description',

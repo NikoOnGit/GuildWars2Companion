@@ -455,7 +455,52 @@ class AchievementRepository {
     List<Mini> minis = miniIds.isEmpty
         ? []
         : await itemService.getMinis(miniIds);
-    List<AccountTitle> titles = await characterService.getTitles();
+    final titleRewards = achievement.rewards
+        .where((reward) => reward.type == 'Title')
+        .toList();
+    var titleDetailsIncomplete = false;
+    final titlesById = <int, AccountTitle>{};
+    final duplicateTitleIds = <int>{};
+    if (titleRewards.isNotEmpty) {
+      try {
+        final titles = await characterService.getTitles(
+          forceRefresh: achievement.titleDetailsIncomplete,
+        );
+        for (final title in titles) {
+          if (titlesById.containsKey(title.id)) {
+            duplicateTitleIds.add(title.id);
+          } else {
+            titlesById[title.id] = title;
+          }
+        }
+        for (final id in duplicateTitleIds) {
+          titlesById.remove(id);
+        }
+      } on DioException catch (error) {
+        if (error.type == DioExceptionType.cancel ||
+            error.type == DioExceptionType.unknown) {
+          rethrow;
+        }
+        debugPrint(
+          'Achievement title metadata unavailable: ${error.type.name}',
+        );
+        titleDetailsIncomplete = true;
+      } on TypeError catch (error) {
+        debugPrint('Invalid achievement title metadata: $error');
+        titleDetailsIncomplete = true;
+      } on FormatException catch (error) {
+        debugPrint('Invalid achievement title metadata: ${error.message}');
+        titleDetailsIncomplete = true;
+      }
+      if (titleRewards.any(
+        (reward) =>
+            reward.id == null ||
+            titlesById[reward.id]?.name.trim().isEmpty != false,
+      )) {
+        debugPrint('Some achievement title metadata was not returned');
+        titleDetailsIncomplete = true;
+      }
+    }
 
     achievement.bits.forEach((bit) {
       switch (bit.type) {
@@ -477,12 +522,16 @@ class AchievementRepository {
           reward.item = items.where((i) => i.id == reward.id).firstOrNull;
           break;
         case 'Title':
-          reward.title = titles.where((i) => i.id == reward.id).firstOrNull;
+          final title = titlesById[reward.id];
+          reward.title = title == null || title.name.trim().isEmpty
+              ? null
+              : title;
           break;
       }
     });
 
     achievement.itemDetailsIncomplete = itemDetailsIncomplete;
+    achievement.titleDetailsIncomplete = titleDetailsIncomplete;
     achievement.loading = false;
     achievement.loaded = true;
 

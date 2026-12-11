@@ -76,7 +76,7 @@ class _AchievementConfiguration extends AchievementConfiguration {
 
 class _Characters extends Fake implements CharacterService {
   @override
-  Future<List<AccountTitle>> getTitles() async => [];
+  Future<List<AccountTitle>> getTitles({bool forceRefresh = false}) async => [];
 }
 
 void main() {

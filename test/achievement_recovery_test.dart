@@ -32,6 +32,7 @@ class _Repository extends Fake implements AchievementRepository {
   bool failProgress = false;
   bool failFavorite = false;
   bool incompleteItems = false;
+  bool incompleteTitles = false;
   bool removeCategory = false;
   bool partialData = false;
   bool incompleteCatalog = false;
@@ -134,6 +135,7 @@ class _Repository extends Fake implements AchievementRepository {
     detailCalls++;
     if (failDetails) throw StateError('Details unavailable');
     achievement.itemDetailsIncomplete = incompleteItems;
+    achievement.titleDetailsIncomplete = incompleteTitles;
     achievement.loading = false;
     achievement.loaded = true;
   }
@@ -252,6 +254,26 @@ void main() {
     expect(repository.detailCalls, initialCalls + 1);
     expect(
       find.text('Some achievement item details are unavailable.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('achievement title warning retries details and recovers', (
+    tester,
+  ) async {
+    repository.incompleteTitles = true;
+    await mountDetails(tester);
+    expect(
+      find.text('Some achievement title details are unavailable.'),
+      findsOneWidget,
+    );
+    final initialCalls = repository.detailCalls;
+    repository.incompleteTitles = false;
+    await tester.tap(find.text('Retry title details'));
+    await tester.pumpAndSettle();
+    expect(repository.detailCalls, initialCalls + 1);
+    expect(
+      find.text('Some achievement title details are unavailable.'),
       findsNothing,
     );
   });

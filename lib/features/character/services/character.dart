@@ -25,9 +25,9 @@ class CharacterService {
     throw Exception();
   }
 
-  Future<List<AccountTitle>> getTitles() async {
+  Future<List<AccountTitle>> getTitles({bool forceRefresh = false}) async {
     final titles = _titles;
-    if (titles != null) {
+    if (!forceRefresh && titles != null) {
       return titles;
     }
 
@@ -39,7 +39,11 @@ class CharacterService {
       return _titles!;
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<List<Profession>> getProfessions() async {

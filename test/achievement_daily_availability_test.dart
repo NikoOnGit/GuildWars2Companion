@@ -191,6 +191,101 @@ void main() {
   tearDown(() => dio.close());
 
   test(
+    'achievement title metadata fails independently and refreshes on retry',
+    () async {
+      var status = 200;
+      Object body = <Object>[];
+      var requests = 0;
+      DioExceptionType? failure;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests++;
+            if (failure != null) {
+              handler.reject(
+                DioException(requestOptions: options, type: failure),
+              );
+            } else {
+              handler.resolve(
+                Response(
+                  requestOptions: options,
+                  statusCode: status,
+                  data: body,
+                ),
+              );
+            }
+          },
+        ),
+      );
+      final achievement = Achievement(
+        id: 1,
+        name: 'Achievement',
+        description: 'Preserved details',
+        rewards: [AchievementRewards(type: 'Title', id: 653)],
+      );
+      final noTitle = Achievement(id: 2, name: 'No title');
+      await repository.loadAchievementDetails(noTitle, [noTitle]);
+      expect(requests, 0);
+
+      status = 503;
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.loaded, isTrue);
+      expect(achievement.titleDetailsIncomplete, isTrue);
+      expect(achievement.description, 'Preserved details');
+      expect(achievement.rewards.single.title, isNull);
+
+      status = 200;
+      body = <Object>[];
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.titleDetailsIncomplete, isTrue);
+
+      body = [
+        {'id': 653, 'name': 'Monument Seeker'},
+      ];
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.titleDetailsIncomplete, isFalse);
+      expect(achievement.rewards.single.title!.name, 'Monument Seeker');
+      expect(requests, 3);
+
+      achievement.titleDetailsIncomplete = true;
+      status = 206;
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.titleDetailsIncomplete, isTrue);
+      expect(achievement.rewards.single.title, isNull);
+      status = 200;
+      body = [
+        {'id': 653, 'name': 'First'},
+        {'id': 653, 'name': 'Duplicate'},
+        {'id': 1, 'name': 'Available'},
+      ];
+      achievement.rewards.add(AchievementRewards(type: 'Title', id: 1));
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.titleDetailsIncomplete, isTrue);
+      expect(achievement.rewards.first.title, isNull);
+      expect(achievement.rewards.last.title!.name, 'Available');
+      achievement.rewards.removeLast();
+      body = [
+        {'id': 653, 'name': ''},
+      ];
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.titleDetailsIncomplete, isTrue);
+      expect(achievement.rewards.single.title, isNull);
+
+      body = [
+        {'id': 653, 'name': 7},
+      ];
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.titleDetailsIncomplete, isTrue);
+
+      failure = DioExceptionType.cancel;
+      await expectLater(
+        repository.loadAchievementDetails(achievement, [achievement]),
+        throwsA(isA<DioException>()),
+      );
+    },
+  );
+
+  test(
     'daily failures are independent and do not block achievements',
     () async {
       service.failToday = true;

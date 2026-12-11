@@ -62,7 +62,7 @@ class _CharacterService extends Fake implements CharacterService {
       [Profession(id: 'Guardian', name: 'Guardian')];
 
   @override
-  Future<List<AccountTitle>> getTitles() async => [];
+  Future<List<AccountTitle>> getTitles({bool forceRefresh = false}) async => [];
 }
 
 class _WalletService extends Fake implements WalletService {
