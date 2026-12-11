@@ -1,8 +1,42 @@
 # Android modernization baseline
 
-Assessment date: 2026-12-03. This is a working inventory, not a validated build configuration. Update it when versions or migration decisions change.
+Initial assessment: 2026-12-03. The current Android baseline below supersedes the historical transitional inventory that follows.
 
-## Installed environment
+## Current Android baseline (2026-12-11)
+
+- The selected local and CI toolchain is Flutter 3.50.1 / Dart 3.14.0, Android Studio JDK 21.0.10, Gradle 9.5.0, AGP 9.3.1 and Kotlin 2.4.20. The app uses compile SDK 37, target SDK 36 and minimum SDK 24. Local debug and multi-architecture profile builds passed; GitHub-hosted CI is not yet verified.
+- `flutter doctor -v` reports Android licenses accepted and Android platform 37.0 installed. The Puro SDK differs from the Flutter/Dart executables on PATH; use the explicit Puro commands below. Multiple ADB binaries are present; no device settings were changed.
+- The [Play target requirements](https://support.google.com/googleplay/android-developer/answer/11926878), checked 2026-12-11, require API 36 or newer for new phone app submissions and updates. Recheck before release.
+- Application ID remains `com.danielscholte.guildwars2_companion`. The original release-signing identity and availability of a protected test-data backup are not confirmed. No signing material or account data was collected or backed up in this review.
+- Previous authenticated emulator navigation used the existing account; suitability of that account for all remaining acceptance tests has not been confirmed. Use sanitized fixtures where possible and never record account keys.
+
+### Direct dependencies
+
+The versions below are the committed lockfile's resolved versions, not a recommendation to upgrade. `dart pub deps --style=compact` reports the full resolved graph. Replacement choices include the app-owned bottom navigation and timer widget, the local SQLite migration helper, `mobile_scanner`, and `package_info_plus`.
+
+| Direct packages | Resolved version(s) | Root package license observed |
+| --- | --- | --- |
+| `cached_network_image`, `cupertino_icons`, `dio`, `flutter_bloc`, `flutter_speed_dial` | 4.1.1, 2.0.0, 5.11.1, 9.1.2, 8.0.0 | MIT |
+| `font_awesome_flutter` | 11.0.0 | MIT package; its license additionally identifies CC BY 4.0 icons and SIL OFL 1.1 fonts |
+| `flutter_local_notifications`, `intl`, `material_ui`, `meta`, `package_info_plus`, `path`, `shared_preferences`, `url_launcher` | 23.0.4, 0.20.3, 1.12.0, 1.19.0, 10.2.2, 1.9.1, 2.5.6, 6.3.3 | BSD 3-clause text |
+| `mobile_scanner` | 7.5.0 | BSD 3-clause |
+| `sqflite`, `timezone` | 2.4.6, 0.11.2 | BSD 2-clause text |
+| `flutter_timezone` | 5.1.1 | Apache 2.0 |
+
+This is a root-license inventory, not a legal review or transitive dependency/asset license audit. Android plugin declarations inspected locally include minimum SDK 24 for notifications, shared preferences and URL launcher; 23 for scanner; 21 for timezone; and 19 for package info and SQLite. Pub resolution and local builds validate the selected set together, not every platform or runtime behavior. The maintained package metadata checked on 2026-12-11 for scanner, notifications, SQLite, package info, Bloc and Dio showed releases during 2026; newer patch releases exist for some, but were not installed or evaluated here.
+
+Reproducible checks from the repository root, using the project-local Puro cache:
+
+```powershell
+puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 flutter pub get --enforce-lockfile
+puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 flutter analyze --no-pub --no-fatal-infos
+puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 flutter test --no-pub --concurrency=2
+puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 flutter build apk --debug --no-pub
+```
+
+These are also the commands selected for CI. The previous full local run passed 298 tests; physical-device acceptance, old signed upgrades and GitHub-hosted execution remain separate.
+
+## Historical installed environment and migration record
 
 | Component | Observed state |
 | --- | --- |
