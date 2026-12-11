@@ -178,7 +178,7 @@ Postponed at the user's request on 2026-12-08 because a Mac is not currently ava
 ## UI polish
 
 - [ ] Confirm the user-reported invisible selected-tab label on the affected device and screen. The daily achievement tabs had selected text matching their background in the light theme; their labels and indicator now use contrasting colors, and selected text has a distinct weight. Widget checks cover both themes, all daily categories, both selections and enlarged text. The originally reported screen and device are not yet confirmed.
-- [ ] Improve the appearance of the achievement error card during UI polish; the current card is acceptable for now.
+- [x] Improve the appearance of the achievement error card during UI polish. The shared card now has a themed background, heading, icon and readable retry action. Widget checks cover both themes, narrow screens, enlarged text and retry; device review remains open.
 
 ## Final deferred follow-up: event activity
 

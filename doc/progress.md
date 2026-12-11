@@ -21,11 +21,11 @@ Plan steps 2.1 and 2.2 remain separate checkboxes, but are worked on together an
 
 Build-storage names now survive incomplete metadata, and world-boss, dungeon and raid definitions remain visible when account clears are unavailable. Retries reload the relevant permission-selected scope; incomplete builds cannot be opened, and clear results are not presented as known during an outage. These changes were pushed in `fe6d4a2`. The full Flutter suite passed 290 tests and targeted analysis was clean. Physical-device and in-game verification remain deferred.
 
-On 2026-12-11, a fresh Android profile APK was built for arm, arm64 and x64 for the user's review. The existing Kotlin Gradle plugin migration warning remains; the APK was not installed or verified on a device.
+On 2026-12-11, a fresh Android profile APK including the achievement card polish was built for arm, arm64 and x64 for the user's review. The existing Kotlin Gradle plugin migration warning remains; the APK was not installed or verified on a device.
 
 CI follow-up: the workflow now pins current actions, Flutter 3.50.1, Java 21 and Android SDK 37.0, enforces the dependency lockfile, runs analysis and tests, and builds a debug APK. Five unused imports were removed; errors and warnings fail analysis while 24 deprecation infos remain visible and non-fatal. The offline lockfile check, analysis, 290 tests and Android debug build passed locally on Windows. The workflow was pushed in `123fa3b`, but no GitHub run was visible and checking Actions permissions returned HTTP 403; step 2.4 remains open.
 
-UI polish has started at the user's request. The daily achievement tabs had selected text matching the light-theme background; labels and indicator now use contrasting colors, with a distinct selected weight. Both themes, daily categories, both selections and enlarged text have widget coverage. The originally reported screen and device still need confirmation. The achievement error card is the next UI-polish item.
+UI polish has started at the user's request. The daily achievement tabs had selected text matching the light-theme background; labels and indicator now use contrasting colors, with a distinct selected weight. Both themes, daily categories, both selections and enlarged text have widget coverage. The originally reported screen and device still need confirmation. The shared achievement error card now has a themed background, heading, icon and readable retry action. Both themes, narrow screens, enlarged text and retry have widget coverage; device review remains open. Both listed UI changes are implemented, not a claim that no other UI issues exist.
 
 The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch starts from that commit. Real second-account switching and game comparisons remain unchecked final acceptance items.
 
@@ -35,6 +35,7 @@ The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch start
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-11 | Polish the shared achievement error card. | Preserve its existing message and retry behavior while improving readability. The 58 achievement recovery and daily tests passed, and targeted analysis was clean; device review remains open. |
 | 2026-12-11 | Start UI polish before the remaining porting and acceptance tasks. | Fix the confirmed daily-tab contrast issue first; keep CI verification, iOS, release checks and in-game acceptance open. Event-activity identification remains last. |
 | 2026-12-11 | Make CI fail on analyzer errors and warnings, but not informational notices. | The user chose to remove five unused imports. The remaining 24 infos are deprecated icon aliases, radio properties and WillPopScope; leave them visible for later migration rather than suppressing them or blocking CI. |
 | 2026-12-11 | Isolate build-storage metadata and account clear failures. | Keep build names, boss timers, dungeon paths and raid encounters available; provide retries and suppress unverified details or progress. Clear retries reload the whole respective section; build-storage retry reloads both eligible bank scopes. World-boss schedules and local definitions remain required. |

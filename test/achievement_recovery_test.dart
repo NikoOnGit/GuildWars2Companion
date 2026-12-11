@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guildwars2_companion/core/themes/dark.dart';
+import 'package:guildwars2_companion/core/themes/light.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/models/achievement.dart';
@@ -16,6 +18,7 @@ import 'package:guildwars2_companion/features/achievement/pages/achievements.dar
 import 'package:guildwars2_companion/features/achievement/pages/progression.dart';
 import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/achievement/services/achievement.dart';
+import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
 import 'package:guildwars2_companion/features/configuration/repositories/configuration.dart';
 import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
@@ -241,6 +244,83 @@ void main() {
     bloc.add(LoadAchievementsEvent(includeProgress: true));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('unavailable card stays readable and retries on narrow screens', (
+    tester,
+  ) async {
+    createBloc();
+    final loaded = bloc.stream.firstWhere(
+      (state) =>
+          state is LoadedAchievementsState &&
+          state.achievementStatus == ProgressionDataStatus.available &&
+          state.masteryStatus == ProgressionDataStatus.available,
+    );
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await loaded;
+    tester.view.physicalSize = const Size(280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const message =
+        'Some favorites may be unavailable because achievement categories could not be loaded.';
+    for (final theme in [lightTheme, darkTheme]) {
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(
+            theme: theme,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: const Scaffold(
+              body: SingleChildScrollView(
+                child: AchievementUnavailableCard(message: message),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOneWidget);
+      expect(find.text('Some data is unavailable'), findsOneWidget);
+      expect(find.byIcon(Icons.info_outline), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final background = tester.widget<Card>(find.byType(Card)).color!;
+      for (final label in [
+        message,
+        'Some data is unavailable',
+        'Retry loading achievements',
+      ]) {
+        final text = tester.widget<RichText>(
+          find.descendant(
+            of: find.text(label),
+            matching: find.byType(RichText),
+          ),
+        );
+        final color = Color.alphaBlend(text.text.style!.color!, background);
+        final first = color.computeLuminance();
+        final second = background.computeLuminance();
+        final lighter = first > second ? first : second;
+        final darker = first < second ? first : second;
+        expect(
+          (lighter + 0.05) / (darker + 0.05),
+          greaterThanOrEqualTo(4.5),
+          reason: '${theme.brightness}: $label',
+        );
+      }
+      final before = repository.progressScopes.length;
+      await tester.ensureVisible(find.text('Retry loading achievements'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Retry loading achievements'));
+      await tester.pumpAndSettle();
+      expect(repository.progressScopes.length, before + 1);
+      expect(tester.takeException(), isNull);
+    }
+  });
 
   testWidgets('achievement mini warning retries details and recovers', (
     tester,
