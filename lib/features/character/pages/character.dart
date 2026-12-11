@@ -100,6 +100,13 @@ class CharacterPage extends StatelessWidget {
                         context,
                       ).textTheme.bodyLarge?.copyWith(color: Colors.white),
                     ),
+                  if (character.titleDetailsIncomplete)
+                    Text(
+                      'Title ${character.title} unavailable',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge?.copyWith(color: Colors.white),
+                    ),
                   Container(height: 8.0),
                   Container(
                     width: double.infinity,
@@ -152,7 +159,8 @@ class CharacterPage extends StatelessWidget {
                 if (state is LoadedCharactersState) {
                   return _CharacterButtons(
                     character: character,
-                    detailsLoaded: state.detailsLoaded && !state.detailsLoading,
+                    itemsLoaded: state.itemsLoaded,
+                    buildsLoaded: state.buildsLoaded,
                   );
                 }
 
@@ -170,9 +178,14 @@ class CharacterPage extends StatelessWidget {
 
 class _CharacterButtons extends StatelessWidget {
   final Character character;
-  final bool detailsLoaded;
+  final bool itemsLoaded;
+  final bool buildsLoaded;
 
-  _CharacterButtons({required this.character, required this.detailsLoaded});
+  _CharacterButtons({
+    required this.character,
+    required this.itemsLoaded,
+    required this.buildsLoaded,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +209,7 @@ class _CharacterButtons extends StatelessWidget {
                     CompanionButton(
                       color: Colors.teal,
                       onTap: () {
-                        if (!detailsLoaded) {
+                        if (!itemsLoaded) {
                           BlocProvider.of<CharacterBloc>(
                             context,
                           ).add(LoadCharacterDetailsEvent());
@@ -239,13 +252,13 @@ class _CharacterButtons extends StatelessWidget {
                     CompanionButton(
                       color: Colors.purple,
                       onTap: () {
-                        if (!detailsLoaded) {
+                        if (!buildsLoaded) {
                           BlocProvider.of<CharacterBloc>(
                             context,
                           ).add(LoadCharacterDetailsEvent());
                         }
 
-                        if (detailsLoaded &&
+                        if (buildsLoaded &&
                             character.buildTabs.length == 1 &&
                             character.buildTabs.first.build != null) {
                           Navigator.of(context).push(
@@ -278,7 +291,7 @@ class _CharacterButtons extends StatelessWidget {
                     CompanionButton(
                       color: Colors.indigo,
                       onTap: () {
-                        if (!detailsLoaded) {
+                        if (!itemsLoaded) {
                           BlocProvider.of<CharacterBloc>(
                             context,
                           ).add(LoadCharacterDetailsEvent());

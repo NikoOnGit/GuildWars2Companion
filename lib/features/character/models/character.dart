@@ -22,6 +22,8 @@ class Character {
   List<Crafting> crafting;
   int? title;
   String? titleName;
+  bool titleDetailsIncomplete = false;
+  bool professionDetailsIncomplete = false;
   List<Equipment> equipment;
   List<BuildTab> buildTabs;
   List<EquipmentTab> equipmentTabs;

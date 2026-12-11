@@ -1,10 +1,11 @@
 import 'package:guildwars2_companion/features/trading_post/models/delivery.dart';
 import 'package:guildwars2_companion/features/trading_post/models/transaction.dart';
+import 'package:guildwars2_companion/features/trading_post/models/trading_post_data.dart';
 import 'package:meta/meta.dart';
 
 @immutable
 abstract class TradingPostState {}
-  
+
 class LoadingTradingPostState extends TradingPostState {}
 
 class LoadedTradingPostState extends TradingPostState {
@@ -12,7 +13,9 @@ class LoadedTradingPostState extends TradingPostState {
   final List<TradingPostTransaction> selling;
   final List<TradingPostTransaction> bought;
   final List<TradingPostTransaction> sold;
-  final TradingPostDelivery tradingPostDelivery;
+  final TradingPostDelivery? tradingPostDelivery;
+  final Set<TradingPostSection> unavailableSections;
+  final bool metadataIncomplete;
   final bool hasError;
 
   LoadedTradingPostState({
@@ -21,7 +24,9 @@ class LoadedTradingPostState extends TradingPostState {
     required this.bought,
     required this.sold,
     required this.tradingPostDelivery,
-    this.hasError = false
+    this.unavailableSections = const {},
+    this.metadataIncomplete = false,
+    this.hasError = false,
   });
 }
 

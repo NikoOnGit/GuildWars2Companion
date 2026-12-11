@@ -23,6 +23,7 @@ class EquipmentSelectionPage extends StatelessWidget {
         appBar: CompanionAppBar(title: 'Equipment', color: Colors.teal),
         body: CharacterDetailsBuilder(
           characterName: _character.name,
+          section: CharacterDetailsSection.items,
           builder: (context, character) {
             return RefreshIndicator(
               backgroundColor: Theme.of(context).colorScheme.secondary,

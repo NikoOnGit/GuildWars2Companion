@@ -54,6 +54,10 @@ class CharacterService {
       return professions.map((a) => Profession.fromJson(a)).toList();
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 }

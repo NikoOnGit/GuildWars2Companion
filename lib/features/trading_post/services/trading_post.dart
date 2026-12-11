@@ -29,7 +29,11 @@ class TradingPostService {
       return TradingPostDelivery.fromJson(response.data);
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<List<TradingPostTransaction>> getTransactions(
@@ -47,7 +51,11 @@ class TradingPostService {
           .toList();
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<TradingPostListing> getListing(int itemId) async {

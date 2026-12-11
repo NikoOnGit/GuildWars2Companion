@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/equipment.dart';
 import 'package:guildwars2_companion/features/character/models/profession.dart';
@@ -11,6 +13,7 @@ import 'package:guildwars2_companion/features/item/services/item.dart';
 class CharacterRepository {
   final CharacterService characterService;
   final ItemService itemService;
+  bool _refreshTitles = false;
 
   CharacterRepository({
     required this.characterService,
@@ -20,26 +23,63 @@ class CharacterRepository {
   Future<List<Character>> getCharacters() async {
     final networkResults = await Future.wait([
       characterService.getCharacters(),
-      characterService.getTitles(),
-      characterService.getProfessions(),
+      _loadMetadata(
+        'titles',
+        () => characterService.getTitles(forceRefresh: _refreshTitles),
+      ),
+      _loadMetadata('professions', characterService.getProfessions),
     ]);
 
     final characters = networkResults[0] as List<Character>;
-    final titles = networkResults[1] as List<AccountTitle>;
-    final professions = networkResults[2] as List<Profession>;
+    final titles = networkResults[1] as List<AccountTitle>?;
+    final professions = networkResults[2] as List<Profession>?;
+    _refreshTitles = titles == null;
     for (final character in characters) {
-      character.titleName = titles
-          .where((title) => title.id == character.title)
-          .firstOrNull
-          ?.name;
-      character.professionInfo = professions
-          .where((profession) => profession.id == character.profession)
-          .firstOrNull;
-      if (character.professionInfo == null) {
-        throw StateError('Profession ${character.profession} was not returned');
+      final matchingTitles =
+          titles?.where((title) => title.id == character.title).toList() ??
+          <AccountTitle>[];
+      character.titleDetailsIncomplete =
+          character.title != null &&
+          (matchingTitles.length != 1 ||
+              matchingTitles.single.name.trim().isEmpty);
+      character.titleName =
+          character.title == null || character.titleDetailsIncomplete
+          ? null
+          : matchingTitles.single.name;
+      if (character.titleDetailsIncomplete) _refreshTitles = true;
+      final matchingProfessions =
+          professions
+              ?.where((profession) => profession.id == character.profession)
+              .toList() ??
+          <Profession>[];
+      character.professionDetailsIncomplete =
+          matchingProfessions.length != 1 ||
+          matchingProfessions.single.name.trim().isEmpty;
+      character.professionInfo = !character.professionDetailsIncomplete
+          ? matchingProfessions.single
+          : null;
+      if (character.titleDetailsIncomplete ||
+          character.professionDetailsIncomplete) {
+        debugPrint('Character title or profession metadata unavailable');
       }
     }
     return characters;
+  }
+
+  Future<T?> _loadMetadata<T>(String name, Future<T> Function() load) async {
+    try {
+      return await load();
+    } on DioException catch (error) {
+      if (error.type == DioExceptionType.cancel ||
+          error.type == DioExceptionType.unknown)
+        rethrow;
+      debugPrint('Character $name unavailable: ${error.type.name}');
+    } on TypeError catch (error) {
+      debugPrint('Invalid character $name response: $error');
+    } on FormatException catch (error) {
+      debugPrint('Invalid character $name response: ${error.message}');
+    }
+    return null;
   }
 
   Future<void> getCharacterItems(List<Character> characters) async {

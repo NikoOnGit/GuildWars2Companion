@@ -8,6 +8,7 @@ import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/account/models/token_info.dart';
 import 'package:guildwars2_companion/features/character/pages/character.dart';
+import 'package:guildwars2_companion/features/character/pages/characters.dart';
 import 'package:guildwars2_companion/features/character/pages/equipment.dart';
 import 'package:guildwars2_companion/features/character/pages/equipment_selection.dart';
 import 'package:guildwars2_companion/features/character/pages/build_selection.dart';
@@ -22,6 +23,7 @@ import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/equipment.dart';
 import 'package:guildwars2_companion/features/character/repositories/character.dart';
 import 'package:guildwars2_companion/features/character/services/character.dart';
+import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/models/skin.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
@@ -77,6 +79,7 @@ class _CharacterRepository extends CharacterRepository {
   final release = Completer<void>();
   Character character = makeCharacter();
   bool failDetails = false;
+  int itemCalls = 0;
   Object? loadError;
   bool empty = false;
 
@@ -91,6 +94,7 @@ class _CharacterRepository extends CharacterRepository {
 
   @override
   Future<void> getCharacterItems(List<Character> characters) async {
+    itemCalls++;
     if (failDetails) throw StateError('Item lookup failed');
     await super.getCharacterItems(characters);
   }
@@ -99,12 +103,16 @@ class _CharacterRepository extends CharacterRepository {
 class _BuildRepository extends BuildRepository {
   _BuildRepository(Dio dio) : super(buildService: BuildService(dio: dio));
   List<Build>? received;
+  bool failDetails = false;
+  int calls = 0;
 
   @override
   Future<void> fillBuildInformation(
     List<Build> builds, {
     List<Specialization>? fetchedSpecializations,
   }) async {
+    calls++;
+    if (failDetails) throw StateError('Build lookup failed');
     received = builds;
   }
 }
@@ -133,6 +141,128 @@ Item item(int id) => Item.fromJson({
 });
 
 void main() {
+  for (final failedItems in [true, false]) {
+    testWidgets(
+      'character ${failedItems ? "item" : "build"} detail failure leaves the other section usable',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final dio = Dio();
+        addTearDown(dio.close);
+        final characters = _CharacterRepository(dio)
+          ..release.complete()
+          ..failDetails = failedItems;
+        final builds = _BuildRepository(dio)..failDetails = !failedItems;
+        final bloc = CharacterBloc(
+          characterRepository: characters,
+          buildRepository: builds,
+        );
+        addTearDown(bloc.close);
+        final loaded = bloc.stream.firstWhere(
+          (state) => state is LoadedCharactersState && state.detailsError,
+        );
+        bloc
+          ..add(LoadCharactersEvent())
+          ..add(LoadCharacterDetailsEvent());
+        await loaded;
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: bloc,
+            child: MaterialApp(
+              home: Scaffold(
+                body: Column(
+                  children: [
+                    Expanded(
+                      child: CharacterDetailsBuilder(
+                        characterName: 'Example',
+                        section: CharacterDetailsSection.items,
+                        builder: (_, __) => const Text('Items ready'),
+                      ),
+                    ),
+                    Expanded(
+                      child: CharacterDetailsBuilder(
+                        characterName: 'Example',
+                        section: CharacterDetailsSection.builds,
+                        builder: (_, __) => const Text('Builds ready'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(failedItems ? 'Builds ready' : 'Items ready'),
+          findsOneWidget,
+        );
+        expect(find.text('Click here to try again'), findsOneWidget);
+        characters.failDetails = false;
+        builds.failDetails = false;
+        await tester.tap(find.text('Click here to try again'));
+        await tester.pumpAndSettle();
+        expect(find.text('Items ready'), findsOneWidget);
+        expect(find.text('Builds ready'), findsOneWidget);
+        expect(characters.itemCalls, failedItems ? 2 : 1);
+        expect(builds.calls, failedItems ? 1 : 2);
+      },
+    );
+  }
+
+  testWidgets('character metadata failures preserve characters and retry', (
+    tester,
+  ) async {
+    final character = makeCharacter()..title = 12;
+    final api = ApiFixture({
+      Urls.charactersUrl: [character.toJson()],
+      Urls.titlesUrl: [],
+      Urls.professionsUrl: [
+        {'id': 'Guardian', 'name': 'Guardian'},
+      ],
+    });
+    addTearDown(api.dio.close);
+    api.statusCodes[Urls.professionsUrl] = 503;
+    final bloc = CharacterBloc(
+      characterRepository: CharacterRepository(
+        characterService: CharacterService(dio: api.dio),
+        itemService: _ItemService(api.dio),
+      ),
+      buildRepository: _BuildRepository(api.dio),
+    );
+    addTearDown(bloc.close);
+    bloc.add(LoadCharactersEvent());
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: CharactersPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Example'), findsOneWidget);
+    expect(find.textContaining('Level 80 Asura Guardian'), findsOneWidget);
+    expect(
+      find.text('Some character title or profession details are unavailable.'),
+      findsOneWidget,
+    );
+    api.statusCodes.clear();
+    api.responses[Urls.titlesUrl] = [
+      {'id': 12, 'name': 'A title'},
+    ];
+    await tester.tap(find.text('Retry character details'));
+    await tester.pumpAndSettle();
+    final loaded = bloc.state as LoadedCharactersState;
+    expect(loaded.characters.single.titleName, 'A title');
+    expect(loaded.characters.single.professionInfo!.name, 'Guardian');
+    expect(
+      find.text('Some character title or profession details are unavailable.'),
+      findsNothing,
+    );
+    expect(api.requests.where((r) => r.path == Urls.titlesUrl), hasLength(2));
+  });
+
   test('character preserves optional tabs and equipment through JSON', () {
     final character = makeCharacter();
     expect(character.guild, isNull);

@@ -77,6 +77,8 @@ class TradingPostBloc extends Bloc<TradingPostEvent, TradingPostState> {
       selling: data.selling,
       sold: data.sold,
       tradingPostDelivery: data.tradingPostDelivery,
+      unavailableSections: data.unavailableSections,
+      metadataIncomplete: data.metadataIncomplete,
       hasError: hasError,
     );
   }

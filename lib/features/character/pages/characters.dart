@@ -42,9 +42,31 @@ class CharactersPage extends StatelessWidget {
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: state.characters
-                      .map((c) => _CharacterButton(character: c))
-                      .toList(),
+                  children: [
+                    if (state.characters.any(
+                      (c) =>
+                          c.titleDetailsIncomplete ||
+                          c.professionDetailsIncomplete,
+                    ))
+                      Card(
+                        child: Column(
+                          children: [
+                            const Text(
+                              'Some character title or profession details are unavailable.',
+                            ),
+                            TextButton(
+                              onPressed: () => context
+                                  .read<CharacterBloc>()
+                                  .add(LoadCharactersEvent()),
+                              child: const Text('Retry character details'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ...state.characters.map(
+                      (c) => _CharacterButton(character: c),
+                    ),
+                  ],
                 ),
               );
             }

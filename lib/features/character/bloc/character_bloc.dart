@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:guildwars2_companion/features/build/models/build.dart';
 import 'package:guildwars2_companion/features/build/repositories/build.dart';
@@ -55,13 +56,65 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
       emit(ErrorCharactersState());
       return;
     }
-    emit(LoadedCharactersState(characters, detailsLoading: true));
+    final previous = state;
+    final alreadyLoaded =
+        previous is LoadedCharactersState && previous.detailsLoaded;
+    final itemsLoaded =
+        !alreadyLoaded &&
+        previous is LoadedCharactersState &&
+        previous.itemsLoaded;
+    final buildsLoaded =
+        !alreadyLoaded &&
+        previous is LoadedCharactersState &&
+        previous.buildsLoaded;
+    emit(
+      LoadedCharactersState(
+        characters,
+        detailsLoading: true,
+        itemsLoaded: itemsLoaded,
+        buildsLoaded: buildsLoaded,
+      ),
+    );
     try {
-      await _fillDetails(characters);
-      emit(LoadedCharactersState(characters, detailsLoaded: true));
+      final builds = characters
+          .expand((character) => character.buildTabs)
+          .map((tab) => tab.build)
+          .whereType<Build>()
+          .toList();
+      final results = await Future.wait([
+        itemsLoaded
+            ? Future.value(true)
+            : _loadDetailSection(
+                'equipment and inventory',
+                () => characterRepository.getCharacterItems(characters),
+              ),
+        buildsLoaded
+            ? Future.value(true)
+            : _loadDetailSection(
+                'builds',
+                () => buildRepository.fillBuildInformation(builds),
+              ),
+      ]);
+      emit(
+        LoadedCharactersState(
+          characters,
+          itemsLoaded: results[0],
+          buildsLoaded: results[1],
+          itemsError: !results[0],
+          buildsError: !results[1],
+        ),
+      );
     } catch (error, stackTrace) {
       addError(error, stackTrace);
-      emit(LoadedCharactersState(characters, detailsError: true));
+      emit(
+        LoadedCharactersState(
+          characters,
+          itemsLoaded: itemsLoaded,
+          buildsLoaded: buildsLoaded,
+          itemsError: !itemsLoaded,
+          buildsError: !buildsLoaded,
+        ),
+      );
     }
   }
 
@@ -71,21 +124,40 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
     try {
       final characters = await characterRepository.getCharacters();
       _characters = characters;
-      await _fillDetails(characters);
-      emit(LoadedCharactersState(characters, detailsLoaded: true));
+      emit(LoadedCharactersState(characters));
+      await _loadCharacterDetails(emit);
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       emit(ErrorCharactersState());
     }
   }
 
-  Future<void> _fillDetails(List<Character> characters) async {
-    await characterRepository.getCharacterItems(characters);
-    final builds = characters
-        .expand((character) => character.buildTabs)
-        .map((tab) => tab.build)
-        .whereType<Build>()
-        .toList();
-    await buildRepository.fillBuildInformation(builds);
+  Future<bool> _loadDetailSection(
+    String section,
+    Future<void> Function() load,
+  ) async {
+    try {
+      await load();
+      return true;
+    } on DioException catch (error, stackTrace) {
+      if (error.type == DioExceptionType.cancel ||
+          error.type == DioExceptionType.unknown)
+        rethrow;
+      debugPrint('Character $section unavailable: ${error.type.name}');
+      addError(error, stackTrace);
+    } on TypeError catch (error, stackTrace) {
+      debugPrint('Invalid character $section: $error');
+      addError(error, stackTrace);
+    } on FormatException catch (error, stackTrace) {
+      debugPrint('Invalid character $section: ${error.message}');
+      addError(error, stackTrace);
+    } on StateError catch (error, stackTrace) {
+      debugPrint('Character $section unavailable: ${error.message}');
+      addError(error, stackTrace);
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Character $section unavailable: ${error.runtimeType}');
+      addError(error, stackTrace);
+    }
+    return false;
   }
 }

@@ -11,6 +11,7 @@ import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/trading_post/bloc/bloc.dart';
 import 'package:guildwars2_companion/features/trading_post/models/transaction.dart';
+import 'package:guildwars2_companion/features/trading_post/models/trading_post_data.dart';
 import 'package:guildwars2_companion/features/trading_post/pages/trading_post_item.dart';
 import 'package:guildwars2_companion/features/trading_post/widgets/delivery.dart';
 
@@ -108,30 +109,57 @@ class _TradingPostPageState extends State<TradingPostPage> {
                                   ),
                             ),
                             child: TabBarView(
-                              children:
-                                  [
-                                        state.buying,
-                                        state.selling,
-                                        state.bought,
-                                        state.sold,
-                                      ]
-                                      .map(
-                                        (t) => _TransactionTab(transactions: t),
-                                      )
-                                      .toList(),
+                              children: [
+                                _TransactionTab(
+                                  transactions: state.buying,
+                                  unavailable: state.unavailableSections
+                                      .contains(TradingPostSection.buying),
+                                  metadataIncomplete: state.metadataIncomplete,
+                                ),
+                                _TransactionTab(
+                                  transactions: state.selling,
+                                  unavailable: state.unavailableSections
+                                      .contains(TradingPostSection.selling),
+                                  metadataIncomplete: state.metadataIncomplete,
+                                ),
+                                _TransactionTab(
+                                  transactions: state.bought,
+                                  unavailable: state.unavailableSections
+                                      .contains(TradingPostSection.bought),
+                                  metadataIncomplete: state.metadataIncomplete,
+                                ),
+                                _TransactionTab(
+                                  transactions: state.sold,
+                                  unavailable: state.unavailableSections
+                                      .contains(TradingPostSection.sold),
+                                  metadataIncomplete: state.metadataIncomplete,
+                                ),
+                              ],
                             ),
                           ),
                           _DeliveryBackground(
-                            display: _expanded,
+                            display:
+                                _expanded && state.tradingPostDelivery != null,
                             onTap: () => _toggleExpanded(),
                           ),
                           Align(
                             alignment: Alignment.bottomCenter,
-                            child: TradingPostExpandableDelivery(
-                              tradingPostDelivery: state.tradingPostDelivery,
-                              expanded: _expanded,
-                              onExpand: () => _toggleExpanded(),
-                            ),
+                            child: state.tradingPostDelivery == null
+                                ? SizedBox(
+                                    height:
+                                        TradingPostExpandableDelivery.collapsedHeight(
+                                          context,
+                                        ),
+                                    child: _RetryNotice(
+                                      message: 'Delivery unavailable.',
+                                    ),
+                                  )
+                                : TradingPostExpandableDelivery(
+                                    tradingPostDelivery:
+                                        state.tradingPostDelivery!,
+                                    expanded: _expanded,
+                                    onExpand: () => _toggleExpanded(),
+                                  ),
                           ),
                         ],
                       );
@@ -157,12 +185,21 @@ class _TradingPostPageState extends State<TradingPostPage> {
 
 class _TransactionTab extends StatelessWidget {
   final List<TradingPostTransaction> transactions;
+  final bool unavailable;
+  final bool metadataIncomplete;
 
-  _TransactionTab({required this.transactions});
+  _TransactionTab({
+    required this.transactions,
+    required this.unavailable,
+    required this.metadataIncomplete,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (transactions.where((t) => t.itemInfo != null).isEmpty) {
+    if (unavailable) {
+      return Center(child: _RetryNotice(message: 'Transactions unavailable.'));
+    }
+    if (transactions.isEmpty && !metadataIncomplete) {
       return RefreshIndicator(
         backgroundColor: Theme.of(context).brightness == Brightness.light
             ? Colors.green
@@ -198,68 +235,98 @@ class _TransactionTab extends StatelessWidget {
         await Future.delayed(Duration(milliseconds: 200), () {});
       },
       child: CompanionListView(
-        children: transactions
-            .where((t) => t.itemInfo != null)
-            .map(
-              (t) => CompanionButton(
-                leading: Stack(
-                  alignment: Alignment.topRight,
-                  children: <Widget>[
-                    CompanionCachedImage(
-                      height: 64.0,
-                      imageUrl: t.itemInfo!.icon,
-                      color: Colors.black,
-                      iconSize: 28,
-                      fit: BoxFit.fill,
-                    ),
-                    if (t.quantity > 1)
-                      Padding(
-                        padding: EdgeInsets.only(right: 2.0),
-                        child: Text(
-                          t.quantity.toString(),
-                          style: TextStyle(
-                            color: Color(0xFFe3e0b5),
-                            fontSize: 18.0,
-                            shadows: [
-                              BoxShadow(color: Colors.black, blurRadius: 6.0),
-                              BoxShadow(color: Colors.black, blurRadius: 2.0),
-                              BoxShadow(color: Colors.black, blurRadius: 4.0),
-                            ],
+        children: [
+          if (metadataIncomplete)
+            _RetryNotice(message: 'Some item details are unavailable.'),
+          if (transactions.isEmpty) const Center(child: Text('No items found')),
+          ...transactions
+              .map(
+                (t) => CompanionButton(
+                  leading: Stack(
+                    alignment: Alignment.topRight,
+                    children: <Widget>[
+                      CompanionCachedImage(
+                        height: 64.0,
+                        imageUrl: t.itemInfo?.icon,
+                        color: Colors.black,
+                        iconSize: 28,
+                        fit: BoxFit.fill,
+                      ),
+                      if (t.quantity > 1)
+                        Padding(
+                          padding: EdgeInsets.only(right: 2.0),
+                          child: Text(
+                            t.quantity.toString(),
+                            style: TextStyle(
+                              color: Color(0xFFe3e0b5),
+                              fontSize: 18.0,
+                              shadows: [
+                                BoxShadow(color: Colors.black, blurRadius: 6.0),
+                                BoxShadow(color: Colors.black, blurRadius: 2.0),
+                                BoxShadow(color: Colors.black, blurRadius: 4.0),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-                subtitleWidgets: <Widget>[CompanionCoin(t.price)],
-                height: math.max(
-                  80.0,
-                  MediaQuery.textScalerOf(context).scale(80.0),
-                ),
-                title: t.itemInfo!.name,
-                color: Colors.white,
-                foregroundColor: Colors.black,
-                onTap: () {
-                  if (!t.loading && t.listing == null) {
-                    BlocProvider.of<TradingPostBloc>(
-                      context,
-                    ).add(LoadTradingPostListingsEvent(itemId: t.itemId));
-                  }
+                    ],
+                  ),
+                  subtitleWidgets: <Widget>[CompanionCoin(t.price)],
+                  height: math.max(
+                    80.0,
+                    MediaQuery.textScalerOf(context).scale(80.0),
+                  ),
+                  title:
+                      t.itemInfo?.name ??
+                      'Item ${t.itemId} (details unavailable)',
+                  color: Colors.white,
+                  foregroundColor: Colors.black,
+                  onTap: t.itemInfo == null
+                      ? null
+                      : () {
+                          if (!t.loading && t.listing == null) {
+                            BlocProvider.of<TradingPostBloc>(context).add(
+                              LoadTradingPostListingsEvent(itemId: t.itemId),
+                            );
+                          }
 
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => TradingPostItemPage(
-                        item: t.itemInfo!,
-                        orderValue: null,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            )
-            .toList(),
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => TradingPostItemPage(
+                                item: t.itemInfo!,
+                                orderValue: null,
+                              ),
+                            ),
+                          );
+                        },
+                ),
+              )
+              .toList(),
+        ],
       ),
     );
   }
+}
+
+class _RetryNotice extends StatelessWidget {
+  final String message;
+
+  const _RetryNotice({required this.message});
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Theme.of(context).scaffoldBackgroundColor,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(child: Text(message)),
+        TextButton(
+          onPressed: () =>
+              context.read<TradingPostBloc>().add(LoadTradingPostEvent()),
+          child: const Text('Retry'),
+        ),
+      ],
+    ),
+  );
 }
 
 class _DeliveryBackground extends StatelessWidget {

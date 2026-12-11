@@ -33,6 +33,7 @@ class EquipmentPage extends StatelessWidget {
         ),
         body: CharacterDetailsBuilder(
           characterName: _character.name,
+          section: CharacterDetailsSection.items,
           builder: (context, character) {
             final equipmentTab = character.equipmentTabs
                 .where((tab) => tab.tab == _equipmentTab.tab)

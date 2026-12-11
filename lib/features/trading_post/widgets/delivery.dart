@@ -164,14 +164,21 @@ class _TradingPostExpandableDeliveryState
                           children: widget.tradingPostDelivery.items
                               .where((i) => i.id != -1)
                               .map(
-                                (i) => ItemBox(
-                                  item: i.itemInfo,
-                                  hero:
-                                      '${i.id} ${widget.tradingPostDelivery.items.indexOf(i)}',
-                                  quantity: i.count,
-                                  includeMargin: false,
-                                  section: ItemSection.TRADING_POST,
-                                ),
+                                (i) => i.itemInfo == null
+                                    ? SizedBox(
+                                        width: 100,
+                                        child: Text(
+                                          'Item ${i.id}\nQuantity: ${i.count}\nDetails unavailable',
+                                        ),
+                                      )
+                                    : ItemBox(
+                                        item: i.itemInfo,
+                                        hero:
+                                            '${i.id} ${widget.tradingPostDelivery.items.indexOf(i)}',
+                                        quantity: i.count,
+                                        includeMargin: false,
+                                        section: ItemSection.TRADING_POST,
+                                      ),
                               )
                               .toList(),
                         ),

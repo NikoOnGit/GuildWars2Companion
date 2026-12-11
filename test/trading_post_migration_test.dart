@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/features/trading_post/models/delivery.dart'
 import 'package:guildwars2_companion/features/trading_post/models/listing.dart';
 import 'package:guildwars2_companion/features/trading_post/models/price.dart';
 import 'package:guildwars2_companion/features/trading_post/models/transaction.dart';
+import 'package:guildwars2_companion/features/trading_post/models/trading_post_data.dart';
 import 'package:guildwars2_companion/features/trading_post/pages/trading_post.dart';
 import 'package:guildwars2_companion/features/trading_post/pages/trading_post_item.dart';
 import 'package:guildwars2_companion/features/trading_post/repositories/trading_post.dart';
@@ -29,6 +30,8 @@ class _TradingService extends TradingPostService {
   _TradingService(Dio dio) : super(dio: dio);
   bool failListing = false;
   bool failData = false;
+  String? failedSection;
+  bool failDelivery = false;
 
   @override
   Future<List<TradingPostTransaction>> getTransactions(
@@ -36,12 +39,28 @@ class _TradingService extends TradingPostService {
     String type,
   ) async {
     if (failData) throw StateError('Transactions unavailable');
+    if (failedSection == '$time/$type') {
+      throw DioException(
+        requestOptions: RequestOptions(path: '$time/$type'),
+        type: DioExceptionType.connectionTimeout,
+      );
+    }
     return time == 'current' ? [transaction(type == 'buys' ? 1 : 2, 42)] : [];
   }
 
   @override
-  Future<TradingPostDelivery> getDelivery() async =>
-      TradingPostDelivery(coins: 99, items: [DeliveryItem(id: 42, count: 3)]);
+  Future<TradingPostDelivery> getDelivery() async {
+    if (failDelivery) {
+      throw DioException(
+        requestOptions: RequestOptions(path: 'delivery'),
+        type: DioExceptionType.connectionTimeout,
+      );
+    }
+    return TradingPostDelivery(
+      coins: 99,
+      items: [DeliveryItem(id: 42, count: 3)],
+    );
+  }
 
   @override
   Future<TradingPostListing> getListing(int itemId) async {
@@ -74,6 +93,12 @@ class _ItemService extends ItemService {
               )
               .toList();
   }
+
+  @override
+  Future<List<Item>> getAvailableItems(
+    List<int> ids, {
+    required void Function(Object error, StackTrace stackTrace) onFailure,
+  }) => getItems(ids);
 }
 
 void main() {
@@ -93,7 +118,7 @@ void main() {
   });
 
   test(
-    'repository resolves item references and rejects missing items',
+    'repository retains transactions when item metadata is missing',
     () async {
       final dio = Dio();
       addTearDown(dio.close);
@@ -106,11 +131,114 @@ void main() {
       final data = await repository.getTradingPostData();
       expect(items.requested, [42]);
       expect(data.buying.single.itemInfo!.id, 42);
-      expect(data.tradingPostDelivery.items.single.itemInfo!.id, 42);
+      expect(data.tradingPostDelivery!.items.single.itemInfo!.id, 42);
       items.missing = true;
-      await expectLater(repository.getTradingPostData(), throwsStateError);
+      final partial = await repository.getTradingPostData();
+      expect(partial.metadataIncomplete, isTrue);
+      expect(partial.buying.single.quantity, 2);
+      expect(partial.buying.single.itemInfo, isNull);
+      expect(partial.tradingPostDelivery!.items.single.count, 3);
     },
   );
+
+  test(
+    'transaction and delivery failures are independent and recover',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _TradingService(dio)
+        ..failedSection = 'current/buys'
+        ..failDelivery = true;
+      final repository = TradingPostRepository(
+        tradingPostService: service,
+        itemService: _ItemService(dio),
+      );
+      final partial = await repository.getTradingPostData();
+      expect(partial.unavailableSections, {
+        TradingPostSection.buying,
+        TradingPostSection.delivery,
+      });
+      expect(partial.selling.single.quantity, 2);
+      expect(partial.tradingPostDelivery, isNull);
+      service
+        ..failedSection = null
+        ..failDelivery = false;
+      final recovered = await repository.getTradingPostData();
+      expect(recovered.unavailableSections, isEmpty);
+      expect(recovered.buying.single.quantity, 2);
+      expect(recovered.tradingPostDelivery!.coins, 99);
+    },
+  );
+
+  testWidgets('failed sections show retries while other transactions remain', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final service = _TradingService(dio)
+      ..failedSection = 'current/buys'
+      ..failDelivery = true;
+    final bloc = TradingPostBloc(
+      tradingPostRepository: TradingPostRepository(
+        tradingPostService: service,
+        itemService: _ItemService(dio),
+      ),
+    );
+    addTearDown(bloc.close);
+    bloc.add(LoadTradingPostEvent());
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: TradingPostPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Transactions unavailable.'), findsOneWidget);
+    expect(find.text('Delivery unavailable.'), findsOneWidget);
+    await tester.tap(find.text('Selling'));
+    await tester.pumpAndSettle();
+    expect(find.text('Item 42'), findsOneWidget);
+    service
+      ..failedSection = null
+      ..failDelivery = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delivery unavailable.'), findsNothing);
+    await tester.tap(find.text('Buying'));
+    await tester.pumpAndSettle();
+    expect(find.text('Item 42'), findsOneWidget);
+  });
+
+  testWidgets('missing item metadata keeps transaction and delivery counts', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final bloc = TradingPostBloc(
+      tradingPostRepository: TradingPostRepository(
+        tradingPostService: _TradingService(dio),
+        itemService: _ItemService(dio)..missing = true,
+      ),
+    );
+    addTearDown(bloc.close);
+    bloc.add(LoadTradingPostEvent());
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: TradingPostPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Item 42 (details unavailable)'), findsOneWidget);
+    expect(find.text('Some item details are unavailable.'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    await tester.tap(find.text('Funds: '));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Item 42\nQuantity: 3\nDetails unavailable'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('long transaction names fit and selected tabs remain readable', (
     tester,

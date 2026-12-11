@@ -23,6 +23,7 @@ class CharacterBuildSelectionPage extends StatelessWidget {
         appBar: CompanionAppBar(title: 'Builds', color: Colors.purple),
         body: CharacterDetailsBuilder(
           characterName: _character.name,
+          section: CharacterDetailsSection.builds,
           builder: (context, character) {
             return RefreshIndicator(
               backgroundColor: Theme.of(context).colorScheme.secondary,

@@ -6,11 +6,13 @@ import 'package:guildwars2_companion/features/error/widgets/error.dart';
 
 class CharacterDetailsBuilder extends StatelessWidget {
   final String characterName;
+  final CharacterDetailsSection section;
   final Widget Function(BuildContext, Character) builder;
 
   const CharacterDetailsBuilder({
     super.key,
     required this.characterName,
+    required this.section,
     required this.builder,
   });
 
@@ -22,10 +24,16 @@ class CharacterDetailsBuilder extends StatelessWidget {
             return _error(context, RefreshCharacterDetailsEvent());
           }
           if (state is LoadedCharactersState) {
-            if (state.detailsError) {
+            final sectionError = section == CharacterDetailsSection.items
+                ? state.itemsError
+                : state.buildsError;
+            final sectionLoaded = section == CharacterDetailsSection.items
+                ? state.itemsLoaded
+                : state.buildsLoaded;
+            if (sectionError) {
               return _error(context, LoadCharacterDetailsEvent());
             }
-            if (state.detailsLoaded) {
+            if (sectionLoaded) {
               final character = state.characters
                   .where((character) => character.name == characterName)
                   .firstOrNull;
