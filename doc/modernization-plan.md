@@ -16,7 +16,7 @@ Phase 1 environment and dependency findings are in [android-baseline.md](android
 | Dependencies | The package set has been upgraded for Dart 3, including Flutter Bloc 9 and `mobile_scanner` 7.5.0 in place of `qr_code_scanner`. The former Git-hosted SQLite migration dependency, `timer_builder` and Dart-3-incompatible `bubble_bottom_bar` have also been removed or replaced; broader runtime verification remains open. |
 | Android | The modern debug build uses AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5.0, JDK 21, compile SDK 37, target SDK 36 and minimum SDK 24. It launches on an API 36 emulator; signing, release readiness and old-install upgrades remain unverified. |
 | iOS | The Xcode project targets iOS 9.0; the Podfile has its iOS platform declaration commented out. iOS builds require a Mac with Xcode and CocoaPods and have not been tested here. |
-| CI and tests | `.github/workflows/testing.yml` still pins Flutter 2.2.1 and Java 12. The modern Flutter test suite has passed locally; CI migration remains open. |
+| CI and tests | The locally updated workflow pins Flutter 3.50.1, Java 21 and Android SDK 37.0, enforces the lockfile, analyzes, tests and builds a debug APK. Its commands pass locally; an actual GitHub Actions run remains unverified until the workflow is committed and pushed. |
 | Achievements and dailies | Both public legacy daily URLs returned HTTP 503; the [GW2 Wiki](https://wiki.guildwars2.com/wiki/API:2/achievements/daily) marks the old system historical. Step 3.1 separates daily request failures from general achievements. A Wizard's Vault page now displays account-specific daily, weekly and special data; broader game comparison remains open. |
 | Game data | Bundled meta-event schedules now contain 35 sequences through SotO/Janthir/VoE and public Convergence entry; raid tracking contains eight wings/30 API IDs. Source-backed schedules and clear mappings have regressions and Android navigation checks. Fractal dailies use the modern category schema; unsupported strike/Fractal and unlisted raid clears are explained rather than fabricated. |
 | Masteries and wallet | Current public metadata contains 40 mastery tracks across eight regions and 79 currencies. Region names/colors/order and unknown-region fallbacks are repaired. Currency 74 has a blank API name and is explicitly labelled; missing metadata preserves real balances without inventing a name. Game comparisons remain final acceptance checks. |
@@ -44,6 +44,8 @@ HTTP 503 is a point-in-time observation, not proof that every response or remain
 **Exit:** a reproducible Android debug build starts, automated checks pass, and local-data migration is verified or its remaining blocker recorded.
 
 Work on steps 2.1 and 2.2 together and commit related changes together, while tracking their completion separately. Broader runtime and upgrade checks remain open.
+
+Step 2.4 progress: the updated workflow and its pinned actions await a GitHub-hosted run. Analysis fails on errors and warnings while reporting informational deprecations without failing; five existing unused-import warnings were removed. The local offline lockfile check, analysis, 290 tests and debug build passed on Windows. The GitHub-hosted Linux SDK setup and build are not yet verified.
 
 ## Phase 3: repair existing functionality
 

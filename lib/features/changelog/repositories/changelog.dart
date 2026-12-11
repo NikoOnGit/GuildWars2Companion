@@ -1,6 +1,5 @@
 import 'package:guildwars2_companion/features/changelog/models/changelog.dart';
 import 'package:guildwars2_companion/features/changelog/services/changelog.dart';
-import 'package:meta/meta.dart';
 
 class ChangelogRepository {
   final ChangelogService changelogService;

@@ -29,6 +29,8 @@ puro --pub-cache-dir "$((Get-Location).Path)\.pub-cache" -e guildwars2-3-50-1 fl
 
 Changing the active cache may require restarting a Kotlin compiler daemon holding old incremental caches. The shared cache and global Puro configuration were not changed.
 
+The updated GitHub Actions workflow uses Flutter 3.50.1, Temurin JDK 21, Android SDK packages `platforms;android-37.0` and `build-tools;36.0.0`, and the committed dependency lockfile. It runs analysis with warnings fatal and informational notices non-fatal, the full test suite, and an Android debug build. Its GitHub-hosted Linux run remains unverified; the corresponding commands passed locally on Windows with offline dependency resolution.
+
 ## Candidate toolchain
 
 For phase 2, evaluate the separately installed Flutter stable release rather than upgrading the shared default automatically:

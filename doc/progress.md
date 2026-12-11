@@ -23,6 +23,8 @@ Build-storage names now survive incomplete metadata, and world-boss, dungeon and
 
 On 2026-12-11, a fresh Android profile APK was built for arm, arm64 and x64 for the user's review. The existing Kotlin Gradle plugin migration warning remains; the APK was not installed or verified on a device.
 
+CI follow-up: the workflow now pins current actions, Flutter 3.50.1, Java 21 and Android SDK 37.0, enforces the dependency lockfile, runs analysis and tests, and builds a debug APK. Five unused imports were removed; errors and warnings fail analysis while 24 deprecation infos remain visible and non-fatal. The offline lockfile check, analysis, 290 tests and Android debug build passed locally on Windows. A GitHub-hosted Linux run is still required after the workflow is committed and pushed; step 2.4 remains open.
+
 The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch starts from that commit. Real second-account switching and game comparisons remain unchecked final acceptance items.
 
 **Runtime follow-up:** restarting the existing emulator restored app navigation without erasing data. The original ANR trigger remains unproven. Insufficient emulator storage separately prevented installing another large debug APK; a smaller x86-64 profile APK installed successfully and opened authenticated achievement categories/details. No cache, account or settings data was cleared. The Achievements selected-tab label issue remains deferred to the final UI-polish task after porting.
@@ -31,6 +33,7 @@ The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch start
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-11 | Make CI fail on analyzer errors and warnings, but not informational notices. | The user chose to remove five unused imports. The remaining 24 infos are deprecated icon aliases, radio properties and WillPopScope; leave them visible for later migration rather than suppressing them or blocking CI. |
 | 2026-12-11 | Isolate build-storage metadata and account clear failures. | Keep build names, boss timers, dungeon paths and raid encounters available; provide retries and suppress unverified details or progress. Clear retries reload the whole respective section; build-storage retry reloads both eligible bank scopes. World-boss schedules and local definitions remain required. |
 | 2026-12-11 | Isolate Trading Post sections and character metadata/detail scopes. | Preserve available transactions, delivery and quantities during recoverable failures; retry reloads the Trading Post. Characters remain visible without title or profession metadata, and equipment/inventory and build details recover independently. Individual character item/skin and build metadata hydration remains strict within its own scope. |
 | 2026-12-11 | Use the full bottom safe area for the app's bubble navigation. | Stop subtracting eight pixels from the system inset, keep the navigation background behind it and retain selectable controls. Widget checks cover changing insets; three-button and gesture navigation still need Android device verification. |
