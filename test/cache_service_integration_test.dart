@@ -114,6 +114,64 @@ void main() {
   }
 
   test(
+    'achievement skin details preserve partial results and retry missing skins',
+    () async {
+      final previousPath = await sqflite.getDatabasesPath();
+      await sqflite.databaseFactory.setDatabasesPath(directory.path);
+      addTearDown(() => sqflite.databaseFactory.setDatabasesPath(previousPath));
+      dio.options.baseUrl = 'https://example.invalid';
+      var recovered = false;
+      final requests = <String>[];
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests.add(options.uri.queryParameters['ids']!);
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: recovered ? 200 : 206,
+                data: [
+                  {
+                    'id': recovered ? 2 : 1,
+                    'name': recovered ? 'Recovered skin' : 'Available skin',
+                    'type': 'Armor',
+                    'rarity': 'Basic',
+                  },
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      final items = ItemService(dio: dio);
+      await items.loadCachedData();
+      final repository = AchievementRepository(
+        achievementService: AchievementService(dio: dio),
+        characterService: _Characters(),
+        itemService: items,
+      );
+      final achievement = Achievement(
+        id: 1,
+        name: 'Skin collection',
+        bits: [
+          AchievementBits(type: 'Skin', id: 1),
+          AchievementBits(type: 'Skin', id: 2),
+        ],
+      );
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.loaded, isTrue);
+      expect(achievement.skinDetailsIncomplete, isTrue);
+      expect(achievement.bits.first.skin!.name, 'Available skin');
+      expect(achievement.bits.last.skin, isNull);
+      recovered = true;
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.skinDetailsIncomplete, isFalse);
+      expect(achievement.bits.last.skin!.name, 'Recovered skin');
+      expect(requests.last, '2');
+    },
+  );
+
+  test(
     'achievement details retain a missing reward and retry the item lookup',
     () async {
       final previousPath = await sqflite.getDatabasesPath();

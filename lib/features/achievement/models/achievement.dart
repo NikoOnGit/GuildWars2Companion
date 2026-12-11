@@ -23,6 +23,7 @@ class Achievement {
   bool loading = false;
   bool loaded = false;
   bool itemDetailsIncomplete = false;
+  bool skinDetailsIncomplete = false;
   bool titleDetailsIncomplete = false;
   String? categoryName;
   bool favorite = false;

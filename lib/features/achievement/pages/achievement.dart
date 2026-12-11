@@ -397,6 +397,23 @@ class _AchievementPageContent extends StatelessWidget {
               ],
             ),
           ),
+        if (achievement.skinDetailsIncomplete)
+          Card(
+            child: Column(
+              children: [
+                const Text(
+                  'Some achievement skin details are unavailable.',
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: () => context.read<AchievementBloc>().add(
+                    LoadAchievementDetailsEvent(achievementId: achievement.id),
+                  ),
+                  child: const Text('Retry skin details'),
+                ),
+              ],
+            ),
+          ),
         if (description != null && description.isNotEmpty)
           CompanionInfoCard(
             title: 'Description',

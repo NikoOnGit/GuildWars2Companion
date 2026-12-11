@@ -32,6 +32,7 @@ class _Repository extends Fake implements AchievementRepository {
   bool failProgress = false;
   bool failFavorite = false;
   bool incompleteItems = false;
+  bool incompleteSkins = false;
   bool incompleteTitles = false;
   bool removeCategory = false;
   bool partialData = false;
@@ -135,6 +136,7 @@ class _Repository extends Fake implements AchievementRepository {
     detailCalls++;
     if (failDetails) throw StateError('Details unavailable');
     achievement.itemDetailsIncomplete = incompleteItems;
+    achievement.skinDetailsIncomplete = incompleteSkins;
     achievement.titleDetailsIncomplete = incompleteTitles;
     achievement.loading = false;
     achievement.loaded = true;
@@ -237,6 +239,26 @@ void main() {
     bloc.add(LoadAchievementsEvent(includeProgress: true));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('achievement skin warning retries details and recovers', (
+    tester,
+  ) async {
+    repository.incompleteSkins = true;
+    await mountDetails(tester);
+    expect(
+      find.text('Some achievement skin details are unavailable.'),
+      findsOneWidget,
+    );
+    final initialCalls = repository.detailCalls;
+    repository.incompleteSkins = false;
+    await tester.tap(find.text('Retry skin details'));
+    await tester.pumpAndSettle();
+    expect(repository.detailCalls, initialCalls + 1);
+    expect(
+      find.text('Some achievement skin details are unavailable.'),
+      findsNothing,
+    );
+  });
 
   testWidgets('achievement item warning retries details and recovers', (
     tester,

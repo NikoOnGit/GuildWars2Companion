@@ -208,7 +208,9 @@ class _SkinItemBit extends StatelessWidget {
               padding: EdgeInsets.all(4.0),
               child: Text(
                 (bit.type == 'Skin' ? bit.skin?.name : bit.mini?.name) ??
-                    'Item unavailable',
+                    (bit.type == 'Skin'
+                        ? 'Skin unavailable'
+                        : 'Item unavailable'),
                 style: Theme.of(context).textTheme.bodyLarge,
                 textAlign: TextAlign.left,
                 overflow: TextOverflow.ellipsis,
