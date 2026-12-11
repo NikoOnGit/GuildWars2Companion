@@ -21,7 +21,7 @@ Plan steps 2.1 and 2.2 remain separate checkboxes, but are worked on together an
 
 Build-storage names now survive incomplete metadata, and world-boss, dungeon and raid definitions remain visible when account clears are unavailable. Retries reload the relevant permission-selected scope; incomplete builds cannot be opened, and clear results are not presented as known during an outage. These changes were pushed in `fe6d4a2`. The full Flutter suite passed 290 tests and targeted analysis was clean. Physical-device and in-game verification remain deferred.
 
-On 2026-12-11, a fresh Android profile APK including the achievement card polish was built for arm, arm64 and x64 for the user's review. The existing Kotlin Gradle plugin migration warning remains; the APK was not installed or verified on a device.
+On 2026-12-11, a fresh Android profile APK including the achievement card and character resilience changes was built for arm, arm64 and x64 for the user's review. The existing Kotlin Gradle plugin migration warning remains; the APK was not installed or verified on a device.
 
 CI follow-up: the workflow now pins current actions, Flutter 3.50.1, Java 21 and Android SDK 37.0, enforces the dependency lockfile, runs analysis and tests, and builds a debug APK. Five unused imports were removed; errors and warnings fail analysis while 24 deprecation infos remain visible and non-fatal. The offline lockfile check, analysis, 290 tests and Android debug build passed locally on Windows. The workflow was pushed in `123fa3b`, but no GitHub run was visible and checking Actions permissions returned HTTP 403; step 2.4 remains open.
 
@@ -35,6 +35,7 @@ The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch start
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-11 | Isolate character item and build metadata and review Hall of Monuments progress/cache behavior. | Equipment, inventory and builds retain available data with retryable missing-detail warnings. Synthetic Hall progress and outage checks pass; cached definitions expire on a subsequent cache load, not during a long-running session. The full 298-test Flutter suite and changed-file analysis passed; the profile APK built, but device review, real account progress and in-game comparisons remain open. |
 | 2026-12-11 | Polish the shared achievement error card. | Preserve its existing message and retry behavior while improving readability. The 58 achievement recovery and daily tests passed, and targeted analysis was clean; device review remains open. |
 | 2026-12-11 | Start UI polish before the remaining porting and acceptance tasks. | Fix the confirmed daily-tab contrast issue first; keep CI verification, iOS, release checks and in-game acceptance open. Event-activity identification remains last. |
 | 2026-12-11 | Make CI fail on analyzer errors and warnings, but not informational notices. | The user chose to remove five unused imports. The remaining 24 infos are deprecated icon aliases, radio properties and WillPopScope; leave them visible for later migration rather than suppressing them or blocking CI. |

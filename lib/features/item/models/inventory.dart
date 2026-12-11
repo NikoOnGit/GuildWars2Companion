@@ -52,6 +52,23 @@ class InventoryItem {
         .toList();
   }
 
+  void resolveAvailableDetails(Map<int, Item> items, Map<int, Skin> skins) {
+    if (id == -1) return;
+    final details = availableItemDetails(
+      id,
+      skin,
+      upgrades,
+      infusions,
+      items,
+      skins,
+    );
+    itemInfo = details.item;
+    skinInfo = details.skin;
+    upgradesInfo = details.upgrades;
+    infusionsInfo = details.infusions;
+    metadataIncomplete = details.incomplete;
+  }
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'count': count,

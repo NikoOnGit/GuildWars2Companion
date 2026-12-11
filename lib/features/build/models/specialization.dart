@@ -10,8 +10,8 @@ class Specialization {
   String icon;
   String background;
 
-  late List<SkillTrait> minorTraitDetails;
-  late List<SkillTrait> majorTraitDetails;
+  late List<SkillTrait?> minorTraitDetails;
+  late List<SkillTrait?> majorTraitDetails;
 
   Specialization({
     required this.id,

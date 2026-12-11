@@ -8,6 +8,7 @@ import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/equipment.dart';
 import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
+import 'package:guildwars2_companion/features/character/widgets/metadata_unavailable.dart';
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
 
@@ -66,6 +67,9 @@ class _EquipmentLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CompanionListView(
     children: [
+      if (_equipmentTab.equipment.any((entry) => entry.metadataIncomplete) ||
+          _character.equipment.any((entry) => entry.metadataIncomplete))
+        const CharacterMetadataUnavailable(),
       Padding(
         padding: EdgeInsets.all(8.0),
         child: Row(
@@ -142,7 +146,8 @@ class _EquipmentLayout extends StatelessWidget {
       return equipment;
     }
 
-    if (equipment.itemInfo?.rarity != "Legendary") {
+    if (equipment.itemInfo != null &&
+        equipment.itemInfo!.rarity != "Legendary") {
       // Due to current legendary equipmenttab bug.
       // Grab the correct index. Important when using two of the same weapon, like two identical daggers with different upgrades.
       final index = _equipmentTab.equipment
@@ -180,6 +185,28 @@ class _EquipmentSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final equipment = _equipment;
+    if (equipment != null && equipment.itemInfo == null) {
+      return Semantics(
+        label: 'Item ${equipment.id}, details unavailable',
+        child: Container(
+          width: small ? 45 : 55,
+          height: small ? 45 : 55,
+          margin: const EdgeInsets.all(4),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade700,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: FittedBox(
+            child: Text(
+              'ID ${equipment.id}',
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      );
+    }
     return ItemBox(
       size: small ? 45.0 : 55.0,
       item: _equipment?.itemInfo,
@@ -189,6 +216,7 @@ class _EquipmentSlot extends StatelessWidget {
       upgradesInfo: _equipment?.upgradesInfo,
       infusionsInfo: _equipment?.infusionsInfo,
       includeMargin: true,
+      enablePopup: equipment?.metadataIncomplete != true,
       section: ItemSection.EQUIPMENT,
     );
   }

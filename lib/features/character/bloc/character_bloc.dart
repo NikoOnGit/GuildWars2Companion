@@ -92,7 +92,7 @@ class CharacterBloc extends Bloc<CharacterEvent, CharacterState> {
             ? Future.value(true)
             : _loadDetailSection(
                 'builds',
-                () => buildRepository.fillBuildInformation(builds),
+                () => buildRepository.fillAvailableBuildInformation(builds),
               ),
       ]);
       emit(

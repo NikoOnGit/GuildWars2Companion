@@ -96,4 +96,14 @@ class BuildService {
 
   Future<List<SkillTrait>> getTraits(List<int> traitIds) =>
       _traitCacheService.getData(traitIds);
+
+  Future<List<SkillTrait>> getAvailableSkills(
+    List<int> ids, {
+    required void Function(Object, StackTrace) onFailure,
+  }) => _skillCacheService.getData(ids, onFailure: onFailure);
+
+  Future<List<SkillTrait>> getAvailableTraits(
+    List<int> ids, {
+    required void Function(Object, StackTrace) onFailure,
+  }) => _traitCacheService.getData(ids, onFailure: onFailure);
 }

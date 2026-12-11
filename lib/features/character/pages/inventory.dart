@@ -8,9 +8,10 @@ import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart
 import 'package:guildwars2_companion/features/character/models/bags.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
+import 'package:guildwars2_companion/features/character/widgets/metadata_unavailable.dart';
+import 'package:guildwars2_companion/features/bank/widgets/bank_item_box.dart';
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/models/inventory.dart';
-import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
 
 class InventoryPage extends StatelessWidget {
   final Character _character;
@@ -37,14 +38,22 @@ class InventoryPage extends StatelessWidget {
                 await Future.delayed(Duration(milliseconds: 200), () {});
               },
               child: CompanionListView(
-                children: character.bags
-                    .map(
-                      (b) => _InventoryBag(
-                        bag: b,
-                        index: character.bags.indexOf(b),
-                      ),
-                    )
-                    .toList(),
+                children: [
+                  if (character.bags.any(
+                    (bag) =>
+                        bag.itemInfo == null ||
+                        bag.inventory.any((item) => item.metadataIncomplete),
+                  ))
+                    const CharacterMetadataUnavailable(),
+                  ...character.bags
+                      .map(
+                        (b) => _InventoryBag(
+                          bag: b,
+                          index: character.bags.indexOf(b),
+                        ),
+                      )
+                      .toList(),
+                ],
               ),
             );
           },
@@ -74,12 +83,18 @@ class _InventoryBag extends StatelessWidget {
             padding: EdgeInsets.all(8.0),
             child: Row(
               children: <Widget>[
-                ItemBox(
-                  item: bag.itemInfo,
-                  hero: '$index ${bag.id}',
-                  size: 45.0,
-                  includeMargin: false,
-                  section: ItemSection.INVENTORY,
+                SizedBox(
+                  width: 45,
+                  height: 45,
+                  child: FittedBox(
+                    child: BankItemBox(
+                      id: bag.id,
+                      quantity: 1,
+                      item: bag.itemInfo,
+                      hero: '$index ${bag.id}',
+                      section: ItemSection.INVENTORY,
+                    ),
+                  ),
                 ),
                 Expanded(
                   child: Padding(
@@ -114,14 +129,16 @@ class _InventoryBag extends StatelessWidget {
                 children: inventory
                     .where((i) => i.id != -1)
                     .map(
-                      (i) => ItemBox(
+                      (i) => BankItemBox(
+                        id: i.id,
                         item: i.itemInfo,
                         skin: i.skinInfo,
                         hero: '$index ${inventory.indexOf(i)} ${i.id}',
                         upgradesInfo: i.upgradesInfo,
                         infusionsInfo: i.infusionsInfo,
-                        quantity: i.charges ?? i.count,
-                        includeMargin: false,
+                        quantity: i.count,
+                        charges: i.charges,
+                        incomplete: i.metadataIncomplete,
                         section: ItemSection.INVENTORY,
                       ),
                     )

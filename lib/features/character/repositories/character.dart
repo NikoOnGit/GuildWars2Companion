@@ -6,7 +6,6 @@ import 'package:guildwars2_companion/features/character/models/profession.dart';
 import 'package:guildwars2_companion/features/character/models/title.dart';
 import 'package:guildwars2_companion/features/character/services/character.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
-import 'package:guildwars2_companion/features/item/models/item_references.dart';
 import 'package:guildwars2_companion/features/item/models/skin.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 
@@ -103,21 +102,41 @@ class CharacterRepository {
       }
     }
 
+    void onMetadataFailure(Object error, StackTrace stackTrace) {
+      debugPrint('Character item metadata unavailable: ${error.runtimeType}');
+    }
+
     final networkResults = await Future.wait([
-      itemService.getItems(itemIds.toList()),
-      itemService.getSkins(skinIds.toList()),
+      itemService.getAvailableItems(
+        itemIds.toList(),
+        onFailure: onMetadataFailure,
+      ),
+      itemService.getAvailableSkins(
+        skinIds.toList(),
+        onFailure: onMetadataFailure,
+      ),
     ]);
-    final items = networkResults[0] as List<Item>;
-    final skins = networkResults[1] as List<Skin>;
+    final items = {
+      for (final item in networkResults[0] as List<Item>) item.id: item,
+    };
+    final skins = {
+      for (final skin in networkResults[1] as List<Skin>) skin.id: skin,
+    };
     for (final character in characters) {
       for (final bag in character.bags) {
-        bag.itemInfo = requireItemReference(items, bag.id);
+        bag.itemInfo = items[bag.id];
+        if (bag.itemInfo == null)
+          debugPrint('Character bag ${bag.id} was not returned');
         for (final entry in bag.inventory) {
-          entry.resolveDetails(items, skins);
+          entry.resolveAvailableDetails(items, skins);
+          if (entry.metadataIncomplete)
+            debugPrint('Character item ${entry.id} has missing metadata');
         }
       }
       for (final entry in _equipmentFor(character)) {
-        entry.resolveDetails(items, skins);
+        entry.resolveAvailableDetails(items, skins);
+        if (entry.metadataIncomplete)
+          debugPrint('Character item ${entry.id} has missing metadata');
       }
     }
   }

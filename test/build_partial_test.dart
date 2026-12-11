@@ -13,6 +13,7 @@ class _BuildService extends BuildService {
   int specializationRequests = 0;
   bool omitSkills = false;
   bool omitTraits = false;
+  final missingTraitIds = <int>{};
   bool omitSpecializations = false;
   bool useRealSpecializations = false;
   Object? specializationFailure;
@@ -55,8 +56,23 @@ class _BuildService extends BuildService {
     requestedTraits = ids;
     return omitTraits
         ? []
-        : ids.map((id) => SkillTrait(id: id, name: 'Trait $id')).toList();
+        : ids
+              .where((id) => !missingTraitIds.contains(id))
+              .map((id) => SkillTrait(id: id, name: 'Trait $id'))
+              .toList();
   }
+
+  @override
+  Future<List<SkillTrait>> getAvailableSkills(
+    List<int> ids, {
+    required void Function(Object, StackTrace) onFailure,
+  }) => getSkills(ids);
+
+  @override
+  Future<List<SkillTrait>> getAvailableTraits(
+    List<int> ids, {
+    required void Function(Object, StackTrace) onFailure,
+  }) => getTraits(ids);
 }
 
 Build partialBuild() => Build.fromJson({
@@ -80,6 +96,78 @@ Build partialBuild() => Build.fromJson({
 });
 
 void main() {
+  test(
+    'character builds retain available skills and recover missing metadata',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _BuildService(dio)..omitTraits = true;
+      final repository = BuildRepository(buildService: service);
+      final build = partialBuild();
+      await repository.fillAvailableBuildInformation([build]);
+      expect(build.metadataIncomplete, isTrue);
+      expect(build.skills!.eliteDetails?.id, 3);
+      expect(build.specializations!.last.specializationDetails?.id, 1);
+      expect(
+        build
+            .specializations!
+            .last
+            .specializationDetails!
+            .minorTraitDetails
+            .first,
+        isNull,
+      );
+      service.omitTraits = false;
+      service.missingTraitIds.add(10);
+      service.omitSkills = true;
+      await repository.fillAvailableBuildInformation([build]);
+      expect(build.metadataIncomplete, isTrue);
+      expect(build.skills!.eliteDetails, isNull);
+      expect(build.specializations!.last.specializationDetails?.id, 1);
+      expect(
+        build.specializations!.last.specializationDetails!.minorTraitDetails[0],
+        isNull,
+      );
+      expect(
+        build
+            .specializations!
+            .last
+            .specializationDetails!
+            .minorTraitDetails[1]
+            ?.id,
+        11,
+      );
+      service.omitSkills = false;
+      service.missingTraitIds.clear();
+      await repository.fillAvailableBuildInformation([build]);
+      expect(build.metadataIncomplete, isFalse);
+      expect(build.skills!.eliteDetails?.id, 3);
+    },
+  );
+
+  test(
+    'character build metadata does not hide cancellation or database errors',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _BuildService(dio);
+      final repository = BuildRepository(buildService: service);
+      for (final error in [
+        DioException(
+          requestOptions: RequestOptions(path: '/specializations'),
+          type: DioExceptionType.cancel,
+        ),
+        StateError('database failure'),
+      ]) {
+        service.specializationFailure = error;
+        await expectLater(
+          repository.fillAvailableBuildInformation([partialBuild()]),
+          throwsA(same(error)),
+        );
+      }
+    },
+  );
+
   test('partial selections preserve null slot positions in JSON', () {
     final build = partialBuild();
     final copy = Build.fromJson(build.toJson());

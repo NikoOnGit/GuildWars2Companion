@@ -14,6 +14,7 @@ class Equipment {
   int? skin;
   Item? itemInfo;
   Skin? skinInfo;
+  bool metadataIncomplete = false;
 
   Equipment({
     required this.id,
@@ -46,6 +47,22 @@ class Equipment {
         .whereType<int>()
         .map((id) => requireItemReference(items, id))
         .toList();
+  }
+
+  void resolveAvailableDetails(Map<int, Item> items, Map<int, Skin> skins) {
+    final details = availableItemDetails(
+      id,
+      skin,
+      upgrades,
+      infusions,
+      items,
+      skins,
+    );
+    itemInfo = details.item;
+    skinInfo = details.skin;
+    upgradesInfo = details.upgrades;
+    infusionsInfo = details.infusions;
+    metadataIncomplete = details.incomplete;
   }
 
   Map<String, dynamic> toJson() => {

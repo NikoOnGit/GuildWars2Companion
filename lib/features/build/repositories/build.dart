@@ -45,6 +45,135 @@ class BuildRepository {
     }
   }
 
+  Future<void> fillAvailableBuildInformation(List<Build> builds) async {
+    if (builds.isEmpty) return;
+    for (final build in builds) {
+      build.metadataIncomplete = false;
+      for (final spec in build.specializations ?? <BuildSpecialization>[]) {
+        spec.specializationDetails = null;
+      }
+      for (final skills in [
+        build.skills,
+        build.aquaticSkills,
+      ].whereType<BuildSkillset>()) {
+        skills.healDetails = null;
+        skills.eliteDetails = null;
+        skills.utilityDetails = List.filled(skills.utilities.length, null);
+      }
+    }
+
+    final specializationIds = builds
+        .expand((build) => build.specializations ?? <BuildSpecialization>[])
+        .map((spec) => spec.id)
+        .whereType<int>()
+        .toSet();
+    List<Specialization> specializations = [];
+    if (specializationIds.isNotEmpty) {
+      try {
+        specializations = await buildService.getSpecializations();
+      } on DioException catch (error) {
+        if (error.type == DioExceptionType.cancel ||
+            error.type == DioExceptionType.unknown)
+          rethrow;
+        debugPrint('Character specializations unavailable: ${error.type.name}');
+      } on TypeError catch (error) {
+        debugPrint('Invalid character specializations: $error');
+      } on FormatException catch (error) {
+        debugPrint('Invalid character specializations: ${error.message}');
+      }
+    }
+    final specsById = {for (final spec in specializations) spec.id: spec};
+    final traitIds = <int>{};
+    final skillIds = <int>{};
+    for (final build in builds) {
+      for (final entry in build.specializations ?? <BuildSpecialization>[]) {
+        final spec = specsById[entry.id];
+        if (entry.id == null) continue;
+        if (spec == null ||
+            spec.minorTraits.length != 3 ||
+            spec.majorTraits.length != 9 ||
+            entry.traits.whereType<int>().any(
+              (id) => !spec.majorTraits.contains(id),
+            )) {
+          build.metadataIncomplete = true;
+          buildService.invalidateSpecializations();
+          debugPrint(
+            'Character specialization ${entry.id} is unavailable or incomplete',
+          );
+          continue;
+        }
+        traitIds.addAll(spec.minorTraits);
+        traitIds.addAll(spec.majorTraits);
+      }
+      for (final skills in [
+        build.skills,
+        build.aquaticSkills,
+      ].whereType<BuildSkillset>()) {
+        if (skills.heal != null) skillIds.add(skills.heal!);
+        if (skills.elite != null) skillIds.add(skills.elite!);
+        skillIds.addAll(skills.utilities.whereType<int>());
+      }
+    }
+    void onFailure(Object error, StackTrace stackTrace) {
+      debugPrint('Character build metadata unavailable: ${error.runtimeType}');
+    }
+
+    final results = await Future.wait([
+      buildService.getAvailableTraits(traitIds.toList(), onFailure: onFailure),
+      buildService.getAvailableSkills(skillIds.toList(), onFailure: onFailure),
+    ]);
+    final traits = {for (final entry in results[0]) entry.id: entry};
+    final skills = {for (final entry in results[1]) entry.id: entry};
+    for (final build in builds) {
+      for (final entry in build.specializations ?? <BuildSpecialization>[]) {
+        if (entry.id == null) continue;
+        final spec = specsById[entry.id];
+        if (spec == null ||
+            spec.minorTraits.length != 3 ||
+            spec.majorTraits.length != 9 ||
+            entry.traits.whereType<int>().any(
+              (id) => !spec.majorTraits.contains(id),
+            )) {
+          build.metadataIncomplete = true;
+          continue;
+        }
+        if ([
+          ...spec.minorTraits,
+          ...spec.majorTraits,
+        ].any((id) => !traits.containsKey(id))) {
+          build.metadataIncomplete = true;
+        }
+        spec.minorTraitDetails = spec.minorTraits
+            .map((id) => traits[id])
+            .toList();
+        spec.majorTraitDetails = spec.majorTraits
+            .map((id) => traits[id])
+            .toList();
+        entry.specializationDetails = spec;
+      }
+      for (final selected in [
+        build.skills,
+        build.aquaticSkills,
+      ].whereType<BuildSkillset>()) {
+        selected.healDetails = skills[selected.heal];
+        selected.eliteDetails = skills[selected.elite];
+        selected.utilityDetails = selected.utilities
+            .map((id) => skills[id])
+            .toList();
+        if ((selected.heal != null && selected.healDetails == null) ||
+            (selected.elite != null && selected.eliteDetails == null) ||
+            selected.utilities.whereType<int>().any(
+              (id) => !skills.containsKey(id),
+            )) {
+          build.metadataIncomplete = true;
+        }
+      }
+      if (build.metadataIncomplete) {
+        debugPrint('Character build ${build.name} has missing metadata');
+      }
+    }
+  }
+
   Future<void> fillBuildInformation(
     List<Build> builds, {
     List<Specialization>? fetchedSpecializations,

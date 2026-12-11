@@ -73,6 +73,7 @@ class _AchievementService extends AchievementService {
   bool incompleteCategories = false;
   Object? progressError;
   int progressCalls = 0;
+  List<AchievementProgress>? progressOverride;
   Completer<void>? pendingGroups;
   AchievementCatalog<AchievementGroup>? groupsOverride;
   AchievementCatalog<AchievementCategory>? categoriesOverride;
@@ -146,6 +147,7 @@ class _AchievementService extends AchievementService {
     progressCalls++;
     final error = progressError;
     if (error != null) throw error;
+    if (progressOverride != null) return progressOverride!;
     return [
       AchievementProgress(id: 1, done: true),
       AchievementProgress(id: 3, done: true),
@@ -452,6 +454,49 @@ void main() {
       expect(recovered.categoriesUnavailable, isFalse);
       expect(recovered.achievementGroups.single.categoriesInfo.single.id, 1);
       expect(recovered.achievementPoints, isNotNull);
+    },
+  );
+
+  test(
+    'Hall of Monuments categories associate account progress and isolate outages',
+    () async {
+      service.groupsOverride = AchievementCatalog(
+        entries: [
+          AchievementGroup(
+            id: 'monuments',
+            name: 'Hall of Monuments',
+            description: '',
+            order: 0,
+            categories: [50],
+          ),
+        ],
+      );
+      service.categoriesOverride = AchievementCatalog(
+        entries: [
+          AchievementCategory(
+            id: 50,
+            name: 'Monuments',
+            description: '',
+            order: 0,
+            icon: '',
+            achievements: [9639, 9640],
+          ),
+        ],
+      );
+      service.progressOverride = [AchievementProgress(id: 9639, done: true)];
+      var data = await repository.getAchievements(true);
+      var category = data.achievementGroups.single.categoriesInfo.single;
+      expect(category.achievementsInfo.map((entry) => entry.id), [9639, 9640]);
+      expect(category.achievementsInfo.first.progress?.done, isTrue);
+      expect(category.completedAchievements, 1);
+      service.progressError = DioException(
+        requestOptions: RequestOptions(path: '/account/achievements'),
+      );
+      data = await repository.getAchievements(true);
+      category = data.achievementGroups.single.categoriesInfo.single;
+      expect(data.progressUnavailable, isTrue);
+      expect(category.completedAchievements, isNull);
+      expect(category.achievementsInfo, hasLength(2));
     },
   );
 

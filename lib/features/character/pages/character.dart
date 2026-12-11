@@ -11,7 +11,7 @@ import 'package:guildwars2_companion/core/widgets/header.dart';
 import 'package:guildwars2_companion/core/widgets/info_box.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
-import 'package:guildwars2_companion/features/build/pages/build.dart';
+import 'package:guildwars2_companion/features/character/pages/build.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/pages/build_selection.dart';
@@ -263,8 +263,9 @@ class _CharacterButtons extends StatelessWidget {
                             character.buildTabs.first.build != null) {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => BuildPage(
-                                character.buildTabs.first.build!,
+                              builder: (context) => CharacterBuildPage(
+                                characterName: character.name,
+                                tab: character.buildTabs.first.tab,
                                 singular: true,
                               ),
                             ),

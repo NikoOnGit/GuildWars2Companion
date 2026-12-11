@@ -5,7 +5,7 @@ import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/cached_image.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
-import 'package:guildwars2_companion/features/build/pages/build.dart';
+import 'package:guildwars2_companion/features/character/pages/build.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
@@ -45,7 +45,11 @@ class CharacterBuildSelectionPage extends StatelessWidget {
                                   ? b.build!.name
                                   : 'Nameless build',
                               height: 64,
-                              subtitles: [if (b.isActive) 'Active'],
+                              subtitles: [
+                                if (b.isActive) 'Active',
+                                if (b.build!.metadataIncomplete)
+                                  'Some details unavailable',
+                              ],
                               leading: ColorFiltered(
                                 child: CompanionCachedImage(
                                   imageUrl: character.professionInfo?.iconBig,
@@ -61,7 +65,10 @@ class CharacterBuildSelectionPage extends StatelessWidget {
                               ),
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => BuildPage(b.build!),
+                                  builder: (context) => CharacterBuildPage(
+                                    characterName: character.name,
+                                    tab: b.tab,
+                                  ),
                                 ),
                               ),
                             ),

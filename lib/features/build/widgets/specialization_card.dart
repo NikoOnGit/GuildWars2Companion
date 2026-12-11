@@ -77,6 +77,7 @@ class _SpecializationRow extends StatelessWidget {
                 BuildSkillTraitBox(
                   hero: 'spec_${index}_minor_0',
                   skillTrait: specialization.minorTraitDetails[0],
+                  unavailableLabel: 'Minor trait unavailable',
                   size: 32.0,
                   horizontalMargin: 4.0,
                   skillTraitType: 'Minor trait',
@@ -92,6 +93,7 @@ class _SpecializationRow extends StatelessWidget {
                 BuildSkillTraitBox(
                   hero: 'spec_${index}_minor_1',
                   skillTrait: specialization.minorTraitDetails[1],
+                  unavailableLabel: 'Minor trait unavailable',
                   size: 32.0,
                   horizontalMargin: 4.0,
                   skillTraitType: 'Minor trait',
@@ -107,6 +109,7 @@ class _SpecializationRow extends StatelessWidget {
                 BuildSkillTraitBox(
                   hero: 'spec_${index}_minor_2',
                   skillTrait: specialization.minorTraitDetails[2],
+                  unavailableLabel: 'Minor trait unavailable',
                   size: 32.0,
                   horizontalMargin: 4.0,
                   skillTraitType: 'Minor trait',
@@ -145,12 +148,16 @@ class _TraitColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: Iterable.generate(3, (index) {
-        SkillTrait major = specialization.majorTraitDetails[traitIndex + index];
+        SkillTrait? major =
+            specialization.majorTraitDetails[traitIndex + index];
 
         return BuildSkillTraitBox(
           hero: 'spec_${specializationIndex}_major_${traitIndex}_$index',
           skillTrait: major,
-          greyedOut: major.id != activatedTraitId,
+          unavailableLabel: 'Major trait unavailable',
+          greyedOut:
+              specialization.majorTraits[traitIndex + index] !=
+              activatedTraitId,
           size: 38.0,
           horizontalMargin: 4.0,
           skillTraitType: 'Major trait',

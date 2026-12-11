@@ -8,6 +8,7 @@ import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/account/models/token_info.dart';
 import 'package:guildwars2_companion/features/character/pages/character.dart';
+import 'package:guildwars2_companion/features/character/pages/build.dart';
 import 'package:guildwars2_companion/features/character/pages/characters.dart';
 import 'package:guildwars2_companion/features/character/pages/equipment.dart';
 import 'package:guildwars2_companion/features/character/pages/equipment_selection.dart';
@@ -104,7 +105,12 @@ class _BuildRepository extends BuildRepository {
   _BuildRepository(Dio dio) : super(buildService: BuildService(dio: dio));
   List<Build>? received;
   bool failDetails = false;
+  bool incomplete = false;
   int calls = 0;
+
+  @override
+  Future<void> fillAvailableBuildInformation(List<Build> builds) =>
+      fillBuildInformation(builds);
 
   @override
   Future<void> fillBuildInformation(
@@ -114,12 +120,16 @@ class _BuildRepository extends BuildRepository {
     calls++;
     if (failDetails) throw StateError('Build lookup failed');
     received = builds;
+    for (final build in builds) {
+      build.metadataIncomplete = incomplete;
+    }
   }
 }
 
 class _ItemService extends ItemService {
   _ItemService(Dio dio) : super(dio: dio);
   List<int> requestedItems = [];
+  Set<int> missingItems = {};
 
   @override
   Future<List<Item>> getItems(List<int> ids) async {
@@ -129,6 +139,21 @@ class _ItemService extends ItemService {
 
   @override
   Future<List<Skin>> getSkins(List<int> ids) async => [];
+
+  @override
+  Future<List<Item>> getAvailableItems(
+    List<int> ids, {
+    required void Function(Object, StackTrace) onFailure,
+  }) async {
+    requestedItems = ids;
+    return ids.where((id) => !missingItems.contains(id)).map(item).toList();
+  }
+
+  @override
+  Future<List<Skin>> getAvailableSkins(
+    List<int> ids, {
+    required void Function(Object, StackTrace) onFailure,
+  }) async => [];
 }
 
 Item item(int id) => Item.fromJson({
@@ -141,6 +166,127 @@ Item item(int id) => Item.fromJson({
 });
 
 void main() {
+  testWidgets('open character build retries and shows refreshed details', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final characters = _CharacterRepository(dio)..release.complete();
+    characters.character.buildTabs.single.build = Build(
+      name: 'Example build',
+      profession: 'Guardian',
+    );
+    final builds = _BuildRepository(dio)..incomplete = true;
+    final bloc = CharacterBloc(
+      characterRepository: characters,
+      buildRepository: builds,
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere(
+      (state) => state is LoadedCharactersState && state.detailsLoaded,
+    );
+    bloc
+      ..add(LoadCharactersEvent())
+      ..add(LoadCharacterDetailsEvent());
+    await loaded;
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: const MaterialApp(
+          home: CharacterBuildPage(characterName: 'Example', tab: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Example build'), findsOneWidget);
+    expect(find.text('Some build details are unavailable.'), findsOneWidget);
+    builds.incomplete = false;
+    await tester.tap(find.text('Retry character details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Example build'), findsOneWidget);
+    expect(find.text('Some build details are unavailable.'), findsNothing);
+  });
+
+  testWidgets('equipment shows missing item and retry recovers in place', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final characters = _CharacterRepository(dio)..release.complete();
+    final service = characters.itemService as _ItemService;
+    service.missingItems = {42};
+    final bloc = CharacterBloc(
+      characterRepository: characters,
+      buildRepository: _BuildRepository(dio),
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere(
+      (state) => state is LoadedCharactersState && state.detailsLoaded,
+    );
+    bloc
+      ..add(LoadCharactersEvent())
+      ..add(LoadCharacterDetailsEvent());
+    await loaded;
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(
+          home: EquipmentPage(
+            characters.character,
+            characters.character.equipmentTabs.single,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ID 42'), findsOneWidget);
+    expect(find.text('Some item details are unavailable.'), findsOneWidget);
+    service.missingItems = {};
+    await tester.tap(find.text('Retry character details'));
+    await tester.pumpAndSettle();
+    expect(find.text('ID 42'), findsNothing);
+    expect(find.text('Some item details are unavailable.'), findsNothing);
+  });
+
+  test(
+    'character item metadata failures preserve entries and recover',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final json = makeCharacter().toJson();
+      json['bags'] = [
+        {
+          'id': 5,
+          'size': 2,
+          'inventory': [
+            {'id': 8, 'count': 3, 'skin': 99},
+            {'id': 9, 'count': 2},
+          ],
+        },
+      ];
+      final character = Character.fromJson(json);
+      final service = _ItemService(dio)..missingItems = {7, 9};
+      final repository = CharacterRepository(
+        characterService: CharacterService(dio: dio),
+        itemService: service,
+      );
+      await repository.getCharacterItems([character]);
+      final gear = character.equipmentTabs.single.equipment.single;
+      expect(gear.itemInfo?.id, 42);
+      expect(gear.metadataIncomplete, isTrue);
+      expect(character.bags.single.inventory.first.count, 3);
+      expect(character.bags.single.inventory.first.metadataIncomplete, isTrue);
+      expect(character.bags.single.inventory.last.count, 2);
+      expect(character.bags.single.inventory.last.itemInfo, isNull);
+      service.missingItems = {};
+      await repository.getCharacterItems([character]);
+      expect(gear.metadataIncomplete, isFalse);
+      expect(gear.upgradesInfo.single.id, 7);
+      expect(character.bags.single.inventory.last.metadataIncomplete, isFalse);
+      expect(character.bags.single.inventory.first.metadataIncomplete, isTrue);
+    },
+  );
+
   for (final failedItems in [true, false]) {
     testWidgets(
       'character ${failedItems ? "item" : "build"} detail failure leaves the other section usable',
