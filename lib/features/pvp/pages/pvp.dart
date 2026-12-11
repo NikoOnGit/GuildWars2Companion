@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/pvp/bloc/pvp_bloc.dart';
-import 'package:guildwars2_companion/features/pvp/models/game.dart';
-import 'package:guildwars2_companion/features/pvp/models/standing.dart';
 import 'package:guildwars2_companion/features/pvp/models/stats.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
@@ -39,8 +37,7 @@ class PvpPage extends StatelessWidget {
           if (state is LoadedPvpState) {
             return _Body(
               pvpStats: state.pvpStats,
-              pvpStandings: state.pvpStandings,
-              pvpGames: state.pvpGames,
+              rankMetadataIncomplete: state.rankMetadataIncomplete,
             );
           }
 
@@ -68,22 +65,18 @@ class _Placeholder extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  final PvpStats pvpStats;
-  final List<PvpStanding> pvpStandings;
-  final List<PvpGame> pvpGames;
+  final PvpStats? pvpStats;
+  final bool rankMetadataIncomplete;
 
-  _Body({
-    required this.pvpStats,
-    required this.pvpStandings,
-    required this.pvpGames,
-  });
+  _Body({required this.pvpStats, required this.rankMetadataIncomplete});
 
   @override
   Widget build(BuildContext context) {
-    final ranked = pvpStats.ladders?.ranked;
-    final unranked = pvpStats.ladders?.unranked;
-    final pointsNeeded = pvpStats.pvpRankPointsNeeded;
-    final progressPoints = pvpStats.pvpRankProgressPoints;
+    final stats = pvpStats;
+    final ranked = stats?.ladders?.ranked;
+    final unranked = stats?.ladders?.unranked;
+    final pointsNeeded = stats?.pvpRankPointsNeeded;
+    final progressPoints = stats?.pvpRankProgressPoints;
     return Scaffold(
       body: Column(
         children: <Widget>[
@@ -92,73 +85,101 @@ class _Body extends StatelessWidget {
             includeBack: true,
             child: Column(
               children: <Widget>[
-                SizedBox(
-                  height: 48.0,
-                  child: FittedBox(
-                    fit: BoxFit.none,
-                    child: CompanionCachedImage(
-                      height: 96.0,
-                      imageUrl: pvpStats.rank?.icon,
-                      color: Colors.white,
-                      iconSize: 20,
-                      fit: null,
-                    ),
+                if (stats == null) ...[
+                  const Text(
+                    'PvP statistics are unavailable.',
+                    style: TextStyle(color: Colors.white),
                   ),
-                ),
-                Text(
-                  'Rank ${pvpStats.pvpRank}',
-                  style: Theme.of(context).textTheme.displayLarge,
-                ),
-                if (pvpStats.pvpRank < 80 &&
-                    progressPoints != null &&
-                    pointsNeeded != null &&
-                    pointsNeeded > 0)
-                  Container(
-                    margin: EdgeInsets.all(4.0),
-                    width: 128.0,
-                    height: 8.0,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4.0),
-                      child: LinearProgressIndicator(
-                        value: progressPoints / pointsNeeded,
+                  TextButton(
+                    onPressed: () =>
+                        context.read<PvpBloc>().add(LoadPvpEvent()),
+                    style: TextButton.styleFrom(foregroundColor: Colors.white),
+                    child: const Text('Retry loading PvP'),
+                  ),
+                ] else ...[
+                  SizedBox(
+                    height: 48.0,
+                    child: FittedBox(
+                      fit: BoxFit.none,
+                      child: CompanionCachedImage(
+                        height: 96.0,
+                        imageUrl: stats.rank?.icon,
                         color: Colors.white,
-                        backgroundColor: Colors.white24,
+                        iconSize: 20,
+                        fit: null,
                       ),
                     ),
                   ),
-                if (pvpStats.pvpRank < 80 &&
-                    (progressPoints == null || pointsNeeded == null))
-                  Tooltip(
-                    message:
-                        'The API rank points do not match the available rank thresholds.',
-                    child: Text(
-                      'Rank progress unavailable',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyLarge?.copyWith(color: Colors.white),
+                  Text(
+                    'Rank ${stats.pvpRank}',
+                    style: Theme.of(context).textTheme.displayLarge,
+                  ),
+                  if (stats.pvpRank < 80 &&
+                      progressPoints != null &&
+                      pointsNeeded != null &&
+                      pointsNeeded > 0)
+                    Container(
+                      margin: EdgeInsets.all(4.0),
+                      width: 128.0,
+                      height: 8.0,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4.0),
+                        child: LinearProgressIndicator(
+                          value: progressPoints / pointsNeeded,
+                          color: Colors.white,
+                          backgroundColor: Colors.white24,
+                        ),
+                      ),
+                    ),
+                  if (stats.pvpRank < 80 &&
+                      !rankMetadataIncomplete &&
+                      (progressPoints == null || pointsNeeded == null))
+                    Tooltip(
+                      message:
+                          'The API rank points do not match the available rank thresholds.',
+                      child: Text(
+                        'Rank progress unavailable',
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyLarge?.copyWith(color: Colors.white),
+                      ),
+                    ),
+                  if (rankMetadataIncomplete) ...[
+                    const Text(
+                      'PvP rank details are unavailable.',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          context.read<PvpBloc>().add(LoadPvpEvent()),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Retry loading PvP'),
+                    ),
+                  ],
+                  Container(
+                    width: double.infinity,
+                    margin: EdgeInsets.only(top: 8.0),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceEvenly,
+                      runSpacing: 16.0,
+                      children: <Widget>[
+                        if (unranked != null &&
+                            unranked.wins + unranked.losses != 0)
+                          _WinRateInfoBox(
+                            header: 'Unranked\nwinrate',
+                            winLoss: unranked,
+                          ),
+                        if (ranked != null && ranked.wins + ranked.losses != 0)
+                          _WinRateInfoBox(
+                            header: 'Ranked\nwinrate',
+                            winLoss: ranked,
+                          ),
+                      ],
                     ),
                   ),
-                Container(
-                  width: double.infinity,
-                  margin: EdgeInsets.only(top: 8.0),
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceEvenly,
-                    runSpacing: 16.0,
-                    children: <Widget>[
-                      if (unranked != null &&
-                          unranked.wins + unranked.losses != 0)
-                        _WinRateInfoBox(
-                          header: 'Unranked\nwinrate',
-                          winLoss: unranked,
-                        ),
-                      if (ranked != null && ranked.wins + ranked.losses != 0)
-                        _WinRateInfoBox(
-                          header: 'Ranked\nwinrate',
-                          winLoss: ranked,
-                        ),
-                    ],
-                  ),
-                ),
+                ],
               ],
             ),
           ),

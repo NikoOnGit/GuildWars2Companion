@@ -60,7 +60,21 @@ class SeasonPage extends StatelessWidget {
               body: const Center(child: CircularProgressIndicator()),
             );
           }
-          final current = state.pvpStandings
+          if (state.pvpStandings == null) {
+            return Scaffold(
+              appBar: CompanionAppBar(
+                title: 'Ranked season',
+                color: Colors.blueGrey,
+              ),
+              body: Center(
+                child: CompanionError(
+                  title: 'PvP Seasons',
+                  onTryAgain: () => context.read<PvpBloc>().add(LoadPvpEvent()),
+                ),
+              ),
+            );
+          }
+          final current = state.pvpStandings!
               .where((entry) => entry.seasonId == standing.seasonId)
               .firstOrNull;
           if (current == null || current.season == null) {

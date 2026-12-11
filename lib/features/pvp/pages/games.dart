@@ -29,7 +29,16 @@ class PvpGamesPage extends StatelessWidget {
               );
             }
 
-            if (state is LoadedPvpState && state.pvpGames.isEmpty) {
+            if (state is LoadedPvpState && state.pvpGames == null) {
+              return Center(
+                child: CompanionError(
+                  title: 'game history',
+                  onTryAgain: () => context.read<PvpBloc>().add(LoadPvpEvent()),
+                ),
+              );
+            }
+
+            if (state is LoadedPvpState && state.pvpGames!.isEmpty) {
               return Center(
                 child: Text(
                   'No pvp games found',
@@ -54,7 +63,7 @@ class PvpGamesPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ...state.pvpGames.map(
+                  ...state.pvpGames!.map(
                     (g) => CompanionCard(
                       child: ConstrainedBox(
                         constraints: new BoxConstraints(minHeight: 42.0),

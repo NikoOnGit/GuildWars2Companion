@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/features/pvp/models/data.dart';
 import 'package:guildwars2_companion/features/pvp/models/game.dart';
@@ -14,83 +15,49 @@ class PvpRepository {
   PvpRepository({required this.mapService, required this.pvpService});
 
   Future<PvpData> getPvpData() async {
-    List networkResults = await Future.wait([
-      pvpService.getStats(),
-      pvpService.getRanks(),
-      pvpService.getStandings(),
-      pvpService.getGames(),
+    final networkResults = await Future.wait<Object?>([
+      _loadSection('statistics', pvpService.getStats),
+      _loadSection('rank metadata', pvpService.getRanks),
+      _loadSection('standings', pvpService.getStandings),
+      _loadSection('game history', pvpService.getGames),
     ]);
 
-    PvpStats stats = networkResults[0];
-    List<PvpRank> ranks = networkResults[1];
-    List<PvpStanding> standings = networkResults[2];
-    List<PvpGame> games = networkResults[3];
+    final stats = networkResults[0] as PvpStats?;
+    final ranks = networkResults[1] as List<PvpRank>?;
+    final standings = networkResults[2] as List<PvpStanding>?;
+    final games = networkResults[3] as List<PvpGame>?;
 
-    List<int> mapIds = [];
-    List<String> seasonIds = [];
-
-    games.forEach((g) => mapIds.add(g.mapId));
-    standings.forEach((s) => seasonIds.add(s.seasonId));
+    final mapIds = games?.map((game) => game.mapId).toSet().toList() ?? <int>[];
+    final seasonIds =
+        standings?.map((standing) => standing.seasonId).toSet().toList() ??
+        <String>[];
 
     final metadata = await Future.wait([
       if (mapIds.isEmpty)
         Future.value(PvpMapCatalog(maps: []))
       else
-        mapService.getMaps(mapIds.toSet().toList()),
+        mapService.getMaps(mapIds),
       if (seasonIds.isEmpty)
         Future.value(PvpSeasonCatalog(seasons: []))
       else
-        pvpService.getSeasons(seasonIds.toSet().toList()),
+        pvpService.getSeasons(seasonIds),
     ]);
     final mapCatalog = metadata[0] as PvpMapCatalog;
     final seasonCatalog = metadata[1] as PvpSeasonCatalog;
 
-    stats.rank = ranks.firstWhere(
-      (r) => r.levels.any(
-        (l) => l.minRank <= stats.pvpRank && l.maxRank >= stats.pvpRank,
-      ),
-      orElse: () => throw StateError('Missing PvP rank ${stats.pvpRank}'),
-    );
-    if (stats.pvpRank < 80) {
-      final levels = ranks.expand((rank) => rank.levels).toList()
-        ..sort((a, b) => a.minRank.compareTo(b.minRank));
-      var progress = stats.pvpRankPoints;
-      var nextRank = 1;
-      for (final level in levels) {
-        for (var rank = level.minRank; rank <= level.maxRank; rank++) {
-          if (rank != nextRank || level.points <= 0) {
-            throw StateError(
-              'Invalid PvP rank level metadata for rank $nextRank',
-            );
-          }
-          nextRank++;
-          if (rank == stats.pvpRank) {
-            if (progress >= 0 && progress < level.points) {
-              stats.pvpRankProgressPoints = progress;
-              stats.pvpRankPointsNeeded = level.points;
-            } else {
-              debugPrint(
-                'PvP rank progress unavailable: inconsistent API points',
-              );
-            }
-            break;
-          }
-          progress -= level.points;
-        }
-        if (nextRank > stats.pvpRank) break;
-      }
-    }
+    final rankMetadataIncomplete =
+        stats != null && (ranks == null || !_applyRanks(stats, ranks));
 
     final seasonsById = {
       for (final season in seasonCatalog.seasons) season.id: season,
     };
-    for (final standing in standings) {
+    for (final standing in standings ?? <PvpStanding>[]) {
       standing.season = seasonsById[standing.seasonId];
       if (standing.season == null) {
         debugPrint('PvP season ${standing.seasonId} was not returned');
       }
     }
-    standings.sort((a, b) {
+    standings?.sort((a, b) {
       final aStart = a.season?.start;
       final bStart = b.season?.start;
       if (aStart == null && bStart != null) return 1;
@@ -100,22 +67,110 @@ class PvpRepository {
     });
 
     final mapsById = {for (final map in mapCatalog.maps) map.id: map};
-    for (final game in games) {
+    for (final game in games ?? <PvpGame>[]) {
       game.map = mapsById[game.mapId];
       if (game.map == null)
         debugPrint('PvP map ${game.mapId} was not returned');
     }
-    games.sort((a, b) => -a.started.compareTo(b.started));
+    games?.sort((a, b) => -a.started.compareTo(b.started));
 
     return PvpData(
       pvpStats: stats,
       pvpGames: games,
       pvpStandings: standings,
+      rankMetadataIncomplete: rankMetadataIncomplete,
       mapMetadataIncomplete:
-          mapCatalog.incomplete || games.any((game) => game.map == null),
+          mapCatalog.incomplete ||
+          (games?.any((game) => game.map == null) ?? false),
       seasonMetadataIncomplete:
           seasonCatalog.incomplete ||
-          standings.any((standing) => standing.season == null),
+          (standings?.any((standing) => standing.season == null) ?? false),
     );
+  }
+
+  Future<T?> _loadSection<T>(String name, Future<T> Function() load) async {
+    try {
+      return await load();
+    } on DioException catch (error) {
+      if (error.type == DioExceptionType.cancel ||
+          error.type == DioExceptionType.unknown) {
+        rethrow;
+      }
+      debugPrint('PvP $name unavailable: ${error.type.name}');
+    } on TypeError catch (error) {
+      debugPrint('Invalid PvP $name response: $error');
+    } on FormatException catch (error) {
+      debugPrint('Invalid PvP $name response: ${error.message}');
+    }
+    return null;
+  }
+
+  bool _applyRanks(PvpStats stats, List<PvpRank> ranks) {
+    if (stats.pvpRank < 1 ||
+        ranks.any(
+          (rank) =>
+              rank.levels.isEmpty ||
+              rank.minRank > rank.maxRank ||
+              rank.levels.any(
+                (level) =>
+                    level.minRank < rank.minRank ||
+                    level.maxRank > rank.maxRank ||
+                    level.minRank > level.maxRank ||
+                    level.points <= 0,
+              ),
+        )) {
+      debugPrint('Invalid PvP rank metadata');
+      return false;
+    }
+    final matching = ranks
+        .where(
+          (rank) => rank.levels.any(
+            (level) =>
+                level.minRank <= stats.pvpRank &&
+                level.maxRank >= stats.pvpRank,
+          ),
+        )
+        .toList();
+    if (matching.length != 1 ||
+        matching.single.levels
+                .where(
+                  (level) =>
+                      level.minRank <= stats.pvpRank &&
+                      level.maxRank >= stats.pvpRank,
+                )
+                .length !=
+            1) {
+      debugPrint('Missing or ambiguous PvP rank ${stats.pvpRank}');
+      return false;
+    }
+    stats.rank = matching.single;
+    if (stats.pvpRank >= 80) return true;
+
+    final levels = ranks.expand((rank) => rank.levels).toList()
+      ..sort((a, b) => a.minRank.compareTo(b.minRank));
+    var progress = stats.pvpRankPoints;
+    var nextRank = 1;
+    for (final level in levels) {
+      if (level.minRank != nextRank ||
+          level.maxRank < level.minRank ||
+          level.points <= 0) {
+        debugPrint('Invalid PvP rank level metadata for rank $nextRank');
+        return false;
+      }
+      if (stats.pvpRank <= level.maxRank) {
+        progress -= (stats.pvpRank - level.minRank) * level.points;
+        if (progress >= 0 && progress < level.points) {
+          stats.pvpRankProgressPoints = progress;
+          stats.pvpRankPointsNeeded = level.points;
+        } else {
+          debugPrint('PvP rank progress unavailable: inconsistent API points');
+        }
+        return true;
+      }
+      progress -= (level.maxRank - level.minRank + 1) * level.points;
+      nextRank = level.maxRank + 1;
+    }
+    debugPrint('Missing PvP rank level metadata for rank ${stats.pvpRank}');
+    return false;
   }
 }

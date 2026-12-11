@@ -33,7 +33,16 @@ class SeasonsPage extends StatelessWidget {
               );
             }
 
-            if (state is LoadedPvpState && state.pvpStandings.isEmpty) {
+            if (state is LoadedPvpState && state.pvpStandings == null) {
+              return Center(
+                child: CompanionError(
+                  title: 'PvP Seasons',
+                  onTryAgain: () => context.read<PvpBloc>().add(LoadPvpEvent()),
+                ),
+              );
+            }
+
+            if (state is LoadedPvpState && state.pvpStandings!.isEmpty) {
               return Center(
                 child: Text(
                   'No ranked seasons with participation found',
@@ -47,7 +56,7 @@ class SeasonsPage extends StatelessWidget {
                 children: [
                   if (state.seasonMetadataIncomplete)
                     const PvpSeasonUnavailable(),
-                  ...state.pvpStandings.map((s) {
+                  ...state.pvpStandings!.map((s) {
                     final season = s.season;
                     final rank = seasonRankForStanding(s);
                     return CompanionButton(

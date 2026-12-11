@@ -62,6 +62,10 @@ class _PvpService extends PvpService {
   bool incompleteSeasons = false;
   int points = 1250;
   Object? failure;
+  Object? rankFailure;
+  Object? standingsFailure;
+  Object? gamesFailure;
+  List<PvpRank>? rankData;
   bool empty = false;
   int? rating;
   List<PvpSeasonRank>? seasonRanks;
@@ -75,25 +79,37 @@ class _PvpService extends PvpService {
   }
 
   @override
-  Future<List<PvpRank>> getRanks() async => [
-    PvpRank(
-      id: 1,
-      finisherId: 1,
-      name: 'Rabbit',
-      icon: '',
-      minRank: 1,
-      maxRank: 9,
-      levels: [PvpRankLevels(minRank: 1, maxRank: 9, points: 500)],
-    ),
-  ];
+  Future<List<PvpRank>> getRanks() async {
+    if (rankFailure != null) throw rankFailure!;
+    return rankData ??
+        [
+          PvpRank(
+            id: 1,
+            finisherId: 1,
+            name: 'Rabbit',
+            icon: '',
+            minRank: 1,
+            maxRank: 9,
+            levels: [PvpRankLevels(minRank: 1, maxRank: 9, points: 500)],
+          ),
+        ];
+  }
+
   @override
-  Future<List<PvpStanding>> getStandings() async => empty
-      ? []
-      : standings ??
-            [PvpStanding.fromJson(_standingJson)..current.rating = rating];
+  Future<List<PvpStanding>> getStandings() async {
+    if (standingsFailure != null) throw standingsFailure!;
+    return empty
+        ? []
+        : standings ??
+              [PvpStanding.fromJson(_standingJson)..current.rating = rating];
+  }
+
   @override
-  Future<List<PvpGame>> getGames() async =>
-      empty ? [] : [PvpGame.fromJson(_gameJson)];
+  Future<List<PvpGame>> getGames() async {
+    if (gamesFailure != null) throw gamesFailure!;
+    return empty ? [] : [PvpGame.fromJson(_gameJson)];
+  }
+
   @override
   Future<PvpSeasonCatalog> getSeasons(List<String> ids) async {
     seasonCalls++;
@@ -162,6 +178,230 @@ List<PvpSeasonRank> _ranks({int offset = 0}) => [
 ];
 
 void main() {
+  DioException unavailable() => DioException(
+    requestOptions: RequestOptions(path: '/pvp'),
+    type: DioExceptionType.connectionError,
+  );
+
+  test(
+    'PvP account sections fail independently without inventing empty data',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _PvpService(dio: dio);
+      final maps = _MapService(dio: dio);
+      final repository = PvpRepository(mapService: maps, pvpService: service);
+
+      service.failure = unavailable();
+      var data = await repository.getPvpData();
+      expect(data.pvpStats, isNull);
+      expect(data.pvpStandings!.single.current.totalPoints, 5);
+      expect(data.pvpGames!.single.result, 'Victory');
+
+      service
+        ..failure = null
+        ..standingsFailure = unavailable();
+      final previousSeasonCalls = service.seasonCalls;
+      data = await repository.getPvpData();
+      expect(data.pvpStats!.pvpRank, 3);
+      expect(data.pvpStandings, isNull);
+      expect(data.pvpGames!.single.map!.name, 'Spirit Watch');
+      expect(service.seasonCalls, previousSeasonCalls);
+
+      service
+        ..standingsFailure = null
+        ..gamesFailure = unavailable();
+      final previousMapCalls = maps.calls;
+      data = await repository.getPvpData();
+      expect(data.pvpGames, isNull);
+      expect(data.pvpStandings!.single.season!.name, 'Old season');
+      expect(maps.calls, previousMapCalls);
+
+      service
+        ..gamesFailure = null
+        ..empty = true;
+      data = await repository.getPvpData();
+      expect(data.pvpStandings, isEmpty);
+      expect(data.pvpGames, isEmpty);
+
+      service.failure = DioException(
+        requestOptions: RequestOptions(path: '/pvp/stats'),
+        type: DioExceptionType.cancel,
+      );
+      await expectLater(repository.getPvpData(), throwsA(isA<DioException>()));
+    },
+  );
+
+  test(
+    'rank metadata failures preserve account statistics and recover',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _PvpService(dio: dio)..rankFailure = unavailable();
+      final repository = PvpRepository(
+        mapService: _MapService(dio: dio),
+        pvpService: service,
+      );
+      var data = await repository.getPvpData();
+      expect(data.rankMetadataIncomplete, isTrue);
+      expect(data.pvpStats!.pvpRank, 3);
+      expect(data.pvpStats!.pvpRankProgressPoints, isNull);
+      expect(data.pvpGames!.single.result, 'Victory');
+      service
+        ..rankFailure = null
+        ..rankData = [];
+      expect((await repository.getPvpData()).rankMetadataIncomplete, isTrue);
+      service.rankData = [
+        PvpRank(
+          id: 1,
+          finisherId: 1,
+          name: 'Rabbit',
+          icon: '',
+          minRank: 1,
+          maxRank: 9,
+          levels: [
+            PvpRankLevels(minRank: 1, maxRank: 3, points: 500),
+            PvpRankLevels(minRank: 3, maxRank: 9, points: 500),
+          ],
+        ),
+      ];
+      expect((await repository.getPvpData()).rankMetadataIncomplete, isTrue);
+      service.rankData = null;
+      data = await repository.getPvpData();
+      expect(data.rankMetadataIncomplete, isFalse);
+      expect(data.pvpStats!.pvpRankProgressPoints, 250);
+    },
+  );
+
+  test(
+    'partial and malformed account and rank responses are unavailable',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      var status = 200;
+      Object body = {};
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            handler.resolve(
+              Response(requestOptions: options, statusCode: status, data: body),
+            );
+          },
+        ),
+      );
+      final service = PvpService(dio: dio);
+      final repository = PvpRepository(
+        mapService: _MapService(dio: dio),
+        pvpService: service,
+      );
+      var data = await repository.getPvpData();
+      expect(data.pvpStats, isNull);
+      expect(data.pvpStandings, isNull);
+      expect(data.pvpGames, isNull);
+      status = 206;
+      body = [];
+      data = await repository.getPvpData();
+      expect(data.pvpStats, isNull);
+      expect(data.pvpStandings, isNull);
+      expect(data.pvpGames, isNull);
+
+      status = 200;
+      body = [
+        {..._gameJson, 'started': 'not a date'},
+      ];
+      await expectLater(service.getGames(), throwsFormatException);
+    },
+  );
+
+  testWidgets(
+    'open season detail shows account error instead of stale data and retries',
+    (tester) async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _PvpService(dio: dio);
+      final bloc = PvpBloc(
+        pvpRepository: PvpRepository(
+          mapService: _MapService(dio: dio),
+          pvpService: service,
+        ),
+      );
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(home: SeasonsPage()),
+        ),
+      );
+      bloc.add(LoadPvpEvent());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Old season'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rewards'), findsOneWidget);
+      service.standingsFailure = unavailable();
+      bloc.add(LoadPvpEvent());
+      await tester.pumpAndSettle();
+      expect(find.text('Rewards'), findsNothing);
+      expect(
+        find.text('Something went wrong while loading PvP Seasons'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('This season standing is no longer available.'),
+        findsNothing,
+      );
+      service.standingsFailure = null;
+      await tester.tap(find.text('Click here to try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rewards'), findsOneWidget);
+    },
+  );
+
+  testWidgets('rank warning and game history error are retryable', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final service = _PvpService(dio: dio)
+      ..rankFailure = unavailable()
+      ..gamesFailure = unavailable();
+    final bloc = PvpBloc(
+      pvpRepository: PvpRepository(
+        mapService: _MapService(dio: dio),
+        pvpService: service,
+      ),
+    );
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: PvpPage()),
+      ),
+    );
+    bloc.add(LoadPvpEvent());
+    await tester.pumpAndSettle();
+    expect(find.text('Rank 3'), findsOneWidget);
+    expect(find.text('PvP rank details are unavailable.'), findsOneWidget);
+    expect(find.text('Ranked seasons'), findsOneWidget);
+    await tester.tap(find.text('Game history'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Something went wrong while loading game history'),
+      findsOneWidget,
+    );
+    expect(find.text('No pvp games found'), findsNothing);
+    service
+      ..rankFailure = null
+      ..gamesFailure = null;
+    await tester.tap(find.text('Click here to try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Victory'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('PvP rank details are unavailable.'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+  });
+
   test('matches may omit rating changes without inventing zero', () {
     for (final type in ['None', 'Unranked']) {
       final game = PvpGame.fromJson({..._gameJson, 'rating_type': type});
@@ -210,17 +450,17 @@ void main() {
     final maps = _MapService(dio: dio);
     final repository = PvpRepository(mapService: maps, pvpService: service);
     final data = await repository.getPvpData();
-    expect(data.pvpStats.pvpRankPoints, 1250);
-    expect(data.pvpStats.pvpRankProgressPoints, 250);
-    expect(data.pvpStats.pvpRankPointsNeeded, 500);
-    expect(data.pvpStandings.single.season!.ranks, isNull);
-    expect(data.pvpGames.single.map!.name, 'Spirit Watch');
+    expect(data.pvpStats!.pvpRankPoints, 1250);
+    expect(data.pvpStats!.pvpRankProgressPoints, 250);
+    expect(data.pvpStats!.pvpRankPointsNeeded, 500);
+    expect(data.pvpStandings!.single.season!.ranks, isNull);
+    expect(data.pvpGames!.single.map!.name, 'Spirit Watch');
     service.missingSeason = true;
     final withoutSeason = await repository.getPvpData();
     expect(withoutSeason.seasonMetadataIncomplete, isTrue);
-    expect(withoutSeason.pvpStandings.single.season, isNull);
-    expect(withoutSeason.pvpStandings.single.current.totalPoints, 5);
-    expect(withoutSeason.pvpGames.single.map!.name, 'Spirit Watch');
+    expect(withoutSeason.pvpStandings!.single.season, isNull);
+    expect(withoutSeason.pvpStandings!.single.current.totalPoints, 5);
+    expect(withoutSeason.pvpGames!.single.map!.name, 'Spirit Watch');
     service.missingSeason = false;
     service.incompleteSeasons = true;
     expect((await repository.getPvpData()).seasonMetadataIncomplete, isTrue);
@@ -228,17 +468,17 @@ void main() {
     maps.missingMap = true;
     final withoutMap = await repository.getPvpData();
     expect(withoutMap.mapMetadataIncomplete, isTrue);
-    expect(withoutMap.pvpGames.single.map, isNull);
-    expect(withoutMap.pvpGames.single.result, 'Victory');
-    expect(withoutMap.pvpStandings.single.season!.name, 'Old season');
+    expect(withoutMap.pvpGames!.single.map, isNull);
+    expect(withoutMap.pvpGames!.single.result, 'Victory');
+    expect(withoutMap.pvpStandings!.single.season!.name, 'Old season');
     maps.missingMap = false;
     maps.incomplete = true;
     expect((await repository.getPvpData()).mapMetadataIncomplete, isTrue);
     maps.incomplete = false;
     service.points = 100;
     final inconsistent = await repository.getPvpData();
-    expect(inconsistent.pvpStats.pvpRankPoints, 100);
-    expect(inconsistent.pvpStats.pvpRankProgressPoints, isNull);
+    expect(inconsistent.pvpStats!.pvpRankPoints, 100);
+    expect(inconsistent.pvpStats!.pvpRankProgressPoints, isNull);
   });
 
   test(
@@ -256,13 +496,13 @@ void main() {
         pvpService: service,
       ).getPvpData();
       expect(data.seasonMetadataIncomplete, isTrue);
-      expect(data.pvpStandings.map((standing) => standing.seasonId), [
+      expect(data.pvpStandings!.map((standing) => standing.seasonId), [
         'old',
         'missing',
       ]);
-      expect(data.pvpStandings.last.current.totalPoints, 5);
-      expect(data.pvpStats.pvpRank, 3);
-      expect(data.pvpGames.single.scores.blue, 20);
+      expect(data.pvpStandings!.last.current.totalPoints, 5);
+      expect(data.pvpStats!.pvpRank, 3);
+      expect(data.pvpGames!.single.scores.blue, 20);
     },
   );
 
@@ -465,7 +705,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Season old (details unavailable)'), findsOneWidget);
       expect(find.text('Rating: 1200'), findsOneWidget);
-      expect((bloc.state as LoadedPvpState).pvpGames.single.result, 'Victory');
+      expect((bloc.state as LoadedPvpState).pvpGames!.single.result, 'Victory');
       await tester.tap(find.text('Season old (details unavailable)'));
       await tester.pumpAndSettle();
       service.empty = true;
@@ -491,7 +731,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(service.seasonCalls, 1);
       maps.pending!.complete();
-      expect((await loading).pvpGames.single.map!.name, 'Spirit Watch');
+      expect((await loading).pvpGames!.single.map!.name, 'Spirit Watch');
       maps.failure = StateError('unexpected');
       await expectLater(repository.getPvpData(), throwsStateError);
     },
@@ -732,14 +972,11 @@ void main() {
         );
         bloc.add(LoadPvpEvent());
         await tester.pumpAndSettle();
-        expect(
-          find.text('Something went wrong while loading PvP Statistics'),
-          findsOneWidget,
-        );
+        expect(find.text('PvP statistics are unavailable.'), findsOneWidget);
         service
           ..failure = null
           ..points = 100;
-        await tester.tap(find.text('Click here to try again'));
+        await tester.tap(find.text('Retry loading PvP'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
         expect(find.text('Ranked seasons'), findsOneWidget);

@@ -26,7 +26,11 @@ class PvpService {
       return PvpStats.fromJson(response.data);
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<List<PvpRank>> getRanks() async {
@@ -37,7 +41,11 @@ class PvpService {
       return ranks.map((a) => PvpRank.fromJson(a)).toList();
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<List<PvpStanding>> getStandings() async {
@@ -48,7 +56,11 @@ class PvpService {
       return standings.map((a) => PvpStanding.fromJson(a)).toList();
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<List<PvpGame>> getGames() async {
@@ -56,10 +68,18 @@ class PvpService {
 
     if (response.statusCode == 200) {
       List games = response.data;
-      return games.map((a) => PvpGame.fromJson(a)).toList();
+      return games.map((a) {
+        final game = PvpGame.fromJson(a);
+        DateTime.parse(game.started);
+        return game;
+      }).toList();
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<PvpSeasonCatalog> getSeasons(List<String> seasonIds) async {

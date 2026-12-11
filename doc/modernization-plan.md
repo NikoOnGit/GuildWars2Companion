@@ -130,12 +130,13 @@ All five implementation steps are complete on `phase-4-new-game-content`, with s
 - [x] Isolate unavailable, partial or malformed public currency metadata from account wallet balances. Keep valid balances and compatible metadata visible, label unknown currency IDs and icons, and offer a retry even for an empty wallet. Account balance failures and partial or malformed account responses still show an error instead of incomplete or fabricated amounts.
 - [x] Isolate failed, incomplete or malformed PvP map metadata batches from game history. Preserve match scores, results and available map names; label missing maps and offer a PvP reload. Map and season metadata requests run in parallel.
 - [x] Isolate unavailable, partial or malformed public PvP season metadata from account standings. Keep known standings and ratings visible, label missing season IDs, and refresh already-open details on retry without showing stale rewards. Retry reloads PvP rather than only season metadata.
+- [x] Isolate PvP rank metadata and the statistics, standings and match-history account requests. Keep successful sections accessible, show a retry for unavailable data, distinguish failures from empty histories, and refresh open season details without stale standings. Requests start in parallel, but the shared loading screen waits for them and their dependent metadata; retry reloads all PvP data.
 - [x] Isolate bank, shared inventory and material account endpoint failures from each other. Keep permission-eligible navigation available, show an error and retry for unavailable sections, and do not treat malformed or partial account responses as empty storage. Retry reloads all permitted bank sections.
 - [x] Isolate bank data and build-storage failures from each other, keeping both permission-eligible destinations accessible and showing an error instead of an empty list for the failed one. Requests start in parallel; the shared loading screen waits for both, and retry reloads both permitted scopes.
 - [x] Retain bank and material quantities when public item, skin or material-category metadata is unavailable or partial. Show missing item and category IDs, suppress incomplete item details, and offer a retry. Preserve valid cached and fetched metadata; cache database failures still produce an explicit section error.
 - [x] Recover malformed individual cached item, skin, mini, skill and trait records without resetting app data. Keep valid cached records, leave malformed rows on disk until a successful re-fetch replaces them, and preserve strict network error handling. Database open, query and write failures remain explicit; do not delete or bypass the database.
 - [ ] Map independent API-dependent sections and design partial-failure handling before implementation. Preserve parallel requests where possible, show an error and retry for affected sections, and distinguish unavailable or stale data from current results.
-  - Current investigation: PvP stats, rank metadata, standings and match history still share a load; failure of any of these can block the whole PvP view. Bank and build storage still share a loading screen and retries, and bank cache database failures remain explicit section errors. Preserve account data and permission scope while separating dependencies; do not treat unavailable account data as an empty result.
+  - Current investigation: PvP and bank/build storage still use shared loading screens and retries, and bank cache database failures remain explicit section errors. Preserve account data and permission scope while separating dependencies; do not treat unavailable account data as an empty result.
 - [ ] Keep Hall of Monuments within the existing Achievements view, rather than adding a separate screen. Support additional categories and fields as the API evolves; isolate incompatible or missing data so other achievements and app features remain usable. Avoid inventing unavailable objective or reward status.
 - [ ] Investigate filtering inactive bonus-event achievements later, using a reliable event-active source if available. Do not infer activity from populated achievement categories or hide content when activity cannot be established.
 - [ ] Once implemented and verified, include improved partial availability and recovery in the release notes; describe only behavior actually delivered.
@@ -149,6 +150,11 @@ Postponed at the user's request on 2026-12-08 because a Mac is not currently ava
 - [ ] **5.3 Prepare release:** test Android release build and signing separately from debug, verify current store policies and iOS signing if releasing there, and update development and release documentation. Do not assume access to existing store accounts or signing keys.
 
 **Exit:** platforms chosen for release have passing builds and documented smoke checks; unresolved store/signing dependencies are visible.
+
+## Deferred Android follow-up
+
+- [ ] Investigate and fix the reported non-working wiki button at the top right. Confirm the affected screen and launch behavior before diagnosing the cause.
+- [ ] Investigate and fix the reported overlap between the bottom app menu and Android's on-screen navigation buttons. Verify the layout with three-button and gesture navigation without hiding controls.
 
 ## Final task after porting: UI polish
 
