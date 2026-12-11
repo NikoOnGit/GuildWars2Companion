@@ -1118,4 +1118,27 @@ void main() {
     );
     expect(find.text('Objective unavailable'), findsOneWidget);
   });
+
+  testWidgets('missing mini collection details identify the mini', (
+    tester,
+  ) async {
+    final achievement = Achievement.fromJson({
+      'id': 3,
+      'name': 'Collection',
+      'bits': [
+        {'type': 'Minipet', 'id': 42},
+      ],
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AchievementBitsCard(
+            achievement: achievement,
+            includeProgression: false,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Mini unavailable'), findsOneWidget);
+  });
 }

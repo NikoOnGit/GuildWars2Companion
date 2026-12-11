@@ -94,6 +94,11 @@ class ItemService {
   Future<List<Mini>> getMinis(List<int> miniIds) =>
       _miniCacheService.getData(miniIds);
 
+  Future<List<Mini>> getAvailableMinis(
+    List<int> miniIds, {
+    required void Function(Object error, StackTrace stackTrace) onFailure,
+  }) => _miniCacheService.getData(miniIds, onFailure: onFailure);
+
   List<ItemDetail> getItemDetails(Item item) {
     List<ItemDetail> details = [ItemDetail('Rarity', item.rarity)];
     final itemDetails = item.details;

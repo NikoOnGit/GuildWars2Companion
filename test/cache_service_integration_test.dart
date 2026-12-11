@@ -114,6 +114,64 @@ void main() {
   }
 
   test(
+    'achievement mini details retain valid entries and retry malformed minis',
+    () async {
+      final previousPath = await sqflite.getDatabasesPath();
+      await sqflite.databaseFactory.setDatabasesPath(directory.path);
+      addTearDown(() => sqflite.databaseFactory.setDatabasesPath(previousPath));
+      dio.options.baseUrl = 'https://example.invalid';
+      var recovered = false;
+      final requests = <String>[];
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests.add(options.uri.queryParameters['ids']!);
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: recovered
+                    ? [
+                        {'id': 2, 'name': 'Recovered mini'},
+                      ]
+                    : [
+                        {'id': 1, 'name': 'Available mini'},
+                        {'id': 2, 'name': 7},
+                      ],
+              ),
+            );
+          },
+        ),
+      );
+      final items = ItemService(dio: dio);
+      await items.loadCachedData();
+      final repository = AchievementRepository(
+        achievementService: AchievementService(dio: dio),
+        characterService: _Characters(),
+        itemService: items,
+      );
+      final achievement = Achievement(
+        id: 1,
+        name: 'Mini collection',
+        bits: [
+          AchievementBits(type: 'Minipet', id: 1),
+          AchievementBits(type: 'Minipet', id: 2),
+        ],
+      );
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.loaded, isTrue);
+      expect(achievement.miniDetailsIncomplete, isTrue);
+      expect(achievement.bits.first.mini!.name, 'Available mini');
+      expect(achievement.bits.last.mini, isNull);
+      recovered = true;
+      await repository.loadAchievementDetails(achievement, [achievement]);
+      expect(achievement.miniDetailsIncomplete, isFalse);
+      expect(achievement.bits.last.mini!.name, 'Recovered mini');
+      expect(requests.last, '2');
+    },
+  );
+
+  test(
     'achievement skin details preserve partial results and retry missing skins',
     () async {
       final previousPath = await sqflite.getDatabasesPath();
@@ -388,6 +446,7 @@ void main() {
       await items.loadCachedData();
       await builds.loadCachedData();
       await expectLater(items.getItems([3]), throwsA(isA<DioException>()));
+      await expectLater(items.getMinis([3]), throwsA(isA<DioException>()));
       await expectLater(builds.getSkills([3]), throwsA(isA<DioException>()));
       dio.interceptors.clear();
       dio.interceptors.add(

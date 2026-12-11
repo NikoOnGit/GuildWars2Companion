@@ -210,7 +210,7 @@ class _SkinItemBit extends StatelessWidget {
                 (bit.type == 'Skin' ? bit.skin?.name : bit.mini?.name) ??
                     (bit.type == 'Skin'
                         ? 'Skin unavailable'
-                        : 'Item unavailable'),
+                        : 'Mini unavailable'),
                 style: Theme.of(context).textTheme.bodyLarge,
                 textAlign: TextAlign.left,
                 overflow: TextOverflow.ellipsis,

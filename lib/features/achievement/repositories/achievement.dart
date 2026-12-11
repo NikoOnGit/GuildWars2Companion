@@ -465,9 +465,22 @@ class AchievementRepository {
       skinDetailsIncomplete = true;
       debugPrint('Some achievement skin metadata was not returned');
     }
+    var miniDetailsIncomplete = false;
     List<Mini> minis = miniIds.isEmpty
         ? []
-        : await itemService.getMinis(miniIds);
+        : await itemService.getAvailableMinis(
+            miniIds.toSet().toList(),
+            onFailure: (error, stackTrace) {
+              miniDetailsIncomplete = true;
+              debugPrint(
+                'Achievement mini metadata unavailable: ${error.runtimeType}',
+              );
+            },
+          );
+    if (miniIds.any((id) => !minis.any((mini) => mini.id == id))) {
+      miniDetailsIncomplete = true;
+      debugPrint('Some achievement mini metadata was not returned');
+    }
     final titleRewards = achievement.rewards
         .where((reward) => reward.type == 'Title')
         .toList();
@@ -545,6 +558,7 @@ class AchievementRepository {
 
     achievement.itemDetailsIncomplete = itemDetailsIncomplete;
     achievement.skinDetailsIncomplete = skinDetailsIncomplete;
+    achievement.miniDetailsIncomplete = miniDetailsIncomplete;
     achievement.titleDetailsIncomplete = titleDetailsIncomplete;
     achievement.loading = false;
     achievement.loaded = true;
