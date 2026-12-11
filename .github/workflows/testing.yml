@@ -32,4 +32,6 @@ jobs:
       - name: Run tests
         run: flutter test --no-pub --concurrency=2
       - name: Build Android debug APK
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.workers.max=2"
         run: flutter build apk --debug --no-pub
