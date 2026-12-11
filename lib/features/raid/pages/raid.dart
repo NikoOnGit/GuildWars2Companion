@@ -11,6 +11,7 @@ import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/header.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
+import 'package:guildwars2_companion/core/widgets/progress_unavailable.dart';
 
 class RaidPage extends StatelessWidget {
   final Raid raid;
@@ -66,8 +67,9 @@ class RaidPage extends StatelessWidget {
                     return Center(
                       child: CompanionError(
                         title: 'the raid',
-                        onTryAgain: () =>
-                          BlocProvider.of<RaidBloc>(context).add(LoadRaidsEvent(state.includeProgress)),
+                        onTryAgain: () => BlocProvider.of<RaidBloc>(
+                          context,
+                        ).add(LoadRaidsEvent(state.includeProgress)),
                       ),
                     );
                   }
@@ -79,26 +81,38 @@ class RaidPage extends StatelessWidget {
                       backgroundColor: Theme.of(context).colorScheme.secondary,
                       color: Theme.of(context).cardColor,
                       onRefresh: () async {
-                        BlocProvider.of<RaidBloc>(context).add(LoadRaidsEvent(state.includeProgress));
-                        await Future.delayed(Duration(milliseconds: 200), () {});
+                        BlocProvider.of<RaidBloc>(
+                          context,
+                        ).add(LoadRaidsEvent(state.includeProgress));
+                        await Future.delayed(
+                          Duration(milliseconds: 200),
+                          () {},
+                        );
                       },
                       child: CompanionListView(
                         children: [
+                          if (state.progressUnavailable)
+                            ProgressUnavailable(
+                              period: 'Weekly',
+                              onRetry: () => context.read<RaidBloc>().add(
+                                LoadRaidsEvent(state.includeProgress),
+                              ),
+                            ),
                           _ProgressCard(
                             raid: _raid,
-                            includeProgress: state.includeProgress,
-                          )
+                            includeProgress:
+                                state.includeProgress &&
+                                !state.progressUnavailable,
+                          ),
                         ],
                       ),
                     );
                   }
 
-                  return Center(
-                    child: CircularProgressIndicator(),
-                  );
+                  return Center(child: CircularProgressIndicator());
                 },
-              )
-            )
+              ),
+            ),
           ],
         ),
       ),
@@ -110,10 +124,7 @@ class _ProgressCard extends StatelessWidget {
   final Raid raid;
   final bool includeProgress;
 
-  _ProgressCard({
-    required this.raid,
-    required this.includeProgress
-  });
+  _ProgressCard({required this.raid, required this.includeProgress});
 
   @override
   Widget build(BuildContext context) {
@@ -121,36 +132,32 @@ class _ProgressCard extends StatelessWidget {
       title: includeProgress ? 'Weekly Progress' : 'Bosses',
       child: Column(
         children: raid.checkpoints
-          .map((p) => Row(
-            children: <Widget>[
-              if (p.completed)
-                FaIcon(
-                  FontAwesomeIcons.check,
-                  size: 20.0,
-                )
-              else
-                Container(
-                  width: 20.0,
-                  child: FaIcon(
-                    FontAwesomeIcons.solidCircle,
-                    size: 6.0,
+            .map(
+              (p) => Row(
+                children: <Widget>[
+                  if (p.completed)
+                    FaIcon(FontAwesomeIcons.check, size: 20.0)
+                  else
+                    Container(
+                      width: 20.0,
+                      child: FaIcon(FontAwesomeIcons.solidCircle, size: 6.0),
+                    ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.all(4.0),
+                      child: Text(
+                        p.name,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                        textAlign: TextAlign.left,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
-                ),
-            Expanded(
-              child: Padding(
-                  padding: EdgeInsets.all(4.0),
-                  child: Text(
-                    p.name,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                    textAlign: TextAlign.left,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              )
-            ],
-          ))
-          .toList(),
-        ),
+                ],
+              ),
+            )
+            .toList(),
+      ),
     );
   }
 }

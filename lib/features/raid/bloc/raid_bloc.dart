@@ -22,10 +22,16 @@ class RaidBloc extends Bloc<RaidEvent, RaidState> {
     try {
       emit(LoadingRaidsState());
 
+      var progressUnavailable = false;
+      final raids = await raidRepository.getRaids(
+        event.includeProgress,
+        onProgressUnavailable: () => progressUnavailable = true,
+      );
       emit(
         LoadedRaidsState(
-          await raidRepository.getRaids(event.includeProgress),
+          raids,
           event.includeProgress,
+          progressUnavailable: progressUnavailable,
         ),
       );
     } catch (error, stackTrace) {

@@ -56,6 +56,8 @@ class BuildService {
 
   Future<int> getCachedTraitsCount() => _traitCacheService.count();
 
+  void invalidateSpecializations() => _specializations = [];
+
   Future<List<Specialization>> getSpecializations() async {
     if (_specializations.isNotEmpty) {
       return _specializations;
@@ -71,7 +73,11 @@ class BuildService {
       return _specializations;
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<List<Build>> getBuildStorage() async {

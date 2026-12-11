@@ -29,7 +29,12 @@ class _WorldBossService extends WorldBossService {
   @override
   Future<List<String>> getCompletedWorldBosses() async {
     progressCalls++;
-    if (fail) throw StateError('world boss progress unavailable');
+    if (fail) {
+      throw DioException(
+        requestOptions: RequestOptions(path: '/account/worldbosses'),
+        type: DioExceptionType.connectionTimeout,
+      );
+    }
     return completed;
   }
 }
@@ -255,9 +260,25 @@ void main() {
         isTrue,
       );
       service.fail = true;
-      final error = bloc.stream.where((s) => s is ErrorWorldbossesState).first;
+      loaded = bloc.stream.where((s) => s is LoadedWorldbossesState).first;
       bloc.add(LoadWorldbossesEvent(true, null));
-      expect(await error, isA<ErrorWorldbossesState>());
+      final failed = await loaded as LoadedWorldbossesState;
+      expect(failed.progressUnavailable, isTrue);
+      expect(failed.includeProgress, isTrue);
+      expect(failed.worldBosses, isNotEmpty);
+      expect(failed.worldBosses.every((w) => w.segment.time != null), isTrue);
+      service.fail = false;
+      service.completed = ['fire_elemental'];
+      loaded = bloc.stream.where((s) => s is LoadedWorldbossesState).first;
+      bloc.add(LoadWorldbossesEvent(true, null));
+      final recovered = await loaded as LoadedWorldbossesState;
+      expect(recovered.progressUnavailable, isFalse);
+      expect(
+        recovered.worldBosses
+            .firstWhere((w) => w.id == 'fire_elemental')
+            .completed,
+        isTrue,
+      );
       loaded = bloc.stream.where((s) => s is LoadedWorldbossesState).first;
       bloc.add(LoadWorldbossesEvent(true, false));
       expect((await loaded as LoadedWorldbossesState).includeProgress, isFalse);
@@ -274,6 +295,7 @@ void main() {
           configurationService: ConfigurationService(),
         ),
       );
+
       final bloc = _LoadedWorldBossBloc(
         eventRepository: MetaEventRepository(eventService: EventService()),
         worldBossRepository: WorldBossRepository(
@@ -299,6 +321,57 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('world bosses retain timers and retry failed clears', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final service = _WorldBossService(dio: dio)..fail = true;
+    await tester.runAsync(() async {
+      await service.getWorldBosses();
+      await service.getWorldBossSequences();
+    });
+    final config = ConfigurationBloc(
+      configurationRepository: ConfigurationRepository(
+        configurationService: ConfigurationService(),
+      ),
+    );
+    final bloc = WorldBossBloc(
+      eventRepository: MetaEventRepository(eventService: EventService()),
+      worldBossRepository: WorldBossRepository(worldBossService: service),
+    );
+    addTearDown(config.close);
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: config),
+          BlocProvider.value(value: bloc),
+        ],
+        child: MaterialApp(home: WorldBossesPage()),
+      ),
+    );
+    bloc.add(LoadWorldbossesEvent(true, true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect((bloc.state as LoadedWorldbossesState).worldBosses, isNotEmpty);
+    expect(find.text('Retry clears'), findsOneWidget);
+    service.fail = false;
+    await tester.tap(find.text('Retry clears'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final recovered = bloc.state as LoadedWorldbossesState;
+    expect(recovered.progressUnavailable, isFalse);
+    expect(
+      recovered.worldBosses
+          .firstWhere((w) => w.id == 'fire_elemental')
+          .completed,
+      isTrue,
+    );
+    expect(find.text('Retry clears'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   test(
     'bundled UTC schedules retain active phases across the year reset',

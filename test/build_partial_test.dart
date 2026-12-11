@@ -14,6 +14,8 @@ class _BuildService extends BuildService {
   bool omitSkills = false;
   bool omitTraits = false;
   bool omitSpecializations = false;
+  bool useRealSpecializations = false;
+  Object? specializationFailure;
   List<Build> storedBuilds = [];
 
   @override
@@ -22,6 +24,9 @@ class _BuildService extends BuildService {
   @override
   Future<List<Specialization>> getSpecializations() async {
     specializationRequests++;
+    final failure = specializationFailure;
+    if (failure != null) throw failure;
+    if (useRealSpecializations) return super.getSpecializations();
     if (omitSpecializations) return [];
     return [
       Specialization(
@@ -126,6 +131,92 @@ void main() {
     },
   );
 
+  test('build storage preserves builds and retries missing metadata', () async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final service = _BuildService(dio)
+      ..storedBuilds = [partialBuild()]
+      ..omitSpecializations = true;
+    final repository = BuildRepository(buildService: service);
+    final incomplete = await repository.getBuildStorage();
+    expect(incomplete.single.name, 'Partial');
+    expect(incomplete.single.metadataIncomplete, isTrue);
+    service.omitSpecializations = false;
+    final recovered = await repository.getBuildStorage();
+    expect(recovered.single.metadataIncomplete, isFalse);
+    expect(recovered.single.specializations!.last.specializationDetails!.id, 1);
+    expect(service.specializationRequests, 2);
+  });
+
+  test(
+    'build storage invalidates an incomplete specialization catalog',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      var requests = 0;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests++;
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: [
+                  {
+                    'id': requests == 1 ? 2 : 1,
+                    'name': 'Specialization',
+                    'profession': 'Guardian',
+                    'elite': false,
+                    'minor_traits': [10, 11, 12],
+                    'major_traits': [20, 21, 22, 23, 24, 25, 26, 27, 28],
+                    'icon': '',
+                    'background': '',
+                  },
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      final service = _BuildService(dio)
+        ..useRealSpecializations = true
+        ..storedBuilds = [partialBuild()];
+      final repository = BuildRepository(buildService: service);
+      expect(
+        (await repository.getBuildStorage()).single.metadataIncomplete,
+        isTrue,
+      );
+      expect(
+        (await repository.getBuildStorage()).single.metadataIncomplete,
+        isFalse,
+      );
+      expect(requests, 2);
+    },
+  );
+
+  test(
+    'build storage propagates cancellations and unexpected failures',
+    () async {
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _BuildService(dio)..storedBuilds = [partialBuild()];
+      final repository = BuildRepository(buildService: service);
+      for (final type in [DioExceptionType.cancel, DioExceptionType.unknown]) {
+        service.specializationFailure = DioException(
+          requestOptions: RequestOptions(path: '/specializations'),
+          type: type,
+        );
+        await expectLater(
+          repository.getBuildStorage(),
+          throwsA(isA<DioException>()),
+        );
+      }
+      service.specializationFailure = StateError('database failure');
+      await expectLater(repository.getBuildStorage(), throwsStateError);
+    },
+  );
+
   test('missing selected specialization or trait fails explicitly', () async {
     final dio = Dio();
     addTearDown(dio.close);
@@ -152,9 +243,9 @@ void main() {
     final build = partialBuild();
     build.specializations!.last.traits[0] = 999;
     await expectLater(
-      BuildRepository(buildService: _BuildService(dio)).fillBuildInformation([
-        build,
-      ]),
+      BuildRepository(
+        buildService: _BuildService(dio),
+      ).fillBuildInformation([build]),
       throwsStateError,
     );
   });

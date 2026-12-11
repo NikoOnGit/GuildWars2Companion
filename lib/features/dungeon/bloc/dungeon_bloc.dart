@@ -25,10 +25,16 @@ class DungeonBloc extends Bloc<DungeonEvent, DungeonState> {
     try {
       emit(LoadingDungeonsState());
 
+      var progressUnavailable = false;
+      final dungeons = await dungeonRepository.getDungeons(
+        event.includeProgress,
+        onProgressUnavailable: () => progressUnavailable = true,
+      );
       emit(
         LoadedDungeonsState(
-          await dungeonRepository.getDungeons(event.includeProgress),
+          dungeons,
           event.includeProgress,
+          progressUnavailable: progressUnavailable,
         ),
       );
     } catch (error, stackTrace) {

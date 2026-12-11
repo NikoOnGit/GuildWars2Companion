@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/features/dungeon/widgets/progress_card.dart
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/header.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
+import 'package:guildwars2_companion/core/widgets/progress_unavailable.dart';
 
 class DungeonPage extends StatelessWidget {
   final Dungeon dungeon;
@@ -30,39 +31,54 @@ class DungeonPage extends StatelessWidget {
                     return Center(
                       child: CompanionError(
                         title: 'the dungeon',
-                        onTryAgain: () =>
-                          BlocProvider.of<DungeonBloc>(context).add(LoadDungeonsEvent(state.includeProgress)),
+                        onTryAgain: () => BlocProvider.of<DungeonBloc>(
+                          context,
+                        ).add(LoadDungeonsEvent(state.includeProgress)),
                       ),
                     );
                   }
 
                   if (state is LoadedDungeonsState) {
-                    Dungeon _dungeon = state.dungeons.firstWhere((d) => d.id == dungeon.id);
+                    Dungeon _dungeon = state.dungeons.firstWhere(
+                      (d) => d.id == dungeon.id,
+                    );
 
                     return RefreshIndicator(
                       backgroundColor: Theme.of(context).colorScheme.secondary,
                       color: Theme.of(context).cardColor,
                       onRefresh: () async {
-                        BlocProvider.of<DungeonBloc>(context).add(LoadDungeonsEvent(state.includeProgress));
-                        await Future.delayed(Duration(milliseconds: 200), () {});
+                        BlocProvider.of<DungeonBloc>(
+                          context,
+                        ).add(LoadDungeonsEvent(state.includeProgress));
+                        await Future.delayed(
+                          Duration(milliseconds: 200),
+                          () {},
+                        );
                       },
                       child: CompanionListView(
                         children: [
+                          if (state.progressUnavailable)
+                            ProgressUnavailable(
+                              period: 'Daily',
+                              onRetry: () => context.read<DungeonBloc>().add(
+                                LoadDungeonsEvent(state.includeProgress),
+                              ),
+                            ),
                           DungeonProgressCard(
                             dungeon: _dungeon,
-                            includeProgress: state.includeProgress,
-                          )
+                            includeProgress:
+                                state.includeProgress &&
+                                !state.progressUnavailable,
+                          ),
                         ],
                       ),
                     );
                   }
 
-                  return Center(
-                    child: CircularProgressIndicator(),
-                  );
+                  return Center(child: CircularProgressIndicator());
                 },
-              )
-            )
+              ),
+            ),
           ],
         ),
       ),
@@ -108,9 +124,9 @@ class _Header extends StatelessWidget {
           ),
           Text(
             dungeon.location,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Colors.white
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: Colors.white),
             textAlign: TextAlign.center,
           ),
         ],

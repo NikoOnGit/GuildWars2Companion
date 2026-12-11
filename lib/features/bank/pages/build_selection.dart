@@ -48,31 +48,55 @@ class BankBuildSelectionPage extends StatelessWidget {
                   await Future.delayed(Duration(milliseconds: 200), () {});
                 },
                 child: CompanionListView(
-                  children: builds
-                      .map(
-                        (b) => CompanionButton(
-                          color: GuildWarsUtil.getProfessionColor(b.profession),
-                          title: b.name.isNotEmpty ? b.name : 'Nameless build',
-                          height: 64,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => BuildPage(b),
+                  children: [
+                    if (builds.any((build) => build.metadataIncomplete))
+                      Card(
+                        child: Column(
+                          children: [
+                            const Text('Some build details are unavailable.'),
+                            TextButton(
+                              onPressed: () =>
+                                  context.read<BankBloc>().add(LoadBankEvent()),
+                              child: const Text('Retry build details'),
                             ),
-                          ),
-                          leading: ColorFiltered(
-                            child: Image.asset(
-                              Assets.getProfessionAsset(b.profession),
-                              width: 48,
-                              height: 48,
-                            ),
-                            colorFilter: ColorFilter.mode(
-                              Colors.white,
-                              BlendMode.srcATop,
-                            ),
-                          ),
+                          ],
                         ),
-                      )
-                      .toList(),
+                      ),
+                    ...builds
+                        .map(
+                          (b) => CompanionButton(
+                            color: GuildWarsUtil.getProfessionColor(
+                              b.profession,
+                            ),
+                            title: b.name.isNotEmpty
+                                ? b.name
+                                : 'Nameless build',
+                            height: 64,
+                            subtitles: [
+                              if (b.metadataIncomplete) 'Details unavailable',
+                            ],
+                            onTap: b.metadataIncomplete
+                                ? null
+                                : () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => BuildPage(b),
+                                    ),
+                                  ),
+                            leading: ColorFiltered(
+                              child: Image.asset(
+                                Assets.getProfessionAsset(b.profession),
+                                width: 48,
+                                height: 48,
+                              ),
+                              colorFilter: ColorFilter.mode(
+                                Colors.white,
+                                BlendMode.srcATop,
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ],
                 ),
               );
             }

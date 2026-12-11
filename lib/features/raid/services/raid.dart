@@ -16,7 +16,11 @@ class RaidService {
       return List<String>.from(response.data as List);
     }
 
-    throw Exception();
+    throw DioException.badResponse(
+      statusCode: response.statusCode ?? 0,
+      requestOptions: response.requestOptions,
+      response: response,
+    );
   }
 
   Future<List<Raid>> getRaids() async {

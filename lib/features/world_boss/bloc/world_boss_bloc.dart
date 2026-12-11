@@ -36,8 +36,10 @@ class WorldBossBloc extends Bloc<WorldBossEvent, WorldBossState> {
 
       includeProgress = event.includeProgress ?? includeProgress;
 
+      var progressUnavailable = false;
       List<WorldBoss> worldBosses = await worldBossRepository.getWorldBosses(
         includeProgress,
+        onProgressUnavailable: () => progressUnavailable = true,
       );
       List<MetaEventSequence> sequences = await worldBossRepository
           .getWorldBossSequences();
@@ -57,7 +59,13 @@ class WorldBossBloc extends Bloc<WorldBossEvent, WorldBossState> {
 
       worldBosses.sort((a, b) => a.segment.time!.compareTo(b.segment.time!));
 
-      emit(LoadedWorldbossesState(worldBosses, includeProgress));
+      emit(
+        LoadedWorldbossesState(
+          worldBosses,
+          includeProgress,
+          progressUnavailable: progressUnavailable,
+        ),
+      );
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       emit(ErrorWorldbossesState());

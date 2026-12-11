@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/features/bank/bloc/bank_bloc.dart';
 import 'package:guildwars2_companion/features/bank/models/bank_data.dart';
 import 'package:guildwars2_companion/features/bank/pages/bank.dart';
+import 'package:guildwars2_companion/features/bank/pages/build_selection.dart';
 import 'package:guildwars2_companion/features/bank/pages/generic_bank.dart';
 import 'package:guildwars2_companion/features/bank/pages/material.dart';
 import 'package:guildwars2_companion/features/bank/repositories/bank.dart';
@@ -70,11 +71,12 @@ class _Items extends Fake implements ItemService {
 class _Builds extends Fake implements BuildRepository {
   int calls = 0;
   Completer<List<Build>>? pending;
+  List<Build> builds = [];
 
   @override
   Future<List<Build>> getBuildStorage() async {
     calls++;
-    return pending?.future ?? [];
+    return pending?.future ?? builds;
   }
 }
 
@@ -110,6 +112,39 @@ ApiFixture _api() => ApiFixture({
 });
 
 void main() {
+  testWidgets('build storage retains names and retries missing details', (
+    tester,
+  ) async {
+    final build = Build(name: 'Saved build', profession: 'Guardian')
+      ..metadataIncomplete = true;
+    final builds = _Builds()..builds = [build];
+    final bloc = BankBloc(bankRepository: _Bank(), buildRepository: builds);
+    addTearDown(bloc.close);
+    bloc.add(LoadBankEvent(loadBank: false, loadBuilds: true));
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(home: BankBuildSelectionPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Saved build'), findsOneWidget);
+    expect(find.text('Details unavailable'), findsOneWidget);
+    final button = tester.widget<CompanionButton>(
+      find.widgetWithText(CompanionButton, 'Saved build'),
+    );
+    expect(button.onTap, isNull);
+    build.metadataIncomplete = false;
+    await tester.tap(find.text('Retry build details'));
+    await tester.pumpAndSettle();
+    expect(builds.calls, 2);
+    expect(find.text('Details unavailable'), findsNothing);
+    final recovered = tester.widget<CompanionButton>(
+      find.widgetWithText(CompanionButton, 'Saved build'),
+    );
+    expect(recovered.onTap, isNotNull);
+  });
+
   for (final endpoint in [
     Urls.bankUrl,
     Urls.inventoryUrl,

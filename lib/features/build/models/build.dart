@@ -7,6 +7,7 @@ class Build {
   List<BuildSpecialization>? specializations;
   BuildSkillset? skills;
   BuildSkillset? aquaticSkills;
+  bool metadataIncomplete = false;
 
   Build({
     required this.name,

@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
+import 'package:guildwars2_companion/core/widgets/progress_unavailable.dart';
 import 'package:guildwars2_companion/core/widgets/warning.dart';
 
 import 'dungeon.dart';
@@ -49,6 +50,13 @@ class DungeonsPage extends StatelessWidget {
                       CompanionWarning(
                         warning:
                             'Daily clears unavailable: this API key needs progression permission.',
+                      ),
+                    if (state.progressUnavailable)
+                      ProgressUnavailable(
+                        period: 'Daily',
+                        onRetry: () => context.read<DungeonBloc>().add(
+                          LoadDungeonsEvent(state.includeProgress),
+                        ),
                       ),
                     ...state.dungeons
                         .map((d) => _DungeonRow(dungeon: d))

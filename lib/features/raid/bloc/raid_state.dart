@@ -9,7 +9,13 @@ class LoadedRaidsState extends RaidState {
   final List<Raid> raids;
   final bool includeProgress;
 
-  LoadedRaidsState(this.raids, this.includeProgress);
+  final bool progressUnavailable;
+
+  LoadedRaidsState(
+    this.raids,
+    this.includeProgress, {
+    this.progressUnavailable = false,
+  });
 }
 
 class ErrorRaidsState extends RaidState {

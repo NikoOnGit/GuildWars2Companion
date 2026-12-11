@@ -1,7 +1,13 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:guildwars2_companion/features/build/models/build.dart';
 import 'package:guildwars2_companion/features/build/models/skill_trait.dart';
 import 'package:guildwars2_companion/features/build/models/specialization.dart';
 import 'package:guildwars2_companion/features/build/services/build.dart';
+
+class _IncompleteBuildMetadata extends StateError {
+  _IncompleteBuildMetadata(super.message);
+}
 
 class BuildRepository {
   final BuildService buildService;
@@ -10,9 +16,33 @@ class BuildRepository {
 
   Future<List<Build>> getBuildStorage() async {
     final builds = await buildService.getBuildStorage();
-    await fillBuildInformation(builds);
+    try {
+      await fillBuildInformation(builds);
+      for (final build in builds) {
+        build.metadataIncomplete = false;
+      }
+    } on DioException catch (error) {
+      if (error.type == DioExceptionType.cancel ||
+          error.type == DioExceptionType.unknown)
+        rethrow;
+      _markStorageMetadataIncomplete(builds, error);
+    } on TypeError catch (error) {
+      _markStorageMetadataIncomplete(builds, error);
+    } on FormatException catch (error) {
+      _markStorageMetadataIncomplete(builds, error);
+    } on _IncompleteBuildMetadata catch (error) {
+      _markStorageMetadataIncomplete(builds, error);
+    }
 
     return builds;
+  }
+
+  void _markStorageMetadataIncomplete(List<Build> builds, Object error) {
+    debugPrint('Build storage metadata unavailable: ${error.runtimeType}');
+    buildService.invalidateSpecializations();
+    for (final build in builds) {
+      build.metadataIncomplete = true;
+    }
   }
 
   Future<void> fillBuildInformation(
@@ -42,7 +72,7 @@ class BuildRepository {
         specialization.specializationDetails = null;
         for (final trait in specialization.traits.whereType<int>()) {
           if (!details.majorTraits.contains(trait)) {
-            throw StateError(
+            throw _IncompleteBuildMetadata(
               'Selected trait $trait does not belong to specialization $id.',
             );
           }
@@ -117,7 +147,9 @@ class BuildRepository {
       }
     }
 
-    throw StateError('GW2 API did not return skill or trait $id.');
+    throw _IncompleteBuildMetadata(
+      'GW2 API did not return skill or trait $id.',
+    );
   }
 
   Specialization _requireSpecialization(
@@ -130,7 +162,9 @@ class BuildRepository {
       }
     }
 
-    throw StateError('GW2 API did not return specialization $id.');
+    throw _IncompleteBuildMetadata(
+      'GW2 API did not return specialization $id.',
+    );
   }
 
   Future<int> getCachedSkillsCount() => buildService.getCachedSkillsCount();

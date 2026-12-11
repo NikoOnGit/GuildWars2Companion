@@ -9,7 +9,13 @@ class LoadedWorldbossesState extends WorldBossState {
   final List<WorldBoss> worldBosses;
   final bool includeProgress;
 
-  LoadedWorldbossesState(this.worldBosses, this.includeProgress);
+  final bool progressUnavailable;
+
+  LoadedWorldbossesState(
+    this.worldBosses,
+    this.includeProgress, {
+    this.progressUnavailable = false,
+  });
 }
 
 class ErrorWorldbossesState extends WorldBossState {}

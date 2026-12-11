@@ -10,6 +10,7 @@ import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
+import 'package:guildwars2_companion/core/widgets/progress_unavailable.dart';
 import 'package:guildwars2_companion/core/widgets/warning.dart';
 
 import 'raid.dart';
@@ -56,6 +57,13 @@ class RaidsPage extends StatelessWidget {
                       CompanionWarning(
                         warning:
                             'Weekly clears unavailable: this API key needs progression permission.',
+                      ),
+                    if (state.progressUnavailable)
+                      ProgressUnavailable(
+                        period: 'Weekly',
+                        onRetry: () => context.read<RaidBloc>().add(
+                          LoadRaidsEvent(state.includeProgress),
+                        ),
                       ),
                     ...state.raids.map((r) => _RaidRow(raid: r)).toList(),
                   ],

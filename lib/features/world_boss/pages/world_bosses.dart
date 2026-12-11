@@ -10,6 +10,7 @@ import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
+import 'package:guildwars2_companion/core/widgets/progress_unavailable.dart';
 import 'package:guildwars2_companion/core/widgets/second_ticker.dart';
 import 'package:guildwars2_companion/core/widgets/warning.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
@@ -78,6 +79,13 @@ class _WorldBossesPageState extends State<WorldBossesPage> {
                           CompanionWarning(
                             warning:
                                 'Daily clears unavailable: this API key needs progression permission.',
+                          ),
+                        if (state.progressUnavailable)
+                          ProgressUnavailable(
+                            period: 'Daily',
+                            onRetry: () => context.read<WorldBossBloc>().add(
+                              LoadWorldbossesEvent(true, null),
+                            ),
                           ),
                         ...state.worldBosses
                             .map(

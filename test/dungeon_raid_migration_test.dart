@@ -4,12 +4,18 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
+import 'package:guildwars2_companion/core/utils/optional_progress.dart';
+import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
+import 'package:guildwars2_companion/features/configuration/repositories/configuration.dart';
+import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
 import 'package:guildwars2_companion/features/dungeon/bloc/dungeon_bloc.dart';
 import 'package:guildwars2_companion/features/dungeon/pages/dungeons.dart';
+import 'package:guildwars2_companion/features/dungeon/pages/dungeon.dart';
 import 'package:guildwars2_companion/features/dungeon/repositories/dungeon.dart';
 import 'package:guildwars2_companion/features/dungeon/services/dungeon.dart';
 import 'package:guildwars2_companion/features/raid/bloc/raid_bloc.dart';
 import 'package:guildwars2_companion/features/raid/pages/raids.dart';
+import 'package:guildwars2_companion/features/raid/pages/raid.dart';
 import 'package:guildwars2_companion/features/raid/repositories/raid.dart';
 import 'package:guildwars2_companion/features/raid/services/raid.dart';
 import 'package:guildwars2_companion/features/world_boss/services/world_boss.dart';
@@ -23,7 +29,12 @@ class _DungeonService extends DungeonService {
   @override
   Future<List<String>> getCompletedDungeons() async {
     progressCalls++;
-    if (fail) throw StateError('dungeon progress unavailable');
+    if (fail) {
+      throw DioException(
+        requestOptions: RequestOptions(path: '/account/dungeons'),
+        type: DioExceptionType.connectionTimeout,
+      );
+    }
     return completed;
   }
 }
@@ -36,13 +47,86 @@ class _RaidService extends RaidService {
   @override
   Future<List<String>> getCompletedRaids() async {
     progressCalls++;
-    if (fail) throw StateError('raid progress unavailable');
+    if (fail) {
+      throw DioException(
+        requestOptions: RequestOptions(path: '/account/raids'),
+        type: DioExceptionType.connectionTimeout,
+      );
+    }
     return completed;
   }
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('optional progress isolates only recoverable failures', () async {
+    var failures = 0;
+    void unavailable() => failures++;
+    expect(
+      await loadOptionalProgress('Test', () async => [], unavailable),
+      isEmpty,
+    );
+    for (final type in [
+      DioExceptionType.connectionTimeout,
+      DioExceptionType.badResponse,
+    ]) {
+      expect(
+        await loadOptionalProgress(
+          'Test',
+          () async => throw DioException(
+            requestOptions: RequestOptions(path: '/progress'),
+            type: type,
+          ),
+          unavailable,
+        ),
+        isNull,
+      );
+    }
+    expect(
+      await loadOptionalProgress(
+        'Test',
+        () async => throw FormatException(),
+        unavailable,
+      ),
+      isNull,
+    );
+    expect(
+      await loadOptionalProgress(
+        'Test',
+        () async => List<String>.from([42]),
+        unavailable,
+      ),
+      isNull,
+    );
+    expect(failures, 4);
+    for (final type in [DioExceptionType.cancel, DioExceptionType.unknown]) {
+      await expectLater(
+        loadOptionalProgress(
+          'Test',
+          () async => throw DioException(
+            requestOptions: RequestOptions(path: '/progress'),
+            type: type,
+          ),
+          unavailable,
+        ),
+        throwsA(isA<DioException>()),
+      );
+    }
+    await expectLater(
+      loadOptionalProgress(
+        'Test',
+        () async => throw StateError('local failure'),
+        unavailable,
+      ),
+      throwsStateError,
+    );
+    await expectLater(
+      loadOptionalProgress('Test', () async => throw FormatException(), null),
+      throwsFormatException,
+    );
+    expect(failures, 4);
+  });
 
   test(
     'Mount Balrior matches weekly clears without leaking reset state',
@@ -267,7 +351,7 @@ void main() {
     },
   );
 
-  test('dungeon and raid blocs load and surface progress errors', () async {
+  test('dungeon and raid blocs retain lists and recover progress', () async {
     final dio = Dio();
     addTearDown(dio.close);
     final dungeonService = _DungeonService(dio: dio);
@@ -290,14 +374,138 @@ void main() {
     expect(await raids, isA<LoadedRaidsState>());
     dungeonService.fail = true;
     raidService.fail = true;
-    final dungeonError = dungeonBloc.stream
-        .where((s) => s is ErrorDungeonsState)
+    final dungeonPartial = dungeonBloc.stream
+        .where((s) => s is LoadedDungeonsState)
         .first;
-    final raidError = raidBloc.stream.where((s) => s is ErrorRaidsState).first;
+    final raidPartial = raidBloc.stream
+        .where((s) => s is LoadedRaidsState)
+        .first;
     dungeonBloc.add(LoadDungeonsEvent(true));
     raidBloc.add(LoadRaidsEvent(true));
-    expect((await dungeonError as ErrorDungeonsState).includeProgress, isTrue);
-    expect((await raidError as ErrorRaidsState).includeProgress, isTrue);
+    final failedDungeons = await dungeonPartial as LoadedDungeonsState;
+    final failedRaids = await raidPartial as LoadedRaidsState;
+    expect(failedDungeons.includeProgress, isTrue);
+    expect(failedRaids.includeProgress, isTrue);
+    expect(failedDungeons.progressUnavailable, isTrue);
+    expect(failedRaids.progressUnavailable, isTrue);
+    expect(failedDungeons.dungeons, isNotEmpty);
+    expect(failedRaids.raids, isNotEmpty);
+    dungeonService.fail = false;
+    raidService.fail = false;
+    final dungeonRecovery = dungeonBloc.stream
+        .where((state) => state is LoadedDungeonsState)
+        .cast<LoadedDungeonsState>()
+        .first;
+    final raidRecovery = raidBloc.stream
+        .where((state) => state is LoadedRaidsState)
+        .cast<LoadedRaidsState>()
+        .first;
+    dungeonBloc.add(LoadDungeonsEvent(true));
+    raidBloc.add(LoadRaidsEvent(true));
+    final recoveredDungeons = await dungeonRecovery;
+    final recoveredRaids = await raidRecovery;
+    expect(recoveredDungeons.progressUnavailable, isFalse);
+    expect(recoveredRaids.progressUnavailable, isFalse);
+    expect(recoveredDungeons.dungeons.first.paths.first.completed, isTrue);
+    expect(recoveredRaids.raids.first.checkpoints.first.completed, isTrue);
+  });
+
+  testWidgets('clear failure and retry update list and open detail pages', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final config = ConfigurationBloc(
+      configurationRepository: ConfigurationRepository(
+        configurationService: ConfigurationService(),
+      ),
+    );
+    addTearDown(config.close);
+    Widget withConfig(Widget child) => BlocProvider.value(
+      value: config,
+      child: MaterialApp(home: child),
+    );
+    final dungeonService = _DungeonService(dio: dio);
+    final raidService = _RaidService(dio: dio);
+    await tester.runAsync(() async {
+      await dungeonService.getDungeons();
+      await raidService.getRaids();
+    });
+    final dungeonBloc = DungeonBloc(
+      dungeonRepository: DungeonRepository(dungeonService: dungeonService),
+    );
+    final raidBloc = RaidBloc(
+      raidRepository: RaidRepository(raidService: raidService),
+    );
+    addTearDown(dungeonBloc.close);
+    addTearDown(raidBloc.close);
+
+    await tester.pumpWidget(
+      withConfig(BlocProvider.value(value: dungeonBloc, child: DungeonsPage())),
+    );
+    dungeonService.fail = true;
+    dungeonBloc.add(LoadDungeonsEvent(true));
+    await tester.pumpAndSettle();
+    expect(find.text('Ascalonian Catacombs'), findsOneWidget);
+    expect(find.text('Retry clears'), findsOneWidget);
+    final dungeon = (dungeonBloc.state as LoadedDungeonsState).dungeons.first;
+    await tester.pumpWidget(
+      withConfig(
+        BlocProvider.value(value: dungeonBloc, child: DungeonPage(dungeon)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Paths'), findsOneWidget);
+    expect(find.text('Daily Progress'), findsNothing);
+    dungeonService.fail = false;
+    await tester.tap(find.text('Retry clears'));
+    await tester.pumpAndSettle();
+    expect(find.text('Daily Progress'), findsOneWidget);
+    expect(find.text('Retry clears'), findsNothing);
+    dungeonService.fail = true;
+    dungeonBloc.add(LoadDungeonsEvent(true));
+    await tester.pumpAndSettle();
+    expect(find.text('Daily Progress'), findsNothing);
+    expect(find.text('Retry clears'), findsOneWidget);
+    expect(
+      (dungeonBloc.state as LoadedDungeonsState).dungeons.first.paths.every(
+        (path) => !path.completed,
+      ),
+      isTrue,
+    );
+
+    await tester.pumpWidget(
+      withConfig(BlocProvider.value(value: raidBloc, child: RaidsPage())),
+    );
+    raidService.fail = true;
+    raidBloc.add(LoadRaidsEvent(true));
+    await tester.pumpAndSettle();
+    expect(find.text('Spirit Vale'), findsOneWidget);
+    expect(find.text('Retry clears'), findsOneWidget);
+    final raid = (raidBloc.state as LoadedRaidsState).raids.first;
+    await tester.pumpWidget(
+      withConfig(BlocProvider.value(value: raidBloc, child: RaidPage(raid))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Bosses'), findsOneWidget);
+    expect(find.text('Weekly Progress'), findsNothing);
+    raidService.fail = false;
+    await tester.tap(find.text('Retry clears'));
+    await tester.pumpAndSettle();
+    expect(find.text('Weekly Progress'), findsOneWidget);
+    expect(find.text('Retry clears'), findsNothing);
+    raidService.fail = true;
+    raidBloc.add(LoadRaidsEvent(true));
+    await tester.pumpAndSettle();
+    expect(find.text('Weekly Progress'), findsNothing);
+    expect(find.text('Retry clears'), findsOneWidget);
+    expect(
+      (raidBloc.state as LoadedRaidsState).raids.first.checkpoints.every(
+        (checkpoint) => !checkpoint.completed,
+      ),
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('dungeon and raid lists fit dynamic-height rows', (tester) async {
