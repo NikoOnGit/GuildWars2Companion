@@ -38,6 +38,7 @@ class CompanionButton extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
       child: CompanionAnimatedElevation(
         disabled: onTap == null,
+        borderRadius: BorderRadius.circular(12.0),
         child: Container(
           width: double.infinity,
           height: height,

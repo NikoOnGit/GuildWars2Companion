@@ -24,6 +24,7 @@ class CompanionExpandableCard extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
       child: CompanionAnimatedElevation(
+        borderRadius: BorderRadius.circular(12.0),
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(

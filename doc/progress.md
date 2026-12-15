@@ -35,6 +35,7 @@ The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch start
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-15 | Match button elevation surfaces to their rounded corners. | Shared buttons and expandable cards had rounded content over a rectangular elevated Material surface. Their elevation now uses the same corner radius; both themes and interaction have widget coverage, with device review still open. |
 | 2026-12-15 | Restore shared card surfaces. | `CompanionCard` had a transparent default background, making information cards look like shadows. It now uses the theme card color unless explicitly overridden and matches the elevation to its rounded shape. Both themes and explicit colors have widget coverage; device review remains open. |
 | 2026-12-15 | Restore character gathering tools on equipment pages. | Sickle, Axe and Pick are supplied in character-wide equipment, but the page looked in equipment-tab data. Use the character equipment entries with the existing metadata hydration and retry handling; device and real-account verification remain open. |
 | 2026-12-15 | Record reported UI and character issues, and a future feature idea. | The user reports white rectangles behind rounded buttons, missing card surfaces across multiple pages in both themes, and missing character gathering tools. A shared card cause is suspected but unverified. Item search across bank and character inventories is a future idea, not a committed feature. |
