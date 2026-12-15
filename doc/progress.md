@@ -1,6 +1,6 @@
 # Modernization progress
 
-Last updated: 2026-12-11
+Last updated: 2026-12-15
 
 Use the step IDs in [modernization-plan.md](modernization-plan.md). Mark a step complete only after its exit criteria and relevant verification are met. Record decisions, blockers and dates here as work progresses; do not include API keys, signing secrets or personal account data.
 
@@ -35,6 +35,8 @@ The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch start
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-15 | Restore character gathering tools on equipment pages. | Sickle, Axe and Pick are supplied in character-wide equipment, but the page looked in equipment-tab data. Use the character equipment entries with the existing metadata hydration and retry handling; device and real-account verification remain open. |
+| 2026-12-15 | Record reported UI and character issues, and a future feature idea. | The user reports white rectangles behind rounded buttons, missing card surfaces across multiple pages in both themes, and missing character gathering tools. A shared card cause is suspected but unverified. Item search across bank and character inventories is a future idea, not a committed feature. |
 | 2026-12-11 | Complete GitHub-hosted CI verification. | The first run failed with Java heap exhaustion during Jetifier. The next run, with a CI-only 3 GB Gradle heap and two-worker limit, passed dependency resolution, analysis, tests and the Android debug build on `3b9625e`. |
 | 2026-12-11 | Record remaining baseline and CI blockers. | Original release-signing identity and test-data backup status are unknown; the previously used account is not suitable for all remaining tests. The owner account has Actions enabled, but neither a run nor a check suite is visible after the push. No repository Actions settings were changed. |
 | 2026-12-11 | Update the Android baseline and investigate cache freshness and remaining API coupling. | Documented the locally built toolchain, direct dependencies/licenses, plugin minima, Play target requirement and reproducible commands. Original signing, a protected backup and safe-account suitability remain unconfirmed. Achievement reload refreshes catalogs and account progress but reuses unexpired in-memory definitions; expiry is only checked at cache initialization. Build storage still marks all builds incomplete on any strict metadata failure, and shared PvP/bank/Trading Post loads wait for all sections. No cache or account data was cleared. |

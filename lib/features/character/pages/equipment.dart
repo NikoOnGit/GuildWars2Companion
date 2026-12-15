@@ -137,14 +137,14 @@ class _EquipmentLayout extends StatelessWidget {
   }
 
   Equipment? _getEquipmentPiece(String name) {
+    if (['Sickle', 'Axe', 'Pick'].contains(name)) {
+      return _character.equipment.where((e) => e.slot == name).firstOrNull;
+    }
+
     final equipment = _equipmentTab.equipment
         .where((e) => e.slot == name)
         .firstOrNull;
     if (equipment == null) return null;
-
-    if (['Sickle', 'Axe', 'Pick'].contains(name)) {
-      return equipment;
-    }
 
     if (equipment.itemInfo != null &&
         equipment.itemInfo!.rarity != "Legendary") {

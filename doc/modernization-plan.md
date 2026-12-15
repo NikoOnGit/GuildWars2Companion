@@ -1,6 +1,6 @@
 # Modernization plan
 
-Last updated: 2026-12-08
+Last updated: 2026-12-15
 
 ## Goal and order
 
@@ -181,11 +181,18 @@ Postponed at the user's request on 2026-12-08 because a Mac is not currently ava
 
 - [ ] Verify the reported wiki-button issue on the affected Android device and screen. The shared header now keeps controls above its content, launches directly without an Android package-visibility precheck and reports launch failures; the original device-specific cause remains unconfirmed.
 - [ ] Verify the bottom app menu on Android with three-button and gesture navigation. The menu now respects the full bottom safe inset; widget checks cover changing inset sizes and selectable controls, but device layouts remain unverified.
+- [x] Restore gathering tools on character equipment pages: read Sickle, Axe and Pick from character-wide equipment rather than the equipment tab. Tests cover both tabs, missing metadata and retry, and empty slots; real-account device review remains open.
 
 ## UI polish
 
+- [ ] Investigate rounded buttons showing a visible white rectangular background and correct their appearance.
+- [ ] Investigate missing elevated card surfaces in both themes: the user reports a gray shadow instead of a hovering card on item stats, character builds and inventory, build storage, PvP game history and ranked league seasons, raids and dungeons. Check whether these share a cause before fixing them.
 - [ ] Confirm the user-reported invisible selected-tab label on the affected device and screen. The daily achievement tabs had selected text matching their background in the light theme; their labels and indicator now use contrasting colors, and selected text has a distinct weight. Widget checks cover both themes, all daily categories, both selections and enlarged text. The originally reported screen and device are not yet confirmed.
 - [x] Improve the appearance of the achievement error card during UI polish. The shared card now has a themed background, heading, icon and readable retry action. Widget checks cover both themes, narrow screens, enlarged text and retry; device review remains open.
+
+## Future feature ideas
+
+- [ ] Consider an item search across the bank and all character inventories. This is a future idea, not a committed implementation.
 
 ## Final deferred follow-up: event activity
 

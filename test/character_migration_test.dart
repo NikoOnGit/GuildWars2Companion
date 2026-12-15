@@ -248,6 +248,102 @@ void main() {
     expect(find.text('Some item details are unavailable.'), findsNothing);
   });
 
+  testWidgets('gathering tools come from character equipment on every tab', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final characters = _CharacterRepository(dio)..release.complete();
+    characters.character.equipment = [
+      Equipment(id: 101, slot: 'Sickle'),
+      Equipment(id: 102, slot: 'Axe'),
+      Equipment(id: 103, slot: 'Pick'),
+    ];
+    characters.character.equipmentTabs.add(
+      EquipmentTab(
+        tab: 2,
+        isActive: false,
+        name: 'Other gear',
+        equipment: [Equipment(id: 43, slot: 'Helm')],
+      ),
+    );
+    final service = characters.itemService as _ItemService;
+    service.missingItems = {102};
+    final bloc = CharacterBloc(
+      characterRepository: characters,
+      buildRepository: _BuildRepository(dio),
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere(
+      (state) => state is LoadedCharactersState && state.detailsLoaded,
+    );
+    bloc
+      ..add(LoadCharactersEvent())
+      ..add(LoadCharacterDetailsEvent());
+    await loaded;
+
+    for (final tab in characters.character.equipmentTabs) {
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(home: EquipmentPage(characters.character, tab)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is ItemBox && widget.item?.id == 101,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('ID 102'), findsOneWidget);
+      expect(find.text('Some item details are unavailable.'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is ItemBox && widget.item?.id == 103,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is ItemBox && widget.item?.id == (tab.tab == 1 ? 42 : 43),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    service.missingItems = {};
+    await tester.tap(find.text('Retry character details'));
+    await tester.pumpAndSettle();
+    expect(find.text('ID 102'), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is ItemBox && widget.item?.id == 102,
+      ),
+      findsOneWidget,
+    );
+    final emptySlots = find
+        .byWidgetPredicate((widget) => widget is ItemBox && widget.displayEmpty)
+        .evaluate()
+        .length;
+    characters.character.equipment.removeWhere((entry) => entry.slot == 'Pick');
+    bloc.add(RefreshCharacterDetailsEvent());
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is ItemBox && widget.item?.id == 103,
+      ),
+      findsNothing,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is ItemBox && widget.displayEmpty,
+      ),
+      findsNWidgets(emptySlots + 1),
+    );
+  });
+
   test(
     'character item metadata failures preserve entries and recover',
     () async {
