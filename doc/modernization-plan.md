@@ -186,7 +186,7 @@ Postponed at the user's request on 2026-12-08 because a Mac is not currently ava
 ## UI polish
 
 - [ ] Investigate rounded buttons showing a visible white rectangular background and correct their appearance.
-- [ ] Investigate missing elevated card surfaces in both themes: the user reports a gray shadow instead of a hovering card on item stats, character builds and inventory, build storage, PvP game history and ranked league seasons, raids and dungeons. Check whether these share a cause before fixing them.
+- [x] Restore shared card surfaces in both themes: default `CompanionCard` to the theme card color and match the elevation radius to the card. Preserve explicit background colors. Widget coverage checks both themes and custom backgrounds; device review of the reported pages remains open.
 - [ ] Confirm the user-reported invisible selected-tab label on the affected device and screen. The daily achievement tabs had selected text matching their background in the light theme; their labels and indicator now use contrasting colors, and selected text has a distinct weight. Widget checks cover both themes, all daily categories, both selections and enlarged text. The originally reported screen and device are not yet confirmed.
 - [x] Improve the appearance of the achievement error card during UI polish. The shared card now has a themed background, heading, icon and readable retry action. Widget checks cover both themes, narrow screens, enlarged text and retry; device review remains open.
 

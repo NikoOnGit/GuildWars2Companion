@@ -35,6 +35,7 @@ The user reports pushing Chapter 3 through `815e16b`. The Chapter 4 branch start
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-15 | Restore shared card surfaces. | `CompanionCard` had a transparent default background, making information cards look like shadows. It now uses the theme card color unless explicitly overridden and matches the elevation to its rounded shape. Both themes and explicit colors have widget coverage; device review remains open. |
 | 2026-12-15 | Restore character gathering tools on equipment pages. | Sickle, Axe and Pick are supplied in character-wide equipment, but the page looked in equipment-tab data. Use the character equipment entries with the existing metadata hydration and retry handling; device and real-account verification remain open. |
 | 2026-12-15 | Record reported UI and character issues, and a future feature idea. | The user reports white rectangles behind rounded buttons, missing card surfaces across multiple pages in both themes, and missing character gathering tools. A shared card cause is suspected but unverified. Item search across bank and character inventories is a future idea, not a committed feature. |
 | 2026-12-11 | Complete GitHub-hosted CI verification. | The first run failed with Java heap exhaustion during Jetifier. The next run, with a CI-only 3 GB Gradle heap and two-worker limit, passed dependency resolution, analysis, tests and the Android debug build on `3b9625e`. |

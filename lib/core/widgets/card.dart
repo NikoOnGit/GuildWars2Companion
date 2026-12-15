@@ -19,12 +19,13 @@ class CompanionCard extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
       child: CompanionContentElevation(
+        radius: BorderRadius.circular(borderRadius),
         child: Container(
           width: double.infinity,
           padding: padding,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(borderRadius),
-            color: backgroundColor,
+            color: backgroundColor ?? Theme.of(context).cardColor,
           ),
           child: child,
         ),
