@@ -1,26 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/core/widgets/simple_button.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class CompanionError extends StatelessWidget {
   final String title;
+  final String? localizedMessage;
   final VoidCallback onTryAgain;
 
   CompanionError({
     required this.title,
-    required this.onTryAgain
+    this.localizedMessage,
+    required this.onTryAgain,
   });
-  
+
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final strings = localizedMessage == null
+        ? null
+        : AppLocalizations.of(context)!;
+    final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        FaIcon(FontAwesomeIcons.frown, size: 64.0,),
+        FaIcon(FontAwesomeIcons.frown, size: 64.0),
         Padding(
           padding: EdgeInsets.all(8),
           child: Text(
-            "Something went wrong while loading $title",
+            localizedMessage ?? "Something went wrong while loading $title",
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.displayMedium,
           ),
@@ -28,7 +34,8 @@ class CompanionError extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 8.0),
           child: Text(
-            "Please check your internet connection",
+            strings?.checkInternetConnection ??
+                "Please check your internet connection",
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge,
           ),
@@ -36,11 +43,14 @@ class CompanionError extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 8.0),
           child: CompanionSimpleButton(
-            text: 'Click here to try again',
+            text: strings?.clickToRetry ?? 'Click here to try again',
             onPressed: () => onTryAgain(),
           ),
-        )
+        ),
       ],
     );
+    return localizedMessage == null
+        ? content
+        : SingleChildScrollView(child: content);
   }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class CharacterDetailsBuilder extends StatelessWidget {
   final String characterName;
@@ -49,6 +50,9 @@ class CharacterDetailsBuilder extends StatelessWidget {
   Widget _error(BuildContext context, CharacterEvent retry) => Center(
     child: CompanionError(
       title: 'the character details',
+      localizedMessage: AppLocalizations.of(
+        context,
+      )!.errorLoadingCharacterDetails,
       onTryAgain: () => context.read<CharacterBloc>().add(retry),
     ),
   );

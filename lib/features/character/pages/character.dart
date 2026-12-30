@@ -44,6 +44,9 @@ class CharacterPage extends StatelessWidget {
             body: Center(
               child: CompanionError(
                 title: 'the character',
+                localizedMessage: AppLocalizations.of(
+                  context,
+                )!.errorLoadingCharacter,
                 onTryAgain: () =>
                     context.read<CharacterBloc>().add(LoadCharactersEvent()),
               ),
@@ -182,6 +185,7 @@ class CharacterPage extends StatelessWidget {
                     child: Center(
                       child: CompanionError(
                         title: 'the character',
+                        localizedMessage: strings.errorLoadingCharacter,
                         onTryAgain: () => BlocProvider.of<CharacterBloc>(
                           context,
                         ).add(LoadCharactersEvent()),

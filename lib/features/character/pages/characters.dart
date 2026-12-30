@@ -26,6 +26,7 @@ class CharactersPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the characters',
+                  localizedMessage: strings.errorLoadingCharacters,
                   onTryAgain: () => BlocProvider.of<CharacterBloc>(
                     context,
                   ).add(LoadCharactersEvent()),

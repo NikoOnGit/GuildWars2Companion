@@ -283,6 +283,27 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get errorLoadingCharacter => 'Beim Laden des Charakters ist ein Fehler aufgetreten';
+
+  @override
+  String get errorLoadingCharacters => 'Beim Laden der Charaktere ist ein Fehler aufgetreten';
+
+  @override
+  String get errorLoadingCharacterDetails => 'Beim Laden der Charakterdetails ist ein Fehler aufgetreten';
+
+  @override
+  String get errorLoadingEquipmentTab => 'Beim Laden der Ausrüstungsvorlage ist ein Fehler aufgetreten';
+
+  @override
+  String get errorLoadingBuild => 'Beim Laden des Builds ist ein Fehler aufgetreten';
+
+  @override
+  String get checkInternetConnection => 'Bitte überprüfe deine Internetverbindung';
+
+  @override
+  String get clickToRetry => 'Hier tippen, um es erneut zu versuchen';
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override

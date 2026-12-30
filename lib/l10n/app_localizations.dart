@@ -581,6 +581,48 @@ abstract class AppLocalizations {
   /// **'Item {id}, details unavailable'**
   String itemDetailsUnavailable(int id);
 
+  /// No description provided for @errorLoadingCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the character'**
+  String get errorLoadingCharacter;
+
+  /// No description provided for @errorLoadingCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the characters'**
+  String get errorLoadingCharacters;
+
+  /// No description provided for @errorLoadingCharacterDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the character details'**
+  String get errorLoadingCharacterDetails;
+
+  /// No description provided for @errorLoadingEquipmentTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the equipment tab'**
+  String get errorLoadingEquipmentTab;
+
+  /// No description provided for @errorLoadingBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the build'**
+  String get errorLoadingBuild;
+
+  /// No description provided for @checkInternetConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your internet connection'**
+  String get checkInternetConnection;
+
+  /// No description provided for @clickToRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Click here to try again'**
+  String get clickToRetry;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

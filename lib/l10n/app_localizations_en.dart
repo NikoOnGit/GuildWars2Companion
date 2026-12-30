@@ -283,6 +283,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errorLoadingCharacter => 'Something went wrong while loading the character';
+
+  @override
+  String get errorLoadingCharacters => 'Something went wrong while loading the characters';
+
+  @override
+  String get errorLoadingCharacterDetails => 'Something went wrong while loading the character details';
+
+  @override
+  String get errorLoadingEquipmentTab => 'Something went wrong while loading the equipment tab';
+
+  @override
+  String get errorLoadingBuild => 'Something went wrong while loading the build';
+
+  @override
+  String get checkInternetConnection => 'Please check your internet connection';
+
+  @override
+  String get clickToRetry => 'Click here to try again';
+
+  @override
   String get enterKeyQr => 'Enter Api Key by Qr Code';
 
   @override

@@ -35,6 +35,7 @@ class CharacterBuildPage extends StatelessWidget {
           body: Center(
             child: CompanionError(
               title: 'the build',
+              localizedMessage: AppLocalizations.of(context)!.errorLoadingBuild,
               onTryAgain: () => context.read<CharacterBloc>().add(
                 RefreshCharacterDetailsEvent(),
               ),

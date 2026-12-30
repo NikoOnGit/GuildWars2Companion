@@ -630,6 +630,12 @@ void main() {
           BlocProvider.value(
             value: bloc,
             child: MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: [
+                ...GlobalMaterialLocalizations.delegates,
+                ...AppLocalizations.localizationsDelegates,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: Column(
                   children: [
@@ -1170,6 +1176,22 @@ void main() {
       }
       expect(tester.takeException(), isNull, reason: expected);
     }
+    characters.loadError = StateError('Characters unavailable');
+    bloc.add(RefreshCharacterDetailsEvent());
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Une erreur s’est produite lors du chargement des détails du personnage',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Vérifiez votre connexion Internet'), findsOneWidget);
+    characters.loadError = null;
+    await tester.ensureVisible(find.text('Appuyez ici pour réessayer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Appuyez ici pour réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.text('ID 42'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

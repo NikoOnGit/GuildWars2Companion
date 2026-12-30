@@ -283,6 +283,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get errorLoadingCharacter => 'Se produjo un error al cargar el personaje';
+
+  @override
+  String get errorLoadingCharacters => 'Se produjo un error al cargar los personajes';
+
+  @override
+  String get errorLoadingCharacterDetails => 'Se produjo un error al cargar los detalles del personaje';
+
+  @override
+  String get errorLoadingEquipmentTab => 'Se produjo un error al cargar la plantilla de equipo';
+
+  @override
+  String get errorLoadingBuild => 'Se produjo un error al cargar la configuración';
+
+  @override
+  String get checkInternetConnection => 'Comprueba tu conexión a Internet';
+
+  @override
+  String get clickToRetry => 'Pulsa aquí para volver a intentarlo';
+
+  @override
   String get enterKeyQr => 'Introducir clave de API mediante código QR';
 
   @override

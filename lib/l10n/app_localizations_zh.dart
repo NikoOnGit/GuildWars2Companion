@@ -271,6 +271,27 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get errorLoadingCharacter => '加载角色时出错';
+
+  @override
+  String get errorLoadingCharacters => '加载角色列表时出错';
+
+  @override
+  String get errorLoadingCharacterDetails => '加载角色详情时出错';
+
+  @override
+  String get errorLoadingEquipmentTab => '加载装备模板时出错';
+
+  @override
+  String get errorLoadingBuild => '加载构筑时出错';
+
+  @override
+  String get checkInternetConnection => '请检查网络连接';
+
+  @override
+  String get clickToRetry => '点击此处重试';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

@@ -45,6 +45,7 @@ class EquipmentPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the equipment tab',
+                  localizedMessage: strings.errorLoadingEquipmentTab,
                   onTryAgain: () => BlocProvider.of<CharacterBloc>(
                     context,
                   ).add(RefreshCharacterDetailsEvent()),
