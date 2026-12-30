@@ -1292,7 +1292,7 @@ abstract class AppLocalizations {
   /// No description provided for @farmIntro.
   ///
   /// In en, this message translates to:
-  /// **'Shows the net change in items between two snapshots of your bank, materials and characters. Buying, spending and moving items elsewhere also count. The game API can lag behind the game by a few minutes. The session is lost if the app is closed.'**
+  /// **'Shows the net change in items between two snapshots of your bank, materials and characters. Buying, spending and moving items elsewhere also count. The game API can lag behind the game by a few minutes. The session is saved on this device until you start a new one.'**
   String get farmIntro;
 
   /// No description provided for @farmStart.
@@ -1322,13 +1322,13 @@ abstract class AppLocalizations {
   /// No description provided for @farmStartedAt.
   ///
   /// In en, this message translates to:
-  /// **'Started at {time}'**
+  /// **'Started: {time}'**
   String farmStartedAt(String time);
 
   /// No description provided for @farmComparedAt.
   ///
   /// In en, this message translates to:
-  /// **'Compared at {time}'**
+  /// **'Compared: {time}'**
   String farmComparedAt(String time);
 
   /// No description provided for @farmNoChanges.

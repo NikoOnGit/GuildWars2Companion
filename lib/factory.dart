@@ -29,6 +29,7 @@ import 'package:guildwars2_companion/features/dungeon/repositories/dungeon.dart'
 import 'package:guildwars2_companion/features/dungeon/services/dungeon.dart';
 import 'package:guildwars2_companion/features/farm_tracking/bloc/farm_tracking_cubit.dart';
 import 'package:guildwars2_companion/features/farm_tracking/repositories/farm_tracking.dart';
+import 'package:guildwars2_companion/features/farm_tracking/services/farm_session.dart';
 import 'package:guildwars2_companion/features/event/bloc/notification_bloc.dart';
 import 'package:guildwars2_companion/features/event/repositories/notification.dart';
 import 'package:guildwars2_companion/features/event/services/notification.dart';
@@ -334,9 +335,16 @@ class AccountSessionProviders extends StatelessWidget {
           ),
         ),
         BlocProvider<FarmTrackingCubit>(
-          create: (BuildContext context) => FarmTrackingCubit(
-            repository: RepositoryProvider.of<FarmTrackingRepository>(context),
-          ),
+          create: (BuildContext context) {
+            final account = context.read<AccountBloc>().state;
+            return FarmTrackingCubit(
+              repository: RepositoryProvider.of<FarmTrackingRepository>(context),
+              sessions: FarmSessionService(),
+              accountId: account is AuthenticatedState
+                  ? account.account.id
+                  : null,
+            );
+          },
         ),
         BlocProvider<MetaEventBloc>(
           create: (BuildContext context) => MetaEventBloc(

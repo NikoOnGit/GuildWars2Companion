@@ -675,7 +675,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get farmTracking => 'Seguimiento de farmeo';
 
   @override
-  String get farmIntro => 'Muestra el cambio neto de objetos entre dos capturas de tu banco, materiales y personajes. Las compras, el gasto y el traslado a otros lugares también cuentan. La API del juego puede tardar unos minutos en reflejar los cambios. La sesión se pierde si se cierra la aplicación.';
+  String get farmIntro => 'Muestra el cambio neto de objetos entre dos capturas de tu banco, materiales y personajes. Las compras, el gasto y el traslado a otros lugares también cuentan. La API del juego puede tardar unos minutos en reflejar los cambios. La sesión se guarda en este dispositivo hasta que empieces una nueva.';
 
   @override
   String get farmStart => 'Iniciar sesión de farmeo';
@@ -691,12 +691,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String farmStartedAt(String time) {
-    return 'Iniciada a las $time';
+    return 'Inicio: $time';
   }
 
   @override
   String farmComparedAt(String time) {
-    return 'Comparada a las $time';
+    return 'Comparación: $time';
   }
 
   @override

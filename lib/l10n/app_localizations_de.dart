@@ -675,7 +675,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get farmTracking => 'Farm-Verfolgung';
 
   @override
-  String get farmIntro => 'Zeigt die Nettoänderung deiner Gegenstände zwischen zwei Momentaufnahmen von Bank, Materialien und Charakteren. Käufe, Verbrauch und Verschieben an andere Orte zählen ebenfalls. Die Spiel-API kann dem Spiel einige Minuten hinterherhinken. Die Sitzung geht verloren, wenn die App geschlossen wird.';
+  String get farmIntro => 'Zeigt die Nettoänderung deiner Gegenstände zwischen zwei Momentaufnahmen von Bank, Materialien und Charakteren. Käufe, Verbrauch und Verschieben an andere Orte zählen ebenfalls. Die Spiel-API kann dem Spiel einige Minuten hinterherhinken. Die Sitzung bleibt auf diesem Gerät gespeichert, bis du eine neue beginnst.';
 
   @override
   String get farmStart => 'Sitzung starten';
@@ -691,12 +691,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String farmStartedAt(String time) {
-    return 'Gestartet um $time';
+    return 'Gestartet: $time';
   }
 
   @override
   String farmComparedAt(String time) {
-    return 'Verglichen um $time';
+    return 'Verglichen: $time';
   }
 
   @override

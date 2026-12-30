@@ -675,7 +675,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmTracking => 'Farm tracking';
 
   @override
-  String get farmIntro => 'Shows the net change in items between two snapshots of your bank, materials and characters. Buying, spending and moving items elsewhere also count. The game API can lag behind the game by a few minutes. The session is lost if the app is closed.';
+  String get farmIntro => 'Shows the net change in items between two snapshots of your bank, materials and characters. Buying, spending and moving items elsewhere also count. The game API can lag behind the game by a few minutes. The session is saved on this device until you start a new one.';
 
   @override
   String get farmStart => 'Start session';
@@ -691,12 +691,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String farmStartedAt(String time) {
-    return 'Started at $time';
+    return 'Started: $time';
   }
 
   @override
   String farmComparedAt(String time) {
-    return 'Compared at $time';
+    return 'Compared: $time';
   }
 
   @override

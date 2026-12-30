@@ -48,7 +48,8 @@ class FarmTrackingPage extends StatelessWidget {
     final cubit = context.read<FarmTrackingCubit>();
     final localizations = MaterialLocalizations.of(context);
     String time(DateTime value) =>
-        localizations.formatTimeOfDay(TimeOfDay.fromDateTime(value));
+        '${localizations.formatShortDate(value)} '
+        '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(value))}';
     final start = state.start;
     final end = state.end;
     final comparison = state.comparison;

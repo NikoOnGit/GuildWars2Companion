@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:guildwars2_companion/features/farm_tracking/models/farm_snapshot.dart';
 import 'package:guildwars2_companion/features/farm_tracking/repositories/farm_tracking.dart';
+import 'package:guildwars2_companion/features/farm_tracking/services/farm_session.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
 
 class FarmTrackingState {
@@ -33,32 +34,36 @@ class FarmTrackingState {
       );
 }
 
-/// Holds one in-memory farming session for the signed-in account.
+/// Holds the farming session of the signed-in account and saves it on change.
 class FarmTrackingCubit extends Cubit<FarmTrackingState> {
   final FarmTrackingRepository repository;
+  final FarmSessionService sessions;
+  final String? accountId;
 
-  FarmTrackingCubit({required this.repository})
-    : super(const FarmTrackingState());
+  FarmTrackingCubit({
+    required this.repository,
+    required this.sessions,
+    required this.accountId,
+  }) : super(FarmTrackingState(busy: accountId != null)) {
+    if (accountId != null) _restore(accountId!);
+  }
 
-  /// Takes the baseline, or compares against it if one already exists.
-  Future<void> takeSnapshot(List<String> permissions) async {
-    if (state.busy) return;
-    emit(state._with(busy: true));
-
-    final snapshot = await repository.takeSnapshot(permissions);
+  Future<void> _restore(String accountId) async {
+    final session = await sessions.load(accountId);
     if (isClosed) return;
-    if (snapshot.counts.isEmpty) {
-      emit(state._with(failed: true));
+    if (session == null) {
+      emit(const FarmTrackingState());
       return;
     }
+    await _show(session.start, session.end);
+  }
 
-    final start = state.start;
-    if (start == null) {
-      emit(FarmTrackingState(start: snapshot));
+  Future<void> _show(FarmSnapshot start, FarmSnapshot? end) async {
+    if (end == null) {
+      emit(FarmTrackingState(start: start));
       return;
     }
-
-    final comparison = FarmComparison.between(start, snapshot);
+    final comparison = FarmComparison.between(start, end);
     final items = await repository.getItems([
       for (final change in comparison.changes) change.id,
     ]);
@@ -66,14 +71,38 @@ class FarmTrackingCubit extends Cubit<FarmTrackingState> {
     emit(
       FarmTrackingState(
         start: start,
-        end: snapshot,
+        end: end,
         comparison: comparison,
         items: items,
       ),
     );
   }
 
+  /// Takes the baseline, or compares against it if one already exists.
+  Future<void> takeSnapshot(List<String> permissions) async {
+    if (state.busy) return;
+    emit(state._with(busy: true));
+
+    final snapshot = await repository.takeSnapshot(permissions);
+    // A closed cubit means the account changed, so nothing may be saved.
+    if (isClosed) return;
+    if (snapshot.counts.isEmpty) {
+      emit(state._with(failed: true));
+      return;
+    }
+
+    final start = state.start ?? snapshot;
+    final end = state.start == null ? null : snapshot;
+    final id = accountId;
+    if (id != null) await sessions.save(id, (start: start, end: end));
+    if (isClosed) return;
+    await _show(start, end);
+  }
+
   void reset() {
-    if (!state.busy) emit(const FarmTrackingState());
+    if (state.busy) return;
+    emit(const FarmTrackingState());
+    final id = accountId;
+    if (id != null) sessions.delete(id);
   }
 }

@@ -12,12 +12,14 @@ import 'package:guildwars2_companion/features/character/services/character.dart'
 import 'package:guildwars2_companion/features/farm_tracking/bloc/farm_tracking_cubit.dart';
 import 'package:guildwars2_companion/features/farm_tracking/pages/farm_tracking.dart';
 import 'package:guildwars2_companion/features/farm_tracking/repositories/farm_tracking.dart';
+import 'package:guildwars2_companion/features/farm_tracking/services/farm_session.dart';
 import 'package:guildwars2_companion/features/item/models/inventory.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/item_search/models/item_search.dart';
 import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/account_fixture.dart';
 
@@ -108,24 +110,69 @@ void main() {
   late _CharacterService characterService;
   late FarmTrackingCubit cubit;
 
-  setUp(() {
-    bankService = _BankService();
-    characterService = _CharacterService();
-    cubit = FarmTrackingCubit(
+  Future<FarmTrackingCubit> open([String accountId = 'account-1']) async {
+    final opened = FarmTrackingCubit(
       repository: FarmTrackingRepository(
         bankService: bankService,
         characterService: characterService,
         itemService: _ItemService(),
       ),
+      sessions: FarmSessionService(),
+      accountId: accountId,
     );
+    if (opened.state.busy) await opened.stream.firstWhere((s) => !s.busy);
+    return opened;
+  }
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    bankService = _BankService();
+    characterService = _CharacterService();
+    cubit = await open();
   });
 
   tearDown(() => cubit.close());
 
-  Map<int, int> changes() => {
-    for (final change in cubit.state.comparison!.changes)
+  Map<int, int> changes([FarmTrackingCubit? of]) => {
+    for (final change in (of ?? cubit).state.comparison!.changes)
       change.id: change.amount,
   };
+
+  test('restores a saved session for the same account only', () async {
+    bankService.bankItems = [_stack(10, 5)];
+    await cubit.takeSnapshot(_permissions);
+
+    final restored = await open();
+    expect(restored.state.start, isNotNull);
+    expect(restored.state.comparison, isNull);
+    bankService.bankItems = [_stack(10, 9)];
+    await restored.takeSnapshot(_permissions);
+    expect(changes(restored), {10: 4});
+
+    final reopened = await open();
+    expect(changes(reopened), {10: 4});
+    final other = await open('account-2');
+    expect(other.state.start, isNull);
+
+    reopened.reset();
+    final cleared = await open();
+    expect(cleared.state.start, isNull);
+
+    for (final opened in [restored, reopened, other, cleared]) {
+      await opened.close();
+    }
+  });
+
+  test('ignores saved data it cannot read', () async {
+    SharedPreferences.setMockInitialValues({
+      'farm_session_account-1': '{"version":1,"start":{}}',
+    });
+
+    final restored = await open();
+
+    expect(restored.state.start, isNull);
+    await restored.close();
+  });
 
   test('reports net changes and ignores moves between locations', () async {
     bankService.bankItems = [_stack(10, 5), _stack(20, 2)];

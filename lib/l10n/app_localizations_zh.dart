@@ -657,7 +657,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get farmTracking => '刷取记录';
 
   @override
-  String get farmIntro => '显示两次快照之间银行、材料库和角色物品的净变化。购买、消耗以及移动到其他位置也会计入。游戏 API 的数据可能比游戏内延迟几分钟。关闭应用后本次记录会丢失。';
+  String get farmIntro => '显示两次快照之间银行、材料库和角色物品的净变化。购买、消耗以及移动到其他位置也会计入。游戏 API 的数据可能比游戏内延迟几分钟。本次记录会保存在此设备上，直到开始新的记录。';
 
   @override
   String get farmStart => '开始记录';
