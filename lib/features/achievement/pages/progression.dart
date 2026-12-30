@@ -38,6 +38,9 @@ class ProgressionPage extends StatelessWidget {
                     return Center(
                       child: CompanionError(
                         title: 'the progression',
+                        localizedMessage: AppLocalizations.of(
+                          context,
+                        )!.errorLoadingProgression,
                         onTryAgain: () =>
                             BlocProvider.of<AchievementBloc>(context).add(
                               LoadAchievementsEvent(
@@ -141,7 +144,7 @@ class _ProgressionButtonList extends StatelessWidget {
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (context) => FavoriteAchievementsPage()),
           ),
-          title: 'Favorite achievements',
+          title: AppLocalizations.of(context)!.favoriteAchievements,
           leading: Icon(Icons.star, size: 42.0, color: Colors.white),
         ),
         CompanionButton(
@@ -149,7 +152,7 @@ class _ProgressionButtonList extends StatelessWidget {
           onTap: () => Navigator.of(
             context,
           ).push(MaterialPageRoute(builder: (context) => MasteriesPage())),
-          title: 'Masteries',
+          title: AppLocalizations.of(context)!.masteries,
           leading: Icon(
             GuildWarsIcons.mastery,
             size: 42.0,

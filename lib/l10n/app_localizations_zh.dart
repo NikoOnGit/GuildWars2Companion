@@ -491,6 +491,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get masteries => '专精';
 
   @override
+  String get favoriteAchievements => '收藏的成就';
+
+  @override
+  String get masteriesUnavailable => '无法获取专精。';
+
+  @override
+  String get achievementsUnavailable => '无法获取成就。';
+
+  @override
+  String get errorLoadingProgression => '加载进度时出错';
+
+  @override
   String get masteryProgressUnavailable => '专精进度不可用。';
 
   @override

@@ -509,6 +509,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get masteries => 'Dominios';
 
   @override
+  String get favoriteAchievements => 'Logros favoritos';
+
+  @override
+  String get masteriesUnavailable => 'Los dominios no están disponibles.';
+
+  @override
+  String get achievementsUnavailable => 'Los logros no están disponibles.';
+
+  @override
+  String get errorLoadingProgression => 'Se ha producido un error al cargar el progreso';
+
+  @override
   String get masteryProgressUnavailable => 'El progreso de dominio no está disponible.';
 
   @override

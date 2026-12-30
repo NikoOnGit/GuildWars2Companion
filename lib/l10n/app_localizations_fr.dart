@@ -509,6 +509,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get masteries => 'Maîtrises';
 
   @override
+  String get favoriteAchievements => 'Succès favoris';
+
+  @override
+  String get masteriesUnavailable => 'Les maîtrises sont indisponibles.';
+
+  @override
+  String get achievementsUnavailable => 'Les succès sont indisponibles.';
+
+  @override
+  String get errorLoadingProgression => 'Une erreur s’est produite lors du chargement de la progression';
+
+  @override
   String get masteryProgressUnavailable => 'La progression des maîtrises est indisponible.';
 
   @override

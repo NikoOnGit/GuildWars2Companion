@@ -38,6 +38,8 @@ Trading Post overview tabs, unavailable-section notices, retries, the expandable
 
 Mastery headings, detail labels, missing-track notices and progress retry messages are translated. Info-row headers can wrap when translated labels are long. API-provided track and level text remains unchanged; expansion product names and unknown region identifiers retain their existing values. Other progression and achievement text remains incomplete.
 
+Progression navigation, the favorite and category headings, and the general mastery/achievement outage messages are translated. Detailed achievement warnings and screens remain incomplete.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

@@ -8,6 +8,7 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 import 'package:guildwars2_companion/features/achievement/widgets/achievement_button.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class FavoriteAchievementsPage extends StatelessWidget {
   @override
@@ -16,7 +17,7 @@ class FavoriteAchievementsPage extends StatelessWidget {
       lightColor: Colors.blue,
       child: Scaffold(
         appBar: CompanionAppBar(
-          title: 'Favorite achievements',
+          title: AppLocalizations.of(context)!.favoriteAchievements,
           color: Colors.blue,
         ),
         body: BlocBuilder<AchievementBloc, AchievementState>(

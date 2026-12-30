@@ -227,21 +227,22 @@ void main() {
     await ready;
   }
 
-  Widget app(Widget page) => MultiBlocProvider(
-    providers: [
-      BlocProvider.value(value: bloc),
-      BlocProvider.value(value: configuration),
-    ],
-    child: MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: [
-        ...GlobalMaterialLocalizations.delegates,
-        ...AppLocalizations.localizationsDelegates,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: page,
-    ),
-  );
+  Widget app(Widget page, {Locale locale = const Locale('en')}) =>
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: bloc),
+          BlocProvider.value(value: configuration),
+        ],
+        child: MaterialApp(
+          locale: locale,
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: page,
+        ),
+      );
 
   Future<void> mountDetails(WidgetTester tester) async {
     createBloc();
@@ -907,6 +908,26 @@ void main() {
     expect(find.text('This mastery is no longer available.'), findsOneWidget);
     expect(repository.progressScopes, [true]);
     expect(repository.masteryScopes, [true, true]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('progression navigation and mastery retry use French', (
+    tester,
+  ) async {
+    repository.failMasteries = true;
+    createBloc();
+    await tester.binding.setSurfaceSize(const Size(320, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(app(ProgressionPage(), locale: const Locale('fr')));
+    bloc.add(LoadAchievementsEvent(includeProgress: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Succès favoris'), findsOneWidget);
+    expect(find.text('Maîtrises'), findsOneWidget);
+    expect(find.text('Les maîtrises sont indisponibles.'), findsOneWidget);
+    repository.failMasteries = false;
+    await tester.tap(find.text('Réessayer').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Les maîtrises sont indisponibles.'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

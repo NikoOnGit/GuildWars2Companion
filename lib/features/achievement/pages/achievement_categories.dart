@@ -12,6 +12,7 @@ import 'package:guildwars2_companion/features/achievement/widgets/achievement_ca
 import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class AchievementCategoriesPage extends StatelessWidget {
   @override
@@ -19,7 +20,10 @@ class AchievementCategoriesPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.orange,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Achievements', color: Colors.orange),
+        appBar: CompanionAppBar(
+          title: AppLocalizations.of(context)!.achievements,
+          color: Colors.orange,
+        ),
         body: BlocBuilder<AchievementBloc, AchievementState>(
           builder: (context, state) {
             if (state is ErrorAchievementsState) {

@@ -989,6 +989,30 @@ abstract class AppLocalizations {
   /// **'Masteries'**
   String get masteries;
 
+  /// No description provided for @favoriteAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite achievements'**
+  String get favoriteAchievements;
+
+  /// No description provided for @masteriesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Masteries are unavailable.'**
+  String get masteriesUnavailable;
+
+  /// No description provided for @achievementsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements are unavailable.'**
+  String get achievementsUnavailable;
+
+  /// No description provided for @errorLoadingProgression.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading progression'**
+  String get errorLoadingProgression;
+
   /// No description provided for @masteryProgressUnavailable.
   ///
   /// In en, this message translates to:
