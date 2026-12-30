@@ -8,11 +8,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The saved snapshots of one farming session.
 typedef FarmSession = ({FarmSnapshot start, FarmSnapshot? end});
 
-/// Stores one session per account. Only IDs, amounts and times are saved.
+/// Stores one session per account. Only IDs, amounts, times and the account name
+/// are saved. The name links the data to saved API keys, so it can be deleted.
 class FarmSessionService {
   static const _version = 1;
+  static const _prefix = 'farm_session_';
 
-  String _key(String accountId) => 'farm_session_$accountId';
+  const FarmSessionService();
+
+  String _key(String accountId) => '$_prefix$accountId';
 
   /// Returns null if nothing is saved or the data cannot be understood.
   Future<FarmSession?> load(String accountId) async {
@@ -33,7 +37,11 @@ class FarmSessionService {
     }
   }
 
-  Future<void> save(String accountId, FarmSession session) async {
+  Future<void> save(
+    String accountId,
+    String accountName,
+    FarmSession session,
+  ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final end = session.end;
@@ -41,6 +49,7 @@ class FarmSessionService {
         _key(accountId),
         jsonEncode({
           'version': _version,
+          'account': accountName,
           'start': _encode(session.start),
           if (end != null) 'end': _encode(end),
         }),
@@ -56,6 +65,30 @@ class FarmSessionService {
       await prefs.remove(_key(accountId));
     } catch (error) {
       debugPrint('Farm session delete: ${error.runtimeType}');
+    }
+  }
+
+  /// Unlike [delete], this throws on failure so that the key is not removed
+  /// while its data stays behind.
+  Future<void> deleteForAccount(String accountName) async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in prefs.getKeys().toList()) {
+      if (!key.startsWith(_prefix)) continue;
+      // Data without a readable owner is deleted rather than left behind.
+      final owner = _owner(prefs, key);
+      if (owner != null && owner != accountName) continue;
+      if (!await prefs.remove(key)) {
+        throw StateError('Unable to delete farm tracking data');
+      }
+    }
+  }
+
+  String? _owner(SharedPreferences prefs, String key) {
+    try {
+      final json = jsonDecode(prefs.getString(key)!) as Map<String, dynamic>;
+      return json['account'] as String?;
+    } catch (_) {
+      return null;
     }
   }
 

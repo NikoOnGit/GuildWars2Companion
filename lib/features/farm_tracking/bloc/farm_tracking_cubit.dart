@@ -43,11 +43,13 @@ class FarmTrackingCubit extends Cubit<FarmTrackingState> {
   final FarmTrackingRepository repository;
   final FarmSessionService sessions;
   final String? accountId;
+  final String? accountName;
 
   FarmTrackingCubit({
     required this.repository,
     required this.sessions,
     required this.accountId,
+    required this.accountName,
   }) : super(FarmTrackingState(busy: accountId != null)) {
     if (accountId != null) _restore(accountId!);
   }
@@ -102,7 +104,10 @@ class FarmTrackingCubit extends Cubit<FarmTrackingState> {
     final start = state.start ?? snapshot;
     final end = state.start == null ? null : snapshot;
     final id = accountId;
-    if (id != null) await sessions.save(id, (start: start, end: end));
+    final name = accountName;
+    if (id != null && name != null) {
+      await sessions.save(id, name, (start: start, end: end));
+    }
     if (isClosed) return;
     await _show(start, end);
   }

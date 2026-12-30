@@ -48,8 +48,11 @@ Incremental plans for new features. Item search and farm tracking have first imp
 - Not tracked: Trading Post delivery and listings, prices. Coins and items from the Trading Post only count once collected.
 - Only locations read in both snapshots are compared; the others are listed as not compared. A location missed at the start stays excluded until a new session. If nothing can be read, the previous result is kept.
 - Quantities are totalled across locations, so moving items between tracked places cancels out. Equipment uses the same counting rule as item search.
-- The session is saved in the app's shared preferences (not the existing database), one per account ID, as item and currency IDs, amounts and times only. It is restored when that account opens the page again. The stored format has a version number; unreadable or unknown data is ignored and overwritten by the next session.
-- "New session" deletes the saved data. Removing an API key does **not** delete it, because a saved key is not linked to an account ID. There is no expiry.
+- The session is saved in the app's shared preferences (not the existing database), one per account ID, as item and currency IDs, amounts, times and the account name. It is restored when that account opens the page again. The stored format has a version number; unreadable or unknown data is ignored and overwritten by the next session.
+- "New session" deletes the saved data. There is no expiry.
+- Removing an API key deletes the saved data of its account (decided by the user). If another saved key belongs to the same account, the data is kept until the last one is removed. Saved data without a readable account name (from earlier test builds) is deleted on any key removal. If deletion fails, the key is kept and an error with retry is shown.
+- Tracking has no background process. A key can only be removed after logging out, which closes the tracking state; a snapshot still loading at that point is discarded.
+- Event reminders, favourite achievements and cached game data are app-wide, not tied to a key, and are not deleted.
 
 **Decisions for review:** Begin with manual snapshots, not continuous tracking, event identification or automatic profit estimates. Quantity changes are net changes between snapshots, not proof of farm drops: purchases, spending and transfers can affect them. Trading-post pricing and currency valuation are separate future decisions. Prefer an in-memory first version until persistence is designed.
 

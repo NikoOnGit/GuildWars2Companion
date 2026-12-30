@@ -337,13 +337,13 @@ class AccountSessionProviders extends StatelessWidget {
         ),
         BlocProvider<FarmTrackingCubit>(
           create: (BuildContext context) {
-            final account = context.read<AccountBloc>().state;
+            final state = context.read<AccountBloc>().state;
+            final account = state is AuthenticatedState ? state.account : null;
             return FarmTrackingCubit(
               repository: RepositoryProvider.of<FarmTrackingRepository>(context),
-              sessions: FarmSessionService(),
-              accountId: account is AuthenticatedState
-                  ? account.account.id
-                  : null,
+              sessions: const FarmSessionService(),
+              accountId: account?.id,
+              accountName: account?.name,
             );
           },
         ),

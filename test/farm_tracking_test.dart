@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
+import 'package:guildwars2_companion/features/account/models/token_entry.dart';
 import 'package:guildwars2_companion/features/account/models/token_info.dart';
+import 'package:guildwars2_companion/features/account/repositories/account.dart';
+import 'package:guildwars2_companion/features/account/services/account.dart';
+import 'package:guildwars2_companion/features/account/services/token.dart';
 import 'package:guildwars2_companion/features/bank/models/material.dart'
     as bank;
 import 'package:guildwars2_companion/features/bank/services/bank.dart';
@@ -119,6 +123,30 @@ class _WalletService extends Fake implements WalletService {
   );
 }
 
+class _SavedKeys extends Fake implements AccountService {
+  final entries = [
+    for (final (index, name) in [
+      'account-1 name',
+      'account-2 name',
+      'account-2 name',
+    ].indexed)
+      TokenEntry(id: index + 1, name: name, date: '', token: 'key $index'),
+  ];
+
+  @override
+  Future<List<TokenEntry>> getTokens() async => entries;
+
+  @override
+  Future<void> removeToken(int tokenId) async =>
+      entries.removeWhere((entry) => entry.id == tokenId);
+}
+
+class _FailingSessions extends Fake implements FarmSessionService {
+  @override
+  Future<void> deleteForAccount(String accountName) async =>
+      throw StateError('storage');
+}
+
 class _AccountBloc extends Fake implements AccountBloc {
   @override
   AccountState get state => AuthenticatedState(
@@ -146,6 +174,7 @@ void main() {
       ),
       sessions: FarmSessionService(),
       accountId: accountId,
+      accountName: '$accountId name',
     );
     if (opened.state.busy) await opened.stream.firstWhere((s) => !s.busy);
     return opened;
@@ -277,6 +306,59 @@ void main() {
     await cubit.close();
     characterService.gate!.complete();
     await first;
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), isEmpty);
+  });
+
+  Future<Set<String>> savedSessions() async =>
+      (await SharedPreferences.getInstance()).getKeys();
+
+  AccountRepository repository(
+    _SavedKeys keys, [
+    FarmSessionService sessions = const FarmSessionService(),
+  ]) => AccountRepository(
+    accountService: keys,
+    tokenService: TokenService(),
+    farmSessions: sessions,
+  );
+
+  Future<void> startSessions() async {
+    await cubit.takeSnapshot(_permissions);
+    final other = await open('account-2');
+    await other.takeSnapshot(_permissions);
+    await other.close();
+  }
+
+  test('removing a key deletes only the data of its account', () async {
+    await startSessions();
+    final keys = _SavedKeys();
+
+    await repository(keys).removeToken(1);
+
+    expect(await savedSessions(), {'farm_session_account-2'});
+    expect(keys.entries.map((entry) => entry.id), [2, 3]);
+  });
+
+  test('keeps account data until its last key is removed', () async {
+    await startSessions();
+    final keys = _SavedKeys();
+
+    await repository(keys).removeToken(2);
+    expect(await savedSessions(), contains('farm_session_account-2'));
+
+    await repository(keys).removeToken(3);
+    expect(await savedSessions(), {'farm_session_account-1'});
+  });
+
+  test('keeps the key when its data cannot be deleted', () async {
+    final keys = _SavedKeys();
+
+    await expectLater(
+      repository(keys, _FailingSessions()).removeToken(1),
+      throwsStateError,
+    );
+
+    expect(keys.entries, hasLength(3));
   });
 
   testWidgets('runs a session in French on a narrow screen', (tester) async {

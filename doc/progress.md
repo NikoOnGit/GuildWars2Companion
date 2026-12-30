@@ -48,6 +48,8 @@ Farm tracking is implemented on `feature/farm-tracking`, based on the item searc
 
 Currency tracking was added on `feature/farm-tracking-currency`: wallet balances are compared alongside items when the key has the `wallet` permission. It has automated tests only.
 
+Removing an API key now deletes the farm session saved for its account (`feature/key-removal-cleanup`), unless another saved key belongs to that account. Removal is a swipe without a confirmation step; adding one is an open decision.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.
