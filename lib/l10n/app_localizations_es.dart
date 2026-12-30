@@ -486,6 +486,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorLoadingListings => 'Se produjo un error al cargar las ofertas';
 
   @override
+  String get storedKeyMissing => 'Falta la clave de API guardada';
+
+  @override
+  String accountApiError(String message) {
+    return 'Error de API: $message';
+  }
+
+  @override
+  String get networkError => 'Error de red';
+
+  @override
+  String get apiKeyAdded => 'Clave de API añadida';
+
+  @override
+  String get apiKeyRemoved => 'Clave de API eliminada';
+
+  @override
+  String get errorLoadingSavedAccounts => 'Se produjo un error al cargar las cuentas guardadas';
+
+  @override
   String get enterKeyQr => 'Introducir clave de API mediante código QR';
 
   @override

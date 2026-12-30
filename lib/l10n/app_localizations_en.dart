@@ -486,6 +486,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadingListings => 'Something went wrong while loading the listings';
 
   @override
+  String get storedKeyMissing => 'Stored API key is missing';
+
+  @override
+  String accountApiError(String message) {
+    return 'Api error: $message';
+  }
+
+  @override
+  String get networkError => 'Network error';
+
+  @override
+  String get apiKeyAdded => 'Api Key added';
+
+  @override
+  String get apiKeyRemoved => 'Api Key removed';
+
+  @override
+  String get errorLoadingSavedAccounts => 'Something went wrong while loading saved accounts';
+
+  @override
   String get enterKeyQr => 'Enter Api Key by Qr Code';
 
   @override

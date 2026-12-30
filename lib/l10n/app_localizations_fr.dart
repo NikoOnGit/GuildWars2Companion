@@ -486,6 +486,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorLoadingListings => 'Une erreur s’est produite lors du chargement des offres';
 
   @override
+  String get storedKeyMissing => 'La clé API enregistrée est introuvable';
+
+  @override
+  String accountApiError(String message) {
+    return 'Erreur API : $message';
+  }
+
+  @override
+  String get networkError => 'Erreur réseau';
+
+  @override
+  String get apiKeyAdded => 'Clé API ajoutée';
+
+  @override
+  String get apiKeyRemoved => 'Clé API supprimée';
+
+  @override
+  String get errorLoadingSavedAccounts => 'Une erreur s’est produite lors du chargement des comptes enregistrés';
+
+  @override
   String get enterKeyQr => 'Saisir une clé API par code QR';
 
   @override

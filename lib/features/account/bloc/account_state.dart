@@ -3,8 +3,11 @@ part of 'account_bloc.dart';
 @immutable
 abstract class AccountState {}
 
+enum AccountNotice { missingKey, apiError, networkError, keyAdded, keyRemoved }
+
 class UnauthenticatedState extends AccountState {
   final String? message;
+  final AccountNotice? notice;
   final List<TokenEntry> tokens;
   final bool tokenAdded;
   final bool tokenRemoved;
@@ -12,6 +15,7 @@ class UnauthenticatedState extends AccountState {
   UnauthenticatedState({
     required this.tokens,
     required this.message,
+    required this.notice,
     required this.tokenAdded,
     required this.tokenRemoved,
   });

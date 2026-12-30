@@ -486,6 +486,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errorLoadingListings => 'Beim Laden der Angebote ist ein Fehler aufgetreten';
 
   @override
+  String get storedKeyMissing => 'Gespeicherter API-Schlüssel fehlt';
+
+  @override
+  String accountApiError(String message) {
+    return 'API-Fehler: $message';
+  }
+
+  @override
+  String get networkError => 'Netzwerkfehler';
+
+  @override
+  String get apiKeyAdded => 'API-Schlüssel hinzugefügt';
+
+  @override
+  String get apiKeyRemoved => 'API-Schlüssel entfernt';
+
+  @override
+  String get errorLoadingSavedAccounts => 'Beim Laden der gespeicherten Konten ist ein Fehler aufgetreten';
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override

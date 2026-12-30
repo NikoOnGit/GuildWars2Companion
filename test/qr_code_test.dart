@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
+import 'package:guildwars2_companion/features/account/exceptions/api.dart';
 import 'package:guildwars2_companion/features/account/models/account.dart';
 import 'package:guildwars2_companion/features/account/models/token_entry.dart';
 import 'package:guildwars2_companion/features/account/pages/qr_code.dart';
@@ -48,6 +49,43 @@ class _Repository extends AccountRepository {
 }
 
 void main() {
+  testWidgets('French scanner localizes API errors and preserves API details', (
+    tester,
+  ) async {
+    final previousPlatform = MobileScannerPlatform.instance;
+    final scanner = FakeMobileScannerPlatform();
+    MobileScannerPlatform.instance = scanner;
+    addTearDown(() async {
+      await scanner.dispose();
+      MobileScannerPlatform.instance = previousPlatform;
+    });
+    final repository = _Repository();
+    final bloc = AccountBloc(accountRepository: repository);
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      BlocProvider<AccountBloc>.value(
+        value: bloc,
+        child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: QrCodePage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    scanner.scan('test-token');
+    await tester.pump();
+    repository.responses.single.completeError(ApiException('missing scope'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Erreur API : missing scope'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('accepts barcode payloads once and ignores scans while loading', (
     tester,
   ) async {

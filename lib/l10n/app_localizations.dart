@@ -947,6 +947,42 @@ abstract class AppLocalizations {
   /// **'Something went wrong while loading the listings'**
   String get errorLoadingListings;
 
+  /// No description provided for @storedKeyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored API key is missing'**
+  String get storedKeyMissing;
+
+  /// No description provided for @accountApiError.
+  ///
+  /// In en, this message translates to:
+  /// **'Api error: {message}'**
+  String accountApiError(String message);
+
+  /// No description provided for @networkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error'**
+  String get networkError;
+
+  /// No description provided for @apiKeyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Api Key added'**
+  String get apiKeyAdded;
+
+  /// No description provided for @apiKeyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Api Key removed'**
+  String get apiKeyRemoved;
+
+  /// No description provided for @errorLoadingSavedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading saved accounts'**
+  String get errorLoadingSavedAccounts;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

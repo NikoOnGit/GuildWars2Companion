@@ -5,6 +5,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/account/widgets/layout.dart';
 import 'package:guildwars2_companion/features/account/widgets/token_button.dart';
+import 'package:guildwars2_companion/features/account/widgets/account_notice.dart';
 import 'package:guildwars2_companion/features/configuration/pages/configuration.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/features/account/pages/how_to.dart';
@@ -20,7 +21,7 @@ class TokenPage extends StatelessWidget {
         listenWhen: (previous, current) => current is UnauthenticatedState,
         listener: (BuildContext context, state) {
           if (state is UnauthenticatedState) {
-            final message = state.message;
+            final message = localizedAccountNotice(strings, state);
             if (message != null) {
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -40,6 +41,7 @@ class TokenPage extends StatelessWidget {
               child: Center(
                 child: CompanionError(
                   title: 'saved accounts',
+                  localizedMessage: strings.errorLoadingSavedAccounts,
                   onTryAgain: () =>
                     context.read<AccountBloc>().add(state.retryEvent),
                 ),

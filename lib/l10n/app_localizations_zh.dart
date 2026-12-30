@@ -468,6 +468,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorLoadingListings => '加载交易报价时出错';
 
   @override
+  String get storedKeyMissing => '找不到已保存的 API 密钥';
+
+  @override
+  String accountApiError(String message) {
+    return 'API 错误：$message';
+  }
+
+  @override
+  String get networkError => '网络错误';
+
+  @override
+  String get apiKeyAdded => '已添加 API 密钥';
+
+  @override
+  String get apiKeyRemoved => '已移除 API 密钥';
+
+  @override
+  String get errorLoadingSavedAccounts => '加载已保存的账户时出错';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

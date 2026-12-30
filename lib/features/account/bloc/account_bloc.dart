@@ -46,7 +46,7 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     if (await accountRepository.tokenPresent()) {
       final token = await accountRepository.getCurrentToken();
       if (token == null) {
-        emit(await _getUnauthenticated('Stored API key is missing'));
+        emit(await _getUnauthenticated(AccountNotice.missingKey));
         return;
       }
       await _authenticate(token, emit);
@@ -65,10 +65,14 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     } catch (exception, stackTrace) {
       addError(exception, stackTrace);
       await accountRepository.removeCurrentToken();
-      final message = exception is ApiException
-          ? 'Api error: ${exception.apiMessage}'
-          : 'Network error';
-      emit(await _getUnauthenticated(message));
+      emit(
+        await _getUnauthenticated(
+          exception is ApiException
+              ? AccountNotice.apiError
+              : AccountNotice.networkError,
+          message: exception is ApiException ? exception.apiMessage : null,
+        ),
+      );
       return;
     }
     try {
@@ -91,20 +95,26 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
           token: token,
         ),
       );
-      emit(await _getUnauthenticated('Api Key added', tokenAdded: true));
+      emit(await _getUnauthenticated(AccountNotice.keyAdded, tokenAdded: true));
     } catch (exception, stackTrace) {
       addError(exception, stackTrace);
-      final message = exception is ApiException
-          ? 'Api error: ${exception.apiMessage}'
-          : 'Network error';
-      emit(await _getUnauthenticated(message));
+      emit(
+        await _getUnauthenticated(
+          exception is ApiException
+              ? AccountNotice.apiError
+              : AccountNotice.networkError,
+          message: exception is ApiException ? exception.apiMessage : null,
+        ),
+      );
     }
   }
 
   Future<void> _removeToken(int tokenId, Emitter<AccountState> emit) async {
     emit(LoadingAccountState());
     await accountRepository.removeToken(tokenId);
-    emit(await _getUnauthenticated('Api Key removed', tokenRemoved: true));
+    emit(
+      await _getUnauthenticated(AccountNotice.keyRemoved, tokenRemoved: true),
+    );
   }
 
   Future<void> _unauthenticate(Emitter<AccountState> emit) async {
@@ -114,13 +124,15 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
   }
 
   Future<UnauthenticatedState> _getUnauthenticated(
-    String? message, {
+    AccountNotice? notice, {
+    String? message,
     bool tokenAdded = false,
     bool tokenRemoved = false,
   }) async {
     return UnauthenticatedState(
       tokens: await accountRepository.getTokens(),
       message: message,
+      notice: notice,
       tokenAdded: tokenAdded,
       tokenRemoved: tokenRemoved,
     );

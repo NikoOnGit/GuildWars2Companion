@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
+import 'package:guildwars2_companion/features/account/widgets/account_notice.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
@@ -30,10 +31,9 @@ class _QrCodePageState extends State<QrCodePage> {
             return;
           }
 
-          if (state is UnauthenticatedState &&
-              !state.tokenAdded &&
-              state.message != null) {
-            final message = state.message!;
+          if (state is UnauthenticatedState && !state.tokenAdded) {
+            final message = localizedAccountNotice(strings, state);
+            if (message == null) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
