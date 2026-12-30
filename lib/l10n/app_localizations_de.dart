@@ -675,7 +675,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get farmTracking => 'Farm-Verfolgung';
 
   @override
-  String get farmIntro => 'Zeigt die Nettoänderung deiner Gegenstände zwischen zwei Momentaufnahmen von Bank, Materialien und Charakteren. Käufe, Verbrauch und Verschieben an andere Orte zählen ebenfalls. Die Spiel-API kann dem Spiel einige Minuten hinterherhinken. Die Sitzung bleibt auf diesem Gerät gespeichert, bis du eine neue beginnst.';
+  String get farmIntro => 'Zeigt die Nettoänderung deiner Gegenstände und Währungen zwischen zwei Momentaufnahmen von Bank, Materialien, Charakteren und Geldbörse. Käufe, Verbrauch und Verschieben an andere Orte zählen ebenfalls. Handelsposten-Erlöse zählen erst, wenn du sie abgeholt hast. Die Spiel-API kann dem Spiel einige Minuten hinterherhinken. Die Sitzung bleibt auf diesem Gerät gespeichert, bis du eine neue beginnst.';
 
   @override
   String get farmStart => 'Sitzung starten';
@@ -700,7 +700,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get farmNoChanges => 'Keine Änderungen an Gegenständen gefunden.';
+  String get farmNoChanges => 'Keine Änderungen gefunden.';
 
   @override
   String farmNotCompared(String locations) {
@@ -708,8 +708,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get farmReadFailed => 'Deine Gegenstände konnten nicht gelesen werden. Bitte versuche es erneut.';
+  String get farmReadFailed => 'Deine Gegenstände und Währungen konnten nicht gelesen werden. Bitte versuche es erneut.';
 
   @override
   String get farmNoPermission => 'Für die Farm-Verfolgung benötigt dein API-Schlüssel die Berechtigung „inventories“.';
+
+  @override
+  String get farmCurrencies => 'Währungen';
+
+  @override
+  String get farmItems => 'Gegenstände';
+
+  @override
+  String farmUnknownCurrency(int id) {
+    return 'Währung $id';
+  }
 }

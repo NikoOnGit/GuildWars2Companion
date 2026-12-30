@@ -675,7 +675,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmTracking => 'Farm tracking';
 
   @override
-  String get farmIntro => 'Shows the net change in items between two snapshots of your bank, materials and characters. Buying, spending and moving items elsewhere also count. The game API can lag behind the game by a few minutes. The session is saved on this device until you start a new one.';
+  String get farmIntro => 'Shows the net change in items and currencies between two snapshots of your bank, materials, characters and wallet. Buying, spending and moving items elsewhere also count. Trading Post earnings count once you collect them. The game API can lag behind the game by a few minutes. The session is saved on this device until you start a new one.';
 
   @override
   String get farmStart => 'Start session';
@@ -700,7 +700,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get farmNoChanges => 'No item changes found.';
+  String get farmNoChanges => 'No changes found.';
 
   @override
   String farmNotCompared(String locations) {
@@ -708,8 +708,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get farmReadFailed => 'Your items could not be read. Please try again.';
+  String get farmReadFailed => 'Your items and currencies could not be read. Please try again.';
 
   @override
   String get farmNoPermission => 'Farm tracking needs the inventories permission on your API key.';
+
+  @override
+  String get farmCurrencies => 'Currencies';
+
+  @override
+  String get farmItems => 'Items';
+
+  @override
+  String farmUnknownCurrency(int id) {
+    return 'Currency $id';
+  }
 }

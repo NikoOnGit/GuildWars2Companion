@@ -39,7 +39,7 @@ App localization is being added incrementally. Translations are independent of A
 
 The item search strings (keys `searchItems`, `itemSearch*`, `unknownItem`, `characterInventory` and `characterEquipment`) are new drafts. Check the terms for bank, material storage, shared inventory and equipment.
 
-The farm tracking strings (keys `farm*`) are new drafts. Check the wording for "farming session" and "net change" (German title: Farm-Verfolgung).
+The farm tracking strings (keys `farm*`) are new drafts. Check the wording for "farming session" and "net change" (German title: Farm-Verfolgung). The currency additions include wording for wallet and Trading Post earnings (German "Geldbörse" and "Handelsposten", Spanish "bazar", French "comptoir", Chinese "钱包" and "交易所"); check these against the in-game terms.
 
 All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.
 

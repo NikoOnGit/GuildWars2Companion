@@ -675,7 +675,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get farmTracking => 'Seguimiento de farmeo';
 
   @override
-  String get farmIntro => 'Muestra el cambio neto de objetos entre dos capturas de tu banco, materiales y personajes. Las compras, el gasto y el traslado a otros lugares también cuentan. La API del juego puede tardar unos minutos en reflejar los cambios. La sesión se guarda en este dispositivo hasta que empieces una nueva.';
+  String get farmIntro => 'Muestra el cambio neto de objetos y monedas entre dos capturas de tu banco, materiales, personajes y cartera. Las compras, el gasto y el traslado a otros lugares también cuentan. Las ganancias del bazar cuentan cuando las recoges. La API del juego puede tardar unos minutos en reflejar los cambios. La sesión se guarda en este dispositivo hasta que empieces una nueva.';
 
   @override
   String get farmStart => 'Iniciar sesión de farmeo';
@@ -700,7 +700,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get farmNoChanges => 'No se han encontrado cambios en los objetos.';
+  String get farmNoChanges => 'No se han encontrado cambios.';
 
   @override
   String farmNotCompared(String locations) {
@@ -708,8 +708,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get farmReadFailed => 'No se han podido leer tus objetos. Inténtalo de nuevo.';
+  String get farmReadFailed => 'No se han podido leer tus objetos ni monedas. Inténtalo de nuevo.';
 
   @override
   String get farmNoPermission => 'El seguimiento de farmeo necesita el permiso «inventories» en tu clave API.';
+
+  @override
+  String get farmCurrencies => 'Monedas';
+
+  @override
+  String get farmItems => 'Objetos';
+
+  @override
+  String farmUnknownCurrency(int id) {
+    return 'Moneda $id';
+  }
 }

@@ -208,6 +208,7 @@ class _RepositoryProviders extends StatelessWidget {
             bankService: companionFactory.bankService,
             characterService: companionFactory.characterService,
             itemService: companionFactory.itemService,
+            walletService: companionFactory.walletService,
           ),
         ),
         RepositoryProvider<MetaEventRepository>(

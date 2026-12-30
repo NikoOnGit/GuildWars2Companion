@@ -3,12 +3,14 @@ import 'package:guildwars2_companion/features/farm_tracking/models/farm_snapshot
 import 'package:guildwars2_companion/features/farm_tracking/repositories/farm_tracking.dart';
 import 'package:guildwars2_companion/features/farm_tracking/services/farm_session.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
+import 'package:guildwars2_companion/features/wallet/models/currency.dart';
 
 class FarmTrackingState {
   final FarmSnapshot? start;
   final FarmSnapshot? end;
   final FarmComparison? comparison;
   final Map<int, Item> items;
+  final Map<int, Currency> currencies;
   final bool busy;
 
   /// The last attempt could not read any source; earlier data is kept.
@@ -19,6 +21,7 @@ class FarmTrackingState {
     this.end,
     this.comparison,
     this.items = const {},
+    this.currencies = const {},
     this.busy = false,
     this.failed = false,
   });
@@ -29,6 +32,7 @@ class FarmTrackingState {
         end: end,
         comparison: comparison,
         items: items,
+        currencies: currencies,
         busy: busy,
         failed: failed,
       );
@@ -64,9 +68,12 @@ class FarmTrackingCubit extends Cubit<FarmTrackingState> {
       return;
     }
     final comparison = FarmComparison.between(start, end);
-    final items = await repository.getItems([
-      for (final change in comparison.changes) change.id,
-    ]);
+    final (items, currencies) = await (
+      repository.getItems([for (final change in comparison.changes) change.id]),
+      repository.getCurrencies([
+        for (final change in comparison.currencyChanges) change.id,
+      ]),
+    ).wait;
     if (isClosed) return;
     emit(
       FarmTrackingState(
@@ -74,6 +81,7 @@ class FarmTrackingCubit extends Cubit<FarmTrackingState> {
         end: end,
         comparison: comparison,
         items: items,
+        currencies: currencies,
       ),
     );
   }
@@ -86,7 +94,7 @@ class FarmTrackingCubit extends Cubit<FarmTrackingState> {
     final snapshot = await repository.takeSnapshot(permissions);
     // A closed cubit means the account changed, so nothing may be saved.
     if (isClosed) return;
-    if (snapshot.counts.isEmpty) {
+    if (snapshot.isEmpty) {
       emit(state._with(failed: true));
       return;
     }

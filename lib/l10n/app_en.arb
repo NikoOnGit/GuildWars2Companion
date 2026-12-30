@@ -229,7 +229,7 @@
   "characterEquipment": "{name}: equipment",
   "@characterEquipment": { "placeholders": { "name": { "type": "String" } } },
   "farmTracking": "Farm tracking",
-  "farmIntro": "Shows the net change in items between two snapshots of your bank, materials and characters. Buying, spending and moving items elsewhere also count. The game API can lag behind the game by a few minutes. The session is saved on this device until you start a new one.",
+  "farmIntro": "Shows the net change in items and currencies between two snapshots of your bank, materials, characters and wallet. Buying, spending and moving items elsewhere also count. Trading Post earnings count once you collect them. The game API can lag behind the game by a few minutes. The session is saved on this device until you start a new one.",
   "farmStart": "Start session",
   "farmCompare": "Compare now",
   "farmNewSession": "New session",
@@ -238,9 +238,13 @@
   "@farmStartedAt": { "placeholders": { "time": { "type": "String" } } },
   "farmComparedAt": "Compared: {time}",
   "@farmComparedAt": { "placeholders": { "time": { "type": "String" } } },
-  "farmNoChanges": "No item changes found.",
+  "farmNoChanges": "No changes found.",
   "farmNotCompared": "Not compared: {locations}",
   "@farmNotCompared": { "placeholders": { "locations": { "type": "String" } } },
-  "farmReadFailed": "Your items could not be read. Please try again.",
-  "farmNoPermission": "Farm tracking needs the inventories permission on your API key."
+  "farmReadFailed": "Your items and currencies could not be read. Please try again.",
+  "farmNoPermission": "Farm tracking needs the inventories permission on your API key.",
+  "farmCurrencies": "Currencies",
+  "farmItems": "Items",
+  "farmUnknownCurrency": "Currency {id}",
+  "@farmUnknownCurrency": { "placeholders": { "id": { "type": "int" } } }
 }

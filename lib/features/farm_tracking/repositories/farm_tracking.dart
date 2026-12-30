@@ -6,16 +6,20 @@ import 'package:guildwars2_companion/features/item/models/inventory.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/item_search/models/item_search.dart';
+import 'package:guildwars2_companion/features/wallet/models/currency.dart';
+import 'package:guildwars2_companion/features/wallet/services/wallet.dart';
 
 class FarmTrackingRepository {
   final BankService bankService;
   final CharacterService characterService;
   final ItemService itemService;
+  final WalletService walletService;
 
   FarmTrackingRepository({
     required this.bankService,
     required this.characterService,
     required this.itemService,
+    required this.walletService,
   });
 
   /// Reads each permitted source independently. Only IDs and counts are needed.
@@ -40,8 +44,21 @@ class FarmTrackingRepository {
 
     (int, int) stack(InventoryItem entry) => (entry.id, entry.count);
 
-    if (permissions.contains('inventories')) {
-      await Future.wait([
+    Map<int, int>? wallet;
+    Future<void> readWallet() async {
+      try {
+        wallet = {
+          for (final entry in await walletService.getWallet())
+            entry.id: entry.value,
+        };
+      } catch (error) {
+        debugPrint('Farm tracking wallet: ${error.runtimeType}');
+      }
+    }
+
+    await Future.wait([
+      if (permissions.contains('wallet')) readWallet(),
+      if (permissions.contains('inventories')) ...[
         read(
           SearchSource.bank,
           () async => (await bankService.getBank()).map(stack),
@@ -68,10 +85,29 @@ class FarmTrackingRepository {
                   (entry.id, entry.quantity),
             ];
           }),
-      ]);
-    }
+      ],
+    ]);
 
-    return FarmSnapshot(takenAt: DateTime.now(), counts: counts);
+    return FarmSnapshot(
+      takenAt: DateTime.now(),
+      counts: counts,
+      wallet: wallet,
+    );
+  }
+
+  /// Currencies without metadata are left out and shown by ID.
+  Future<Map<int, Currency>> getCurrencies(List<int> ids) async {
+    if (ids.isEmpty) return {};
+    try {
+      final catalog = await walletService.getCurrency();
+      return {
+        for (final currency in catalog.currencies)
+          if (ids.contains(currency.id)) currency.id: currency,
+      };
+    } catch (error) {
+      debugPrint('Farm tracking currencies: ${error.runtimeType}');
+      return {};
+    }
   }
 
   /// Items that cannot be resolved are left out and shown by ID.

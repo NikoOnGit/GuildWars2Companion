@@ -657,7 +657,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get farmTracking => '刷取记录';
 
   @override
-  String get farmIntro => '显示两次快照之间银行、材料库和角色物品的净变化。购买、消耗以及移动到其他位置也会计入。游戏 API 的数据可能比游戏内延迟几分钟。本次记录会保存在此设备上，直到开始新的记录。';
+  String get farmIntro => '显示两次快照之间银行、材料库、角色物品和钱包货币的净变化。购买、消耗以及移动到其他位置也会计入。交易所收入在领取后才会计入。游戏 API 的数据可能比游戏内延迟几分钟。本次记录会保存在此设备上，直到开始新的记录。';
 
   @override
   String get farmStart => '开始记录';
@@ -682,7 +682,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get farmNoChanges => '未发现物品变化。';
+  String get farmNoChanges => '未发现变化。';
 
   @override
   String farmNotCompared(String locations) {
@@ -690,8 +690,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get farmReadFailed => '无法读取你的物品，请重试。';
+  String get farmReadFailed => '无法读取你的物品和货币，请重试。';
 
   @override
   String get farmNoPermission => '刷取记录需要 API 密钥具有 inventories 权限。';
+
+  @override
+  String get farmCurrencies => '货币';
+
+  @override
+  String get farmItems => '物品';
+
+  @override
+  String farmUnknownCurrency(int id) {
+    return '货币 $id';
+  }
 }

@@ -1292,7 +1292,7 @@ abstract class AppLocalizations {
   /// No description provided for @farmIntro.
   ///
   /// In en, this message translates to:
-  /// **'Shows the net change in items between two snapshots of your bank, materials and characters. Buying, spending and moving items elsewhere also count. The game API can lag behind the game by a few minutes. The session is saved on this device until you start a new one.'**
+  /// **'Shows the net change in items and currencies between two snapshots of your bank, materials, characters and wallet. Buying, spending and moving items elsewhere also count. Trading Post earnings count once you collect them. The game API can lag behind the game by a few minutes. The session is saved on this device until you start a new one.'**
   String get farmIntro;
 
   /// No description provided for @farmStart.
@@ -1334,7 +1334,7 @@ abstract class AppLocalizations {
   /// No description provided for @farmNoChanges.
   ///
   /// In en, this message translates to:
-  /// **'No item changes found.'**
+  /// **'No changes found.'**
   String get farmNoChanges;
 
   /// No description provided for @farmNotCompared.
@@ -1346,7 +1346,7 @@ abstract class AppLocalizations {
   /// No description provided for @farmReadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Your items could not be read. Please try again.'**
+  /// **'Your items and currencies could not be read. Please try again.'**
   String get farmReadFailed;
 
   /// No description provided for @farmNoPermission.
@@ -1354,6 +1354,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Farm tracking needs the inventories permission on your API key.'**
   String get farmNoPermission;
+
+  /// No description provided for @farmCurrencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Currencies'**
+  String get farmCurrencies;
+
+  /// No description provided for @farmItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get farmItems;
+
+  /// No description provided for @farmUnknownCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency {id}'**
+  String farmUnknownCurrency(int id);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

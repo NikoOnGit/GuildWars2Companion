@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The saved snapshots of one farming session.
 typedef FarmSession = ({FarmSnapshot start, FarmSnapshot? end});
 
-/// Stores one session per account. Only item IDs, counts and times are saved.
+/// Stores one session per account. Only IDs, amounts and times are saved.
 class FarmSessionService {
   static const _version = 1;
 
@@ -64,11 +64,9 @@ class FarmSessionService {
     'counts': {
       for (final MapEntry(key: source, value: counts)
           in snapshot.counts.entries)
-        source.name: {
-          for (final MapEntry(key: id, value: count) in counts.entries)
-            '$id': count,
-        },
+        source.name: _encodeCounts(counts),
     },
+    if (snapshot.wallet case final wallet?) 'wallet': _encodeCounts(wallet),
   };
 
   FarmSnapshot _decode(Map<String, dynamic> json) => FarmSnapshot(
@@ -76,11 +74,18 @@ class FarmSessionService {
     counts: {
       for (final MapEntry(key: source, value: counts)
           in (json['counts'] as Map<String, dynamic>).entries)
-        SearchSource.values.byName(source): {
-          for (final MapEntry(key: id, value: count)
-              in (counts as Map<String, dynamic>).entries)
-            int.parse(id): count as int,
-        },
+        SearchSource.values.byName(source): _decodeCounts(counts),
     },
+    wallet: json['wallet'] == null ? null : _decodeCounts(json['wallet']),
   );
+
+  Map<String, int> _encodeCounts(Map<int, int> counts) => {
+    for (final MapEntry(key: id, value: count) in counts.entries) '$id': count,
+  };
+
+  Map<int, int> _decodeCounts(Object? json) => {
+    for (final MapEntry(key: id, value: count)
+        in (json as Map<String, dynamic>).entries)
+      int.parse(id): count as int,
+  };
 }

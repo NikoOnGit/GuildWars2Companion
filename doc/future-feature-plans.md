@@ -12,7 +12,8 @@ Incremental plans for new features. Item search and farm tracking have first imp
 - [x] Show results grouped by location, retaining quantities and available existing item details. Distinguish no matches from incomplete results; support retry without clearing data.
 - [ ] Test partial failures, missing metadata, empty inventories, account changes, duplicate items and large inventories. Review narrow and enlarged-text layouts on Android.
   - Automated tests cover grouping, duplicates, source statuses, loading, and retry at 320px with enlarged French text.
-  - Not tested: account switching, large inventories, real account data, on-device layout.
+  - User report (2026-12-30): search works fine; it still needs review with other users.
+  - Not tested: account switching, large inventories.
 
 **Decisions made during implementation (please review):**
 
@@ -43,10 +44,11 @@ Incremental plans for new features. Item search and farm tracking have first imp
 - Entry point is a "Farm tracking" button on the Bank page, shown with the `inventories` permission.
 - Snapshots are manual: "Start session", then "Compare now" as often as wanted. Each comparison is against the start. "New session" asks before discarding.
 - Tracked: bank, shared inventory, material storage, character bags and equipment. Characters also need the `characters` permission.
-- Not tracked: wallet currencies, Trading Post delivery and listings, prices.
+- Currencies: wallet balances are compared when the key has the `wallet` permission, and are listed in their own section. Otherwise "Wallet" is shown as not compared. Sessions saved before this was added have no wallet data until a new session is started.
+- Not tracked: Trading Post delivery and listings, prices. Coins and items from the Trading Post only count once collected.
 - Only locations read in both snapshots are compared; the others are listed as not compared. A location missed at the start stays excluded until a new session. If nothing can be read, the previous result is kept.
 - Quantities are totalled across locations, so moving items between tracked places cancels out. Equipment uses the same counting rule as item search.
-- The session is saved in the app's shared preferences (not the existing database), one per account ID, as item IDs, counts and times only. It is restored when that account opens the page again. The stored format has a version number; unreadable or unknown data is ignored and overwritten by the next session.
+- The session is saved in the app's shared preferences (not the existing database), one per account ID, as item and currency IDs, amounts and times only. It is restored when that account opens the page again. The stored format has a version number; unreadable or unknown data is ignored and overwritten by the next session.
 - "New session" deletes the saved data. Removing an API key does **not** delete it, because a saved key is not linked to an account ID. There is no expiry.
 
 **Decisions for review:** Begin with manual snapshots, not continuous tracking, event identification or automatic profit estimates. Quantity changes are net changes between snapshots, not proof of farm drops: purchases, spending and transfers can affect them. Trading-post pricing and currency valuation are separate future decisions. Prefer an in-memory first version until persistence is designed.

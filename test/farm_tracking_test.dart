@@ -17,6 +17,9 @@ import 'package:guildwars2_companion/features/item/models/inventory.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/item_search/models/item_search.dart';
+import 'package:guildwars2_companion/features/wallet/models/currency.dart';
+import 'package:guildwars2_companion/features/wallet/models/wallet.dart';
+import 'package:guildwars2_companion/features/wallet/services/wallet.dart';
 import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -94,11 +97,33 @@ class _ItemService extends Fake implements ItemService {
   }) async => [];
 }
 
+class _WalletService extends Fake implements WalletService {
+  Map<int, int> balances = {};
+  bool fail = false;
+
+  @override
+  Future<List<WalletEntry>> getWallet() async {
+    if (fail) throw Exception('offline');
+    return [
+      for (final MapEntry(key: id, value: value) in balances.entries)
+        WalletEntry.fromJson({'id': id, 'value': value}),
+    ];
+  }
+
+  @override
+  Future<CurrencyCatalog> getCurrency() async => CurrencyCatalog(
+    currencies: [
+      Currency(id: 1, name: 'Coin', description: '', order: 1, icon: ''),
+      Currency(id: 2, name: 'Karma', description: '', order: 2, icon: ''),
+    ],
+  );
+}
+
 class _AccountBloc extends Fake implements AccountBloc {
   @override
   AccountState get state => AuthenticatedState(
     createTestAccount(),
-    TokenInfo(permissions: _permissions),
+    TokenInfo(permissions: [..._permissions, 'wallet']),
   );
 
   @override
@@ -108,6 +133,7 @@ class _AccountBloc extends Fake implements AccountBloc {
 void main() {
   late _BankService bankService;
   late _CharacterService characterService;
+  late _WalletService walletService;
   late FarmTrackingCubit cubit;
 
   Future<FarmTrackingCubit> open([String accountId = 'account-1']) async {
@@ -116,6 +142,7 @@ void main() {
         bankService: bankService,
         characterService: characterService,
         itemService: _ItemService(),
+        walletService: walletService,
       ),
       sessions: FarmSessionService(),
       accountId: accountId,
@@ -128,6 +155,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     bankService = _BankService();
     characterService = _CharacterService();
+    walletService = _WalletService();
     cubit = await open();
   });
 
@@ -137,6 +165,40 @@ void main() {
     for (final change in (of ?? cubit).state.comparison!.changes)
       change.id: change.amount,
   };
+
+  Map<int, int> currencyChanges([FarmTrackingCubit? of]) => {
+    for (final change in (of ?? cubit).state.comparison!.currencyChanges)
+      change.id: change.amount,
+  };
+
+  test('tracks currencies apart from items with the same ID', () async {
+    const permissions = [..._permissions, 'wallet'];
+    walletService.balances = {1: 100, 2: 50, 10: 7};
+    await cubit.takeSnapshot(permissions);
+
+    walletService.balances = {1: 350, 2: 20, 10: 7, 23: 5};
+    bankService.materialCount = 4;
+    await cubit.takeSnapshot(permissions);
+    expect(currencyChanges(), {1: 250, 23: 5, 2: -30});
+    expect(changes(), {10: 4});
+    expect(cubit.state.currencies[2]!.name, 'Karma');
+
+    final restored = await open();
+    expect(currencyChanges(restored), {1: 250, 23: 5, 2: -30});
+    await restored.close();
+  });
+
+  test('never treats an unread wallet as empty', () async {
+    const permissions = [..._permissions, 'wallet'];
+    walletService.balances = {1: 100};
+    await cubit.takeSnapshot(permissions);
+
+    walletService.fail = true;
+    await cubit.takeSnapshot(permissions);
+
+    expect(currencyChanges(), isEmpty);
+    expect(cubit.state.comparison!.walletCompared, isFalse);
+  });
 
   test('restores a saved session for the same account only', () async {
     bankService.bankItems = [_stack(10, 5)];
@@ -259,12 +321,15 @@ void main() {
 
     await press('Démarrer la session');
     bankService.materialCount = 4;
+    walletService.balances = {1: 12345678, 2: 4000000};
     await press('Comparer maintenant');
-    await tester.scrollUntilVisible(
-      find.text('+4'),
-      100,
-      scrollable: find.byType(Scrollable).first,
-    );
+    for (final text in ['Coin', 'Karma', '+4']) {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
     expect(tester.takeException(), isNull);
 
     await tester.scrollUntilVisible(
