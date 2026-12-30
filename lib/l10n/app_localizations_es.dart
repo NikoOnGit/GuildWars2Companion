@@ -92,4 +92,59 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hours12 => '12 horas';
+
+  @override
+  String get wizardsVault => 'Cámara del Brujo';
+
+  @override
+  String get daily => 'Diario';
+
+  @override
+  String get weekly => 'Semanal';
+
+  @override
+  String get special => 'Especial';
+
+  @override
+  String get vaultPermission => 'La Cámara del Brujo requiere una clave de API con permisos de cuenta y progreso.';
+
+  @override
+  String get apiKeyInvalid => 'La clave de API no es válida o ha caducado.';
+
+  @override
+  String get apiPermissionsMissing => 'La clave de API no tiene los permisos necesarios.';
+
+  @override
+  String get vaultLoadFailed => 'No se han podido cargar los objetivos de la Cámara del Brujo. Inténtalo de nuevo.';
+
+  @override
+  String get tryAgain => 'Reintentar';
+
+  @override
+  String get noObjectives => 'No hay objetivos disponibles en este momento.';
+
+  @override
+  String get refresh => 'Actualizar';
+
+  @override
+  String get overallProgress => 'Progreso general';
+
+  @override
+  String astralItem(int amount, int item) {
+    return '$amount de reconocimiento astral - Objeto $item';
+  }
+
+  @override
+  String astralTrack(String track, int amount) {
+    return '$track - $amount de reconocimiento astral';
+  }
+
+  @override
+  String get claimed => 'Recogido';
+
+  @override
+  String get readyToClaim => 'Listo para recoger';
+
+  @override
+  String get inProgress => 'En curso';
 }

@@ -92,4 +92,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get hours12 => '12 heures';
+
+  @override
+  String get wizardsVault => 'Chambre forte du sorcier';
+
+  @override
+  String get daily => 'Quotidien';
+
+  @override
+  String get weekly => 'Hebdomadaire';
+
+  @override
+  String get special => 'Spécial';
+
+  @override
+  String get vaultPermission => 'La Chambre forte du sorcier nécessite une clé API avec les autorisations de compte et de progression.';
+
+  @override
+  String get apiKeyInvalid => 'La clé API est invalide ou a expiré.';
+
+  @override
+  String get apiPermissionsMissing => 'La clé API ne dispose pas des autorisations nécessaires.';
+
+  @override
+  String get vaultLoadFailed => 'Impossible de charger les objectifs de la Chambre forte du sorcier. Veuillez réessayer.';
+
+  @override
+  String get tryAgain => 'Réessayer';
+
+  @override
+  String get noObjectives => 'Aucun objectif n’est disponible pour le moment.';
+
+  @override
+  String get refresh => 'Actualiser';
+
+  @override
+  String get overallProgress => 'Progression globale';
+
+  @override
+  String astralItem(int amount, int item) {
+    return '$amount acclamations astrales - Objet $item';
+  }
+
+  @override
+  String astralTrack(String track, int amount) {
+    return '$track - $amount acclamations astrales';
+  }
+
+  @override
+  String get claimed => 'Récupéré';
+
+  @override
+  String get readyToClaim => 'Prêt à récupérer';
+
+  @override
+  String get inProgress => 'En cours';
 }

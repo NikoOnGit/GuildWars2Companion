@@ -92,4 +92,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hours12 => '12 hours';
+
+  @override
+  String get wizardsVault => 'Wizard\'s Vault';
+
+  @override
+  String get daily => 'Daily';
+
+  @override
+  String get weekly => 'Weekly';
+
+  @override
+  String get special => 'Special';
+
+  @override
+  String get vaultPermission => 'Wizard\'s Vault requires an API key with account and progression permissions.';
+
+  @override
+  String get apiKeyInvalid => 'The API key is invalid or has expired.';
+
+  @override
+  String get apiPermissionsMissing => 'The API key does not have the required permissions.';
+
+  @override
+  String get vaultLoadFailed => 'Could not load Wizard\'s Vault objectives. Please try again.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get noObjectives => 'No objectives are currently available.';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get overallProgress => 'Overall progress';
+
+  @override
+  String astralItem(int amount, int item) {
+    return '$amount Astral Acclaim - Item $item';
+  }
+
+  @override
+  String astralTrack(String track, int amount) {
+    return '$track - $amount Astral Acclaim';
+  }
+
+  @override
+  String get claimed => 'Claimed';
+
+  @override
+  String get readyToClaim => 'Ready to claim';
+
+  @override
+  String get inProgress => 'In progress';
 }

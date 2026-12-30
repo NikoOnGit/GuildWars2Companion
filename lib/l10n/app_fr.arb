@@ -26,5 +26,22 @@
   "darkTheme": "Sombre",
   "systemTheme": "Utiliser le thème du système",
   "hours24": "24 heures",
-  "hours12": "12 heures"
+  "hours12": "12 heures",
+  "wizardsVault": "Chambre forte du sorcier",
+  "daily": "Quotidien",
+  "weekly": "Hebdomadaire",
+  "special": "Spécial",
+  "vaultPermission": "La Chambre forte du sorcier nécessite une clé API avec les autorisations de compte et de progression.",
+  "apiKeyInvalid": "La clé API est invalide ou a expiré.",
+  "apiPermissionsMissing": "La clé API ne dispose pas des autorisations nécessaires.",
+  "vaultLoadFailed": "Impossible de charger les objectifs de la Chambre forte du sorcier. Veuillez réessayer.",
+  "tryAgain": "Réessayer",
+  "noObjectives": "Aucun objectif n’est disponible pour le moment.",
+  "refresh": "Actualiser",
+  "overallProgress": "Progression globale",
+  "astralItem": "{amount} acclamations astrales - Objet {item}",
+  "astralTrack": "{track} - {amount} acclamations astrales",
+  "claimed": "Récupéré",
+  "readyToClaim": "Prêt à récupérer",
+  "inProgress": "En cours"
 }

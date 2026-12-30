@@ -262,6 +262,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'12 hours'**
   String get hours12;
+
+  /// No description provided for @wizardsVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Wizard\'s Vault'**
+  String get wizardsVault;
+
+  /// No description provided for @daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get daily;
+
+  /// No description provided for @weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get weekly;
+
+  /// No description provided for @special.
+  ///
+  /// In en, this message translates to:
+  /// **'Special'**
+  String get special;
+
+  /// No description provided for @vaultPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Wizard\'s Vault requires an API key with account and progression permissions.'**
+  String get vaultPermission;
+
+  /// No description provided for @apiKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The API key is invalid or has expired.'**
+  String get apiKeyInvalid;
+
+  /// No description provided for @apiPermissionsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The API key does not have the required permissions.'**
+  String get apiPermissionsMissing;
+
+  /// No description provided for @vaultLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load Wizard\'s Vault objectives. Please try again.'**
+  String get vaultLoadFailed;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @noObjectives.
+  ///
+  /// In en, this message translates to:
+  /// **'No objectives are currently available.'**
+  String get noObjectives;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @overallProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall progress'**
+  String get overallProgress;
+
+  /// No description provided for @astralItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} Astral Acclaim - Item {item}'**
+  String astralItem(int amount, int item);
+
+  /// No description provided for @astralTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'{track} - {amount} Astral Acclaim'**
+  String astralTrack(String track, int amount);
+
+  /// No description provided for @claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get claimed;
+
+  /// No description provided for @readyToClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to claim'**
+  String get readyToClaim;
+
+  /// No description provided for @inProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get inProgress;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

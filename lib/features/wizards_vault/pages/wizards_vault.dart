@@ -5,6 +5,7 @@ import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/core/widgets/card.dart';
 import 'package:guildwars2_companion/features/wizards_vault/models/objectives.dart';
 import 'package:guildwars2_companion/features/wizards_vault/services/wizards_vault.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 const _vaultCardColor = Color(0xFF303035);
 const _vaultGold = Color(0xFFF0D294);
@@ -22,6 +23,7 @@ class WizardsVaultPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     final hasPermission =
         permissions.contains('account') && permissions.contains('progression');
     return CompanionAccent(
@@ -30,7 +32,7 @@ class WizardsVaultPage extends StatelessWidget {
         length: 3,
         child: Scaffold(
           appBar: CompanionAppBar(
-            title: "Wizard's Vault",
+            title: strings.wizardsVault,
             color: Colors.indigo,
             elevation: 0,
           ),
@@ -41,14 +43,14 @@ class WizardsVaultPage extends StatelessWidget {
                       color: Theme.of(context).brightness == Brightness.light
                           ? Colors.indigo
                           : Theme.of(context).cardColor,
-                      child: const TabBar(
+                      child: TabBar(
                         labelColor: Colors.white,
-                        unselectedLabelColor: Color(0xFFE0E0E0),
+                        unselectedLabelColor: const Color(0xFFE0E0E0),
                         indicatorColor: _vaultGold,
                         tabs: [
-                          Tab(text: 'Daily'),
-                          Tab(text: 'Weekly'),
-                          Tab(text: 'Special'),
+                          Tab(text: strings.daily),
+                          Tab(text: strings.weekly),
+                          Tab(text: strings.special),
                         ],
                       ),
                     ),
@@ -62,11 +64,11 @@ class WizardsVaultPage extends StatelessWidget {
                     ),
                   ],
                 )
-              : const Center(
+              : Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(24),
                     child: Text(
-                      "Wizard's Vault requires an API key with account and progression permissions.",
+                      strings.vaultPermission,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -112,6 +114,7 @@ class _ObjectivesTabState extends State<_ObjectivesTab> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return FutureBuilder<_ObjectivesResult>(
       future: _objectives,
       builder: (context, snapshot) {
@@ -125,9 +128,9 @@ class _ObjectivesTabState extends State<_ObjectivesTab> {
               ? error.response?.statusCode
               : null;
           final message = switch (status) {
-            401 => 'The API key is invalid or has expired.',
-            403 => 'The API key does not have the required permissions.',
-            _ => "Could not load Wizard's Vault objectives. Please try again.",
+            401 => strings.apiKeyInvalid,
+            403 => strings.apiPermissionsMissing,
+            _ => strings.vaultLoadFailed,
           };
           return Center(
             child: Padding(
@@ -136,10 +139,7 @@ class _ObjectivesTabState extends State<_ObjectivesTab> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(message, textAlign: TextAlign.center),
-                  TextButton(
-                    onPressed: _reload,
-                    child: const Text('Try again'),
-                  ),
+                  TextButton(onPressed: _reload, child: Text(strings.tryAgain)),
                 ],
               ),
             ),
@@ -152,9 +152,7 @@ class _ObjectivesTabState extends State<_ObjectivesTab> {
           children: [
             if (data.meta != null) _MetaCard(meta: data.meta!),
             if (data.objectives.isEmpty)
-              CompanionCard(
-                child: const Text('No objectives are currently available.'),
-              ),
+              CompanionCard(child: Text(strings.noObjectives)),
             for (final objective in data.objectives.where((o) => !o.claimed))
               _ObjectiveCard(objective: objective),
             for (final objective in data.objectives.where((o) => o.claimed))
@@ -163,7 +161,7 @@ class _ObjectivesTabState extends State<_ObjectivesTab> {
               child: TextButton.icon(
                 onPressed: _reload,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Refresh'),
+                label: Text(strings.refresh),
               ),
             ),
           ],
@@ -187,6 +185,7 @@ class _MetaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionCard(
       backgroundColor: _vaultCardColor,
       child: DefaultTextStyle.merge(
@@ -195,7 +194,7 @@ class _MetaCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Overall progress',
+              strings.overallProgress,
               style: Theme.of(
                 context,
               ).textTheme.titleLarge?.copyWith(color: _vaultGold),
@@ -207,9 +206,7 @@ class _MetaCard extends StatelessWidget {
               claimed: meta.rewardClaimed,
             ),
             const SizedBox(height: 4),
-            Text(
-              '${meta.rewardAstral} Astral Acclaim - Item ${meta.rewardItemId}',
-            ),
+            Text(strings.astralItem(meta.rewardAstral, meta.rewardItemId)),
           ],
         ),
       ),
@@ -224,6 +221,7 @@ class _ObjectiveCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionCard(
       backgroundColor: _vaultCardColor,
       child: DefaultTextStyle.merge(
@@ -238,7 +236,7 @@ class _ObjectiveCard extends StatelessWidget {
               ).textTheme.titleMedium?.copyWith(color: _vaultGold),
             ),
             const SizedBox(height: 4),
-            Text('${objective.track} - ${objective.acclaim} Astral Acclaim'),
+            Text(strings.astralTrack(objective.track, objective.acclaim)),
             const SizedBox(height: 8),
             _Progress(
               current: objective.progressCurrent,
@@ -265,12 +263,13 @@ class _Progress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     final isComplete = complete > 0 && current >= complete;
     final status = claimed
-        ? 'Claimed'
+        ? strings.claimed
         : isComplete
-        ? 'Ready to claim'
-        : 'In progress';
+        ? strings.readyToClaim
+        : strings.inProgress;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

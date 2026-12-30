@@ -16,6 +16,8 @@ Translation work continues on `feature/app-translation`, starting with the exist
 
 The first localization checkpoint adds Flutter localization resources and delegates, translates the navigation and selected settings screens, and warns that other app text remains English. The complete Flutter suite passed 313 tests; analysis passed with informational deprecations, including generated Flutter delegate notices. An x86-64 profile APK built, installed over the existing Pixel 7 emulator app and opened the English settings and language pages. Non-English emulator layouts and physical devices were not reviewed; the emulator's language was not changed because the existing language-change flow clears caches.
 
+The next translation slice covers Wizard's Vault tabs, progress, reward labels and errors, while keeping API objective titles intact. Official currency names were checked against the public GW2 API; uncertain terms are recorded for review. Focused Vault, achievement recovery and localization tests passed (44 tests). Non-English emulator review remains open.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

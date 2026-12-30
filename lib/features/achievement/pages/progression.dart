@@ -16,6 +16,7 @@ import 'package:guildwars2_companion/features/wizards_vault/services/wizards_vau
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/unavailable_card.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/progress_unavailable.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class ProgressionPage extends StatelessWidget {
   @override
@@ -76,7 +77,7 @@ class _WizardsVaultButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return CompanionButton(
       color: Colors.indigo,
-      title: "Wizard's Vault",
+      title: AppLocalizations.of(context)!.wizardsVault,
       leading: Icon(GuildWarsIcons.daily, size: 42, color: Colors.white),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(

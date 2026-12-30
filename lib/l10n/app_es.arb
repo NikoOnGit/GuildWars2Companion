@@ -26,5 +26,22 @@
   "darkTheme": "Oscuro",
   "systemTheme": "Usar el tema del sistema",
   "hours24": "24 horas",
-  "hours12": "12 horas"
+  "hours12": "12 horas",
+  "wizardsVault": "Cámara del Brujo",
+  "daily": "Diario",
+  "weekly": "Semanal",
+  "special": "Especial",
+  "vaultPermission": "La Cámara del Brujo requiere una clave de API con permisos de cuenta y progreso.",
+  "apiKeyInvalid": "La clave de API no es válida o ha caducado.",
+  "apiPermissionsMissing": "La clave de API no tiene los permisos necesarios.",
+  "vaultLoadFailed": "No se han podido cargar los objetivos de la Cámara del Brujo. Inténtalo de nuevo.",
+  "tryAgain": "Reintentar",
+  "noObjectives": "No hay objetivos disponibles en este momento.",
+  "refresh": "Actualizar",
+  "overallProgress": "Progreso general",
+  "astralItem": "{amount} de reconocimiento astral - Objeto {item}",
+  "astralTrack": "{track} - {amount} de reconocimiento astral",
+  "claimed": "Recogido",
+  "readyToClaim": "Listo para recoger",
+  "inProgress": "En curso"
 }

@@ -7,6 +7,7 @@ import 'package:guildwars2_companion/core/widgets/card.dart';
 import 'package:guildwars2_companion/features/wizards_vault/models/objectives.dart';
 import 'package:guildwars2_companion/features/wizards_vault/pages/wizards_vault.dart';
 import 'package:guildwars2_companion/features/wizards_vault/services/wizards_vault.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 Map<String, dynamic> _response({
@@ -153,6 +154,12 @@ void main() {
     final service = _Service(dio);
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: [
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: WizardsVaultPage(
           service: service,
           permissions: const ['account'],
@@ -166,6 +173,33 @@ void main() {
     expect(service.calls, isEmpty);
   });
 
+  testWidgets('localizes Vault labels without changing API objective titles', (
+    tester,
+  ) async {
+    final service = _Service(dio);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: [
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: WizardsVaultPage(
+          service: service,
+          permissions: const ['account', 'progression'],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Gewölbe des Zauberers'), findsOneWidget);
+    expect(find.text('Täglich'), findsOneWidget);
+    expect(find.text('Complete events'), findsOneWidget);
+    expect(find.text('PvE - 10 Astraler Ruhm'), findsOneWidget);
+    expect(find.text('1 / 1 - Bereit zum Abholen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('vault tabs and cards remain readable in $brightness mode', (
       tester,
@@ -173,6 +207,12 @@ void main() {
       final service = _Service(dio);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(brightness: brightness),
           home: WizardsVaultPage(
             service: service,
@@ -231,6 +271,12 @@ void main() {
         );
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: [
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: WizardsVaultPage(
           service: service,
           permissions: const ['account', 'progression'],
@@ -298,6 +344,12 @@ void main() {
     setResults();
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: [
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: WizardsVaultPage(
           service: service,
           permissions: const ['account', 'progression'],
@@ -337,6 +389,12 @@ void main() {
     service.failures[WizardsVaultPeriod.daily] = 403;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: [
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: WizardsVaultPage(
           service: service,
           permissions: const ['account', 'progression'],
@@ -366,6 +424,12 @@ void main() {
     service.failures[WizardsVaultPeriod.daily] = 401;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: [
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: WizardsVaultPage(
           service: service,
           permissions: const ['account', 'progression'],

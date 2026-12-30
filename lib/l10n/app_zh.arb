@@ -26,5 +26,22 @@
   "darkTheme": "深色",
   "systemTheme": "使用系统主题",
   "hours24": "24 小时",
-  "hours12": "12 小时"
+  "hours12": "12 小时",
+  "wizardsVault": "巫师宝库",
+  "daily": "每日",
+  "weekly": "每周",
+  "special": "特别",
+  "vaultPermission": "巫师宝库需要具有账户和进度权限的 API 密钥。",
+  "apiKeyInvalid": "API 密钥无效或已过期。",
+  "apiPermissionsMissing": "API 密钥缺少所需权限。",
+  "vaultLoadFailed": "无法加载巫师宝库目标，请重试。",
+  "tryAgain": "重试",
+  "noObjectives": "目前没有可用目标。",
+  "refresh": "刷新",
+  "overallProgress": "总体进度",
+  "astralItem": "{amount} 星界赞誉 - 物品 {item}",
+  "astralTrack": "{track} - {amount} 星界赞誉",
+  "claimed": "已领取",
+  "readyToClaim": "可领取",
+  "inProgress": "进行中"
 }

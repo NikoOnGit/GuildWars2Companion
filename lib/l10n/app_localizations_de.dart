@@ -92,4 +92,59 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get hours12 => '12 Stunden';
+
+  @override
+  String get wizardsVault => 'Gewölbe des Zauberers';
+
+  @override
+  String get daily => 'Täglich';
+
+  @override
+  String get weekly => 'Wöchentlich';
+
+  @override
+  String get special => 'Spezial';
+
+  @override
+  String get vaultPermission => 'Das Gewölbe des Zauberers benötigt einen API-Schlüssel mit Konto- und Fortschrittsberechtigung.';
+
+  @override
+  String get apiKeyInvalid => 'Der API-Schlüssel ist ungültig oder abgelaufen.';
+
+  @override
+  String get apiPermissionsMissing => 'Dem API-Schlüssel fehlen die erforderlichen Berechtigungen.';
+
+  @override
+  String get vaultLoadFailed => 'Die Ziele des Gewölbes konnten nicht geladen werden. Bitte versuche es erneut.';
+
+  @override
+  String get tryAgain => 'Erneut versuchen';
+
+  @override
+  String get noObjectives => 'Derzeit sind keine Ziele verfügbar.';
+
+  @override
+  String get refresh => 'Aktualisieren';
+
+  @override
+  String get overallProgress => 'Gesamtfortschritt';
+
+  @override
+  String astralItem(int amount, int item) {
+    return '$amount Astraler Ruhm - Gegenstand $item';
+  }
+
+  @override
+  String astralTrack(String track, int amount) {
+    return '$track - $amount Astraler Ruhm';
+  }
+
+  @override
+  String get claimed => 'Abgeholt';
+
+  @override
+  String get readyToClaim => 'Bereit zum Abholen';
+
+  @override
+  String get inProgress => 'In Bearbeitung';
 }

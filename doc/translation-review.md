@@ -27,5 +27,9 @@ App localization is being added incrementally. Translations are independent of A
 | Trading | German: Handel; Spanish: Comercio; French: Commerce; Chinese: 交易 | Confirm the wording for the trading-post navigation tab. |
 | Caching | German: Zwischenspeicher; Spanish: Caché; French: Cache; Chinese: 缓存 | Confirm the settings term is understandable. |
 | Event timers | German: Event-Timer; Spanish: temporizadores de eventos; French: horaires des événements; Chinese: 事件计时信息 | Confirm the preferred game-community terminology. |
+| Wizard's Vault | Chinese: 巫师宝库 | Draft translation; confirm the official Chinese in-game name. German, Spanish and French names follow the [English wiki's language links](https://wiki.guildwars2.com/wiki/Wizard%27s_Vault). |
+| Claimed / Ready to claim | German: Abgeholt / Bereit zum Abholen; Spanish: Recogido / Listo para recoger; French: Récupéré / Prêt à récupérer; Chinese: 已领取 / 可领取 | Confirm these match the in-game reward-state terminology. |
 
 All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.
+
+The localized Astral Acclaim names were checked against public currency 63 in the GW2 API on 2026-12-30. This does not verify the surrounding translated wording.

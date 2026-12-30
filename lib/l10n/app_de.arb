@@ -26,5 +26,22 @@
   "darkTheme": "Dunkel",
   "systemTheme": "Systemdesign verwenden",
   "hours24": "24 Stunden",
-  "hours12": "12 Stunden"
+  "hours12": "12 Stunden",
+  "wizardsVault": "Gewölbe des Zauberers",
+  "daily": "Täglich",
+  "weekly": "Wöchentlich",
+  "special": "Spezial",
+  "vaultPermission": "Das Gewölbe des Zauberers benötigt einen API-Schlüssel mit Konto- und Fortschrittsberechtigung.",
+  "apiKeyInvalid": "Der API-Schlüssel ist ungültig oder abgelaufen.",
+  "apiPermissionsMissing": "Dem API-Schlüssel fehlen die erforderlichen Berechtigungen.",
+  "vaultLoadFailed": "Die Ziele des Gewölbes konnten nicht geladen werden. Bitte versuche es erneut.",
+  "tryAgain": "Erneut versuchen",
+  "noObjectives": "Derzeit sind keine Ziele verfügbar.",
+  "refresh": "Aktualisieren",
+  "overallProgress": "Gesamtfortschritt",
+  "astralItem": "{amount} Astraler Ruhm - Gegenstand {item}",
+  "astralTrack": "{track} - {amount} Astraler Ruhm",
+  "claimed": "Abgeholt",
+  "readyToClaim": "Bereit zum Abholen",
+  "inProgress": "In Bearbeitung"
 }

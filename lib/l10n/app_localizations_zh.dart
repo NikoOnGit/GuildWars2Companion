@@ -92,4 +92,59 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hours12 => '12 小时';
+
+  @override
+  String get wizardsVault => '巫师宝库';
+
+  @override
+  String get daily => '每日';
+
+  @override
+  String get weekly => '每周';
+
+  @override
+  String get special => '特别';
+
+  @override
+  String get vaultPermission => '巫师宝库需要具有账户和进度权限的 API 密钥。';
+
+  @override
+  String get apiKeyInvalid => 'API 密钥无效或已过期。';
+
+  @override
+  String get apiPermissionsMissing => 'API 密钥缺少所需权限。';
+
+  @override
+  String get vaultLoadFailed => '无法加载巫师宝库目标，请重试。';
+
+  @override
+  String get tryAgain => '重试';
+
+  @override
+  String get noObjectives => '目前没有可用目标。';
+
+  @override
+  String get refresh => '刷新';
+
+  @override
+  String get overallProgress => '总体进度';
+
+  @override
+  String astralItem(int amount, int item) {
+    return '$amount 星界赞誉 - 物品 $item';
+  }
+
+  @override
+  String astralTrack(String track, int amount) {
+    return '$track - $amount 星界赞誉';
+  }
+
+  @override
+  String get claimed => '已领取';
+
+  @override
+  String get readyToClaim => '可领取';
+
+  @override
+  String get inProgress => '进行中';
 }

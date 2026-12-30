@@ -25,6 +25,7 @@ import 'package:guildwars2_companion/features/configuration/services/configurati
 import 'package:guildwars2_companion/features/mastery/models/mastery_data.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/mastery/pages/mastery_levels.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -231,7 +232,15 @@ void main() {
       BlocProvider.value(value: bloc),
       BlocProvider.value(value: configuration),
     ],
-    child: MaterialApp(home: page),
+    child: MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: [
+        ...GlobalMaterialLocalizations.delegates,
+        ...AppLocalizations.localizationsDelegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: page,
+    ),
   );
 
   Future<void> mountDetails(WidgetTester tester) async {
