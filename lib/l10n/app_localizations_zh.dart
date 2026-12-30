@@ -198,6 +198,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String characterSummary(int level, String race, String profession) {
+    return '$level 级 $race $profession';
+  }
+
+  @override
+  String characterPlaytime(int hours) {
+    return '游戏时长 $hours 小时';
+  }
+
+  @override
+  String get characterMetadataUnavailable => '部分角色称号或职业详情不可用。';
+
+  @override
+  String get retryCharacterDetails => '重试角色详情';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

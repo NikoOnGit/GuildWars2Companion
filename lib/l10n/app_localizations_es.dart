@@ -204,6 +204,28 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String characterSummary(int level, String race, String profession) {
+    return 'Nivel $level $race $profession';
+  }
+
+  @override
+  String characterPlaytime(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours horas de juego',
+      one: '1 hora de juego',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get characterMetadataUnavailable => 'Algunos detalles del título o la profesión no están disponibles.';
+
+  @override
+  String get retryCharacterDetails => 'Reintentar detalles de personaje';
+
+  @override
   String get enterKeyQr => 'Introducir clave de API mediante código QR';
 
   @override

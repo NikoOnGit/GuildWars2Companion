@@ -112,6 +112,15 @@ void main() {
     }
   });
 
+  test('character playtime preserves zero and pluralizes hours', () {
+    final english = lookupAppLocalizations(const Locale('en'));
+    final french = lookupAppLocalizations(const Locale('fr'));
+    expect(english.characterPlaytime(1), '1 hour of playtime');
+    expect(english.characterPlaytime(2), '2 hours of playtime');
+    expect(french.characterPlaytime(0), '0 heure de jeu');
+    expect(french.characterPlaytime(2), '2 heures de jeu');
+  });
+
   testWidgets('home feature links show translated labels', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

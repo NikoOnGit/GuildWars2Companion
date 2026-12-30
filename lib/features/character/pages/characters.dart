@@ -10,14 +10,16 @@ import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/pages/character.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class CharactersPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.blue,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Characters', color: Colors.blue),
+        appBar: CompanionAppBar(title: strings.characters, color: Colors.blue),
         body: BlocBuilder<CharacterBloc, CharacterState>(
           builder: (context, state) {
             if (state is ErrorCharactersState) {
@@ -51,14 +53,12 @@ class CharactersPage extends StatelessWidget {
                       Card(
                         child: Column(
                           children: [
-                            const Text(
-                              'Some character title or profession details are unavailable.',
-                            ),
+                            Text(strings.characterMetadataUnavailable),
                             TextButton(
                               onPressed: () => context
                                   .read<CharacterBloc>()
                                   .add(LoadCharactersEvent()),
-                              child: const Text('Retry character details'),
+                              child: Text(strings.retryCharacterDetails),
                             ),
                           ],
                         ),
@@ -86,6 +86,7 @@ class _CharacterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionButton(
       color: character.professionColor,
       title: character.name,
@@ -101,9 +102,25 @@ class _CharacterButton extends StatelessWidget {
         ),
         tag: character.name,
       ),
-      subtitles: [
-        'Level ${character.level} ${character.race} ${character.professionInfo?.name ?? character.profession}',
-        '${GuildWarsUtil.calculatePlayTime(character.age)} hours of playtime',
+      subtitleWidgets: [
+        Text(
+          strings.characterSummary(
+            character.level,
+            character.race,
+            character.professionInfo?.name ?? character.profession,
+          ),
+          style: const TextStyle(color: Colors.white, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        Text(
+          strings.characterPlaytime(
+            GuildWarsUtil.calculatePlayTime(character.age),
+          ),
+          style: const TextStyle(color: Colors.white, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ],
       onTap: () => Navigator.of(
         context,

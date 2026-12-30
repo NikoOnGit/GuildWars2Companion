@@ -455,6 +455,30 @@ abstract class AppLocalizations {
   /// **'{days, plural, one{In 1 day} other{In {days} days}}'**
   String inDays(int days);
 
+  /// No description provided for @characterSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level} {race} {profession}'**
+  String characterSummary(int level, String race, String profession);
+
+  /// No description provided for @characterPlaytime.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, one{1 hour of playtime} other{{hours} hours of playtime}}'**
+  String characterPlaytime(int hours);
+
+  /// No description provided for @characterMetadataUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some character title or profession details are unavailable.'**
+  String get characterMetadataUnavailable;
+
+  /// No description provided for @retryCharacterDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry character details'**
+  String get retryCharacterDetails;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

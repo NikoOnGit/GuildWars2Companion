@@ -669,7 +669,15 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: bloc,
-        child: MaterialApp(home: CharactersPage()),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CharactersPage(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -679,17 +687,42 @@ void main() {
       find.text('Some character title or profession details are unavailable.'),
       findsOneWidget,
     );
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CharactersPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Personnages'), findsOneWidget);
+    expect(find.text('Niveau 80 Asura Guardian'), findsOneWidget);
+    expect(
+      find.text('Certains détails du titre ou de la profession sont indisponibles.'),
+      findsOneWidget,
+    );
     api.statusCodes.clear();
     api.responses[Urls.titlesUrl] = [
       {'id': 12, 'name': 'A title'},
     ];
-    await tester.tap(find.text('Retry character details'));
+    await tester.tap(find.text('Réessayer les détails du personnage'));
     await tester.pumpAndSettle();
     final loaded = bloc.state as LoadedCharactersState;
     expect(loaded.characters.single.titleName, 'A title');
     expect(loaded.characters.single.professionInfo!.name, 'Guardian');
     expect(
-      find.text('Some character title or profession details are unavailable.'),
+      find.text('Certains détails du titre ou de la profession sont indisponibles.'),
       findsNothing,
     );
     expect(api.requests.where((r) => r.path == Urls.titlesUrl), hasLength(2));

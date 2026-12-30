@@ -24,6 +24,8 @@ Character birthday labels and countdowns are translated, with date formatting ba
 
 Account onboarding menu labels, key-entry dialog, key-creation instructions, scanner messages and saved-key date labels are translated. API and account error messages produced by the account BLoC are not yet translated. A French narrow-screen widget test covers the menu and instructions; wording of the external account website's button needs review.
 
+The character list now translates its heading, summary, playtime and metadata-retry labels. Race identifiers and profession fallback identifiers still come from the API and may remain English. Long summary lines are ellipsized to fit the existing fixed-height cards; additional character screens remain untranslated.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.
