@@ -27,8 +27,18 @@ import 'package:guildwars2_companion/features/configuration/services/configurati
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/mastery/models/mastery_progress.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Widget _localizedApp(Widget home) => MaterialApp(
+  localizationsDelegates: const [
+    ...GlobalMaterialLocalizations.delegates,
+    ...AppLocalizations.localizationsDelegates,
+  ],
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: home,
+);
 
 class _HttpAdapter implements HttpClientAdapter {
   int statusCode = 404;
@@ -1003,7 +1013,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: bloc,
-        child: MaterialApp(home: FavoriteAchievementsPage()),
+        child: _localizedApp(FavoriteAchievementsPage()),
       ),
     );
     await tester.pumpAndSettle();
@@ -1055,7 +1065,7 @@ void main() {
       await tester.pumpWidget(
         BlocProvider.value(
           value: bloc,
-          child: MaterialApp(home: AchievementCategoriesPage()),
+          child: _localizedApp(AchievementCategoriesPage()),
         ),
       );
       await tester.pumpAndSettle();
@@ -1091,7 +1101,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: bloc,
-        child: MaterialApp(home: FavoriteAchievementsPage()),
+        child: _localizedApp(FavoriteAchievementsPage()),
       ),
     );
     await tester.pumpAndSettle();
