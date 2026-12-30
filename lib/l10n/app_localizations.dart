@@ -527,6 +527,60 @@ abstract class AppLocalizations {
   /// **'Inventory'**
   String get inventory;
 
+  /// No description provided for @unnamedEquipmentBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Nameless equipment build'**
+  String get unnamedEquipmentBuild;
+
+  /// No description provided for @unnamedBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Nameless build'**
+  String get unnamedBuild;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @buildUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Build unavailable'**
+  String get buildUnavailable;
+
+  /// No description provided for @numberedBuildUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Build {number} unavailable'**
+  String numberedBuildUnavailable(int number);
+
+  /// No description provided for @someDetailsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details unavailable'**
+  String get someDetailsUnavailable;
+
+  /// No description provided for @someItemDetailsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some item details are unavailable.'**
+  String get someItemDetailsUnavailable;
+
+  /// No description provided for @bagUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Bag unavailable'**
+  String get bagUnavailable;
+
+  /// No description provided for @itemDetailsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {id}, details unavailable'**
+  String itemDetailsUnavailable(int id);
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

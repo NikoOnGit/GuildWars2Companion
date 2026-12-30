@@ -252,6 +252,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inventory => 'Inventaire';
 
   @override
+  String get unnamedEquipmentBuild => 'Modèle d’équipement sans nom';
+
+  @override
+  String get unnamedBuild => 'Configuration sans nom';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get buildUnavailable => 'Configuration indisponible';
+
+  @override
+  String numberedBuildUnavailable(int number) {
+    return 'Configuration $number indisponible';
+  }
+
+  @override
+  String get someDetailsUnavailable => 'Certains détails sont indisponibles';
+
+  @override
+  String get someItemDetailsUnavailable => 'Certains détails d’objets sont indisponibles.';
+
+  @override
+  String get bagUnavailable => 'Sac indisponible';
+
+  @override
+  String itemDetailsUnavailable(int id) {
+    return 'Objet $id, détails indisponibles';
+  }
+
+  @override
   String get enterKeyQr => 'Saisir une clé API par code QR';
 
   @override

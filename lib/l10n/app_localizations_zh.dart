@@ -240,6 +240,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get inventory => '物品栏';
 
   @override
+  String get unnamedEquipmentBuild => '未命名的装备模板';
+
+  @override
+  String get unnamedBuild => '未命名的构筑';
+
+  @override
+  String get active => '已启用';
+
+  @override
+  String get buildUnavailable => '构筑不可用';
+
+  @override
+  String numberedBuildUnavailable(int number) {
+    return '构筑 $number 不可用';
+  }
+
+  @override
+  String get someDetailsUnavailable => '部分详情不可用';
+
+  @override
+  String get someItemDetailsUnavailable => '部分物品详情不可用。';
+
+  @override
+  String get bagUnavailable => '背包不可用';
+
+  @override
+  String itemDetailsUnavailable(int id) {
+    return '物品 $id，详情不可用';
+  }
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

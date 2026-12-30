@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
 import 'package:guildwars2_companion/features/character/pages/equipment.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class EquipmentSelectionPage extends StatelessWidget {
   final Character _character;
@@ -17,10 +18,11 @@ class EquipmentSelectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.teal,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Equipment', color: Colors.teal),
+        appBar: CompanionAppBar(title: strings.equipment, color: Colors.teal),
         body: CharacterDetailsBuilder(
           characterName: _character.name,
           section: CharacterDetailsSection.items,
@@ -42,9 +44,20 @@ class EquipmentSelectionPage extends StatelessWidget {
                         color: character.professionColor,
                         title: e.name.isNotEmpty
                             ? e.name
-                            : 'Nameless equipment build',
-                        height: 64,
-                        subtitles: [if (e.isActive) 'Active'],
+                            : strings.unnamedEquipmentBuild,
+                        height: 80,
+                        subtitleWidgets: [
+                          if (e.isActive)
+                            Text(
+                              strings.active,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
                         leading: ColorFiltered(
                           child: CompanionCachedImage(
                             imageUrl: character.professionInfo?.iconBig,

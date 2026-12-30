@@ -24,6 +24,7 @@ import 'package:guildwars2_companion/features/build/services/build.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/models/crafting.dart';
+import 'package:guildwars2_companion/features/character/models/bags.dart';
 import 'package:guildwars2_companion/features/character/models/equipment.dart';
 import 'package:guildwars2_companion/features/character/repositories/character.dart';
 import 'package:guildwars2_companion/features/character/services/character.dart';
@@ -388,8 +389,14 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: bloc,
-        child: const MaterialApp(
-          home: CharacterBuildPage(characterName: 'Example', tab: 1),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const CharacterBuildPage(characterName: 'Example', tab: 1),
         ),
       ),
     );
@@ -427,6 +434,12 @@ void main() {
       BlocProvider.value(
         value: bloc,
         child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           home: EquipmentPage(
             characters.character,
             characters.character.equipmentTabs.single,
@@ -482,7 +495,15 @@ void main() {
       await tester.pumpWidget(
         BlocProvider.value(
           value: bloc,
-          child: MaterialApp(home: EquipmentPage(characters.character, tab)),
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: EquipmentPage(characters.character, tab),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -1075,6 +1096,83 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('French character detail screens show localized fallback text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final dio = Dio();
+    addTearDown(dio.close);
+    final characters = _CharacterRepository(dio)..release.complete();
+    characters.character.equipmentTabs.single.name = '';
+    characters.character.bags = [Bags(id: 777, size: 20, inventory: [])];
+    characters.character.buildTabs.add(
+      BuildTab(
+        tab: 2,
+        isActive: true,
+        build: Build(name: '', profession: 'Guardian'),
+      ),
+    );
+    (characters.itemService as _ItemService).missingItems = {42, 777};
+    final bloc = CharacterBloc(
+      characterRepository: characters,
+      buildRepository: _BuildRepository(dio)..incomplete = true,
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere(
+      (s) => s is LoadedCharactersState && s.detailsLoaded,
+    );
+    bloc.add(LoadCharactersEvent());
+    bloc.add(LoadCharacterDetailsEvent());
+    await loaded;
+    for (final (page, expected) in <(Widget, String)>[
+      (
+        EquipmentSelectionPage(characters.character),
+        'Modèle d’équipement sans nom',
+      ),
+      (
+        CharacterBuildSelectionPage(characters.character),
+        'Configuration 1 indisponible',
+      ),
+      (InventoryPage(characters.character), 'Sac indisponible'),
+      (
+        EquipmentPage(
+          characters.character,
+          characters.character.equipmentTabs.single,
+        ),
+        'Certains détails d’objets sont indisponibles.',
+      ),
+    ]) {
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(
+            locale: const Locale('fr'),
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: page,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(expected), findsOneWidget);
+      if (page is CharacterBuildSelectionPage) {
+        expect(find.text('Configuration sans nom'), findsOneWidget);
+        expect(
+          find.text('Certains détails sont indisponibles'),
+          findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull, reason: expected);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   for (final (name, page) in <(String, Widget Function(Character))>[
     ('equipment', (c) => EquipmentPage(c, c.equipmentTabs.single)),
     ('equipment selection', EquipmentSelectionPage.new),
@@ -1102,6 +1200,12 @@ void main() {
         BlocProvider.value(
           value: bloc,
           child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(

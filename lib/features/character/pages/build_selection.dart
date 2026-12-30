@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/features/character/pages/build.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
 import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class CharacterBuildSelectionPage extends StatelessWidget {
   final Character _character;
@@ -17,10 +18,11 @@ class CharacterBuildSelectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.purple,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Builds', color: Colors.purple),
+        appBar: CompanionAppBar(title: strings.builds, color: Colors.purple),
         body: CharacterDetailsBuilder(
           characterName: _character.name,
           section: CharacterDetailsSection.builds,
@@ -38,17 +40,40 @@ class CharacterBuildSelectionPage extends StatelessWidget {
                 children: character.buildTabs
                     .map(
                       (b) => b.build == null
-                          ? ListTile(title: Text('Build ${b.tab} unavailable'))
+                          ? ListTile(
+                              title: Text(
+                                strings.numberedBuildUnavailable(b.tab),
+                              ),
+                            )
                           : CompanionButton(
                               color: character.professionColor,
                               title: b.build!.name.isNotEmpty
                                   ? b.build!.name
-                                  : 'Nameless build',
-                              height: 64,
-                              subtitles: [
-                                if (b.isActive) 'Active',
+                                  : strings.unnamedBuild,
+                              height: b.isActive && b.build!.metadataIncomplete
+                                  ? 112
+                                  : 80,
+                              subtitleWidgets: [
+                                if (b.isActive)
+                                  Text(
+                                    strings.active,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 if (b.build!.metadataIncomplete)
-                                  'Some details unavailable',
+                                  Text(
+                                    strings.someDetailsUnavailable,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                               ],
                               leading: ColorFiltered(
                                 child: CompanionCachedImage(

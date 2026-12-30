@@ -26,7 +26,7 @@ Account onboarding menu labels, key-entry dialog, key-creation instructions, sca
 
 The character list now translates its heading, summary, playtime and metadata-retry labels. Race identifiers and profession fallback identifiers still come from the API and may remain English. Long summary lines are ellipsized to fit the existing fixed-height cards; additional character screens remain untranslated.
 
-The character overview now translates its statistics, crafting label and navigation buttons in all five languages. The compact crafting label is shortened in non-English languages to fit the existing card. Error details and the screens opened by these buttons remain to be translated.
+The character overview now translates its statistics, crafting label and navigation buttons in all five languages. The compact crafting label is shortened in non-English languages to fit the existing card. Character equipment, build-selection and inventory headings and missing-metadata labels are also translated. Selection cards use additional height for longer labels; long subtitles can be ellipsized. Shared error messages and build/item detail screens remain to be translated.
 
 ## Status
 

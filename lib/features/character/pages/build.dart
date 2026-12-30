@@ -4,6 +4,7 @@ import 'package:guildwars2_companion/features/build/pages/build.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class CharacterBuildPage extends StatelessWidget {
   final String characterName;
@@ -28,7 +29,9 @@ class CharacterBuildPage extends StatelessWidget {
           ?.build;
       if (build == null) {
         return Scaffold(
-          appBar: AppBar(title: const Text('Build unavailable')),
+          appBar: AppBar(
+            title: Text(AppLocalizations.of(context)!.buildUnavailable),
+          ),
           body: Center(
             child: CompanionError(
               title: 'the build',

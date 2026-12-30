@@ -12,6 +12,7 @@ import 'package:guildwars2_companion/features/character/widgets/metadata_unavail
 import 'package:guildwars2_companion/features/bank/widgets/bank_item_box.dart';
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/models/inventory.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class InventoryPage extends StatelessWidget {
   final Character _character;
@@ -23,7 +24,10 @@ class InventoryPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.indigo,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Inventory', color: Colors.indigo),
+        appBar: CompanionAppBar(
+          title: AppLocalizations.of(context)!.inventory,
+          color: Colors.indigo,
+        ),
         body: CharacterDetailsBuilder(
           characterName: _character.name,
           section: CharacterDetailsSection.items,
@@ -100,7 +104,8 @@ class _InventoryBag extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Text(
-                      bag.itemInfo?.name ?? 'Bag unavailable',
+                      bag.itemInfo?.name ??
+                          AppLocalizations.of(context)!.bagUnavailable,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),

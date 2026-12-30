@@ -252,6 +252,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inventory => 'Inventario';
 
   @override
+  String get unnamedEquipmentBuild => 'Plantilla de equipo sin nombre';
+
+  @override
+  String get unnamedBuild => 'Configuración sin nombre';
+
+  @override
+  String get active => 'Activa';
+
+  @override
+  String get buildUnavailable => 'Configuración no disponible';
+
+  @override
+  String numberedBuildUnavailable(int number) {
+    return 'Configuración $number no disponible';
+  }
+
+  @override
+  String get someDetailsUnavailable => 'Algunos detalles no están disponibles';
+
+  @override
+  String get someItemDetailsUnavailable => 'Algunos detalles de objetos no están disponibles.';
+
+  @override
+  String get bagUnavailable => 'Bolsa no disponible';
+
+  @override
+  String itemDetailsUnavailable(int id) {
+    return 'Objeto $id, detalles no disponibles';
+  }
+
+  @override
   String get enterKeyQr => 'Introducir clave de API mediante código QR';
 
   @override

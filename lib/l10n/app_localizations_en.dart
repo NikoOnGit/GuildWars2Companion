@@ -252,6 +252,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventory => 'Inventory';
 
   @override
+  String get unnamedEquipmentBuild => 'Nameless equipment build';
+
+  @override
+  String get unnamedBuild => 'Nameless build';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get buildUnavailable => 'Build unavailable';
+
+  @override
+  String numberedBuildUnavailable(int number) {
+    return 'Build $number unavailable';
+  }
+
+  @override
+  String get someDetailsUnavailable => 'Some details unavailable';
+
+  @override
+  String get someItemDetailsUnavailable => 'Some item details are unavailable.';
+
+  @override
+  String get bagUnavailable => 'Bag unavailable';
+
+  @override
+  String itemDetailsUnavailable(int id) {
+    return 'Item $id, details unavailable';
+  }
+
+  @override
   String get enterKeyQr => 'Enter Api Key by Qr Code';
 
   @override

@@ -11,6 +11,7 @@ import 'package:guildwars2_companion/features/character/widgets/details_builder.
 import 'package:guildwars2_companion/features/character/widgets/metadata_unavailable.dart';
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class EquipmentPage extends StatelessWidget {
   final Character _character;
@@ -21,15 +22,16 @@ class EquipmentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: singular ? Colors.teal : _character.professionColor,
       child: Scaffold(
         appBar: CompanionAppBar(
           title: singular
-              ? 'Equipment'
+              ? strings.equipment
               : _equipmentTab.name.isNotEmpty
               ? _equipmentTab.name
-              : 'Nameless equipment build',
+              : strings.unnamedEquipmentBuild,
           color: singular ? Colors.teal : _character.professionColor,
         ),
         body: CharacterDetailsBuilder(
@@ -188,7 +190,9 @@ class _EquipmentSlot extends StatelessWidget {
     final equipment = _equipment;
     if (equipment != null && equipment.itemInfo == null) {
       return Semantics(
-        label: 'Item ${equipment.id}, details unavailable',
+        label: AppLocalizations.of(
+          context,
+        )!.itemDetailsUnavailable(equipment.id),
         child: Container(
           width: small ? 45 : 55,
           height: small ? 45 : 55,
