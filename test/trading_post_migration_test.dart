@@ -150,6 +150,45 @@ void main() {
     },
   );
 
+  testWidgets('French delivery shows missing item quantities', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final dio = Dio();
+    addTearDown(dio.close);
+    final bloc = TradingPostBloc(
+      tradingPostRepository: TradingPostRepository(
+        tradingPostService: _TradingService(dio),
+        itemService: _ItemService(dio)..missing = true,
+      ),
+    );
+    addTearDown(bloc.close);
+    bloc.add(LoadTradingPostEvent());
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TradingPostPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fonds : '));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Objet 42\nQuantité : 3\nDétails indisponibles'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   test('current transactions and price offers retain optional fields', () {
     final current = transaction(1, 42);
     expect(current.purchased, isNull);

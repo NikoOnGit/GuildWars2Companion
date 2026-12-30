@@ -453,6 +453,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errorLoadingTradingPost => 'Beim Laden des Handelspostens ist ein Fehler aufgetreten';
 
   @override
+  String get deliveryItems => 'Gegenstände: ';
+
+  @override
+  String get deliveryFunds => 'Guthaben: ';
+
+  @override
+  String deliveryItemUnavailable(int id, int count) {
+    return 'Gegenstand $id\nAnzahl: $count\nDetails nicht verfügbar';
+  }
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override

@@ -7,6 +7,7 @@ import 'package:guildwars2_companion/core/widgets/coin.dart';
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
 import 'package:guildwars2_companion/features/trading_post/models/delivery.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class TradingPostExpandableDelivery extends StatefulWidget {
   final TradingPostDelivery tradingPostDelivery;
@@ -60,6 +61,7 @@ class _TradingPostExpandableDeliveryState
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return AnimatedContainer(
       key: ValueKey(MediaQuery.textScalerOf(context)),
       curve: Curves.ease,
@@ -98,7 +100,7 @@ class _TradingPostExpandableDeliveryState
                           children: <Widget>[
                             RichText(
                               text: TextSpan(
-                                text: 'Items: ',
+                                text: strings.deliveryItems,
                                 style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(fontWeight: FontWeight.w500),
                                 children: [
@@ -116,7 +118,7 @@ class _TradingPostExpandableDeliveryState
                             Row(
                               children: <Widget>[
                                 Text(
-                                  'Funds: ',
+                                  strings.deliveryFunds,
                                   style: Theme.of(context).textTheme.bodyLarge
                                       ?.copyWith(fontWeight: FontWeight.w500),
                                 ),
@@ -146,7 +148,7 @@ class _TradingPostExpandableDeliveryState
                   return Expanded(
                     child: Center(
                       child: Text(
-                        'No items found',
+                        strings.noItemsFound,
                         style: Theme.of(context).textTheme.displayMedium,
                       ),
                     ),
@@ -168,7 +170,10 @@ class _TradingPostExpandableDeliveryState
                                     ? SizedBox(
                                         width: 100,
                                         child: Text(
-                                          'Item ${i.id}\nQuantity: ${i.count}\nDetails unavailable',
+                                          strings.deliveryItemUnavailable(
+                                            i.id,
+                                            i.count,
+                                          ),
                                         ),
                                       )
                                     : ItemBox(

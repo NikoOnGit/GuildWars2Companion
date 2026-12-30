@@ -453,6 +453,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorLoadingTradingPost => 'Se produjo un error al cargar el bazar';
 
   @override
+  String get deliveryItems => 'Objetos: ';
+
+  @override
+  String get deliveryFunds => 'Fondos: ';
+
+  @override
+  String deliveryItemUnavailable(int id, int count) {
+    return 'Objeto $id\nCantidad: $count\nDetalles no disponibles';
+  }
+
+  @override
   String get enterKeyQr => 'Introducir clave de API mediante código QR';
 
   @override

@@ -893,6 +893,24 @@ abstract class AppLocalizations {
   /// **'Something went wrong while loading the trading post'**
   String get errorLoadingTradingPost;
 
+  /// No description provided for @deliveryItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items: '**
+  String get deliveryItems;
+
+  /// No description provided for @deliveryFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Funds: '**
+  String get deliveryFunds;
+
+  /// No description provided for @deliveryItemUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {id}\nQuantity: {count}\nDetails unavailable'**
+  String deliveryItemUnavailable(int id, int count);
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

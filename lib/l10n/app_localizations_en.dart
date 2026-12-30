@@ -453,6 +453,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadingTradingPost => 'Something went wrong while loading the trading post';
 
   @override
+  String get deliveryItems => 'Items: ';
+
+  @override
+  String get deliveryFunds => 'Funds: ';
+
+  @override
+  String deliveryItemUnavailable(int id, int count) {
+    return 'Item $id\nQuantity: $count\nDetails unavailable';
+  }
+
+  @override
   String get enterKeyQr => 'Enter Api Key by Qr Code';
 
   @override

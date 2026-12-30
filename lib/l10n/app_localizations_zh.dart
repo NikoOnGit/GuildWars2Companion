@@ -435,6 +435,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorLoadingTradingPost => '加载交易行时出错';
 
   @override
+  String get deliveryItems => '物品：';
+
+  @override
+  String get deliveryFunds => '资金：';
+
+  @override
+  String deliveryItemUnavailable(int id, int count) {
+    return '物品 $id\n数量：$count\n详情不可用';
+  }
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

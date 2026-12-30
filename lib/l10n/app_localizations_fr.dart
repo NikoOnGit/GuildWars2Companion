@@ -453,6 +453,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorLoadingTradingPost => 'Une erreur s’est produite lors du chargement du comptoir';
 
   @override
+  String get deliveryItems => 'Objets : ';
+
+  @override
+  String get deliveryFunds => 'Fonds : ';
+
+  @override
+  String deliveryItemUnavailable(int id, int count) {
+    return 'Objet $id\nQuantité : $count\nDétails indisponibles';
+  }
+
+  @override
   String get enterKeyQr => 'Saisir une clé API par code QR';
 
   @override
