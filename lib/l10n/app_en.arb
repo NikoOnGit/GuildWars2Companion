@@ -116,6 +116,8 @@
   "errorLoadingSharedInventory": "Something went wrong while loading the shared inventory",
   "errorLoadingMaterials": "Something went wrong while loading the material storage",
   "errorLoadingBuildStorage": "Something went wrong while loading the build storage",
+  "faqProgressQuestion": "Why are my achievement points or mastery level incorrect?",
+  "faqProgressAnswer": "All data in the GW2 Companion app is retrieved from the official Guild Wars 2 API.\nSome achievements and masteries are currently missing from the API, causing the total points to differ from the in-game number.\nOnce ArenaNet updates the API to include the missing achievements and masteries, these should automatically appear in the app.",
   "enterKeyQr": "Enter Api Key by Qr Code",
   "enterKeyText": "Enter Api Key by text",
   "getApiKey": "How do I get an Api Key?",

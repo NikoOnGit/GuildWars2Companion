@@ -100,6 +100,8 @@
   "errorLoadingSharedInventory": "Se produjo un error al cargar el inventario compartido",
   "errorLoadingMaterials": "Se produjo un error al cargar el depósito de materiales",
   "errorLoadingBuildStorage": "Se produjo un error al cargar las configuraciones guardadas",
+  "faqProgressQuestion": "¿Por qué son incorrectos mis puntos de logro o mi nivel de dominio?",
+  "faqProgressAnswer": "Todos los datos de GW2 Companion proceden de la API oficial de Guild Wars 2.\nActualmente faltan algunos logros y dominios en la API, por lo que los totales pueden diferir de los del juego.\nCuando ArenaNet añada los logros y dominios que faltan a la API, deberían aparecer automáticamente en la aplicación.",
   "enterKeyQr": "Introducir clave de API mediante código QR",
   "enterKeyText": "Introducir clave de API como texto",
   "getApiKey": "¿Cómo obtengo una clave de API?",

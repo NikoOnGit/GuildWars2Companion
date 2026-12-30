@@ -345,6 +345,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorLoadingBuildStorage => 'Une erreur s’est produite lors du chargement du stockage de configurations';
 
   @override
+  String get faqProgressQuestion => 'Pourquoi mes points de succès ou mon niveau de maîtrise sont-ils incorrects ?';
+
+  @override
+  String get faqProgressAnswer => 'Toutes les données de GW2 Companion proviennent de l’API officielle de Guild Wars 2.\nCertains succès et maîtrises manquent actuellement dans l’API ; les totaux peuvent donc différer de ceux du jeu.\nQuand ArenaNet ajoutera les succès et maîtrises manquants à l’API, ils devraient apparaître automatiquement dans l’application.';
+
+  @override
   String get enterKeyQr => 'Saisir une clé API par code QR';
 
   @override

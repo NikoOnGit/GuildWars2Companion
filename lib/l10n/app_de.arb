@@ -100,6 +100,8 @@
   "errorLoadingSharedInventory": "Beim Laden des gemeinsamen Inventars ist ein Fehler aufgetreten",
   "errorLoadingMaterials": "Beim Laden des Materiallagers ist ein Fehler aufgetreten",
   "errorLoadingBuildStorage": "Beim Laden des Build-Speichers ist ein Fehler aufgetreten",
+  "faqProgressQuestion": "Warum stimmen meine Erfolgspunkte oder meine Beherrschungsstufe nicht?",
+  "faqProgressAnswer": "Alle Daten in GW2 Companion stammen aus der offiziellen Guild Wars 2 API.\nEinige Erfolge und Beherrschungen fehlen derzeit in der API, sodass die Gesamtwerte von den Werten im Spiel abweichen.\nSobald ArenaNet die fehlenden Erfolge und Beherrschungen zur API hinzufügt, sollten sie automatisch in der App erscheinen.",
   "enterKeyQr": "API-Schlüssel per QR-Code eingeben",
   "enterKeyText": "API-Schlüssel als Text eingeben",
   "getApiKey": "Wie erhalte ich einen API-Schlüssel?",

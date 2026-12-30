@@ -345,6 +345,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorLoadingBuildStorage => 'Se produjo un error al cargar las configuraciones guardadas';
 
   @override
+  String get faqProgressQuestion => '¿Por qué son incorrectos mis puntos de logro o mi nivel de dominio?';
+
+  @override
+  String get faqProgressAnswer => 'Todos los datos de GW2 Companion proceden de la API oficial de Guild Wars 2.\nActualmente faltan algunos logros y dominios en la API, por lo que los totales pueden diferir de los del juego.\nCuando ArenaNet añada los logros y dominios que faltan a la API, deberían aparecer automáticamente en la aplicación.';
+
+  @override
   String get enterKeyQr => 'Introducir clave de API mediante código QR';
 
   @override

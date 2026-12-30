@@ -30,6 +30,8 @@ The character overview now translates its statistics, crafting label and navigat
 
 Bank, shared inventory, materials and build-storage headings, missing-detail notices and load/retry errors now have translations. API-provided category and item names remain unchanged; repository fallback labels and item detail pages may still be English. French narrow-screen tests cover bank recovery and incomplete build storage.
 
+The FAQ question and answer and the scheduled-notifications page heading are translated. Individual notification entries, confirmations and errors remain untranslated.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

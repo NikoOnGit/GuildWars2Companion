@@ -345,6 +345,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errorLoadingBuildStorage => 'Beim Laden des Build-Speichers ist ein Fehler aufgetreten';
 
   @override
+  String get faqProgressQuestion => 'Warum stimmen meine Erfolgspunkte oder meine Beherrschungsstufe nicht?';
+
+  @override
+  String get faqProgressAnswer => 'Alle Daten in GW2 Companion stammen aus der offiziellen Guild Wars 2 API.\nEinige Erfolge und Beherrschungen fehlen derzeit in der API, sodass die Gesamtwerte von den Werten im Spiel abweichen.\nSobald ArenaNet die fehlenden Erfolge und Beherrschungen zur API hinzufügt, sollten sie automatisch in der App erscheinen.';
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override

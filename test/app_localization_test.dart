@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/core/widgets/info_box.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
 import 'package:guildwars2_companion/features/configuration/pages/language.dart';
+import 'package:guildwars2_companion/features/configuration/pages/faq.dart';
 import 'package:guildwars2_companion/features/configuration/pages/theme.dart';
 import 'package:guildwars2_companion/features/configuration/repositories/configuration.dart';
 import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
@@ -15,6 +16,37 @@ import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('FAQ content follows the selected language', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final language in ['en', 'de', 'es', 'fr', 'zh']) {
+      final strings = lookupAppLocalizations(Locale(language));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(language),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: FaqPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(strings.faq), findsOneWidget);
+      expect(find.text(strings.faqProgressQuestion), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(strings.faqProgressAnswer),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text(strings.faqProgressAnswer), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: language);
+    }
+  });
+
   testWidgets('settings follow the saved language and update on change', (
     tester,
   ) async {

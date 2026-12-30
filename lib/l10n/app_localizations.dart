@@ -701,6 +701,18 @@ abstract class AppLocalizations {
   /// **'Something went wrong while loading the build storage'**
   String get errorLoadingBuildStorage;
 
+  /// No description provided for @faqProgressQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are my achievement points or mastery level incorrect?'**
+  String get faqProgressQuestion;
+
+  /// No description provided for @faqProgressAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'All data in the GW2 Companion app is retrieved from the official Guild Wars 2 API.\nSome achievements and masteries are currently missing from the API, causing the total points to differ from the in-game number.\nOnce ArenaNet updates the API to include the missing achievements and masteries, these should automatically appear in the app.'**
+  String get faqProgressAnswer;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

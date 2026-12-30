@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/features/event/widgets/notification_list.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class NotificationsPage extends StatelessWidget {
   @override
@@ -10,18 +11,14 @@ class NotificationsPage extends StatelessWidget {
       lightColor: Colors.blue,
       child: Scaffold(
         appBar: CompanionAppBar(
-          title: 'Scheduled notifications',
+          title: AppLocalizations.of(context)!.scheduledNotifications,
           color: Colors.blue,
         ),
         body: Center(
           child: SingleChildScrollView(
-            child: Column(
-              children: <Widget>[
-                EventNotificationList(),
-              ],
-            ),
+            child: Column(children: <Widget>[EventNotificationList()]),
           ),
-        )
+        ),
       ),
     );
   }

@@ -100,6 +100,8 @@
   "errorLoadingSharedInventory": "加载共享物品栏时出错",
   "errorLoadingMaterials": "加载材料仓库时出错",
   "errorLoadingBuildStorage": "加载构筑储存时出错",
+  "faqProgressQuestion": "为什么我的成就点数或专精等级不正确？",
+  "faqProgressAnswer": "GW2 Companion 的所有数据均来自激战2官方 API。\n部分成就和专精目前未包含在 API 中，因此总数可能与游戏内不同。\nArenaNet 将缺失的成就和专精加入 API 后，它们应会自动显示在应用中。",
   "enterKeyQr": "通过二维码输入 API 密钥",
   "enterKeyText": "以文本形式输入 API 密钥",
   "getApiKey": "如何获取 API 密钥？",
