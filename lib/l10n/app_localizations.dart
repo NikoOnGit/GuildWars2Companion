@@ -623,6 +623,84 @@ abstract class AppLocalizations {
   /// **'Click here to try again'**
   String get clickToRetry;
 
+  /// No description provided for @materials.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials'**
+  String get materials;
+
+  /// No description provided for @sharedInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared inventory'**
+  String get sharedInventory;
+
+  /// No description provided for @buildStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Build storage'**
+  String get buildStorage;
+
+  /// No description provided for @bankSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {total} slots'**
+  String bankSlots(int used, int total);
+
+  /// No description provided for @bankMetadataUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some bank item or category details are unavailable.'**
+  String get bankMetadataUnavailable;
+
+  /// No description provided for @retryBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry loading bank'**
+  String get retryBank;
+
+  /// No description provided for @buildDetailsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some build details are unavailable.'**
+  String get buildDetailsUnavailable;
+
+  /// No description provided for @retryBuildDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry build details'**
+  String get retryBuildDetails;
+
+  /// No description provided for @detailsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Details unavailable'**
+  String get detailsUnavailable;
+
+  /// No description provided for @errorLoadingBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the bank'**
+  String get errorLoadingBank;
+
+  /// No description provided for @errorLoadingSharedInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the shared inventory'**
+  String get errorLoadingSharedInventory;
+
+  /// No description provided for @errorLoadingMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the material storage'**
+  String get errorLoadingMaterials;
+
+  /// No description provided for @errorLoadingBuildStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the build storage'**
+  String get errorLoadingBuildStorage;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

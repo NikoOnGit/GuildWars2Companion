@@ -21,6 +21,7 @@ import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/models/skin.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 import 'support/api_fixture.dart';
 
@@ -111,7 +112,92 @@ ApiFixture _api() => ApiFixture({
   ],
 });
 
+Widget _localizedApp(Widget home, {Locale locale = const Locale('en')}) =>
+    MaterialApp(
+      locale: locale,
+      localizationsDelegates: [
+        ...GlobalMaterialLocalizations.delegates,
+        ...AppLocalizations.localizationsDelegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home,
+    );
+
 void main() {
+  testWidgets('French bank errors retry without losing available data', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = _api();
+    addTearDown(api.dio.close);
+    api.statusCodes[Urls.bankUrl] = 503;
+    final bloc = BankBloc(
+      bankRepository: BankRepository(
+        bankService: BankService(dio: api.dio),
+        itemService: _Items(),
+      ),
+      buildRepository: _Builds(),
+    );
+    addTearDown(bloc.close);
+    bloc.add(LoadBankEvent(loadBank: true, loadBuilds: false));
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: _localizedApp(
+          GenericBankPage(BankType.BANK),
+          locale: const Locale('fr'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Une erreur s’est produite lors du chargement de la banque'),
+      findsOneWidget,
+    );
+    api.statusCodes.clear();
+    await tester.ensureVisible(find.text('Appuyez ici pour réessayer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Appuyez ici pour réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2 emplacements'), findsOneWidget);
+    expect(tester.widget<ItemBox>(find.byType(ItemBox).last).quantity, 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('French build storage shows unavailable details', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final builds = _Builds()
+      ..builds = [
+        Build(name: '', profession: 'Guardian')..metadataIncomplete = true,
+      ];
+    final bloc = BankBloc(bankRepository: _Bank(), buildRepository: builds);
+    addTearDown(bloc.close);
+    bloc.add(LoadBankEvent(loadBank: false, loadBuilds: true));
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: _localizedApp(
+          BankBuildSelectionPage(),
+          locale: const Locale('fr'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Configuration sans nom'), findsOneWidget);
+    expect(
+      find.text('Certains détails de configuration sont indisponibles.'),
+      findsOneWidget,
+    );
+    expect(find.text('Réessayer les détails de configuration'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('build storage retains names and retries missing details', (
     tester,
   ) async {
@@ -124,7 +210,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: bloc,
-        child: MaterialApp(home: BankBuildSelectionPage()),
+        child: _localizedApp(BankBuildSelectionPage()),
       ),
     );
     await tester.pumpAndSettle();
@@ -391,10 +477,7 @@ void main() {
         bloc.add(LoadBankEvent(loadBank: loadBank, loadBuilds: !loadBank));
         await loaded;
         await tester.pumpWidget(
-          BlocProvider.value(
-            value: bloc,
-            child: MaterialApp(home: BankPage()),
-          ),
+          BlocProvider.value(value: bloc, child: _localizedApp(BankPage())),
         );
         await tester.pumpAndSettle();
         expect(
@@ -438,10 +521,7 @@ void main() {
         addTearDown(bloc.close);
         bloc.add(LoadBankEvent(loadBank: true, loadBuilds: false));
         await tester.pumpWidget(
-          BlocProvider.value(
-            value: bloc,
-            child: MaterialApp(home: page),
-          ),
+          BlocProvider.value(value: bloc, child: _localizedApp(page)),
         );
         await tester.pumpAndSettle();
         expect(find.text('Click here to try again'), findsOneWidget);
@@ -477,10 +557,7 @@ void main() {
     addTearDown(bloc.close);
     bloc.add(LoadBankEvent(loadBank: true, loadBuilds: false));
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: bloc,
-        child: MaterialApp(home: BankPage()),
-      ),
+      BlocProvider.value(value: bloc, child: _localizedApp(BankPage())),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CompanionButton, 'Bank'));
@@ -515,10 +592,7 @@ void main() {
     addTearDown(bloc.close);
     bloc.add(LoadBankEvent(loadBank: true, loadBuilds: false));
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: bloc,
-        child: MaterialApp(home: MaterialBankPage()),
-      ),
+      BlocProvider.value(value: bloc, child: _localizedApp(MaterialBankPage())),
     );
     await tester.pumpAndSettle();
     expect(find.text('Category 1 (details unavailable)'), findsOneWidget);
@@ -558,7 +632,7 @@ void main() {
       await tester.pumpWidget(
         BlocProvider.value(
           value: bloc,
-          child: MaterialApp(home: GenericBankPage(BankType.BANK)),
+          child: _localizedApp(GenericBankPage(BankType.BANK)),
         ),
       );
       await tester.pumpAndSettle();
@@ -598,10 +672,7 @@ void main() {
     addTearDown(bloc.close);
     bloc.add(LoadBankEvent(loadBank: true, loadBuilds: false));
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: bloc,
-        child: MaterialApp(home: MaterialBankPage()),
-      ),
+      BlocProvider.value(value: bloc, child: _localizedApp(MaterialBankPage())),
     );
     await tester.pumpAndSettle();
     expect(find.text('Retry loading bank'), findsOneWidget);
@@ -627,10 +698,7 @@ void main() {
     addTearDown(bloc.close);
     bloc.add(LoadBankEvent(loadBank: true, loadBuilds: true));
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: bloc,
-        child: MaterialApp(home: BankPage()),
-      ),
+      BlocProvider.value(value: bloc, child: _localizedApp(BankPage())),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CompanionButton, 'Bank'));
@@ -663,10 +731,7 @@ void main() {
     addTearDown(bloc.close);
     bloc.add(LoadBankEvent(loadBank: true, loadBuilds: true));
     await tester.pumpWidget(
-      BlocProvider.value(
-        value: bloc,
-        child: MaterialApp(home: BankPage()),
-      ),
+      BlocProvider.value(value: bloc, child: _localizedApp(BankPage())),
     );
     await tester.pumpAndSettle();
     expect(find.text('Build storage'), findsOneWidget);

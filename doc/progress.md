@@ -28,6 +28,8 @@ The character list now translates its heading, summary, playtime and metadata-re
 
 The character overview now translates its statistics, crafting label and navigation buttons in all five languages. The compact crafting label is shortened in non-English languages to fit the existing card. Character equipment, build-selection and inventory headings, missing-metadata labels, and character loading/retry errors are also translated. Selection cards use additional height for longer labels; long subtitles can be ellipsized. Other shared errors and build/item detail screens remain to be translated.
 
+Bank, shared inventory, materials and build-storage headings, missing-detail notices and load/retry errors now have translations. API-provided category and item names remain unchanged; repository fallback labels and item detail pages may still be English. French narrow-screen tests cover bank recovery and incomplete build storage.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

@@ -304,6 +304,47 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clickToRetry => 'Hier tippen, um es erneut zu versuchen';
 
   @override
+  String get materials => 'Materialien';
+
+  @override
+  String get sharedInventory => 'Gemeinsames Inventar';
+
+  @override
+  String get buildStorage => 'Build-Speicher';
+
+  @override
+  String bankSlots(int used, int total) {
+    return '$used / $total Plätze';
+  }
+
+  @override
+  String get bankMetadataUnavailable => 'Einige Gegenstands- oder Kategoriedetails der Bank sind nicht verfügbar.';
+
+  @override
+  String get retryBank => 'Bank erneut laden';
+
+  @override
+  String get buildDetailsUnavailable => 'Einige Build-Details sind nicht verfügbar.';
+
+  @override
+  String get retryBuildDetails => 'Build-Details erneut laden';
+
+  @override
+  String get detailsUnavailable => 'Details nicht verfügbar';
+
+  @override
+  String get errorLoadingBank => 'Beim Laden der Bank ist ein Fehler aufgetreten';
+
+  @override
+  String get errorLoadingSharedInventory => 'Beim Laden des gemeinsamen Inventars ist ein Fehler aufgetreten';
+
+  @override
+  String get errorLoadingMaterials => 'Beim Laden des Materiallagers ist ein Fehler aufgetreten';
+
+  @override
+  String get errorLoadingBuildStorage => 'Beim Laden des Build-Speichers ist ein Fehler aufgetreten';
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override

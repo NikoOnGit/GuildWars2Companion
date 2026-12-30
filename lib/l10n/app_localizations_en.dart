@@ -304,6 +304,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clickToRetry => 'Click here to try again';
 
   @override
+  String get materials => 'Materials';
+
+  @override
+  String get sharedInventory => 'Shared inventory';
+
+  @override
+  String get buildStorage => 'Build storage';
+
+  @override
+  String bankSlots(int used, int total) {
+    return '$used / $total slots';
+  }
+
+  @override
+  String get bankMetadataUnavailable => 'Some bank item or category details are unavailable.';
+
+  @override
+  String get retryBank => 'Retry loading bank';
+
+  @override
+  String get buildDetailsUnavailable => 'Some build details are unavailable.';
+
+  @override
+  String get retryBuildDetails => 'Retry build details';
+
+  @override
+  String get detailsUnavailable => 'Details unavailable';
+
+  @override
+  String get errorLoadingBank => 'Something went wrong while loading the bank';
+
+  @override
+  String get errorLoadingSharedInventory => 'Something went wrong while loading the shared inventory';
+
+  @override
+  String get errorLoadingMaterials => 'Something went wrong while loading the material storage';
+
+  @override
+  String get errorLoadingBuildStorage => 'Something went wrong while loading the build storage';
+
+  @override
   String get enterKeyQr => 'Enter Api Key by Qr Code';
 
   @override

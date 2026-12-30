@@ -10,6 +10,7 @@ import 'package:guildwars2_companion/features/bank/widgets/metadata_unavailable.
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
 import 'package:guildwars2_companion/features/item/models/inventory.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 enum BankType { BANK, INVENTORY }
 
@@ -20,11 +21,14 @@ class GenericBankPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: bankType == BankType.BANK ? Colors.green : Colors.blue,
       child: Scaffold(
         appBar: CompanionAppBar(
-          title: bankType == BankType.BANK ? 'Bank' : 'Shared inventory',
+          title: bankType == BankType.BANK
+              ? strings.bank
+              : strings.sharedInventory,
           color: bankType == BankType.BANK ? Colors.green : Colors.blue,
         ),
         body: BlocBuilder<BankBloc, BankState>(
@@ -35,6 +39,9 @@ class GenericBankPage extends StatelessWidget {
                   title: bankType == BankType.BANK
                       ? 'the bank'
                       : 'the shared inventory',
+                  localizedMessage: bankType == BankType.BANK
+                      ? strings.errorLoadingBank
+                      : strings.errorLoadingSharedInventory,
                   onTryAgain: () =>
                       BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
                 ),
@@ -51,6 +58,9 @@ class GenericBankPage extends StatelessWidget {
                     title: bankType == BankType.BANK
                         ? 'the bank'
                         : 'the shared inventory',
+                    localizedMessage: bankType == BankType.BANK
+                        ? strings.errorLoadingBank
+                        : strings.errorLoadingSharedInventory,
                     onTryAgain: () =>
                         context.read<BankBloc>().add(LoadBankEvent()),
                   ),
@@ -107,7 +117,10 @@ class _BankListView extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.all(8.0),
                   child: Text(
-                    "${bankTab.where((i) => i.id != -1).length} / ${bankTab.length} slots",
+                    AppLocalizations.of(context)!.bankSlots(
+                      bankTab.where((i) => i.id != -1).length,
+                      bankTab.length,
+                    ),
                     style: Theme.of(context).textTheme.displayMedium,
                   ),
                 ),

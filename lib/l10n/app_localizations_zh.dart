@@ -292,6 +292,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clickToRetry => '点击此处重试';
 
   @override
+  String get materials => '材料';
+
+  @override
+  String get sharedInventory => '共享物品栏';
+
+  @override
+  String get buildStorage => '构筑储存';
+
+  @override
+  String bankSlots(int used, int total) {
+    return '$used / $total 个格子';
+  }
+
+  @override
+  String get bankMetadataUnavailable => '部分银行物品或分类详情不可用。';
+
+  @override
+  String get retryBank => '重新加载银行';
+
+  @override
+  String get buildDetailsUnavailable => '部分构筑详情不可用。';
+
+  @override
+  String get retryBuildDetails => '重试构筑详情';
+
+  @override
+  String get detailsUnavailable => '详情不可用';
+
+  @override
+  String get errorLoadingBank => '加载银行时出错';
+
+  @override
+  String get errorLoadingSharedInventory => '加载共享物品栏时出错';
+
+  @override
+  String get errorLoadingMaterials => '加载材料仓库时出错';
+
+  @override
+  String get errorLoadingBuildStorage => '加载构筑储存时出错';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

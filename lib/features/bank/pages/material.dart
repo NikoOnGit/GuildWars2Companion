@@ -9,20 +9,26 @@ import 'package:guildwars2_companion/features/bank/models/material_category.dart
 import 'package:guildwars2_companion/features/bank/widgets/bank_item_box.dart';
 import 'package:guildwars2_companion/features/bank/widgets/metadata_unavailable.dart';
 import 'package:guildwars2_companion/features/item/enums/item_section.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class MaterialBankPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.deepOrange,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Materials', color: Colors.deepOrange),
+        appBar: CompanionAppBar(
+          title: strings.materials,
+          color: Colors.deepOrange,
+        ),
         body: BlocBuilder<BankBloc, BankState>(
           builder: (context, state) {
             if (state is ErrorBankState) {
               return Center(
                 child: CompanionError(
                   title: 'the material storage',
+                  localizedMessage: strings.errorLoadingMaterials,
                   onTryAgain: () =>
                       BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
                 ),
@@ -35,6 +41,7 @@ class MaterialBankPage extends StatelessWidget {
                 return Center(
                   child: CompanionError(
                     title: 'the material storage',
+                    localizedMessage: strings.errorLoadingMaterials,
                     onTryAgain: () =>
                         context.read<BankBloc>().add(LoadBankEvent()),
                   ),

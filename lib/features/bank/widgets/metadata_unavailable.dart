@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/features/bank/bloc/bank_bloc.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class BankMetadataUnavailable extends StatelessWidget {
   const BankMetadataUnavailable({super.key});
@@ -9,10 +10,10 @@ class BankMetadataUnavailable extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     child: Column(
       children: [
-        const Text('Some bank item or category details are unavailable.'),
+        Text(AppLocalizations.of(context)!.bankMetadataUnavailable),
         TextButton(
           onPressed: () => context.read<BankBloc>().add(LoadBankEvent()),
-          child: const Text('Retry loading bank'),
+          child: Text(AppLocalizations.of(context)!.retryBank),
         ),
       ],
     ),

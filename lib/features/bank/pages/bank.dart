@@ -11,20 +11,23 @@ import 'package:guildwars2_companion/features/bank/bloc/bank_bloc.dart';
 import 'package:guildwars2_companion/features/bank/pages/build_selection.dart';
 import 'package:guildwars2_companion/features/bank/pages/generic_bank.dart';
 import 'package:guildwars2_companion/features/bank/pages/material.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class BankPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.indigo,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Bank', color: Colors.indigo),
+        appBar: CompanionAppBar(title: strings.bank, color: Colors.indigo),
         body: BlocBuilder<BankBloc, BankState>(
           builder: (context, state) {
             if (state is ErrorBankState) {
               return Center(
                 child: CompanionError(
                   title: 'the bank',
+                  localizedMessage: strings.errorLoadingBank,
                   onTryAgain: () =>
                       BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
                 ),
@@ -52,7 +55,7 @@ class BankPage extends StatelessWidget {
                             ),
                           );
                         },
-                        title: 'Bank',
+                        title: strings.bank,
                         leading: FaIcon(
                           FontAwesomeIcons.archive,
                           size: 36.0,
@@ -69,7 +72,7 @@ class BankPage extends StatelessWidget {
                             ),
                           );
                         },
-                        title: 'Materials',
+                        title: strings.materials,
                         leading: FaIcon(
                           FontAwesomeIcons.th,
                           size: 36.0,
@@ -87,7 +90,7 @@ class BankPage extends StatelessWidget {
                             ),
                           );
                         },
-                        title: 'Shared inventory',
+                        title: strings.sharedInventory,
                         leading: Icon(
                           GuildWarsIcons.inventory,
                           size: 48.0,
@@ -104,7 +107,7 @@ class BankPage extends StatelessWidget {
                             ),
                           );
                         },
-                        title: 'Build storage',
+                        title: strings.buildStorage,
                         leading: FaIcon(
                           FontAwesomeIcons.hammer,
                           size: 36.0,

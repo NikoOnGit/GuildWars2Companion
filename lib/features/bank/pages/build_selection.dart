@@ -9,20 +9,26 @@ import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/bank/bloc/bank_bloc.dart';
 import 'package:guildwars2_companion/features/build/pages/build.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class BankBuildSelectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.purple,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Build storage', color: Colors.purple),
+        appBar: CompanionAppBar(
+          title: strings.buildStorage,
+          color: Colors.purple,
+        ),
         body: BlocBuilder<BankBloc, BankState>(
           builder: (context, state) {
             if (state is ErrorBankState) {
               return Center(
                 child: CompanionError(
                   title: 'the build storage',
+                  localizedMessage: strings.errorLoadingBuildStorage,
                   onTryAgain: () =>
                       BlocProvider.of<BankBloc>(context).add(LoadBankEvent()),
                 ),
@@ -35,6 +41,7 @@ class BankBuildSelectionPage extends StatelessWidget {
                 return Center(
                   child: CompanionError(
                     title: 'the build storage',
+                    localizedMessage: strings.errorLoadingBuildStorage,
                     onTryAgain: () =>
                         context.read<BankBloc>().add(LoadBankEvent()),
                   ),
@@ -53,11 +60,11 @@ class BankBuildSelectionPage extends StatelessWidget {
                       Card(
                         child: Column(
                           children: [
-                            const Text('Some build details are unavailable.'),
+                            Text(strings.buildDetailsUnavailable),
                             TextButton(
                               onPressed: () =>
                                   context.read<BankBloc>().add(LoadBankEvent()),
-                              child: const Text('Retry build details'),
+                              child: Text(strings.retryBuildDetails),
                             ),
                           ],
                         ),
@@ -70,10 +77,19 @@ class BankBuildSelectionPage extends StatelessWidget {
                             ),
                             title: b.name.isNotEmpty
                                 ? b.name
-                                : 'Nameless build',
-                            height: 64,
-                            subtitles: [
-                              if (b.metadataIncomplete) 'Details unavailable',
+                                : strings.unnamedBuild,
+                            height: 80,
+                            subtitleWidgets: [
+                              if (b.metadataIncomplete)
+                                Text(
+                                  strings.detailsUnavailable,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                             ],
                             onTap: b.metadataIncomplete
                                 ? null
