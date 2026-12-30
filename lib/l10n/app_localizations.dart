@@ -827,6 +827,72 @@ abstract class AppLocalizations {
   /// **'Caching allows GW2 Companion to load quicker while saving bandwidth and reducing the possibility for connection failures.\nOnly mostly static data such as achievements and items are cached. Progression isn\'t cached.\nExperiencing issues with cached data, such as outdated information? Try clearing the cache.'**
   String get cacheExplanation;
 
+  /// No description provided for @tradingPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Trading Post'**
+  String get tradingPost;
+
+  /// No description provided for @buying.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying'**
+  String get buying;
+
+  /// No description provided for @selling.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling'**
+  String get selling;
+
+  /// No description provided for @bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get bought;
+
+  /// No description provided for @sold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get sold;
+
+  /// No description provided for @deliveryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery unavailable.'**
+  String get deliveryUnavailable;
+
+  /// No description provided for @transactionsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions unavailable.'**
+  String get transactionsUnavailable;
+
+  /// No description provided for @noItemsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No items found'**
+  String get noItemsFound;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @itemUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {id} (details unavailable)'**
+  String itemUnavailable(int id);
+
+  /// No description provided for @errorLoadingTradingPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the trading post'**
+  String get errorLoadingTradingPost;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

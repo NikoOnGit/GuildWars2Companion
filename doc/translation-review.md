@@ -34,6 +34,7 @@ App localization is being added incrementally. Translations are independent of A
 | Next birthday / numbered birthday | Spanish: Próximo cumpleaños / Cumpleaños n.º {number}; French: Prochain anniversaire / Anniversaire n° {number}; Chinese: 下次生日 / 第 {number} 个生日 | Confirm wording and numbering are natural in the character context. |
 | Create a new API key | German: Neuer Schlüssel; Spanish: Nueva clave; French: Nouvelle clé; Chinese: 新建密钥 | Confirm the actual button wording on each localized ArenaNet account website. |
 | Builds | German: Builds; Spanish: Configuraciones; French: Configurations; Chinese: 构筑 | Confirm the preferred in-game terms for character build templates, distinct from equipment templates. |
+| Trading Post | German: Handelsposten; Spanish: Bazar; French: Comptoir; Chinese: 交易行 | Confirm the official localized game terminology and the shortened tab labels. |
 
 All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.
 

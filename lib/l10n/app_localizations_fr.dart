@@ -418,6 +418,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cacheExplanation => 'Le cache permet à GW2 Companion de charger plus vite, d’économiser des données et de réduire les risques d’erreur de connexion.\nSeules les données principalement statiques, comme les succès et les objets, sont mises en cache ; la progression ne l’est pas.\nEn cas de données obsolètes ou d’autres problèmes liés au cache, essayez de le vider.';
 
   @override
+  String get tradingPost => 'Comptoir';
+
+  @override
+  String get buying => 'Achats';
+
+  @override
+  String get selling => 'Ventes';
+
+  @override
+  String get bought => 'Achetés';
+
+  @override
+  String get sold => 'Vendus';
+
+  @override
+  String get deliveryUnavailable => 'Livraison indisponible.';
+
+  @override
+  String get transactionsUnavailable => 'Transactions indisponibles.';
+
+  @override
+  String get noItemsFound => 'Aucun objet trouvé';
+
+  @override
+  String get retry => 'Réessayer';
+
+  @override
+  String itemUnavailable(int id) {
+    return 'Objet $id (détails indisponibles)';
+  }
+
+  @override
+  String get errorLoadingTradingPost => 'Une erreur s’est produite lors du chargement du comptoir';
+
+  @override
   String get enterKeyQr => 'Saisir une clé API par code QR';
 
   @override

@@ -400,6 +400,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cacheExplanation => '缓存可加快 GW2 Companion 的加载速度，节省流量并减少连接失败的可能性。\n只有成就和物品等较少变化的数据会被缓存，进度不会被缓存。\n如果缓存数据出现问题，例如信息过时，可以尝试清除缓存。';
 
   @override
+  String get tradingPost => '交易行';
+
+  @override
+  String get buying => '购买中';
+
+  @override
+  String get selling => '出售中';
+
+  @override
+  String get bought => '已购买';
+
+  @override
+  String get sold => '已出售';
+
+  @override
+  String get deliveryUnavailable => '交付信息不可用。';
+
+  @override
+  String get transactionsUnavailable => '交易信息不可用。';
+
+  @override
+  String get noItemsFound => '未找到物品';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String itemUnavailable(int id) {
+    return '物品 $id（详情不可用）';
+  }
+
+  @override
+  String get errorLoadingTradingPost => '加载交易行时出错';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

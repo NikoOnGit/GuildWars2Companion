@@ -418,6 +418,41 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cacheExplanation => 'Der Cache beschleunigt GW2 Companion, spart Datenvolumen und verringert mögliche Verbindungsfehler.\nGespeichert werden hauptsächlich unveränderliche Daten wie Erfolge und Gegenstände, nicht jedoch Fortschritte.\nBei Problemen mit gespeicherten Daten, etwa veralteten Informationen, kannst du den Cache leeren.';
 
   @override
+  String get tradingPost => 'Handelsposten';
+
+  @override
+  String get buying => 'Kauf';
+
+  @override
+  String get selling => 'Verkauf';
+
+  @override
+  String get bought => 'Gekauft';
+
+  @override
+  String get sold => 'Verkauft';
+
+  @override
+  String get deliveryUnavailable => 'Abholung nicht verfügbar.';
+
+  @override
+  String get transactionsUnavailable => 'Transaktionen nicht verfügbar.';
+
+  @override
+  String get noItemsFound => 'Keine Gegenstände gefunden';
+
+  @override
+  String get retry => 'Erneut versuchen';
+
+  @override
+  String itemUnavailable(int id) {
+    return 'Gegenstand $id (Details nicht verfügbar)';
+  }
+
+  @override
+  String get errorLoadingTradingPost => 'Beim Laden des Handelspostens ist ein Fehler aufgetreten';
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override

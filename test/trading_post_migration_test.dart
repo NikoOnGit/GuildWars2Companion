@@ -14,6 +14,7 @@ import 'package:guildwars2_companion/features/trading_post/pages/trading_post.da
 import 'package:guildwars2_companion/features/trading_post/pages/trading_post_item.dart';
 import 'package:guildwars2_companion/features/trading_post/repositories/trading_post.dart';
 import 'package:guildwars2_companion/features/trading_post/services/trading_post.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'support/api_fixture.dart';
 
@@ -102,6 +103,53 @@ class _ItemService extends ItemService {
 }
 
 void main() {
+  testWidgets(
+    'French trading post identifies and retries unavailable sections',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final dio = Dio();
+      addTearDown(dio.close);
+      final service = _TradingService(dio)
+        ..failedSection = 'current/buys'
+        ..failDelivery = true;
+      final bloc = TradingPostBloc(
+        tradingPostRepository: TradingPostRepository(
+          tradingPostService: service,
+          itemService: _ItemService(dio),
+        ),
+      );
+      addTearDown(bloc.close);
+      bloc.add(LoadTradingPostEvent());
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(
+            locale: const Locale('fr'),
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: TradingPostPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Transactions indisponibles.'), findsOneWidget);
+      expect(find.text('Livraison indisponible.'), findsOneWidget);
+      service
+        ..failedSection = null
+        ..failDelivery = false;
+      await tester.tap(find.text('Réessayer').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Item 42'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   test('current transactions and price offers retain optional fields', () {
     final current = transaction(1, 42);
     expect(current.purchased, isNull);
@@ -189,7 +237,15 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: bloc,
-        child: MaterialApp(home: TradingPostPage()),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TradingPostPage(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -225,7 +281,15 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: bloc,
-        child: MaterialApp(home: TradingPostPage()),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TradingPostPage(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -267,6 +331,12 @@ void main() {
         BlocProvider.value(
           value: bloc,
           child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(
                 context,

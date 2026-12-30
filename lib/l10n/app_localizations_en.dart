@@ -418,6 +418,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cacheExplanation => 'Caching allows GW2 Companion to load quicker while saving bandwidth and reducing the possibility for connection failures.\nOnly mostly static data such as achievements and items are cached. Progression isn\'t cached.\nExperiencing issues with cached data, such as outdated information? Try clearing the cache.';
 
   @override
+  String get tradingPost => 'Trading Post';
+
+  @override
+  String get buying => 'Buying';
+
+  @override
+  String get selling => 'Selling';
+
+  @override
+  String get bought => 'Bought';
+
+  @override
+  String get sold => 'Sold';
+
+  @override
+  String get deliveryUnavailable => 'Delivery unavailable.';
+
+  @override
+  String get transactionsUnavailable => 'Transactions unavailable.';
+
+  @override
+  String get noItemsFound => 'No items found';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String itemUnavailable(int id) {
+    return 'Item $id (details unavailable)';
+  }
+
+  @override
+  String get errorLoadingTradingPost => 'Something went wrong while loading the trading post';
+
+  @override
   String get enterKeyQr => 'Enter Api Key by Qr Code';
 
   @override

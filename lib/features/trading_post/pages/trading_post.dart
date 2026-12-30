@@ -14,6 +14,7 @@ import 'package:guildwars2_companion/features/trading_post/models/transaction.da
 import 'package:guildwars2_companion/features/trading_post/models/trading_post_data.dart';
 import 'package:guildwars2_companion/features/trading_post/pages/trading_post_item.dart';
 import 'package:guildwars2_companion/features/trading_post/widgets/delivery.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class TradingPostPage extends StatefulWidget {
   @override
@@ -25,13 +26,14 @@ class _TradingPostPageState extends State<TradingPostPage> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.green,
       child: DefaultTabController(
         length: 4,
         child: Scaffold(
           appBar: CompanionAppBar(
-            title: 'Trading Post',
+            title: strings.tradingPost,
             color: Colors.green,
             elevation: 0.0,
           ),
@@ -51,7 +53,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
                   tabs: [
                     Tab(
                       child: Text(
-                        'Buying',
+                        strings.buying,
                         style: TextStyle(fontSize: 14.0),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -59,7 +61,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
                     ),
                     Tab(
                       child: Text(
-                        'Selling',
+                        strings.selling,
                         style: TextStyle(fontSize: 14.0),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -67,7 +69,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
                     ),
                     Tab(
                       child: Text(
-                        'Bought',
+                        strings.bought,
                         style: TextStyle(fontSize: 14.0),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -75,7 +77,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
                     ),
                     Tab(
                       child: Text(
-                        'Sold',
+                        strings.sold,
                         style: TextStyle(fontSize: 14.0),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -91,6 +93,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
                       return Center(
                         child: CompanionError(
                           title: 'the trading post',
+                          localizedMessage: strings.errorLoadingTradingPost,
                           onTryAgain: () => BlocProvider.of<TradingPostBloc>(
                             context,
                           ).add(LoadTradingPostEvent()),
@@ -151,7 +154,7 @@ class _TradingPostPageState extends State<TradingPostPage> {
                                           context,
                                         ),
                                     child: _RetryNotice(
-                                      message: 'Delivery unavailable.',
+                                      message: strings.deliveryUnavailable,
                                     ),
                                   )
                                 : TradingPostExpandableDelivery(
@@ -196,8 +199,11 @@ class _TransactionTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     if (unavailable) {
-      return Center(child: _RetryNotice(message: 'Transactions unavailable.'));
+      return Center(
+        child: _RetryNotice(message: strings.transactionsUnavailable),
+      );
     }
     if (transactions.isEmpty && !metadataIncomplete) {
       return RefreshIndicator(
@@ -215,7 +221,7 @@ class _TransactionTab extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(16.0),
                 child: Text(
-                  'No items found',
+                  strings.noItemsFound,
                   style: Theme.of(context).textTheme.displayMedium,
                 ),
               ),
@@ -237,8 +243,8 @@ class _TransactionTab extends StatelessWidget {
       child: CompanionListView(
         children: [
           if (metadataIncomplete)
-            _RetryNotice(message: 'Some item details are unavailable.'),
-          if (transactions.isEmpty) const Center(child: Text('No items found')),
+            _RetryNotice(message: strings.someItemDetailsUnavailable),
+          if (transactions.isEmpty) Center(child: Text(strings.noItemsFound)),
           ...transactions
               .map(
                 (t) => CompanionButton(
@@ -275,9 +281,7 @@ class _TransactionTab extends StatelessWidget {
                     80.0,
                     MediaQuery.textScalerOf(context).scale(80.0),
                   ),
-                  title:
-                      t.itemInfo?.name ??
-                      'Item ${t.itemId} (details unavailable)',
+                  title: t.itemInfo?.name ?? strings.itemUnavailable(t.itemId),
                   color: Colors.white,
                   foregroundColor: Colors.black,
                   onTap: t.itemInfo == null
@@ -322,7 +326,7 @@ class _RetryNotice extends StatelessWidget {
         TextButton(
           onPressed: () =>
               context.read<TradingPostBloc>().add(LoadTradingPostEvent()),
-          child: const Text('Retry'),
+          child: Text(AppLocalizations.of(context)!.retry),
         ),
       ],
     ),
