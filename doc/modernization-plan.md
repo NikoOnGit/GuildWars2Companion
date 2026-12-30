@@ -1,6 +1,6 @@
 # Modernization plan
 
-Last updated: 2026-12-15
+Last updated: 2026-12-30
 
 ## Goal and order
 
@@ -23,6 +23,20 @@ Phase 1 environment and dependency findings are in [android-baseline.md](android
 | Local data | Account tokens are stored in SQLite (`tokens.db`), the selected token and preferences in shared preferences, and scheduled notifications in SQLite. Preserve and test upgrade paths. |
 
 HTTP 503 is a point-in-time observation, not proof that every response or remaining daily/festival/fractal feature is permanently unavailable. Authenticated Android checks have been limited; iOS has not been built.
+
+## Next tasks
+
+These are small follow-up work items, not a declaration that the port or release is complete. Detailed acceptance criteria and deferred checks remain below.
+
+- [ ] Investigate untranslated text, separating app labels from API-provided translations; agree on the scope before implementing localization.
+- [ ] Investigate targeted achievement-definition cache expiry for long-running sessions, including concurrent reads and failed refreshes, without clearing account data.
+- [ ] Review remaining Android UI issues on a device, including navigation insets, card surfaces, gathering tools and the deferred birthday text-size adjustment.
+- [ ] Complete the feasible in-game comparisons and account-switching checks; record unavailable test accounts and other blockers.
+- [ ] Check Android upgrade and release readiness, including existing-install data, signing availability and the Kotlin Gradle plugin migration warning.
+- [ ] Prepare an upstream contribution when its scope and remaining limitations are agreed. iOS remains postponed until a Mac is available.
+- [ ] Revisit festival and bonus-event activity identification after the other planned work; do not hide content without a reliable activity signal.
+
+Item search and farm tracking have preliminary, incremental plans in [future-feature-plans.md](future-feature-plans.md); neither is implemented or part of this checklist.
 
 ## Phase 1: establish an Android baseline
 
@@ -188,6 +202,7 @@ Postponed at the user's request on 2026-12-08 because a Mac is not currently ava
 ## UI polish
 
 - [ ] Investigate and fix untranslated app text: switching the API language still leaves many labels and messages in English. Distinguish application text from API-provided translations.
+  - Initial inspection: the setting is labelled "Api and Wiki Language"; it changes the API `Accept-Language` header and wiki links, while application labels such as the language dialog are English literals. Decide which app languages and screens to support before implementing app localization.
 - [x] Correct rounded button and expandable-card elevation surfaces to match their 12-pixel corners, avoiding the visible rectangular background. Both themes, disabled buttons and expandable interaction have widget coverage; device review remains open.
 - [x] Restore shared card surfaces in both themes: default `CompanionCard` to the theme card color and match the elevation radius to the card. Preserve explicit background colors. Widget coverage checks both themes and custom backgrounds; device review of the reported pages remains open.
 - [ ] Confirm the user-reported invisible selected-tab label on the affected device and screen. The daily achievement tabs had selected text matching their background in the light theme; their labels and indicator now use contrasting colors, and selected text has a distinct weight. Widget checks cover both themes, all daily categories, both selections and enlarged text. The originally reported screen and device are not yet confirmed.
