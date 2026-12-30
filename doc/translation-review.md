@@ -1,0 +1,31 @@
+# Translation review
+
+App localization is being added incrementally. Translations are independent of API-provided game names, which remain controlled by the existing API language setting. Untranslated app text remains English.
+
+## Implementation steps
+
+- [x] Add locale infrastructure and translate navigation, the settings menu, language selection, theme and time settings.
+- [ ] Translate account onboarding, home and shared messages.
+- [ ] Translate character, inventory, bank and trading-post screens.
+- [ ] Translate achievements, masteries and Wizard's Vault.
+- [ ] Translate timers, reminders, world bosses, raids, dungeons and PvP.
+- [ ] Translate remaining settings, help, changelog and other user-visible app text; check pluralization and long text.
+- [ ] Review translated layouts on Android and obtain native-speaker review.
+
+## Decisions for review
+
+- Use the existing language selection for the app, API and wiki: English, German, Spanish, French and Chinese. Keep the existing saved preference; changing it still clears the existing public-data caches and requires an app restart for API data.
+- Use Simplified Chinese for the existing `zh` option. Confirm whether Traditional Chinese should be supported separately.
+- Show language names in their native forms. Keep product names, store names and the existing legal notice unchanged.
+- Translate incrementally and show a notice that app translations are incomplete.
+
+## Wording to review
+
+| English | Proposed translation | Review |
+| --- | --- | --- |
+| Progression | German: Fortschritt; Spanish: Progreso; French: Progression; Chinese: 进度 | Confirm these fit the navigation tab rather than a single achievement's progress. |
+| Trading | German: Handel; Spanish: Comercio; French: Commerce; Chinese: 交易 | Confirm the wording for the trading-post navigation tab. |
+| Caching | German: Zwischenspeicher; Spanish: Caché; French: Cache; Chinese: 缓存 | Confirm the settings term is understandable. |
+| Event timers | German: Event-Timer; Spanish: temporizadores de eventos; French: horaires des événements; Chinese: 事件计时信息 | Confirm the preferred game-community terminology. |
+
+All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.

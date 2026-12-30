@@ -6,45 +6,60 @@ import 'package:guildwars2_companion/features/achievement/repositories/achieveme
 import 'package:guildwars2_companion/features/build/repositories/build.dart';
 import 'package:guildwars2_companion/features/item/repositories/item.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class LanguageConfigurationPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.blue,
       child: Scaffold(
         appBar: CompanionAppBar(
-          title: 'Api and Wiki Language',
+          title: strings.languageSettings,
           color: Colors.blue,
         ),
         body: BlocBuilder<ConfigurationBloc, ConfigurationState>(
           builder: (context, state) {
             List<_Language> languages = [
               _Language('English', 'en'),
-              _Language('Spanish', 'es'),
-              _Language('German', 'de'),
-              _Language('French', 'fr'),
-              _Language('Chinese', 'zh'),
+              _Language('Español', 'es'),
+              _Language('Deutsch', 'de'),
+              _Language('Français', 'fr'),
+              _Language('中文', 'zh'),
             ];
 
             return ListView(
-              children: languages
-                .map((language) =>RadioListTile(
-                  groupValue: state.configuration.language,
-                  value: language.value,
-                  title: Text(
-                    language.name,
-                    style: Theme.of(context).textTheme.bodyLarge,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(strings.appTranslationIncomplete),
+                ),
+                ...languages.map(
+                  (language) => RadioListTile(
+                    groupValue: state.configuration.language,
+                    value: language.value,
+                    title: Text(
+                      language.name,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                    onChanged: (lang) => lang == null
+                        ? null
+                        : _changeLanguageDialog(
+                            context: context,
+                            achievementRepository:
+                                RepositoryProvider.of<AchievementRepository>(
+                                  context,
+                                ),
+                            itemRepository:
+                                RepositoryProvider.of<ItemRepository>(context),
+                            buildRepository:
+                                RepositoryProvider.of<BuildRepository>(context),
+                            lang: lang,
+                          ),
                   ),
-                  onChanged: (lang) => lang == null ? null : _changeLanguageDialog(
-                    context: context,
-                    achievementRepository: RepositoryProvider.of<AchievementRepository>(context),
-                    itemRepository: RepositoryProvider.of<ItemRepository>(context),
-                    buildRepository: RepositoryProvider.of<BuildRepository>(context),
-                    lang: lang
-                  ),
-                ))
-                .toList(),
+                ),
+              ],
             );
           },
         ),
@@ -63,31 +78,24 @@ class LanguageConfigurationPage extends StatelessWidget {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
+        final strings = AppLocalizations.of(context)!;
         return AlertDialog(
-          title: Text('Change language'),
-          content: Text(
-'''Are you sure that you want to change the language?
-This will also clear your cache and require you to restart the app.'''
-          ),
+          title: Text(strings.changeLanguage),
+          content: Text(strings.changeLanguageConfirmation),
           actions: <Widget>[
             TextButton(
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  fontSize: 18.0
-                ),
-              ),
+              child: Text(strings.cancel, style: TextStyle(fontSize: 18.0)),
               onPressed: () => Navigator.of(context).pop(),
             ),
             TextButton(
               child: Text(
-                'Change language',
-                style: TextStyle(
-                  fontSize: 18.0
-                ),
+                strings.changeLanguage,
+                style: TextStyle(fontSize: 18.0),
               ),
               onPressed: () async {
-                BlocProvider.of<ConfigurationBloc>(context).add(ChangeLanguageEvent(language: lang));
+                BlocProvider.of<ConfigurationBloc>(
+                  context,
+                ).add(ChangeLanguageEvent(language: lang));
 
                 Navigator.of(context).pop();
 
@@ -95,7 +103,7 @@ This will also clear your cache and require you to restart the app.'''
                 await itemRepository.clearCache();
                 await buildRepository.clearCache();
               },
-            )
+            ),
           ],
         );
       },

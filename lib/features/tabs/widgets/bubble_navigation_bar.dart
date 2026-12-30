@@ -10,11 +10,13 @@ class BubbleNavigationBar extends StatelessWidget {
     required this.tabs,
     required this.currentIndex,
     required this.onTap,
+    this.localizeTitle,
   }) : super(key: key);
 
   final List<TabEntry> tabs;
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final String Function(String title)? localizeTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,8 @@ class BubbleNavigationBar extends StatelessWidget {
                     child: _BubbleNavigationItem(
                       key: ValueKey('Tab_${tabs[index].title}'),
                       tab: tabs[index],
+                      title: localizeTitle?.call(tabs[index].title) ??
+                          tabs[index].title,
                       selected: index == currentIndex,
                       brightness: theme.brightness,
                       selectedBackground: theme.brightness == Brightness.light
@@ -57,6 +61,7 @@ class _BubbleNavigationItem extends StatelessWidget {
   const _BubbleNavigationItem({
     Key? key,
     required this.tab,
+    required this.title,
     required this.selected,
     required this.brightness,
     required this.selectedBackground,
@@ -64,6 +69,7 @@ class _BubbleNavigationItem extends StatelessWidget {
   }) : super(key: key);
 
   final TabEntry tab;
+  final String title;
   final bool selected;
   final Brightness brightness;
   final Color selectedBackground;
@@ -74,7 +80,7 @@ class _BubbleNavigationItem extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: tab.title,
+      label: title,
       child: InkWell(
         borderRadius: BorderRadius.circular(50),
         onTap: onTap,
@@ -125,7 +131,7 @@ class _BubbleNavigationItem extends StatelessWidget {
                   firstChild: Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text(
-                      tab.title,
+                      title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

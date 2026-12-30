@@ -1,0 +1,95 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get home => 'Accueil';
+
+  @override
+  String get characters => 'Personnages';
+
+  @override
+  String get bank => 'Banque';
+
+  @override
+  String get trading => 'Commerce';
+
+  @override
+  String get progression => 'Progression';
+
+  @override
+  String get theme => 'Thème';
+
+  @override
+  String get scheduledNotifications => 'Notifications programmées';
+
+  @override
+  String get languageSettings => 'Langue de l’application, de l’API et du wiki';
+
+  @override
+  String get appTranslationIncomplete => 'La traduction de l’application est en cours. Certains textes restent en anglais.';
+
+  @override
+  String get timeNotation => 'Format de l’heure';
+
+  @override
+  String get caching => 'Cache';
+
+  @override
+  String get faq => 'Questions fréquentes';
+
+  @override
+  String get changelog => 'Journal des modifications';
+
+  @override
+  String get viewProject => 'Voir le projet sur GitHub';
+
+  @override
+  String get enjoyingApp => 'Vous aimez l’application ?';
+
+  @override
+  String get reviewApp => 'Évaluer l’application';
+
+  @override
+  String reviewOnStore(String store) {
+    return 'Évaluez l’application sur le $store !';
+  }
+
+  @override
+  String get eventTimerThanks => 'Merci au wiki de Guild Wars 2 et à GW2.Ninja pour les horaires des événements.';
+
+  @override
+  String versionBuild(String version, String build) {
+    return 'Version $version - Compilation $build';
+  }
+
+  @override
+  String get changeLanguage => 'Changer de langue';
+
+  @override
+  String get changeLanguageConfirmation => 'Changer la langue de l’application, de l’API et du wiki ? Les données en cache seront effacées et l’application devra être redémarrée pour les données de l’API.';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get lightTheme => 'Clair';
+
+  @override
+  String get darkTheme => 'Sombre';
+
+  @override
+  String get systemTheme => 'Utiliser le thème du système';
+
+  @override
+  String get hours24 => '24 heures';
+
+  @override
+  String get hours12 => '12 heures';
+}

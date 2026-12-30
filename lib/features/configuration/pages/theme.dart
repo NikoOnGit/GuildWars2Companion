@@ -6,34 +6,35 @@ import 'package:guildwars2_companion/core/themes/light.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class ThemeConfigurationPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.blue,
       child: Scaffold(
-        appBar: CompanionAppBar(
-          title: 'Theme',
-          color: Colors.blue,
-        ),
+        appBar: CompanionAppBar(title: strings.theme, color: Colors.blue),
         body: BlocBuilder<ConfigurationBloc, ConfigurationState>(
           builder: (context, state) {
             List<_Theme> themes = [
-              _Theme('Light', ThemeMode.light),
-              _Theme('Dark', ThemeMode.dark),
-              _Theme('Use system theme', ThemeMode.system),
+              _Theme(strings.lightTheme, ThemeMode.light),
+              _Theme(strings.darkTheme, ThemeMode.dark),
+              _Theme(strings.systemTheme, ThemeMode.system),
             ];
 
             return ListView(
               children: themes
-                .map((theme) => _buildThemeOption(
-                  context: context,
-                  currentThemeMode: state.configuration.themeMode,
-                  themeMode: theme.value,
-                  title: theme.name
-                ))
-                .toList()
+                  .map(
+                    (theme) => _buildThemeOption(
+                      context: context,
+                      currentThemeMode: state.configuration.themeMode,
+                      themeMode: theme.value,
+                      title: theme.name,
+                    ),
+                  )
+                  .toList(),
             );
           },
         ),
@@ -45,25 +46,30 @@ class ThemeConfigurationPage extends StatelessWidget {
     required BuildContext context,
     required ThemeMode currentThemeMode,
     required ThemeMode themeMode,
-    required String title
+    required String title,
   }) {
     return RadioListTile(
       groupValue: currentThemeMode,
       value: themeMode,
-      title: Text(
-        title,
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
+      title: Text(title, style: Theme.of(context).textTheme.bodyLarge),
       onChanged: (ThemeMode? themeMode) {
         if (themeMode == null) return;
         if (themeMode == ThemeMode.light || themeMode == ThemeMode.dark) {
-          SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-            systemNavigationBarColor: themeMode == ThemeMode.dark ? darkTheme.scaffoldBackgroundColor : lightTheme.scaffoldBackgroundColor,
-            systemNavigationBarIconBrightness: themeMode == ThemeMode.dark ? Brightness.light : Brightness.dark
-          ));
+          SystemChrome.setSystemUIOverlayStyle(
+            SystemUiOverlayStyle(
+              systemNavigationBarColor: themeMode == ThemeMode.dark
+                  ? darkTheme.scaffoldBackgroundColor
+                  : lightTheme.scaffoldBackgroundColor,
+              systemNavigationBarIconBrightness: themeMode == ThemeMode.dark
+                  ? Brightness.light
+                  : Brightness.dark,
+            ),
+          );
         }
 
-        BlocProvider.of<ConfigurationBloc>(context).add(ChangeThemeEvent(theme: themeMode));
+        BlocProvider.of<ConfigurationBloc>(
+          context,
+        ).add(ChangeThemeEvent(theme: themeMode));
       },
     );
   }

@@ -1,0 +1,95 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
+class AppLocalizationsDe extends AppLocalizations {
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
+  @override
+  String get home => 'Start';
+
+  @override
+  String get characters => 'Charaktere';
+
+  @override
+  String get bank => 'Bank';
+
+  @override
+  String get trading => 'Handel';
+
+  @override
+  String get progression => 'Fortschritt';
+
+  @override
+  String get theme => 'Design';
+
+  @override
+  String get scheduledNotifications => 'Geplante Benachrichtigungen';
+
+  @override
+  String get languageSettings => 'App-, API- und Wiki-Sprache';
+
+  @override
+  String get appTranslationIncomplete => 'Die App-Übersetzung ist noch nicht abgeschlossen. Einige Texte sind weiterhin auf Englisch.';
+
+  @override
+  String get timeNotation => 'Zeitformat';
+
+  @override
+  String get caching => 'Zwischenspeicher';
+
+  @override
+  String get faq => 'Häufig gestellte Fragen';
+
+  @override
+  String get changelog => 'Änderungsprotokoll';
+
+  @override
+  String get viewProject => 'Projekt auf GitHub ansehen';
+
+  @override
+  String get enjoyingApp => 'Gefällt dir die App?';
+
+  @override
+  String get reviewApp => 'App bewerten';
+
+  @override
+  String reviewOnStore(String store) {
+    return 'Bewerte die App im $store!';
+  }
+
+  @override
+  String get eventTimerThanks => 'Vielen Dank an das Guild Wars 2 Wiki und GW2.Ninja für die Event-Timer.';
+
+  @override
+  String versionBuild(String version, String build) {
+    return 'Version $version - Build $build';
+  }
+
+  @override
+  String get changeLanguage => 'Sprache ändern';
+
+  @override
+  String get changeLanguageConfirmation => 'Sprache für App, API und Wiki ändern? Zwischengespeicherte Daten werden gelöscht. Für API-Daten ist ein Neustart der App erforderlich.';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get lightTheme => 'Hell';
+
+  @override
+  String get darkTheme => 'Dunkel';
+
+  @override
+  String get systemTheme => 'Systemdesign verwenden';
+
+  @override
+  String get hours24 => '24 Stunden';
+
+  @override
+  String get hours12 => '12 Stunden';
+}

@@ -12,6 +12,10 @@ Initial localization inspection: the existing setting is for API and wiki langua
 
 On 2026-12-30, the user authorized autonomous translation work, task branches, and commits and pushes at sensible checkpoints. The user also requested small-step plans for item search and farm tracking; proposed scope, sequencing and decisions are in [future-feature-plans.md](future-feature-plans.md). Record uncertain translations and decisions for later review.
 
+Translation work continues on `feature/app-translation`, starting with the existing five language choices and the app navigation and settings. Decisions and terminology requiring review are in [translation-review.md](translation-review.md). App localization remains incomplete; the app, API and wiki share the existing language preference.
+
+The first localization checkpoint adds Flutter localization resources and delegates, translates the navigation and selected settings screens, and warns that other app text remains English. The complete Flutter suite passed 313 tests; analysis passed with informational deprecations, including generated Flutter delegate notices. An x86-64 profile APK built, installed over the existing Pixel 7 emulator app and opened the English settings and language pages. Non-English emulator layouts and physical devices were not reviewed; the emulator's language was not changed because the existing language-change flow clears caches.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

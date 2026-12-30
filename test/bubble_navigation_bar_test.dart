@@ -5,6 +5,32 @@ import 'package:guildwars2_companion/features/tabs/models/tab.dart';
 import 'package:guildwars2_companion/features/tabs/widgets/bubble_navigation_bar.dart';
 
 void main() {
+  testWidgets('uses localized labels while retaining stable tab keys', (
+    tester,
+  ) async {
+    final tabs = [
+      TabEntry(const SizedBox(), 'Home', Icons.home, 24, Colors.blue),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          bottomNavigationBar: BubbleNavigationBar(
+            tabs: tabs,
+            currentIndex: 0,
+            onTap: (_) {},
+            localizeTitle: (_) => 'Accueil',
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Accueil'), findsOneWidget);
+    expect(find.byKey(const ValueKey('Tab_Home')), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byType(InkWell)).label,
+      contains('Accueil'),
+    );
+  });
+
   testWidgets('shows the selected tab as a pill and reports selection', (
     tester,
   ) async {

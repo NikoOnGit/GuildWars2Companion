@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/error/pages/error.dart';
 import 'package:guildwars2_companion/features/tabs/pages/tab.dart';
 import 'package:guildwars2_companion/features/account/pages/token.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 Future main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +53,18 @@ class GuildWars2Companion extends StatelessWidget {
                 theme: lightTheme,
                 darkTheme: darkTheme,
                 themeMode: state.configuration.themeMode,
+                locale:
+                    AppLocalizations.supportedLocales.any(
+                      (locale) =>
+                          locale.languageCode == state.configuration.language,
+                    )
+                    ? Locale(state.configuration.language)
+                    : const Locale('en'),
+                localizationsDelegates: [
+                  ...GlobalMaterialLocalizations.delegates,
+                  ...AppLocalizations.localizationsDelegates,
+                ],
+                supportedLocales: AppLocalizations.supportedLocales,
                 home: accountState is AuthenticatedState
                     ? TabPage()
                     : TokenPage(),

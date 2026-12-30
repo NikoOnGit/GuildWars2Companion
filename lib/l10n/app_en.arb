@@ -1,0 +1,36 @@
+{
+  "@@locale": "en",
+  "home": "Home",
+  "characters": "Characters",
+  "bank": "Bank",
+  "trading": "Trading",
+  "progression": "Progression",
+  "theme": "Theme",
+  "scheduledNotifications": "Scheduled notifications",
+  "languageSettings": "App, API and wiki language",
+  "appTranslationIncomplete": "App translations are in progress. Some text remains in English.",
+  "timeNotation": "Time notation",
+  "caching": "Caching",
+  "faq": "Frequently asked questions",
+  "changelog": "Changelog",
+  "viewProject": "View the project on GitHub",
+  "enjoyingApp": "Enjoying the app?",
+  "reviewApp": "Review the app",
+  "reviewOnStore": "Review the app on the {store}!",
+  "@reviewOnStore": {
+    "placeholders": { "store": { "type": "String" } }
+  },
+  "eventTimerThanks": "Thanks to the Guild Wars 2 Wiki and GW2.Ninja for the event timers.",
+  "versionBuild": "Version {version} - Build {build}",
+  "@versionBuild": {
+    "placeholders": { "version": { "type": "String" }, "build": { "type": "String" } }
+  },
+  "changeLanguage": "Change language",
+  "changeLanguageConfirmation": "Change the app, API and wiki language? This clears cached data and requires an app restart for API data.",
+  "cancel": "Cancel",
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
+  "systemTheme": "Use system theme",
+  "hours24": "24 hours",
+  "hours12": "12 hours"
+}

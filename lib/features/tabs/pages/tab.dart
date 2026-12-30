@@ -9,6 +9,7 @@ import 'package:guildwars2_companion/features/changelog/widgets/changelog.dart';
 import 'package:guildwars2_companion/features/tabs/bloc/tab_bloc.dart';
 import 'package:guildwars2_companion/features/tabs/models/tab.dart';
 import 'package:guildwars2_companion/features/tabs/widgets/bubble_navigation_bar.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class TabPage extends StatefulWidget {
   @override
@@ -45,7 +46,8 @@ class _TabPageState extends State<TabPage> {
         return true;
       },
       child: BlocBuilder<AccountBloc, AccountState>(
-        buildWhen: (previous, current) => current is LoadingAccountState || current is AuthenticatedState,
+        buildWhen: (previous, current) =>
+            current is LoadingAccountState || current is AuthenticatedState,
         builder: (BuildContext context, state) {
           if (state is UnauthenticatedState) {
             return Scaffold(
@@ -53,8 +55,9 @@ class _TabPageState extends State<TabPage> {
                 child: Center(
                   child: CompanionError(
                     title: 'the account',
-                    onTryAgain: () async =>
-                      BlocProvider.of<AccountBloc>(context).add(SetupAccountEvent()),
+                    onTryAgain: () async => BlocProvider.of<AccountBloc>(
+                      context,
+                    ).add(SetupAccountEvent()),
                   ),
                 ),
               ),
@@ -64,18 +67,21 @@ class _TabPageState extends State<TabPage> {
           return BlocBuilder<TabBloc, TabState>(
             buildWhen: (_, curr) => curr is TabInitializedState,
             builder: (context, tabState) {
-              if (state is AuthenticatedState && tabState is TabInitializedState) {
+              if (state is AuthenticatedState &&
+                  tabState is TabInitializedState) {
                 return AnnotatedRegion<SystemUiOverlayStyle>(
                   value: SystemUiOverlayStyle(
-                    systemNavigationBarColor: Theme.of(context).scaffoldBackgroundColor,
-                    systemNavigationBarIconBrightness: Theme.of(context).brightness == Brightness.dark ? Brightness.light : Brightness.dark
+                    systemNavigationBarColor: Theme.of(
+                      context,
+                    ).scaffoldBackgroundColor,
+                    systemNavigationBarIconBrightness:
+                        Theme.of(context).brightness == Brightness.dark
+                        ? Brightness.light
+                        : Brightness.dark,
                   ),
                   child: Stack(
                     children: <Widget>[
-                      _TabLayout(
-                        tabs: tabState.tabs,
-                        index: tabState.index,
-                      ),
+                      _TabLayout(tabs: tabState.tabs, index: tabState.index),
                       ChangelogPopup(),
                     ],
                   ),
@@ -96,7 +102,7 @@ class _TabPageState extends State<TabPage> {
                             'Loading account information',
                             style: Theme.of(context).textTheme.displayMedium,
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -114,13 +120,11 @@ class _TabLayout extends StatelessWidget {
   final int index;
   final List<TabEntry> tabs;
 
-  _TabLayout({
-    required this.index,
-    required this.tabs
-  });
+  _TabLayout({required this.index, required this.tabs});
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Scaffold(
       body: IndexedStack(
         children: tabs.map((t) => t.widget).toList(),
@@ -129,7 +133,16 @@ class _TabLayout extends StatelessWidget {
       bottomNavigationBar: BubbleNavigationBar(
         tabs: tabs,
         currentIndex: index,
-        onTap: (index) => BlocProvider.of<TabBloc>(context).add(SelectTabEvent(index)),
+        localizeTitle: (title) => switch (title) {
+          'Home' => strings.home,
+          'Characters' => strings.characters,
+          'Bank' => strings.bank,
+          'Trading' => strings.trading,
+          'Progression' => strings.progression,
+          _ => title,
+        },
+        onTap: (index) =>
+            BlocProvider.of<TabBloc>(context).add(SelectTabEvent(index)),
       ),
     );
   }
