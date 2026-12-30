@@ -155,7 +155,9 @@ class _ObjectivesTabState extends State<_ObjectivesTab> {
               CompanionCard(
                 child: const Text('No objectives are currently available.'),
               ),
-            for (final objective in data.objectives)
+            for (final objective in data.objectives.where((o) => !o.claimed))
+              _ObjectiveCard(objective: objective),
+            for (final objective in data.objectives.where((o) => o.claimed))
               _ObjectiveCard(objective: objective),
             Center(
               child: TextButton.icon(

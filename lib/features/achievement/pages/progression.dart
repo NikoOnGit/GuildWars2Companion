@@ -8,7 +8,6 @@ import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/pages/achievement_categories.dart';
-import 'package:guildwars2_companion/features/achievement/pages/daily_categories.dart';
 import 'package:guildwars2_companion/features/achievement/pages/favorite_achievements.dart';
 import 'package:guildwars2_companion/features/mastery/pages/masteries.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
@@ -140,14 +139,6 @@ class _ProgressionButtonList extends StatelessWidget {
           ),
           title: 'Favorite achievements',
           leading: Icon(Icons.star, size: 42.0, color: Colors.white),
-        ),
-        CompanionButton(
-          color: Colors.indigo,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (context) => DailyCategoriesPage()),
-          ),
-          title: 'Daily achievements',
-          leading: Icon(GuildWarsIcons.daily, size: 42.0, color: Colors.white),
         ),
         CompanionButton(
           color: Colors.red,

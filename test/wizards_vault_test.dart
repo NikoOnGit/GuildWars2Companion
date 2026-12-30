@@ -251,6 +251,85 @@ void main() {
     expect(find.text('No objectives are currently available.'), findsOneWidget);
   });
 
+  testWidgets('unclaimed objectives precede claimed ones in every tab', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    Map<String, dynamic> objective(String title, bool claimed, int current) => {
+      'id': title.hashCode,
+      'title': title,
+      'track': 'PvE',
+      'acclaim': 10,
+      'progress_current': current,
+      'progress_complete': 1,
+      'claimed': claimed,
+    };
+
+    final service = _Service(dio);
+    void setResults({bool claimReady = false}) {
+      for (final period in WizardsVaultPeriod.values) {
+        service.results[period] = WizardsVaultObjectives.fromJson(
+          _response(
+            special: period == WizardsVaultPeriod.special,
+            objectives: [
+              objective('Claimed first', true, 1),
+              objective('Open first', false, 0),
+              objective('Claimed second', true, 1),
+              objective('Ready to claim', claimReady, 1),
+              objective('Open second', false, 0),
+            ],
+          ),
+          period,
+        );
+      }
+    }
+
+    void expectOrder(List<String> titles) {
+      final positions = titles
+          .map((title) => tester.getTopLeft(find.text(title)).dy)
+          .toList();
+      expect(positions, orderedEquals([...positions]..sort()));
+    }
+
+    setResults();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WizardsVaultPage(
+          service: service,
+          permissions: const ['account', 'progression'],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final tab in ['Daily', 'Weekly', 'Special']) {
+      if (tab != 'Daily') {
+        await tester.tap(find.text(tab));
+        await tester.pumpAndSettle();
+      }
+      expectOrder([
+        'Open first',
+        'Ready to claim',
+        'Open second',
+        'Claimed first',
+        'Claimed second',
+      ]);
+    }
+    setResults(claimReady: true);
+    await tester.tap(find.text('Refresh'));
+    await tester.pumpAndSettle();
+    expectOrder([
+      'Open first',
+      'Open second',
+      'Claimed first',
+      'Claimed second',
+      'Ready to claim',
+    ]);
+  });
+
   testWidgets('failure is visible and retry reloads only the failed tab', (
     tester,
   ) async {

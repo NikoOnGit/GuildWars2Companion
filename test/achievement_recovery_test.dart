@@ -910,6 +910,7 @@ void main() {
     bloc.add(LoadAchievementsEvent(includeProgress: true));
     await tester.pumpAndSettle();
     expect(find.text("Wizard's Vault"), findsOneWidget);
+    expect(find.text('Daily achievements'), findsNothing);
     expect(find.text('Masteries are unavailable.'), findsOneWidget);
     await tester.tap(find.text('Achievements'));
     await tester.pumpAndSettle();

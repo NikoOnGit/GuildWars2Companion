@@ -19,6 +19,7 @@ import 'package:guildwars2_companion/features/character/pages/equipment.dart';
 import 'package:guildwars2_companion/features/character/pages/equipment_selection.dart';
 import 'package:guildwars2_companion/features/character/pages/inventory.dart';
 import 'package:guildwars2_companion/features/character/widgets/crafting_card.dart';
+import 'package:guildwars2_companion/features/character/widgets/birthday_card.dart';
 
 class CharacterPage extends StatelessWidget {
   final Character _character;
@@ -108,36 +109,65 @@ class CharacterPage extends StatelessWidget {
                       ).textTheme.bodyLarge?.copyWith(color: Colors.white),
                     ),
                   Container(height: 8.0),
-                  Container(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceEvenly,
-                      runSpacing: 16.0,
-                      children: <Widget>[
-                        CompanionInfoBox(
-                          header: 'Level',
-                          text: character.level.toString(),
-                          loading: false,
-                        ),
-                        CompanionInfoBox(
-                          header: 'Playtime',
-                          text:
-                              GuildWarsUtil.calculatePlayTime(
-                                character.age,
-                              ).toString() +
-                              'h',
-                          loading: false,
-                        ),
-                        CompanionInfoBox(
-                          header: 'Deaths',
-                          text: character.deaths.toString(),
-                          loading: false,
-                        ),
-                      ],
-                    ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final boxWidth = ((constraints.maxWidth - 16) / 3).clamp(
+                        0.0,
+                        100.0,
+                      );
+                      final gap = (constraints.maxWidth - boxWidth * 3) / 4;
+                      return Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              CompanionInfoBox(
+                                header: 'Level',
+                                text: character.level.toString(),
+                                width: boxWidth,
+                                loading: false,
+                              ),
+                              CompanionInfoBox(
+                                header: 'Playtime',
+                                text:
+                                    '${GuildWarsUtil.calculatePlayTime(character.age)}h',
+                                width: boxWidth,
+                                loading: false,
+                              ),
+                              CompanionInfoBox(
+                                header: 'Deaths',
+                                text: character.deaths.toString(),
+                                width: boxWidth,
+                                loading: false,
+                              ),
+                            ],
+                          ),
+                          IntrinsicHeight(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                SizedBox(
+                                  width: boxWidth * 2 + gap,
+                                  child: CharacterBirthdayCard(
+                                    created: character.created,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: boxWidth,
+                                  child: character.crafting.isNotEmpty
+                                      ? CharacterCraftingCard(
+                                          craftingList: character.crafting,
+                                        )
+                                      : null,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
-                  if (character.crafting.isNotEmpty)
-                    CharacterCraftingCard(craftingList: character.crafting),
                 ],
               ),
             ),

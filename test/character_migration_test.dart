@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
+import 'package:guildwars2_companion/core/widgets/info_box.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/account/models/token_info.dart';
 import 'package:guildwars2_companion/features/character/pages/character.dart';
@@ -21,10 +22,13 @@ import 'package:guildwars2_companion/features/build/repositories/build.dart';
 import 'package:guildwars2_companion/features/build/services/build.dart';
 import 'package:guildwars2_companion/features/character/bloc/character_bloc.dart';
 import 'package:guildwars2_companion/features/character/models/character.dart';
+import 'package:guildwars2_companion/features/character/models/crafting.dart';
 import 'package:guildwars2_companion/features/character/models/equipment.dart';
 import 'package:guildwars2_companion/features/character/repositories/character.dart';
 import 'package:guildwars2_companion/features/character/services/character.dart';
 import 'package:guildwars2_companion/features/character/widgets/details_builder.dart';
+import 'package:guildwars2_companion/features/character/widgets/birthday_card.dart';
+import 'package:guildwars2_companion/features/character/widgets/crafting_card.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/models/skin.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
@@ -166,6 +170,114 @@ Item item(int id) => Item.fromJson({
 });
 
 void main() {
+  test('birthdays use 365-day intervals and retain today after gift time', () {
+    const created = '2020-01-01T12:00:00Z';
+    final before = nextCharacterBirthday(created, DateTime.utc(2020, 12, 30));
+    expect(before?.number, 1);
+    expect(before?.date.toUtc(), DateTime.utc(2020, 12, 31, 12));
+
+    final today = nextCharacterBirthday(
+      created,
+      DateTime.utc(2020, 12, 31, 13),
+    );
+    expect(today?.number, 1);
+    expect(today?.days, 0);
+
+    final next = nextCharacterBirthday(created, DateTime.utc(2021, 1, 2));
+    expect(next?.number, 2);
+    expect(next?.date.toUtc(), DateTime.utc(2021, 12, 31, 12));
+    expect(nextCharacterBirthday('invalid', DateTime.now()), isNull);
+    expect(
+      nextCharacterBirthday('2030-01-01T00:00:00Z', DateTime.utc(2026)),
+      isNull,
+    );
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('birthday card fits enlarged text in $brightness', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final created = DateTime.now()
+          .toUtc()
+          .subtract(const Duration(days: 3652))
+          .toIso8601String();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: brightness),
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+            child: Scaffold(
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 188,
+                  child: CharacterBirthdayCard(created: created),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Next birthday'), findsOneWidget);
+      expect(find.text('11th birthday'), findsOneWidget);
+      expect(find.byKey(const ValueKey('birthday-date')), findsOneWidget);
+      expect(find.byKey(const ValueKey('birthday-countdown')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
+  testWidgets('crafting disciplines remain accessible in the narrow box', (
+    tester,
+  ) async {
+    final names = [
+      'Armorsmith',
+      'Artificer',
+      'Chef',
+      'Huntsman',
+      'Jeweler',
+      'Leatherworker',
+      'Scribe',
+      'Tailor',
+      'Weaponsmith',
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 96,
+              child: CharacterCraftingCard(
+                craftingList: [
+                  for (var i = 0; i < names.length; i++)
+                    Crafting(
+                      discipline: names[i],
+                      rating: 100 + i,
+                      active: true,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final scroll = find.descendant(
+      of: find.byType(CharacterCraftingCard),
+      matching: find.byType(SingleChildScrollView),
+    );
+    expect(tester.widgetList<Image>(find.byType(Image)), hasLength(9));
+    await tester.drag(scroll, const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('108')).dx, inInclusiveRange(0, 96));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('open character build retries and shows refreshed details', (
     tester,
   ) async {
@@ -674,45 +786,110 @@ void main() {
     );
   }
 
-  testWidgets('character refresh updates the header and equipment navigation', (
-    tester,
-  ) async {
-    final dio = Dio();
-    addTearDown(dio.close);
-    final characters = _CharacterRepository(dio)..release.complete();
-    final bloc = CharacterBloc(
-      characterRepository: characters,
-      buildRepository: _BuildRepository(dio),
-    );
-    addTearDown(bloc.close);
-    final loaded = bloc.stream.firstWhere((s) => s is LoadedCharactersState);
-    bloc.add(LoadCharactersEvent());
-    await loaded;
-    await tester.pumpWidget(
-      MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: bloc),
-          BlocProvider<AccountBloc>.value(value: _AccountBloc()),
-        ],
-        child: MaterialApp(home: CharacterPage(characters.character)),
-      ),
-    );
-    await tester.pumpAndSettle();
-    characters.character = makeCharacter(itemId: 84)..level = 79;
-    bloc.add(LoadCharactersEvent());
-    await tester.pumpAndSettle();
-    expect(find.text('79'), findsOneWidget);
-    await tester.tap(find.text('Equipment'));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widgetList<ItemBox>(find.byType(ItemBox))
-          .where((box) => box.item != null)
-          .map((box) => box.item!.id),
-      [84],
-    );
-    expect(characters.character.equipmentTabs.single.name, 'Gear');
-  });
+  for (final screenWidth in [320.0, 411.0]) {
+    testWidgets('character layout and refresh at width $screenWidth', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(screenWidth, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final dio = Dio();
+      addTearDown(dio.close);
+      final characters = _CharacterRepository(dio)..release.complete();
+      characters.character.crafting = [
+        Crafting(discipline: 'Weaponsmith', rating: 500, active: true),
+      ];
+      final bloc = CharacterBloc(
+        characterRepository: characters,
+        buildRepository: _BuildRepository(dio),
+      );
+      addTearDown(bloc.close);
+      final loaded = bloc.stream.firstWhere((s) => s is LoadedCharactersState);
+      bloc.add(LoadCharactersEvent());
+      await loaded;
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: bloc),
+            BlocProvider<AccountBloc>.value(value: _AccountBloc()),
+          ],
+          child: MaterialApp(home: CharacterPage(characters.character)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Next birthday'), findsOneWidget);
+      expect(find.byType(CharacterCraftingCard), findsOneWidget);
+      expect(find.text('500'), findsOneWidget);
+      final birthday = find.byType(CharacterBirthdayCard);
+      final crafting = find.byType(CharacterCraftingCard);
+      expect(tester.getTopLeft(birthday).dy, tester.getTopLeft(crafting).dy);
+      expect(
+        tester.getTopLeft(birthday).dx,
+        lessThan(tester.getTopLeft(crafting).dx),
+      );
+      final boxes = find.byType(CompanionInfoBox);
+      final first = boxes.at(0);
+      final second = boxes.at(1);
+      final third = boxes.at(2);
+      expect(
+        tester.getTopLeft(birthday).dx,
+        closeTo(tester.getTopLeft(first).dx, 0.01),
+      );
+      expect(
+        tester.getTopRight(birthday).dx,
+        closeTo(tester.getTopRight(second).dx, 0.01),
+      );
+      expect(
+        tester.getTopLeft(crafting).dx,
+        closeTo(tester.getTopLeft(third).dx, 0.01),
+      );
+      expect(
+        tester.getTopRight(crafting).dx,
+        closeTo(tester.getTopRight(third).dx, 0.01),
+      );
+      expect(tester.getSize(birthday).height, tester.getSize(crafting).height);
+      final heading = find.text('Next birthday');
+      final date = find.byKey(const ValueKey('birthday-date'));
+      final birthdayNumber = find.textContaining(
+        RegExp(r'^\d+(st|nd|rd|th) birthday$'),
+      );
+      final countdown = find.byKey(const ValueKey('birthday-countdown'));
+      expect(tester.getTopLeft(heading).dy, tester.getTopLeft(date).dy);
+      expect(
+        tester.getTopLeft(birthdayNumber).dy,
+        tester.getTopLeft(countdown).dy,
+      );
+      expect(
+        tester.getTopLeft(heading).dy,
+        lessThan(tester.getTopLeft(birthdayNumber).dy),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(CharacterCraftingCard),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+      );
+      characters.character = makeCharacter(itemId: 84)..level = 79;
+      bloc.add(LoadCharactersEvent());
+      await tester.pumpAndSettle();
+      expect(find.text('79'), findsOneWidget);
+      expect(find.byType(CharacterCraftingCard), findsNothing);
+      expect(find.byType(CharacterBirthdayCard), findsOneWidget);
+      await tester.ensureVisible(find.text('Equipment'));
+      await tester.tap(find.text('Equipment'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<ItemBox>(find.byType(ItemBox))
+            .where((box) => box.item != null)
+            .map((box) => box.item!.id),
+        [84],
+      );
+      expect(characters.character.equipmentTabs.single.name, 'Gear');
+    });
+  }
 
   for (final (name, page) in <(String, Widget Function(Character))>[
     ('equipment', (c) => EquipmentPage(c, c.equipmentTabs.single)),
