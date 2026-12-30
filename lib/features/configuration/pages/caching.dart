@@ -3,11 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
-import 'package:guildwars2_companion/core/widgets/info_row.dart';
 import 'package:guildwars2_companion/core/widgets/simple_button.dart';
 import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/build/repositories/build.dart';
 import 'package:guildwars2_companion/features/item/repositories/item.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class CachingConfigurationPage extends StatefulWidget {
   @override
@@ -50,24 +50,42 @@ class _CachingConfigurationPageState extends State<CachingConfigurationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: Colors.blue,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Caching', color: Colors.blue),
+        appBar: CompanionAppBar(title: strings.caching, color: Colors.blue),
         body: ListView(
           padding: EdgeInsets.all(8.0),
           children: <Widget>[
             _CachedDisplay(
               future: _cachedAchievementsFuture,
-              header: 'achievements',
+              header: strings.cachedAchievements,
             ),
-            _CachedDisplay(future: _cachedItemsFuture, header: 'items'),
-            _CachedDisplay(future: _cachedSkinsFuture, header: 'skins'),
-            _CachedDisplay(future: _cachedMinisFuture, header: 'minis'),
-            _CachedDisplay(future: _cachedSkillsFuture, header: 'skills'),
-            _CachedDisplay(future: _cachedTraitsFuture, header: 'traits'),
+            _CachedDisplay(
+              future: _cachedItemsFuture,
+              header: strings.cachedItems,
+            ),
+            _CachedDisplay(
+              future: _cachedSkinsFuture,
+              header: strings.cachedSkins,
+            ),
+            _CachedDisplay(
+              future: _cachedMinisFuture,
+              header: strings.cachedMinis,
+            ),
+            _CachedDisplay(
+              future: _cachedSkillsFuture,
+              header: strings.cachedSkills,
+            ),
+            _CachedDisplay(
+              future: _cachedTraitsFuture,
+              header: strings.cachedTraits,
+            ),
             CompanionSimpleButton(
-              text: allowClearCache ? 'Clear cache' : 'Clearing cache...',
+              text: allowClearCache
+                  ? strings.clearCache
+                  : strings.clearingCache,
               onPressed: allowClearCache
                   ? () => _clearCacheDialog(
                       context: context,
@@ -78,11 +96,7 @@ class _CachingConfigurationPageState extends State<CachingConfigurationPage> {
                   : null,
             ),
             Text(
-              '''
-Caching allows GW2 Companion to load quicker while saving bandwidth and reducing the possibility for connection failures.
-Only mostly static data such as Achievements and Items are cached. Progression isn't cached.
-Experiencing issues with cached data, such as outdated information? Try clearing the cache.
-              ''',
+              strings.cacheExplanation,
               style: Theme.of(context).textTheme.bodyLarge,
               textAlign: TextAlign.left,
             ),
@@ -102,16 +116,17 @@ Experiencing issues with cached data, such as outdated information? Try clearing
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
+        final strings = AppLocalizations.of(context)!;
         return AlertDialog(
-          title: Text('Clear cache'),
-          content: Text('Are you sure that you want to clear the cache?'),
+          title: Text(strings.clearCache),
+          content: Text(strings.confirmClearCache),
           actions: <Widget>[
             TextButton(
-              child: Text('Cancel', style: TextStyle(fontSize: 18.0)),
+              child: Text(strings.cancel, style: TextStyle(fontSize: 18.0)),
               onPressed: () => Navigator.of(context).pop(),
             ),
             TextButton(
-              child: Text('Clear cache', style: TextStyle(fontSize: 18.0)),
+              child: Text(strings.clearCache, style: TextStyle(fontSize: 18.0)),
               onPressed: () async {
                 Navigator.of(context).pop();
 
@@ -151,22 +166,34 @@ class _CachedDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return FutureBuilder<int>(
       future: future,
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return CompanionInfoRow(header: 'Cached $header', text: 'Error');
-        }
-
         final count = snapshot.data;
-        if (count != null) {
-          return CompanionInfoRow(
-            header: 'Cached $header',
-            text: GuildWarsUtil.intToString(count),
-          );
-        }
-
-        return CompanionInfoRow(header: 'Cached $header', text: 'Loading...');
+        final value = snapshot.hasError
+            ? strings.error
+            : count != null
+            ? GuildWarsUtil.intToString(count)
+            : strings.loading;
+        return Container(
+          width: 400,
+          margin: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  header,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(child: Text(value, textAlign: TextAlign.end)),
+            ],
+          ),
+        );
       },
     );
   }

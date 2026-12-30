@@ -755,6 +755,78 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get remove;
 
+  /// No description provided for @cachedAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached achievements'**
+  String get cachedAchievements;
+
+  /// No description provided for @cachedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached items'**
+  String get cachedItems;
+
+  /// No description provided for @cachedSkins.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached skins'**
+  String get cachedSkins;
+
+  /// No description provided for @cachedMinis.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached minis'**
+  String get cachedMinis;
+
+  /// No description provided for @cachedSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached skills'**
+  String get cachedSkills;
+
+  /// No description provided for @cachedTraits.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached traits'**
+  String get cachedTraits;
+
+  /// No description provided for @clearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get clearCache;
+
+  /// No description provided for @clearingCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing cache...'**
+  String get clearingCache;
+
+  /// No description provided for @confirmClearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure that you want to clear the cache?'**
+  String get confirmClearCache;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
+
+  /// No description provided for @cacheExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Caching allows GW2 Companion to load quicker while saving bandwidth and reducing the possibility for connection failures.\nOnly mostly static data such as achievements and items are cached. Progression isn\'t cached.\nExperiencing issues with cached data, such as outdated information? Try clearing the cache.'**
+  String get cacheExplanation;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

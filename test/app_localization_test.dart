@@ -5,6 +5,10 @@ import 'package:guildwars2_companion/core/widgets/info_box.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
 import 'package:guildwars2_companion/features/configuration/pages/language.dart';
 import 'package:guildwars2_companion/features/configuration/pages/faq.dart';
+import 'package:guildwars2_companion/features/configuration/pages/caching.dart';
+import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
+import 'package:guildwars2_companion/features/build/repositories/build.dart';
+import 'package:guildwars2_companion/features/item/repositories/item.dart';
 import 'package:guildwars2_companion/features/configuration/pages/theme.dart';
 import 'package:guildwars2_companion/features/configuration/repositories/configuration.dart';
 import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
@@ -15,7 +19,87 @@ import 'package:guildwars2_companion/features/world_boss/widgets/button.dart';
 import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class _AchievementCache extends Fake implements AchievementRepository {
+  int clears = 0;
+  @override
+  Future<int> getCachedAchievementsCount() async => 5;
+  @override
+  Future<void> clearCache() async {
+    clears++;
+  }
+}
+
+class _ItemCache extends Fake implements ItemRepository {
+  int clears = 0;
+  @override
+  Future<int> getCachedItemsCount() async => 6;
+  @override
+  Future<int> getCachedSkinsCount() async => 7;
+  @override
+  Future<int> getCachedMinisCount() async => 8;
+  @override
+  Future<void> clearCache() async {
+    clears++;
+  }
+}
+
+class _BuildCache extends Fake implements BuildRepository {
+  int clears = 0;
+  @override
+  Future<int> getCachedSkillsCount() async => 9;
+  @override
+  Future<int> getCachedTraitsCount() async => 10;
+  @override
+  Future<void> clearCache() async {
+    clears++;
+  }
+}
+
 void main() {
+  testWidgets('French cache dialog preserves confirmation behavior', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final achievement = _AchievementCache();
+    final item = _ItemCache();
+    final build = _BuildCache();
+    await tester.pumpWidget(
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<AchievementRepository>.value(value: achievement),
+          RepositoryProvider<ItemRepository>.value(value: item),
+          RepositoryProvider<BuildRepository>.value(value: build),
+        ],
+        child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CachingConfigurationPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Succès en cache'), findsOneWidget);
+    await tester.tap(find.text('Vider le cache'));
+    await tester.pumpAndSettle();
+    expect(find.text('Voulez-vous vraiment vider le cache ?'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect([achievement.clears, item.clears, build.clears], [0, 0, 0]);
+    await tester.tap(find.text('Vider le cache'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vider le cache').last);
+    await tester.pumpAndSettle();
+    expect([achievement.clears, item.clears, build.clears], [1, 1, 1]);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('FAQ content follows the selected language', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;

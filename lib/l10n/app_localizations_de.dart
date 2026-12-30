@@ -382,6 +382,42 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remove => 'Entfernen';
 
   @override
+  String get cachedAchievements => 'Gespeicherte Erfolge';
+
+  @override
+  String get cachedItems => 'Gespeicherte Gegenstände';
+
+  @override
+  String get cachedSkins => 'Gespeicherte Skins';
+
+  @override
+  String get cachedMinis => 'Gespeicherte Minis';
+
+  @override
+  String get cachedSkills => 'Gespeicherte Fertigkeiten';
+
+  @override
+  String get cachedTraits => 'Gespeicherte Eigenschaften';
+
+  @override
+  String get clearCache => 'Cache leeren';
+
+  @override
+  String get clearingCache => 'Cache wird geleert...';
+
+  @override
+  String get confirmClearCache => 'Möchtest du den Cache wirklich leeren?';
+
+  @override
+  String get loading => 'Laden...';
+
+  @override
+  String get error => 'Fehler';
+
+  @override
+  String get cacheExplanation => 'Der Cache beschleunigt GW2 Companion, spart Datenvolumen und verringert mögliche Verbindungsfehler.\nGespeichert werden hauptsächlich unveränderliche Daten wie Erfolge und Gegenstände, nicht jedoch Fortschritte.\nBei Problemen mit gespeicherten Daten, etwa veralteten Informationen, kannst du den Cache leeren.';
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override

@@ -364,6 +364,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remove => '移除';
 
   @override
+  String get cachedAchievements => '已缓存的成就';
+
+  @override
+  String get cachedItems => '已缓存的物品';
+
+  @override
+  String get cachedSkins => '已缓存的外观';
+
+  @override
+  String get cachedMinis => '已缓存的迷你';
+
+  @override
+  String get cachedSkills => '已缓存的技能';
+
+  @override
+  String get cachedTraits => '已缓存的特性';
+
+  @override
+  String get clearCache => '清除缓存';
+
+  @override
+  String get clearingCache => '正在清除缓存...';
+
+  @override
+  String get confirmClearCache => '确定要清除缓存吗？';
+
+  @override
+  String get loading => '正在加载...';
+
+  @override
+  String get error => '错误';
+
+  @override
+  String get cacheExplanation => '缓存可加快 GW2 Companion 的加载速度，节省流量并减少连接失败的可能性。\n只有成就和物品等较少变化的数据会被缓存，进度不会被缓存。\n如果缓存数据出现问题，例如信息过时，可以尝试清除缓存。';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

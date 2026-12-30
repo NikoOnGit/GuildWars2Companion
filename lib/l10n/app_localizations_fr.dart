@@ -382,6 +382,42 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remove => 'Supprimer';
 
   @override
+  String get cachedAchievements => 'Succès en cache';
+
+  @override
+  String get cachedItems => 'Objets en cache';
+
+  @override
+  String get cachedSkins => 'Apparences en cache';
+
+  @override
+  String get cachedMinis => 'Miniatures en cache';
+
+  @override
+  String get cachedSkills => 'Compétences en cache';
+
+  @override
+  String get cachedTraits => 'Aptitudes en cache';
+
+  @override
+  String get clearCache => 'Vider le cache';
+
+  @override
+  String get clearingCache => 'Vidage du cache...';
+
+  @override
+  String get confirmClearCache => 'Voulez-vous vraiment vider le cache ?';
+
+  @override
+  String get loading => 'Chargement...';
+
+  @override
+  String get error => 'Erreur';
+
+  @override
+  String get cacheExplanation => 'Le cache permet à GW2 Companion de charger plus vite, d’économiser des données et de réduire les risques d’erreur de connexion.\nSeules les données principalement statiques, comme les succès et les objets, sont mises en cache ; la progression ne l’est pas.\nEn cas de données obsolètes ou d’autres problèmes liés au cache, essayez de le vider.';
+
+  @override
   String get enterKeyQr => 'Saisir une clé API par code QR';
 
   @override
