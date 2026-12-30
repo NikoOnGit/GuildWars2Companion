@@ -227,5 +227,20 @@
   "characterInventory": "{name}: inventory",
   "@characterInventory": { "placeholders": { "name": { "type": "String" } } },
   "characterEquipment": "{name}: equipment",
-  "@characterEquipment": { "placeholders": { "name": { "type": "String" } } }
+  "@characterEquipment": { "placeholders": { "name": { "type": "String" } } },
+  "farmTracking": "Farm tracking",
+  "farmIntro": "Shows the net change in items between two snapshots of your bank, materials and characters. Buying, spending and moving items elsewhere also count. The game API can lag behind the game by a few minutes. The session is lost if the app is closed.",
+  "farmStart": "Start session",
+  "farmCompare": "Compare now",
+  "farmNewSession": "New session",
+  "farmDiscardConfirm": "Discard the current farming session?",
+  "farmStartedAt": "Started at {time}",
+  "@farmStartedAt": { "placeholders": { "time": { "type": "String" } } },
+  "farmComparedAt": "Compared at {time}",
+  "@farmComparedAt": { "placeholders": { "time": { "type": "String" } } },
+  "farmNoChanges": "No item changes found.",
+  "farmNotCompared": "Not compared: {locations}",
+  "@farmNotCompared": { "placeholders": { "locations": { "type": "String" } } },
+  "farmReadFailed": "Your items could not be read. Please try again.",
+  "farmNoPermission": "Farm tracking needs the inventories permission on your API key."
 }

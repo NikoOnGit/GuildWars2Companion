@@ -44,6 +44,8 @@ The progression navigation change broke three achievement availability tests, be
 
 Item search is implemented on `feature/item-search` (Bank page, "Search items"). It is read-only and searches bank, shared inventory, material storage, character inventories and equipment. Decisions and untested areas are listed in `future-feature-plans.md`. The full suite passes (338 tests); it has not been reviewed on a device.
 
+Farm tracking is implemented on `feature/farm-tracking`, based on the item search branch (Bank page, "Farm tracking"). It compares manual snapshots of bank, shared inventory, material storage and characters, and keeps the session in memory only. Decisions and untested areas are listed in `future-feature-plans.md`. It has not been reviewed on a device or with a real account.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

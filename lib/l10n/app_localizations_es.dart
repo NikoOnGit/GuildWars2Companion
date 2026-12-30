@@ -670,4 +670,46 @@ class AppLocalizationsEs extends AppLocalizations {
   String characterEquipment(String name) {
     return '$name: equipamiento';
   }
+
+  @override
+  String get farmTracking => 'Seguimiento de farmeo';
+
+  @override
+  String get farmIntro => 'Muestra el cambio neto de objetos entre dos capturas de tu banco, materiales y personajes. Las compras, el gasto y el traslado a otros lugares también cuentan. La API del juego puede tardar unos minutos en reflejar los cambios. La sesión se pierde si se cierra la aplicación.';
+
+  @override
+  String get farmStart => 'Iniciar sesión de farmeo';
+
+  @override
+  String get farmCompare => 'Comparar ahora';
+
+  @override
+  String get farmNewSession => 'Nueva sesión';
+
+  @override
+  String get farmDiscardConfirm => '¿Descartar la sesión de farmeo actual?';
+
+  @override
+  String farmStartedAt(String time) {
+    return 'Iniciada a las $time';
+  }
+
+  @override
+  String farmComparedAt(String time) {
+    return 'Comparada a las $time';
+  }
+
+  @override
+  String get farmNoChanges => 'No se han encontrado cambios en los objetos.';
+
+  @override
+  String farmNotCompared(String locations) {
+    return 'No comparado: $locations';
+  }
+
+  @override
+  String get farmReadFailed => 'No se han podido leer tus objetos. Inténtalo de nuevo.';
+
+  @override
+  String get farmNoPermission => 'El seguimiento de farmeo necesita el permiso «inventories» en tu clave API.';
 }

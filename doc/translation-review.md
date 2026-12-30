@@ -39,6 +39,8 @@ App localization is being added incrementally. Translations are independent of A
 
 The item search strings (keys `searchItems`, `itemSearch*`, `unknownItem`, `characterInventory` and `characterEquipment`) are new drafts. Check the terms for bank, material storage, shared inventory and equipment.
 
+The farm tracking strings (keys `farm*`) are new drafts. Check the wording for "farming session" and "net change" (German title: Farm-Verfolgung).
+
 All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.
 
 The localized Astral Acclaim names were checked against public currency 63 in the GW2 API on 2026-12-30. This does not verify the surrounding translated wording.

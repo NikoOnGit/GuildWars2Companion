@@ -1,6 +1,6 @@
 # Future feature plans
 
-Incremental plans for new features. Item search has a first implementation; farm tracking is not implemented. Decisions below are defaults for review.
+Incremental plans for new features. Item search and farm tracking have first implementations that have not been reviewed on a device. Decisions below are defaults for review.
 
 ## Item search
 
@@ -30,13 +30,26 @@ Incremental plans for new features. Item search has a first implementation; farm
 **Goal:** help a player compare item quantities over a chosen farming session while making incomplete data explicit.
 
 - [ ] Investigate available account inventories, material storage and relevant permissions, including API update delays and account switching. Establish what can and cannot be measured reliably.
-- [ ] Define a user-started session with a baseline snapshot and an explicit later refresh or end snapshot. Specify treatment of transfers between tracked locations, missing data and negative changes.
-- [ ] Implement a minimal read-only session showing per-item quantity differences across the same successfully observed locations. Mark incomplete comparisons and changed permissions; never describe unavailable locations as empty.
+  - Sources, permissions and account scoping were checked in the code. The real API update delay was not measured.
+- [x] Define a user-started session with a baseline snapshot and an explicit later refresh or end snapshot. Specify treatment of transfers between tracked locations, missing data and negative changes.
+- [x] Implement a minimal read-only session showing per-item quantity differences across the same successfully observed locations. Mark incomplete comparisons and changed permissions; never describe unavailable locations as empty.
 - [ ] Add persistent sessions only after deciding storage, schema migration, account isolation and deletion behavior. Do not store API keys or personal account data in documentation or fixtures.
 - [ ] Test account changes, item transfers, gains and losses, unavailable locations, stale API data and interrupted sessions. Review usability on Android.
+  - Automated tests cover transfers, gains, losses, unreadable locations, repeated requests, and a session at 320px with enlarged French text.
+  - Not tested: account switching, stale API data, real account data, on-device layout.
+
+**Decisions made during implementation (please review):**
+
+- Entry point is a "Farm tracking" button on the Bank page, shown with the `inventories` permission.
+- Snapshots are manual: "Start session", then "Compare now" as often as wanted. Each comparison is against the start. "New session" asks before discarding.
+- Tracked: bank, shared inventory, material storage, character bags and equipment. Characters also need the `characters` permission.
+- Not tracked: wallet currencies, Trading Post delivery and listings, prices.
+- Only locations read in both snapshots are compared; the others are listed as not compared. A location missed at the start stays excluded until a new session. If nothing can be read, the previous result is kept.
+- Quantities are totalled across locations, so moving items between tracked places cancels out. Equipment uses the same counting rule as item search.
+- The session is kept in memory only. It is discarded on account switch or when the app process ends. The page says so.
 
 **Decisions for review:** Begin with manual snapshots, not continuous tracking, event identification or automatic profit estimates. Quantity changes are net changes between snapshots, not proof of farm drops: purchases, spending and transfers can affect them. Trading-post pricing and currency valuation are separate future decisions. Prefer an in-memory first version until persistence is designed.
 
 ## Order and dependencies
 
-Item search and farm tracking may share a verified inventory collection layer, but neither should depend on the other's UI. Investigate existing data and failure handling before extracting shared code. Do not implement either feature until its scope is reviewed against the live API and existing application behavior.
+Item search and farm tracking may share a verified inventory collection layer, but neither should depend on the other's UI. Investigate existing data and failure handling before extracting shared code. Both were implemented under the autonomous-work authorization without a review against a live account; that review is still open.

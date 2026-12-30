@@ -670,4 +670,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String characterEquipment(String name) {
     return '$name: equipment';
   }
+
+  @override
+  String get farmTracking => 'Farm tracking';
+
+  @override
+  String get farmIntro => 'Shows the net change in items between two snapshots of your bank, materials and characters. Buying, spending and moving items elsewhere also count. The game API can lag behind the game by a few minutes. The session is lost if the app is closed.';
+
+  @override
+  String get farmStart => 'Start session';
+
+  @override
+  String get farmCompare => 'Compare now';
+
+  @override
+  String get farmNewSession => 'New session';
+
+  @override
+  String get farmDiscardConfirm => 'Discard the current farming session?';
+
+  @override
+  String farmStartedAt(String time) {
+    return 'Started at $time';
+  }
+
+  @override
+  String farmComparedAt(String time) {
+    return 'Compared at $time';
+  }
+
+  @override
+  String get farmNoChanges => 'No item changes found.';
+
+  @override
+  String farmNotCompared(String locations) {
+    return 'Not compared: $locations';
+  }
+
+  @override
+  String get farmReadFailed => 'Your items could not be read. Please try again.';
+
+  @override
+  String get farmNoPermission => 'Farm tracking needs the inventories permission on your API key.';
 }

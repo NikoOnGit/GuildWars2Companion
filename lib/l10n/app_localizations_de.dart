@@ -670,4 +670,46 @@ class AppLocalizationsDe extends AppLocalizations {
   String characterEquipment(String name) {
     return '$name: Ausrüstung';
   }
+
+  @override
+  String get farmTracking => 'Farm-Verfolgung';
+
+  @override
+  String get farmIntro => 'Zeigt die Nettoänderung deiner Gegenstände zwischen zwei Momentaufnahmen von Bank, Materialien und Charakteren. Käufe, Verbrauch und Verschieben an andere Orte zählen ebenfalls. Die Spiel-API kann dem Spiel einige Minuten hinterherhinken. Die Sitzung geht verloren, wenn die App geschlossen wird.';
+
+  @override
+  String get farmStart => 'Sitzung starten';
+
+  @override
+  String get farmCompare => 'Jetzt vergleichen';
+
+  @override
+  String get farmNewSession => 'Neue Sitzung';
+
+  @override
+  String get farmDiscardConfirm => 'Aktuelle Farm-Sitzung verwerfen?';
+
+  @override
+  String farmStartedAt(String time) {
+    return 'Gestartet um $time';
+  }
+
+  @override
+  String farmComparedAt(String time) {
+    return 'Verglichen um $time';
+  }
+
+  @override
+  String get farmNoChanges => 'Keine Änderungen an Gegenständen gefunden.';
+
+  @override
+  String farmNotCompared(String locations) {
+    return 'Nicht verglichen: $locations';
+  }
+
+  @override
+  String get farmReadFailed => 'Deine Gegenstände konnten nicht gelesen werden. Bitte versuche es erneut.';
+
+  @override
+  String get farmNoPermission => 'Für die Farm-Verfolgung benötigt dein API-Schlüssel die Berechtigung „inventories“.';
 }

@@ -36,7 +36,7 @@ These are small follow-up work items, not a declaration that the port or release
 - [ ] Prepare an upstream contribution when its scope and remaining limitations are agreed. iOS remains postponed until a Mac is available.
 - [ ] Revisit festival and bonus-event activity identification after the other planned work; do not hide content without a reliable activity signal.
 
-Item search and farm tracking have preliminary, incremental plans in [future-feature-plans.md](future-feature-plans.md); neither is implemented or part of this checklist.
+Item search and farm tracking have preliminary, incremental plans in [future-feature-plans.md](future-feature-plans.md); first implementations exist on feature branches, and they are not part of this checklist.
 
 ## Phase 1: establish an Android baseline
 
@@ -210,8 +210,8 @@ Postponed at the user's request on 2026-12-08 because a Mac is not currently ava
 
 ## Future feature ideas
 
-- [ ] Consider an item search across the bank and all character inventories. This is a future idea, not a committed implementation.
-- [ ] Consider farm tracking as a future feature. Scope and requirements have not been defined.
+- [x] Consider an item search across the bank and all character inventories. First version on `feature/item-search`.
+- [x] Consider farm tracking as a future feature. First version on `feature/farm-tracking`.
 
 ## Final deferred follow-up: event activity
 

@@ -154,12 +154,12 @@ class ItemSearchIndex {
       for (final character in characterState.characters) {
         addLocation(
           SearchLocationType.characterInventory,
-          _bagItems(character),
+          bagItems(character),
           character: character.name,
         );
         addLocation(
           SearchLocationType.characterEquipment,
-          _equippedItems(character),
+          equippedItems(character),
           character: character.name,
         );
       }
@@ -212,7 +212,7 @@ class ItemSearchIndex {
             ),
           );
 
-  static Iterable<SearchItem> _bagItems(Character character) sync* {
+  static Iterable<SearchItem> bagItems(Character character) sync* {
     for (final bag in character.bags) {
       yield SearchItem(id: bag.id, quantity: 1, item: bag.itemInfo);
       yield* _inventoryItems(bag.inventory);
@@ -221,7 +221,7 @@ class ItemSearchIndex {
 
   /// The API repeats equipment in the character and every equipment tab using
   /// it, so the quantity is the highest count in any one of those lists.
-  static Iterable<SearchItem> _equippedItems(Character character) {
+  static Iterable<SearchItem> equippedItems(Character character) {
     final result = <int, SearchItem>{};
     for (final list in [
       character.equipment,

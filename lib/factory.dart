@@ -27,6 +27,8 @@ import 'package:guildwars2_companion/features/configuration/services/configurati
 import 'package:guildwars2_companion/features/dungeon/bloc/dungeon_bloc.dart';
 import 'package:guildwars2_companion/features/dungeon/repositories/dungeon.dart';
 import 'package:guildwars2_companion/features/dungeon/services/dungeon.dart';
+import 'package:guildwars2_companion/features/farm_tracking/bloc/farm_tracking_cubit.dart';
+import 'package:guildwars2_companion/features/farm_tracking/repositories/farm_tracking.dart';
 import 'package:guildwars2_companion/features/event/bloc/notification_bloc.dart';
 import 'package:guildwars2_companion/features/event/repositories/notification.dart';
 import 'package:guildwars2_companion/features/event/services/notification.dart';
@@ -200,6 +202,13 @@ class _RepositoryProviders extends StatelessWidget {
             dungeonService: companionFactory.dungeonService,
           ),
         ),
+        RepositoryProvider<FarmTrackingRepository>(
+          create: (BuildContext context) => FarmTrackingRepository(
+            bankService: companionFactory.bankService,
+            characterService: companionFactory.characterService,
+            itemService: companionFactory.itemService,
+          ),
+        ),
         RepositoryProvider<MetaEventRepository>(
           create: (BuildContext context) => MetaEventRepository(
             eventService: companionFactory.eventService,
@@ -322,6 +331,11 @@ class AccountSessionProviders extends StatelessWidget {
         BlocProvider<DungeonBloc>(
           create: (BuildContext context) => DungeonBloc(
             dungeonRepository: RepositoryProvider.of<DungeonRepository>(context),
+          ),
+        ),
+        BlocProvider<FarmTrackingCubit>(
+          create: (BuildContext context) => FarmTrackingCubit(
+            repository: RepositoryProvider.of<FarmTrackingRepository>(context),
           ),
         ),
         BlocProvider<MetaEventBloc>(

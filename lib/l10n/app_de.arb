@@ -196,5 +196,17 @@
   "itemSearchQuantity": "Anzahl: {count}",
   "unknownItem": "Gegenstand {id}",
   "characterInventory": "{name}: Inventar",
-  "characterEquipment": "{name}: Ausrüstung"
+  "characterEquipment": "{name}: Ausrüstung",
+  "farmTracking": "Farm-Verfolgung",
+  "farmIntro": "Zeigt die Nettoänderung deiner Gegenstände zwischen zwei Momentaufnahmen von Bank, Materialien und Charakteren. Käufe, Verbrauch und Verschieben an andere Orte zählen ebenfalls. Die Spiel-API kann dem Spiel einige Minuten hinterherhinken. Die Sitzung geht verloren, wenn die App geschlossen wird.",
+  "farmStart": "Sitzung starten",
+  "farmCompare": "Jetzt vergleichen",
+  "farmNewSession": "Neue Sitzung",
+  "farmDiscardConfirm": "Aktuelle Farm-Sitzung verwerfen?",
+  "farmStartedAt": "Gestartet um {time}",
+  "farmComparedAt": "Verglichen um {time}",
+  "farmNoChanges": "Keine Änderungen an Gegenständen gefunden.",
+  "farmNotCompared": "Nicht verglichen: {locations}",
+  "farmReadFailed": "Deine Gegenstände konnten nicht gelesen werden. Bitte versuche es erneut.",
+  "farmNoPermission": "Für die Farm-Verfolgung benötigt dein API-Schlüssel die Berechtigung „inventories“."
 }

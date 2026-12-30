@@ -652,4 +652,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String characterEquipment(String name) {
     return '$name：装备';
   }
+
+  @override
+  String get farmTracking => '刷取记录';
+
+  @override
+  String get farmIntro => '显示两次快照之间银行、材料库和角色物品的净变化。购买、消耗以及移动到其他位置也会计入。游戏 API 的数据可能比游戏内延迟几分钟。关闭应用后本次记录会丢失。';
+
+  @override
+  String get farmStart => '开始记录';
+
+  @override
+  String get farmCompare => '立即比较';
+
+  @override
+  String get farmNewSession => '新记录';
+
+  @override
+  String get farmDiscardConfirm => '要放弃当前的刷取记录吗？';
+
+  @override
+  String farmStartedAt(String time) {
+    return '开始于 $time';
+  }
+
+  @override
+  String farmComparedAt(String time) {
+    return '比较于 $time';
+  }
+
+  @override
+  String get farmNoChanges => '未发现物品变化。';
+
+  @override
+  String farmNotCompared(String locations) {
+    return '未比较：$locations';
+  }
+
+  @override
+  String get farmReadFailed => '无法读取你的物品，请重试。';
+
+  @override
+  String get farmNoPermission => '刷取记录需要 API 密钥具有 inventories 权限。';
 }
