@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/features/character/models/crafting.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class CharacterCraftingCard extends StatefulWidget {
   final List<Crafting> craftingList;
@@ -34,9 +35,11 @@ class _CharacterCraftingCardState extends State<CharacterCraftingCard> {
       child: Column(
         children: <Widget>[
           Text(
-            'Crafting disciplines',
+            AppLocalizations.of(context)!.craftingDisciplines,
             style: TextStyle(color: Colors.white, fontSize: 12.0),
             textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
           ScrollbarTheme(
             data: const ScrollbarThemeData(

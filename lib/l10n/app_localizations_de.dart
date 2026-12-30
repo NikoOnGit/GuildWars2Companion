@@ -226,6 +226,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get retryCharacterDetails => 'Charakterdetails erneut laden';
 
   @override
+  String get characterUnavailable => 'Charakter nicht verfügbar';
+
+  @override
+  String characterTitleUnavailable(String id) {
+    return 'Titel $id nicht verfügbar';
+  }
+
+  @override
+  String get level => 'Stufe';
+
+  @override
+  String get deaths => 'Tode';
+
+  @override
+  String get craftingDisciplines => 'Handwerk';
+
+  @override
+  String get equipment => 'Ausrüstung';
+
+  @override
+  String get builds => 'Builds';
+
+  @override
+  String get inventory => 'Inventar';
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override

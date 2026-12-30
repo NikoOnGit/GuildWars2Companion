@@ -214,6 +214,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get retryCharacterDetails => '重试角色详情';
 
   @override
+  String get characterUnavailable => '角色不可用';
+
+  @override
+  String characterTitleUnavailable(String id) {
+    return '称号 $id 不可用';
+  }
+
+  @override
+  String get level => '等级';
+
+  @override
+  String get deaths => '死亡次数';
+
+  @override
+  String get craftingDisciplines => '制作';
+
+  @override
+  String get equipment => '装备';
+
+  @override
+  String get builds => '构筑';
+
+  @override
+  String get inventory => '物品栏';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

@@ -325,6 +325,12 @@ void main() {
     ];
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: [
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Align(
             alignment: Alignment.topLeft,
@@ -709,7 +715,9 @@ void main() {
     expect(find.text('Personnages'), findsOneWidget);
     expect(find.text('Niveau 80 Asura Guardian'), findsOneWidget);
     expect(
-      find.text('Certains détails du titre ou de la profession sont indisponibles.'),
+      find.text(
+        'Certains détails du titre ou de la profession sont indisponibles.',
+      ),
       findsOneWidget,
     );
     api.statusCodes.clear();
@@ -722,7 +730,9 @@ void main() {
     expect(loaded.characters.single.titleName, 'A title');
     expect(loaded.characters.single.professionInfo!.name, 'Guardian');
     expect(
-      find.text('Certains détails du titre ou de la profession sont indisponibles.'),
+      find.text(
+        'Certains détails du titre ou de la profession sont indisponibles.',
+      ),
       findsNothing,
     );
     expect(api.requests.where((r) => r.path == Urls.titlesUrl), hasLength(2));
@@ -1009,6 +1019,61 @@ void main() {
       expect(characters.character.equipmentTabs.single.name, 'Gear');
     });
   }
+
+  testWidgets('character overview labels fit in every supported language', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final dio = Dio();
+    addTearDown(dio.close);
+    final characters = _CharacterRepository(dio)..release.complete();
+    characters.character.crafting = [
+      Crafting(discipline: 'Weaponsmith', rating: 500, active: true),
+    ];
+    final bloc = CharacterBloc(
+      characterRepository: characters,
+      buildRepository: _BuildRepository(dio),
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere((s) => s is LoadedCharactersState);
+    bloc.add(LoadCharactersEvent());
+    await loaded;
+    for (final language in ['en', 'de', 'es', 'fr', 'zh']) {
+      final strings = lookupAppLocalizations(Locale(language));
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: bloc),
+            BlocProvider<AccountBloc>.value(value: _AccountBloc()),
+          ],
+          child: MaterialApp(
+            locale: Locale(language),
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: CharacterPage(characters.character),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(strings.level), findsOneWidget, reason: language);
+      expect(
+        find.text(strings.craftingDisciplines),
+        findsOneWidget,
+        reason: language,
+      );
+      expect(find.text(strings.equipment), findsOneWidget, reason: language);
+      expect(find.text(strings.builds), findsOneWidget, reason: language);
+      expect(find.text(strings.inventory), findsOneWidget, reason: language);
+      expect(tester.takeException(), isNull, reason: language);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   for (final (name, page) in <(String, Widget Function(Character))>[
     ('equipment', (c) => EquipmentPage(c, c.equipmentTabs.single)),

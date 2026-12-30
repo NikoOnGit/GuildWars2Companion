@@ -479,6 +479,54 @@ abstract class AppLocalizations {
   /// **'Retry character details'**
   String get retryCharacterDetails;
 
+  /// No description provided for @characterUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Character unavailable'**
+  String get characterUnavailable;
+
+  /// No description provided for @characterTitleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Title {id} unavailable'**
+  String characterTitleUnavailable(String id);
+
+  /// No description provided for @level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get level;
+
+  /// No description provided for @deaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Deaths'**
+  String get deaths;
+
+  /// No description provided for @craftingDisciplines.
+  ///
+  /// In en, this message translates to:
+  /// **'Crafting disciplines'**
+  String get craftingDisciplines;
+
+  /// No description provided for @equipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get equipment;
+
+  /// No description provided for @builds.
+  ///
+  /// In en, this message translates to:
+  /// **'Builds'**
+  String get builds;
+
+  /// No description provided for @inventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get inventory;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

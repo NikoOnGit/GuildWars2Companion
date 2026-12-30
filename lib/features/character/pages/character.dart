@@ -20,6 +20,7 @@ import 'package:guildwars2_companion/features/character/pages/equipment_selectio
 import 'package:guildwars2_companion/features/character/pages/inventory.dart';
 import 'package:guildwars2_companion/features/character/widgets/crafting_card.dart';
 import 'package:guildwars2_companion/features/character/widgets/birthday_card.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class CharacterPage extends StatelessWidget {
   final Character _character;
@@ -37,7 +38,9 @@ class CharacterPage extends StatelessWidget {
             : _character;
         if (character == null) {
           return Scaffold(
-            appBar: AppBar(title: Text('Character unavailable')),
+            appBar: AppBar(
+              title: Text(AppLocalizations.of(context)!.characterUnavailable),
+            ),
             body: Center(
               child: CompanionError(
                 title: 'the character',
@@ -53,6 +56,7 @@ class CharacterPage extends StatelessWidget {
   }
 
   Widget _buildPage(BuildContext context, Character character) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: character.professionColor,
       child: Scaffold(
@@ -103,7 +107,7 @@ class CharacterPage extends StatelessWidget {
                     ),
                   if (character.titleDetailsIncomplete)
                     Text(
-                      'Title ${character.title} unavailable',
+                      strings.characterTitleUnavailable('${character.title}'),
                       style: Theme.of(
                         context,
                       ).textTheme.bodyLarge?.copyWith(color: Colors.white),
@@ -122,20 +126,20 @@ class CharacterPage extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
                               CompanionInfoBox(
-                                header: 'Level',
+                                header: strings.level,
                                 text: character.level.toString(),
                                 width: boxWidth,
                                 loading: false,
                               ),
                               CompanionInfoBox(
-                                header: 'Playtime',
+                                header: strings.playtime,
                                 text:
                                     '${GuildWarsUtil.calculatePlayTime(character.age)}h',
                                 width: boxWidth,
                                 loading: false,
                               ),
                               CompanionInfoBox(
-                                header: 'Deaths',
+                                header: strings.deaths,
                                 text: character.deaths.toString(),
                                 width: boxWidth,
                                 loading: false,
@@ -219,6 +223,7 @@ class _CharacterButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return BlocBuilder<AccountBloc, AccountState>(
       builder: (context, state) {
         if (state is AuthenticatedState) {
@@ -271,7 +276,7 @@ class _CharacterButtons extends StatelessWidget {
                           ),
                         );
                       },
-                      title: 'Equipment',
+                      title: strings.equipment,
                       leading: Icon(
                         GuildWarsIcons.equipment,
                         size: 48.0,
@@ -311,7 +316,7 @@ class _CharacterButtons extends StatelessWidget {
                           ),
                         );
                       },
-                      title: 'Builds',
+                      title: strings.builds,
                       leading: FaIcon(
                         FontAwesomeIcons.hammer,
                         size: 35.0,
@@ -334,7 +339,7 @@ class _CharacterButtons extends StatelessWidget {
                           ),
                         );
                       },
-                      title: 'Inventory',
+                      title: strings.inventory,
                       leading: Icon(
                         GuildWarsIcons.inventory,
                         size: 48.0,
