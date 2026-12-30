@@ -60,5 +60,13 @@
   "worldBosses": "World bosses",
   "metaEvents": "Meta Events",
   "raids": "Raids",
-  "dungeons": "Dungeons"
+  "dungeons": "Dungeons",
+  "birthdayUnavailable": "Birthday unavailable",
+  "nextBirthday": "Next birthday",
+  "birthdayNumber": "{number} birthday",
+  "@birthdayNumber": { "placeholders": { "number": { "type": "String" } } },
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "inDays": "{days, plural, one{In 1 day} other{In {days} days}}",
+  "@inDays": { "placeholders": { "days": { "type": "int" } } }
 }

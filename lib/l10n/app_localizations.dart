@@ -418,6 +418,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dungeons'**
   String get dungeons;
+
+  /// No description provided for @birthdayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday unavailable'**
+  String get birthdayUnavailable;
+
+  /// No description provided for @nextBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Next birthday'**
+  String get nextBirthday;
+
+  /// No description provided for @birthdayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} birthday'**
+  String birthdayNumber(String number);
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// No description provided for @inDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{In 1 day} other{In {days} days}}'**
+  String inDays(int days);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

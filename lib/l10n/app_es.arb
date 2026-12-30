@@ -52,5 +52,11 @@
   "worldBosses": "Jefes de mundo",
   "metaEvents": "Metaeventos",
   "raids": "Incursiones",
-  "dungeons": "Mazmorras"
+  "dungeons": "Mazmorras",
+  "birthdayUnavailable": "Cumpleaños no disponible",
+  "nextBirthday": "Próximo cumpleaños",
+  "birthdayNumber": "Cumpleaños n.º {number}",
+  "today": "Hoy",
+  "tomorrow": "Mañana",
+  "inDays": "{days, plural, one{Dentro de 1 día} other{Dentro de {days} días}}"
 }

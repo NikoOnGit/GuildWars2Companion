@@ -52,5 +52,11 @@
   "worldBosses": "Boss mondiaux",
   "metaEvents": "Méta-événements",
   "raids": "Raids",
-  "dungeons": "Donjons"
+  "dungeons": "Donjons",
+  "birthdayUnavailable": "Anniversaire indisponible",
+  "nextBirthday": "Prochain anniversaire",
+  "birthdayNumber": "Anniversaire n° {number}",
+  "today": "Aujourd’hui",
+  "tomorrow": "Demain",
+  "inDays": "{days, plural, one{Dans 1 jour} other{Dans {days} jours}}"
 }

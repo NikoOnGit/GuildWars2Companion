@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 ({int number, DateTime date, int days})? nextCharacterBirthday(
   String created,
@@ -86,6 +87,8 @@ class _CharacterBirthdayCardState extends State<CharacterBirthdayCard>
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
     final birthday = nextCharacterBirthday(widget.created, DateTime.now());
     Widget line(List<Widget> children) {
       if (MediaQuery.textScalerOf(context).scale(12) > 12) {
@@ -117,31 +120,35 @@ class _CharacterBirthdayCardState extends State<CharacterBirthdayCard>
       child: DefaultTextStyle.merge(
         style: const TextStyle(color: Colors.white, fontSize: 12),
         child: birthday == null
-            ? const Text('Birthday unavailable')
+            ? Text(strings.birthdayUnavailable)
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   line([
-                    const Text(
-                      'Next birthday',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    Text(
+                      strings.nextBirthday,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     Text(
-                      DateFormat.yMMMd().format(birthday.date),
+                      DateFormat.yMMMd(locale).format(birthday.date),
                       key: const ValueKey('birthday-date'),
                     ),
                   ]),
                   const SizedBox(height: 4),
                   line([
                     Text(
-                      '${_ordinal(birthday.number)} birthday',
+                      strings.birthdayNumber(
+                        locale.startsWith('en')
+                            ? _ordinal(birthday.number)
+                            : birthday.number.toString(),
+                      ),
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     Text(switch (birthday.days) {
-                      0 => 'Today',
-                      1 => 'Tomorrow',
-                      _ => 'In ${birthday.days} days',
+                      0 => strings.today,
+                      1 => strings.tomorrow,
+                      _ => strings.inDays(birthday.days),
                     }, key: const ValueKey('birthday-countdown')),
                   ]),
                 ],

@@ -174,4 +174,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dungeons => 'Donjons';
+
+  @override
+  String get birthdayUnavailable => 'Anniversaire indisponible';
+
+  @override
+  String get nextBirthday => 'Prochain anniversaire';
+
+  @override
+  String birthdayNumber(String number) {
+    return 'Anniversaire n° $number';
+  }
+
+  @override
+  String get today => 'Aujourd’hui';
+
+  @override
+  String get tomorrow => 'Demain';
+
+  @override
+  String inDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Dans $days jours',
+      one: 'Dans 1 jour',
+    );
+    return '$_temp0';
+  }
 }

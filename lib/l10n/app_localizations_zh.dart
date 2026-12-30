@@ -174,4 +174,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dungeons => '地下城';
+
+  @override
+  String get birthdayUnavailable => '生日信息不可用';
+
+  @override
+  String get nextBirthday => '下次生日';
+
+  @override
+  String birthdayNumber(String number) {
+    return '第 $number 个生日';
+  }
+
+  @override
+  String get today => '今天';
+
+  @override
+  String get tomorrow => '明天';
+
+  @override
+  String inDays(int days) {
+    return '$days 天后';
+  }
 }

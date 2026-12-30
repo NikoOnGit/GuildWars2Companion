@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/core/widgets/info_box.dart';
@@ -32,6 +33,7 @@ import 'package:guildwars2_companion/features/character/widgets/crafting_card.da
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/models/skin.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'support/account_fixture.dart';
 import 'support/api_fixture.dart';
 
@@ -207,6 +209,12 @@ void main() {
           .toIso8601String();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(brightness: brightness),
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
@@ -230,6 +238,76 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }
+
+  testWidgets('birthday card uses the selected language and date format', (
+    tester,
+  ) async {
+    final created = DateTime.now()
+        .toUtc()
+        .subtract(const Duration(days: 3652))
+        .toIso8601String();
+    for (final entry in {
+      'de': 'Nächster Geburtstag',
+      'es': 'Próximo cumpleaños',
+      'fr': 'Prochain anniversaire',
+      'zh': '下次生日',
+    }.entries) {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(entry.key),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 188,
+                child: CharacterBirthdayCard(created: created),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final date = nextCharacterBirthday(created, DateTime.now())!.date;
+      final dateText = tester.widget<Text>(
+        find.byKey(const ValueKey('birthday-date')),
+      );
+      expect(find.text(entry.value), findsOneWidget);
+      expect(dateText.data, DateFormat.yMMMd(entry.key).format(date));
+      expect(tester.takeException(), isNull, reason: entry.key);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('birthday card localizes today and unavailable dates', (
+    tester,
+  ) async {
+    Widget card(String created) => MaterialApp(
+      locale: const Locale('de'),
+      localizationsDelegates: [
+        ...GlobalMaterialLocalizations.delegates,
+        ...AppLocalizations.localizationsDelegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: CharacterBirthdayCard(created: created)),
+    );
+
+    final created = DateTime.now()
+        .toUtc()
+        .subtract(const Duration(days: 365))
+        .toIso8601String();
+    await tester.pumpWidget(card(created));
+    await tester.pump();
+    expect(find.text('Heute'), findsOneWidget);
+    await tester.pumpWidget(card('invalid'));
+    await tester.pump();
+    expect(find.text('Geburtstag nicht verfügbar'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('crafting disciplines remain accessible in the narrow box', (
     tester,
@@ -814,7 +892,15 @@ void main() {
             BlocProvider.value(value: bloc),
             BlocProvider<AccountBloc>.value(value: _AccountBloc()),
           ],
-          child: MaterialApp(home: CharacterPage(characters.character)),
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: CharacterPage(characters.character),
+          ),
         ),
       );
       await tester.pumpAndSettle();

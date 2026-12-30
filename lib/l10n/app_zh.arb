@@ -52,5 +52,11 @@
   "worldBosses": "世界首领",
   "metaEvents": "地图事件",
   "raids": "团队副本",
-  "dungeons": "地下城"
+  "dungeons": "地下城",
+  "birthdayUnavailable": "生日信息不可用",
+  "nextBirthday": "下次生日",
+  "birthdayNumber": "第 {number} 个生日",
+  "today": "今天",
+  "tomorrow": "明天",
+  "inDays": "{days} 天后"
 }

@@ -52,5 +52,11 @@
   "worldBosses": "Weltbosse",
   "metaEvents": "Meta-Events",
   "raids": "Schlachtzüge",
-  "dungeons": "Verliese"
+  "dungeons": "Verliese",
+  "birthdayUnavailable": "Geburtstag nicht verfügbar",
+  "nextBirthday": "Nächster Geburtstag",
+  "birthdayNumber": "{number}. Geburtstag",
+  "today": "Heute",
+  "tomorrow": "Morgen",
+  "inDays": "{days, plural, one{In 1 Tag} other{In {days} Tagen}}"
 }
