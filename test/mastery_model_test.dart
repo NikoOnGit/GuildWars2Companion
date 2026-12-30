@@ -22,6 +22,7 @@ import 'package:guildwars2_companion/features/mastery/pages/masteries.dart';
 import 'package:guildwars2_companion/features/mastery/pages/mastery_level.dart';
 import 'package:guildwars2_companion/features/mastery/pages/mastery_levels.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 Map<String, dynamic> _track(
@@ -176,6 +177,12 @@ void main() {
           BlocProvider<AchievementBloc>.value(
             value: bloc,
             child: MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: [
+                ...GlobalMaterialLocalizations.delegates,
+                ...AppLocalizations.localizationsDelegates,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
               theme: ThemeData(brightness: brightness),
               home: MasteriesPage(),
             ),
@@ -355,15 +362,41 @@ void main() {
     await loaded;
     final original = (bloc.state as LoadedAchievementsState).masteries
         .singleWhere((m) => m.id == 40);
-    Widget app(Widget page) => BlocProvider.value(
-      value: bloc,
-      child: MaterialApp(home: page),
-    );
+    Widget app(Widget page, {Locale locale = const Locale('en')}) =>
+        BlocProvider.value(
+          value: bloc,
+          child: MaterialApp(
+            locale: locale,
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: page,
+          ),
+        );
     await tester.pumpWidget(
       app(MasteryLevelPage(original, original.levels.single)),
     );
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Completed'), findsOneWidget);
+    await tester.binding.setSurfaceSize(const Size(320, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      app(
+        MasteryLevelPage(original, original.levels.single),
+        locale: const Locale('fr'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Terminé'), findsOneWidget);
+    expect(find.text('Points de maîtrise'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.binding.setSurfaceSize(null);
+    await tester.pumpWidget(
+      app(MasteryLevelPage(original, original.levels.single)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
     service.progressError = DioException(
       requestOptions: RequestOptions(path: '/account/masteries'),
       type: DioExceptionType.connectionError,

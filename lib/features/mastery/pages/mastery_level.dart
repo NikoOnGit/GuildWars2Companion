@@ -13,6 +13,7 @@ import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/progress_unavailable.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class MasteryLevelPage extends StatelessWidget {
   final Mastery mastery;
@@ -62,8 +63,10 @@ class MasteryLevelPage extends StatelessWidget {
                 title: mastery.name,
                 color: GuildWarsUtil.regionColor(mastery.region),
               ),
-              body: const Center(
-                child: Text('This mastery level is no longer available.'),
+              body: Center(
+                child: Text(
+                  AppLocalizations.of(context)!.masteryLevelNoLongerAvailable,
+                ),
               ),
             );
           }
@@ -93,6 +96,7 @@ class _MasteryLevelContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Column(
       children: <Widget>[
         CompanionHeader(
@@ -125,7 +129,7 @@ class _MasteryLevelContent extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(top: 4.0),
                   child: Text(
-                    'Completed',
+                    strings.completed,
                     style: Theme.of(
                       context,
                     ).textTheme.bodyLarge?.copyWith(color: Colors.white),
@@ -158,28 +162,28 @@ class _MasteryLevelContent extends StatelessWidget {
               if (progressUnavailable) const MasteryProgressUnavailable(),
               if (level.description.isNotEmpty)
                 CompanionInfoCard(
-                  title: 'Description',
+                  title: strings.description,
                   text: level.description,
                 ),
               if (level.instruction.isNotEmpty)
                 CompanionInfoCard(
-                  title: 'Instructions',
+                  title: strings.instructions,
                   text: level.instruction,
                 ),
               CompanionInfoCard(
-                title: 'Instructions',
+                title: strings.instructions,
                 child: Column(
                   children: [
                     CompanionInfoRow(
-                      header: 'Region',
+                      header: strings.region,
                       text: GuildWarsUtil.masteryName(mastery.region),
                     ),
                     CompanionInfoRow(
-                      header: 'Mastery points',
+                      header: strings.masteryPoints,
                       text: level.pointCost.toString(),
                     ),
                     CompanionInfoRow(
-                      header: 'Experience',
+                      header: strings.experience,
                       text: GuildWarsUtil.intToString(level.expCost),
                     ),
                   ],

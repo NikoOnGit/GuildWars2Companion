@@ -506,6 +506,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorLoadingSavedAccounts => 'Une erreur s’est produite lors du chargement des comptes enregistrés';
 
   @override
+  String get masteries => 'Maîtrises';
+
+  @override
+  String get masteryProgressUnavailable => 'La progression des maîtrises est indisponible.';
+
+  @override
+  String get retryMasteries => 'Recharger les maîtrises';
+
+  @override
+  String get masteryNoLongerAvailable => 'Cette maîtrise n’est plus disponible.';
+
+  @override
+  String get masteryLevelNoLongerAvailable => 'Ce niveau de maîtrise n’est plus disponible.';
+
+  @override
+  String get errorLoadingMasteries => 'Une erreur s’est produite lors du chargement des maîtrises';
+
+  @override
+  String get completed => 'Terminé';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get region => 'Région';
+
+  @override
+  String get masteryPoints => 'Points de maîtrise';
+
+  @override
+  String get experience => 'Expérience';
+
+  @override
   String get enterKeyQr => 'Saisir une clé API par code QR';
 
   @override

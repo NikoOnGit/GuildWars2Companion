@@ -983,6 +983,72 @@ abstract class AppLocalizations {
   /// **'Something went wrong while loading saved accounts'**
   String get errorLoadingSavedAccounts;
 
+  /// No description provided for @masteries.
+  ///
+  /// In en, this message translates to:
+  /// **'Masteries'**
+  String get masteries;
+
+  /// No description provided for @masteryProgressUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery progress is unavailable.'**
+  String get masteryProgressUnavailable;
+
+  /// No description provided for @retryMasteries.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry loading masteries'**
+  String get retryMasteries;
+
+  /// No description provided for @masteryNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This mastery is no longer available.'**
+  String get masteryNoLongerAvailable;
+
+  /// No description provided for @masteryLevelNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This mastery level is no longer available.'**
+  String get masteryLevelNoLongerAvailable;
+
+  /// No description provided for @errorLoadingMasteries.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the masteries'**
+  String get errorLoadingMasteries;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @region.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get region;
+
+  /// No description provided for @masteryPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery points'**
+  String get masteryPoints;
+
+  /// No description provided for @experience.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience'**
+  String get experience;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

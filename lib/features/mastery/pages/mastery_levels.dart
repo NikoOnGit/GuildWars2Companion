@@ -13,6 +13,7 @@ import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.
 import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/progress_unavailable.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 import 'mastery_level.dart';
 
@@ -23,6 +24,7 @@ class MasteryLevelsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return CompanionAccent(
       lightColor: GuildWarsUtil.regionColor(mastery.region),
       child: Scaffold(
@@ -36,6 +38,7 @@ class MasteryLevelsPage extends StatelessWidget {
               return Center(
                 child: CompanionError(
                   title: 'the masteries',
+                  localizedMessage: strings.errorLoadingMasteries,
                   onTryAgain: () =>
                       BlocProvider.of<AchievementBloc>(context).add(
                         LoadAchievementsEvent(
@@ -59,9 +62,7 @@ class MasteryLevelsPage extends StatelessWidget {
                   .where((m) => m.id == mastery.id)
                   .firstOrNull;
               if (_mastery == null) {
-                return const Center(
-                  child: Text('This mastery is no longer available.'),
-                );
+                return Center(child: Text(strings.masteryNoLongerAvailable));
               }
 
               return RefreshIndicator(

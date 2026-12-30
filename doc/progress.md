@@ -36,6 +36,8 @@ Cache settings labels, count states, explanatory text and confirmation are trans
 
 Trading Post overview tabs, unavailable-section notices, retries, the expandable delivery panel and listing labels are translated. Item detail pages linked from listings remain to be translated; terminology for the Trading Post and shortened tabs needs review.
 
+Mastery headings, detail labels, missing-track notices and progress retry messages are translated. Info-row headers can wrap when translated labels are long. API-provided track and level text remains unchanged; expansion product names and unknown region identifiers retain their existing values. Other progression and achievement text remains incomplete.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

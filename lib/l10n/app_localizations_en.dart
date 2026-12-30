@@ -506,6 +506,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadingSavedAccounts => 'Something went wrong while loading saved accounts';
 
   @override
+  String get masteries => 'Masteries';
+
+  @override
+  String get masteryProgressUnavailable => 'Mastery progress is unavailable.';
+
+  @override
+  String get retryMasteries => 'Retry loading masteries';
+
+  @override
+  String get masteryNoLongerAvailable => 'This mastery is no longer available.';
+
+  @override
+  String get masteryLevelNoLongerAvailable => 'This mastery level is no longer available.';
+
+  @override
+  String get errorLoadingMasteries => 'Something went wrong while loading the masteries';
+
+  @override
+  String get completed => 'Completed';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get region => 'Region';
+
+  @override
+  String get masteryPoints => 'Mastery points';
+
+  @override
+  String get experience => 'Experience';
+
+  @override
   String get enterKeyQr => 'Enter Api Key by Qr Code';
 
   @override

@@ -11,20 +11,23 @@ import 'package:guildwars2_companion/features/mastery/models/mastery.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/icon.dart';
 import 'package:guildwars2_companion/features/achievement/widgets/progression_unavailable.dart';
 import 'package:guildwars2_companion/features/mastery/widgets/progress_unavailable.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 import 'mastery_levels.dart';
 
 class MasteriesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: CompanionAppBar(title: 'Masteries', color: Colors.red),
+      appBar: CompanionAppBar(title: strings.masteries, color: Colors.red),
       body: BlocBuilder<AchievementBloc, AchievementState>(
         builder: (context, state) {
           if (state is ErrorAchievementsState) {
             return Center(
               child: CompanionError(
                 title: 'the masteries',
+                localizedMessage: strings.errorLoadingMasteries,
                 onTryAgain: () => BlocProvider.of<AchievementBloc>(context).add(
                   LoadAchievementsEvent(
                     includeProgress: state.includesProgress,

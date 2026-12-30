@@ -506,6 +506,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorLoadingSavedAccounts => 'Se produjo un error al cargar las cuentas guardadas';
 
   @override
+  String get masteries => 'Dominios';
+
+  @override
+  String get masteryProgressUnavailable => 'El progreso de dominio no está disponible.';
+
+  @override
+  String get retryMasteries => 'Volver a cargar dominios';
+
+  @override
+  String get masteryNoLongerAvailable => 'Este dominio ya no está disponible.';
+
+  @override
+  String get masteryLevelNoLongerAvailable => 'Este nivel de dominio ya no está disponible.';
+
+  @override
+  String get errorLoadingMasteries => 'Se produjo un error al cargar los dominios';
+
+  @override
+  String get completed => 'Completado';
+
+  @override
+  String get description => 'Descripción';
+
+  @override
+  String get region => 'Región';
+
+  @override
+  String get masteryPoints => 'Puntos de dominio';
+
+  @override
+  String get experience => 'Experiencia';
+
+  @override
   String get enterKeyQr => 'Introducir clave de API mediante código QR';
 
   @override

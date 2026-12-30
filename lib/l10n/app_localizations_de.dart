@@ -506,6 +506,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errorLoadingSavedAccounts => 'Beim Laden der gespeicherten Konten ist ein Fehler aufgetreten';
 
   @override
+  String get masteries => 'Beherrschungen';
+
+  @override
+  String get masteryProgressUnavailable => 'Beherrschungsfortschritt ist nicht verfügbar.';
+
+  @override
+  String get retryMasteries => 'Beherrschungen erneut laden';
+
+  @override
+  String get masteryNoLongerAvailable => 'Diese Beherrschung ist nicht mehr verfügbar.';
+
+  @override
+  String get masteryLevelNoLongerAvailable => 'Diese Beherrschungsstufe ist nicht mehr verfügbar.';
+
+  @override
+  String get errorLoadingMasteries => 'Beim Laden der Beherrschungen ist ein Fehler aufgetreten';
+
+  @override
+  String get completed => 'Abgeschlossen';
+
+  @override
+  String get description => 'Beschreibung';
+
+  @override
+  String get region => 'Region';
+
+  @override
+  String get masteryPoints => 'Beherrschungspunkte';
+
+  @override
+  String get experience => 'Erfahrung';
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override

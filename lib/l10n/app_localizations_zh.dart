@@ -488,6 +488,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorLoadingSavedAccounts => '加载已保存的账户时出错';
 
   @override
+  String get masteries => '专精';
+
+  @override
+  String get masteryProgressUnavailable => '专精进度不可用。';
+
+  @override
+  String get retryMasteries => '重新加载专精';
+
+  @override
+  String get masteryNoLongerAvailable => '此专精已不可用。';
+
+  @override
+  String get masteryLevelNoLongerAvailable => '此专精等级已不可用。';
+
+  @override
+  String get errorLoadingMasteries => '加载专精时出错';
+
+  @override
+  String get completed => '已完成';
+
+  @override
+  String get description => '描述';
+
+  @override
+  String get region => '区域';
+
+  @override
+  String get masteryPoints => '专精点数';
+
+  @override
+  String get experience => '经验';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override
