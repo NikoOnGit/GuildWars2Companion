@@ -351,6 +351,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get faqProgressAnswer => 'Toutes les données de GW2 Companion proviennent de l’API officielle de Guild Wars 2.\nCertains succès et maîtrises manquent actuellement dans l’API ; les totaux peuvent donc différer de ceux du jeu.\nQuand ArenaNet ajoutera les succès et maîtrises manquants à l’API, ils devraient apparaître automatiquement dans l’application.';
 
   @override
+  String get noScheduledNotifications => 'Aucune notification programmée';
+
+  @override
+  String get noEventNotifications => 'Aucune notification programmée pour cet événement';
+
+  @override
+  String notificationBefore(int minutes, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes avant $when',
+      one: '$minutes minute avant $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationAt(String when) {
+    return 'À l’apparition : $when';
+  }
+
+  @override
+  String get removeScheduledNotification => 'Supprimer la notification programmée';
+
+  @override
+  String get removeScheduledNotificationConfirmation => 'Voulez-vous supprimer cette notification programmée ?';
+
+  @override
+  String get remove => 'Supprimer';
+
+  @override
   String get enterKeyQr => 'Saisir une clé API par code QR';
 
   @override

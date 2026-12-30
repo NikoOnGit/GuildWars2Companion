@@ -19,6 +19,7 @@ import 'package:guildwars2_companion/features/world_boss/bloc/world_boss_bloc.da
 import 'package:guildwars2_companion/features/world_boss/repositories/world_boss.dart';
 import 'package:guildwars2_companion/features/world_boss/services/world_boss.dart';
 import 'package:guildwars2_companion/features/world_boss/pages/world_bosses.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _WorldBossService extends WorldBossService {
@@ -454,7 +455,15 @@ void main() {
         BlocProvider.value(value: config),
         BlocProvider.value(value: notifications),
       ],
-      child: MaterialApp(home: page),
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: [
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: page,
+      ),
     );
     await tester.pumpWidget(
       app(EventPage(segment: segment, sequence: sequence)),

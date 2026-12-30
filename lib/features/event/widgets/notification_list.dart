@@ -7,6 +7,7 @@ import 'package:guildwars2_companion/features/configuration/bloc/configuration_b
 import 'package:guildwars2_companion/features/event/bloc/notification_bloc.dart';
 import 'package:guildwars2_companion/features/event/models/notification.dart';
 import 'package:intl/intl.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class EventNotificationList extends StatefulWidget {
   final String? eventId;
@@ -44,6 +45,7 @@ class _EventNotificationListState extends State<EventNotificationList> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return BlocBuilder<ConfigurationBloc, ConfigurationState>(
       builder: (context, state) {
         final DateFormat timeFormat = state.configuration.timeNotation24Hours
@@ -75,7 +77,7 @@ class _EventNotificationListState extends State<EventNotificationList> {
                       children: [
                         FaIcon(FontAwesomeIcons.bellSlash, size: 28),
                         Text(
-                          'No notifications scheduled',
+                          strings.noScheduledNotifications,
                           style: Theme.of(context).textTheme.displayMedium,
                           textAlign: TextAlign.center,
                         ),
@@ -87,7 +89,7 @@ class _EventNotificationListState extends State<EventNotificationList> {
                 return Padding(
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Text(
-                    'No notifications scheduled for this event',
+                    strings.noEventNotifications,
                     style: Theme.of(context).textTheme.bodyLarge,
                     textAlign: TextAlign.center,
                   ),
@@ -122,11 +124,14 @@ class _NotificationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String date = DateFormat('yyyy-MM-dd').format(notification.spawnDateTime);
-
-    String leading = notification.offset.inMinutes > 0
-        ? '${notification.offset.inMinutes} minutes before'
-        : 'When spawning at';
+    final strings = AppLocalizations.of(context)!;
+    final time = timeFormat.format(notification.spawnDateTime);
+    final when = notification.type == NotificationType.DAILY
+        ? time
+        : '${DateFormat('yyyy-MM-dd').format(notification.spawnDateTime)} $time';
+    final description = notification.offset.inMinutes > 0
+        ? strings.notificationBefore(notification.offset.inMinutes, when)
+        : strings.notificationAt(when);
 
     return Material(
       color: Colors.transparent,
@@ -136,17 +141,15 @@ class _NotificationRow extends StatelessWidget {
           barrierDismissible: false,
           builder: (BuildContext context) {
             return AlertDialog(
-              title: Text('Remove scheduled notification'),
-              content: Text(
-                'Are you sure that you want to remove this scheduled notification?',
-              ),
+              title: Text(strings.removeScheduledNotification),
+              content: Text(strings.removeScheduledNotificationConfirmation),
               actions: <Widget>[
                 TextButton(
-                  child: Text('Cancel', style: TextStyle(fontSize: 18.0)),
+                  child: Text(strings.cancel, style: TextStyle(fontSize: 18.0)),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
                 TextButton(
-                  child: Text('Remove', style: TextStyle(fontSize: 18.0)),
+                  child: Text(strings.remove, style: TextStyle(fontSize: 18.0)),
                   onPressed: () async {
                     Navigator.of(context).pop();
 
@@ -177,16 +180,10 @@ class _NotificationRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (notification.type == NotificationType.DAILY)
-                        Text(
-                          '$leading ${timeFormat.format(notification.spawnDateTime)}',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        )
-                      else
-                        Text(
-                          '$leading $date ${timeFormat.format(notification.spawnDateTime)}',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
+                      Text(
+                        description,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
                     ],
                   ),
                 ),

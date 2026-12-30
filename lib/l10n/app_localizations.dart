@@ -713,6 +713,48 @@ abstract class AppLocalizations {
   /// **'All data in the GW2 Companion app is retrieved from the official Guild Wars 2 API.\nSome achievements and masteries are currently missing from the API, causing the total points to differ from the in-game number.\nOnce ArenaNet updates the API to include the missing achievements and masteries, these should automatically appear in the app.'**
   String get faqProgressAnswer;
 
+  /// No description provided for @noScheduledNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications scheduled'**
+  String get noScheduledNotifications;
+
+  /// No description provided for @noEventNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications scheduled for this event'**
+  String get noEventNotifications;
+
+  /// No description provided for @notificationBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{1 minute before {when}} other{{minutes} minutes before {when}}}'**
+  String notificationBefore(int minutes, String when);
+
+  /// No description provided for @notificationAt.
+  ///
+  /// In en, this message translates to:
+  /// **'When spawning at {when}'**
+  String notificationAt(String when);
+
+  /// No description provided for @removeScheduledNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove scheduled notification'**
+  String get removeScheduledNotification;
+
+  /// No description provided for @removeScheduledNotificationConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure that you want to remove this scheduled notification?'**
+  String get removeScheduledNotificationConfirmation;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

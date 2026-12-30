@@ -351,6 +351,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faqProgressAnswer => 'All data in the GW2 Companion app is retrieved from the official Guild Wars 2 API.\nSome achievements and masteries are currently missing from the API, causing the total points to differ from the in-game number.\nOnce ArenaNet updates the API to include the missing achievements and masteries, these should automatically appear in the app.';
 
   @override
+  String get noScheduledNotifications => 'No notifications scheduled';
+
+  @override
+  String get noEventNotifications => 'No notifications scheduled for this event';
+
+  @override
+  String notificationBefore(int minutes, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes before $when',
+      one: '1 minute before $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationAt(String when) {
+    return 'When spawning at $when';
+  }
+
+  @override
+  String get removeScheduledNotification => 'Remove scheduled notification';
+
+  @override
+  String get removeScheduledNotificationConfirmation => 'Are you sure that you want to remove this scheduled notification?';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
   String get enterKeyQr => 'Enter Api Key by Qr Code';
 
   @override

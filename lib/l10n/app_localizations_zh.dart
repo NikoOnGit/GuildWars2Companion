@@ -339,6 +339,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faqProgressAnswer => 'GW2 Companion 的所有数据均来自激战2官方 API。\n部分成就和专精目前未包含在 API 中，因此总数可能与游戏内不同。\nArenaNet 将缺失的成就和专精加入 API 后，它们应会自动显示在应用中。';
 
   @override
+  String get noScheduledNotifications => '没有计划的通知';
+
+  @override
+  String get noEventNotifications => '此事件没有计划的通知';
+
+  @override
+  String notificationBefore(int minutes, String when) {
+    return '$when 前 $minutes 分钟';
+  }
+
+  @override
+  String notificationAt(String when) {
+    return '$when 出现时';
+  }
+
+  @override
+  String get removeScheduledNotification => '移除计划的通知';
+
+  @override
+  String get removeScheduledNotificationConfirmation => '确定要移除此计划的通知吗？';
+
+  @override
+  String get remove => '移除';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override
