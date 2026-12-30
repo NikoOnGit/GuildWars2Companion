@@ -40,6 +40,10 @@ Mastery headings, detail labels, missing-track notices and progress retry messag
 
 Progression navigation, the favorite and category headings, and the general mastery/achievement outage messages are translated. Detailed achievement warnings and screens remain incomplete.
 
+The progression navigation change broke three achievement availability tests, because their test app had no localization setup. It was pushed without a full test run; the tests are fixed now.
+
+Item search is implemented on `feature/item-search` (Bank page, "Search items"). It is read-only and searches bank, shared inventory, material storage, character inventories and equipment. Decisions and untested areas are listed in `future-feature-plans.md`. The full suite passes (338 tests); it has not been reviewed on a device.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

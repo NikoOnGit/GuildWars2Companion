@@ -183,5 +183,18 @@
   "keyInstructionsPermissions": "Gib auf der nächsten Seite einen Namen für den Schlüssel ein und wähle die Daten aus, auf die die App zugreifen darf.",
   "keyInstructionsRecommendation": "Für das beste Nutzungserlebnis empfehlen wir, alle Optionen auszuwählen.",
   "keyInstructionsPrivacy": "Die App kann nur die ausgewählten Informationen abrufen. Sie kann keine Änderungen an deinem Konto vornehmen. Die abgerufenen Informationen bleiben auf deinem Telefon und werden nicht weitergegeben.",
-  "keyInstructionsFinish": "Kopiere den erstellten API-Schlüssel in die App oder scanne den QR-Code."
+  "keyInstructionsFinish": "Kopiere den erstellten API-Schlüssel in die App oder scanne den QR-Code.",
+  "searchItems": "Gegenstände suchen",
+  "itemSearchHint": "Gegenstandsname oder ID",
+  "itemSearchPrompt": "Gib einen Gegenstandsnamen oder eine ID ein, um Bank, Materialien und Charaktere zu durchsuchen.",
+  "itemSearchNoMatches": "Keine passenden Gegenstände gefunden.",
+  "itemSearchNoMatchesIncomplete": "Keine Treffer in den bisher durchsuchten Gegenständen. Die Suche ist unvollständig.",
+  "itemSearchLoading": "Wird noch geladen: {locations}",
+  "itemSearchUnavailable": "Konnte nicht geladen werden: {locations}",
+  "itemSearchNoPermission": "Nicht durchsucht (fehlende API-Schlüssel-Berechtigung): {locations}",
+  "itemSearchMissingDetails": "Einige Gegenstandsdetails sind nicht verfügbar. Suche nach der ID, um diese Gegenstände zu finden.",
+  "itemSearchQuantity": "Anzahl: {count}",
+  "unknownItem": "Gegenstand {id}",
+  "characterInventory": "{name}: Inventar",
+  "characterEquipment": "{name}: Ausrüstung"
 }

@@ -1204,6 +1204,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After creating a new api key, copy and paste the key in the app, or scan the qr code.'**
   String get keyInstructionsFinish;
+
+  /// No description provided for @searchItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items'**
+  String get searchItems;
+
+  /// No description provided for @itemSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name or ID'**
+  String get itemSearchHint;
+
+  /// No description provided for @itemSearchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an item name or ID to search your bank, materials and characters.'**
+  String get itemSearchPrompt;
+
+  /// No description provided for @itemSearchNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching items found.'**
+  String get itemSearchNoMatches;
+
+  /// No description provided for @itemSearchNoMatchesIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches in the items searched so far. The search is incomplete.'**
+  String get itemSearchNoMatchesIncomplete;
+
+  /// No description provided for @itemSearchLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Still loading: {locations}'**
+  String itemSearchLoading(String locations);
+
+  /// No description provided for @itemSearchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be loaded: {locations}'**
+  String itemSearchUnavailable(String locations);
+
+  /// No description provided for @itemSearchNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Not searched (missing API key permission): {locations}'**
+  String itemSearchNoPermission(String locations);
+
+  /// No description provided for @itemSearchMissingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Some item details are unavailable. Search by ID to find those items.'**
+  String get itemSearchMissingDetails;
+
+  /// No description provided for @itemSearchQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity: {count}'**
+  String itemSearchQuantity(int count);
+
+  /// No description provided for @unknownItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {id}'**
+  String unknownItem(int id);
+
+  /// No description provided for @characterInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: inventory'**
+  String characterInventory(String name);
+
+  /// No description provided for @characterEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: equipment'**
+  String characterEquipment(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

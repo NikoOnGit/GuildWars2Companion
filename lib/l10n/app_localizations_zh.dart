@@ -599,4 +599,57 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get keyInstructionsFinish => '创建 API 密钥后，将其复制并粘贴到应用中，或扫描二维码。';
+
+  @override
+  String get searchItems => '搜索物品';
+
+  @override
+  String get itemSearchHint => '物品名称或 ID';
+
+  @override
+  String get itemSearchPrompt => '输入物品名称或 ID，在银行、材料和角色中搜索。';
+
+  @override
+  String get itemSearchNoMatches => '未找到匹配的物品。';
+
+  @override
+  String get itemSearchNoMatchesIncomplete => '目前已搜索的物品中没有匹配项。搜索结果不完整。';
+
+  @override
+  String itemSearchLoading(String locations) {
+    return '仍在加载：$locations';
+  }
+
+  @override
+  String itemSearchUnavailable(String locations) {
+    return '无法加载：$locations';
+  }
+
+  @override
+  String itemSearchNoPermission(String locations) {
+    return '未搜索（API 密钥缺少权限）：$locations';
+  }
+
+  @override
+  String get itemSearchMissingDetails => '部分物品详情不可用。请按 ID 搜索这些物品。';
+
+  @override
+  String itemSearchQuantity(int count) {
+    return '数量：$count';
+  }
+
+  @override
+  String unknownItem(int id) {
+    return '物品 $id';
+  }
+
+  @override
+  String characterInventory(String name) {
+    return '$name：背包';
+  }
+
+  @override
+  String characterEquipment(String name) {
+    return '$name：装备';
+  }
 }

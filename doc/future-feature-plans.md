@@ -1,16 +1,27 @@
 # Future feature plans
 
-These are proposed incremental plans, not implemented features. Decisions below are defaults for review and may change after investigation.
+Incremental plans for new features. Item search has a first implementation; farm tracking is not implemented. Decisions below are defaults for review.
 
 ## Item search
 
 **Goal:** find an item across accessible account storage and character inventories without changing existing items or settings.
 
-- [ ] Inventory the existing bank, shared inventory, materials and character data, permissions, caching and account-switch behavior. Identify precisely which locations are available and whether equipped items can be searched reliably.
-- [ ] Define a normalized, in-memory search result containing the item ID, name when available, quantity and location. Preserve distinct locations and handle incomplete metadata without inventing names or totals.
-- [ ] Implement case-insensitive name and item-ID search over the currently selected account's accessible locations. Load locations independently and clearly identify unavailable, unsearched or permission-restricted locations.
-- [ ] Show results grouped by location, retaining quantities and available existing item details. Distinguish no matches from incomplete results; support retry without clearing data.
+- [x] Inventory the existing bank, shared inventory, materials and character data, permissions, caching and account-switch behavior. Identify precisely which locations are available and whether equipped items can be searched reliably.
+- [x] Define a normalized, in-memory search result containing the item ID, name when available, quantity and location. Preserve distinct locations and handle incomplete metadata without inventing names or totals.
+- [x] Implement case-insensitive name and item-ID search over the currently selected account's accessible locations. Load locations independently and clearly identify unavailable, unsearched or permission-restricted locations.
+- [x] Show results grouped by location, retaining quantities and available existing item details. Distinguish no matches from incomplete results; support retry without clearing data.
 - [ ] Test partial failures, missing metadata, empty inventories, account changes, duplicate items and large inventories. Review narrow and enlarged-text layouts on Android.
+  - Automated tests cover grouping, duplicates, source statuses, loading, and retry at 320px with enlarged French text.
+  - Not tested: account switching, large inventories, real account data, on-device layout.
+
+**Decisions made during implementation (please review):**
+
+- Entry point is a "Search items" button on the Bank page, shown with the `inventories` permission.
+- Character inventories and equipment need both `characters` and `inventories`.
+- Matching is a case-insensitive name substring or an exact item ID. Skin names are not searched. There is no search history.
+- Locations are bank, shared inventory, material storage (count above zero), and each character's inventory and equipment.
+- Stacks with the same item ID are merged per location; the first stack's skin and upgrades are shown.
+- Equipment lists overlap between tabs, so an equipped item counts as the highest number found in any single list, not the sum.
 
 **Decisions for review:** Search is read-only and account-scoped. It searches only locations actually fetched and permitted; no background collection or persistent search history is assumed. Start with current data, not trading-post prices or automatically moving items. Include equipped items only if investigation confirms a reliable source and a clear location label.
 

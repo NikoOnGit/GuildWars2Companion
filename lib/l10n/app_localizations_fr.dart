@@ -617,4 +617,57 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get keyInstructionsFinish => 'Une fois la clé API créée, copiez-la dans l’application ou scannez le code QR.';
+
+  @override
+  String get searchItems => 'Rechercher des objets';
+
+  @override
+  String get itemSearchHint => 'Nom ou ID de l’objet';
+
+  @override
+  String get itemSearchPrompt => 'Saisissez le nom ou l’ID d’un objet pour le chercher dans la banque, les matériaux et les personnages.';
+
+  @override
+  String get itemSearchNoMatches => 'Aucun objet correspondant.';
+
+  @override
+  String get itemSearchNoMatchesIncomplete => 'Aucun résultat dans les objets consultés jusqu’ici. La recherche est incomplète.';
+
+  @override
+  String itemSearchLoading(String locations) {
+    return 'Chargement en cours : $locations';
+  }
+
+  @override
+  String itemSearchUnavailable(String locations) {
+    return 'Chargement impossible : $locations';
+  }
+
+  @override
+  String itemSearchNoPermission(String locations) {
+    return 'Non consulté (autorisation manquante dans la clé API) : $locations';
+  }
+
+  @override
+  String get itemSearchMissingDetails => 'Certains détails d’objets sont indisponibles. Cherchez ces objets par ID.';
+
+  @override
+  String itemSearchQuantity(int count) {
+    return 'Quantité : $count';
+  }
+
+  @override
+  String unknownItem(int id) {
+    return 'Objet $id';
+  }
+
+  @override
+  String characterInventory(String name) {
+    return '$name : inventaire';
+  }
+
+  @override
+  String characterEquipment(String name) {
+    return '$name : équipement';
+  }
 }

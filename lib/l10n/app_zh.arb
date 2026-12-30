@@ -183,5 +183,18 @@
   "keyInstructionsPermissions": "在下一页输入密钥名称，并选择允许应用访问的信息。",
   "keyInstructionsRecommendation": "为获得最佳体验，建议选择所有选项。",
   "keyInstructionsPrivacy": "应用只能读取所选信息，无法修改你的账户。获取的信息会保留在手机上，不会被分享。",
-  "keyInstructionsFinish": "创建 API 密钥后，将其复制并粘贴到应用中，或扫描二维码。"
+  "keyInstructionsFinish": "创建 API 密钥后，将其复制并粘贴到应用中，或扫描二维码。",
+  "searchItems": "搜索物品",
+  "itemSearchHint": "物品名称或 ID",
+  "itemSearchPrompt": "输入物品名称或 ID，在银行、材料和角色中搜索。",
+  "itemSearchNoMatches": "未找到匹配的物品。",
+  "itemSearchNoMatchesIncomplete": "目前已搜索的物品中没有匹配项。搜索结果不完整。",
+  "itemSearchLoading": "仍在加载：{locations}",
+  "itemSearchUnavailable": "无法加载：{locations}",
+  "itemSearchNoPermission": "未搜索（API 密钥缺少权限）：{locations}",
+  "itemSearchMissingDetails": "部分物品详情不可用。请按 ID 搜索这些物品。",
+  "itemSearchQuantity": "数量：{count}",
+  "unknownItem": "物品 {id}",
+  "characterInventory": "{name}：背包",
+  "characterEquipment": "{name}：装备"
 }

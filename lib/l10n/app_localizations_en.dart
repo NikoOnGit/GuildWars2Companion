@@ -617,4 +617,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyInstructionsFinish => 'After creating a new api key, copy and paste the key in the app, or scan the qr code.';
+
+  @override
+  String get searchItems => 'Search items';
+
+  @override
+  String get itemSearchHint => 'Item name or ID';
+
+  @override
+  String get itemSearchPrompt => 'Enter an item name or ID to search your bank, materials and characters.';
+
+  @override
+  String get itemSearchNoMatches => 'No matching items found.';
+
+  @override
+  String get itemSearchNoMatchesIncomplete => 'No matches in the items searched so far. The search is incomplete.';
+
+  @override
+  String itemSearchLoading(String locations) {
+    return 'Still loading: $locations';
+  }
+
+  @override
+  String itemSearchUnavailable(String locations) {
+    return 'Could not be loaded: $locations';
+  }
+
+  @override
+  String itemSearchNoPermission(String locations) {
+    return 'Not searched (missing API key permission): $locations';
+  }
+
+  @override
+  String get itemSearchMissingDetails => 'Some item details are unavailable. Search by ID to find those items.';
+
+  @override
+  String itemSearchQuantity(int count) {
+    return 'Quantity: $count';
+  }
+
+  @override
+  String unknownItem(int id) {
+    return 'Item $id';
+  }
+
+  @override
+  String characterInventory(String name) {
+    return '$name: inventory';
+  }
+
+  @override
+  String characterEquipment(String name) {
+    return '$name: equipment';
+  }
 }

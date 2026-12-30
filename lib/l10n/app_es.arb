@@ -183,5 +183,18 @@
   "keyInstructionsPermissions": "En la siguiente página, introduce un nombre para la clave y selecciona a qué información podrá acceder la aplicación.",
   "keyInstructionsRecommendation": "Recomendamos seleccionar todas las opciones para obtener la mejor experiencia.",
   "keyInstructionsPrivacy": "La aplicación solo puede consultar la información seleccionada. No puede modificar tu cuenta y la información obtenida permanecerá en tu teléfono sin compartirse.",
-  "keyInstructionsFinish": "Cuando hayas creado la clave de API, cópiala y pégala en la aplicación o escanea el código QR."
+  "keyInstructionsFinish": "Cuando hayas creado la clave de API, cópiala y pégala en la aplicación o escanea el código QR.",
+  "searchItems": "Buscar objetos",
+  "itemSearchHint": "Nombre o ID del objeto",
+  "itemSearchPrompt": "Escribe el nombre o la ID de un objeto para buscarlo en el banco, los materiales y los personajes.",
+  "itemSearchNoMatches": "No se han encontrado objetos.",
+  "itemSearchNoMatchesIncomplete": "No hay coincidencias en los objetos consultados hasta ahora. La búsqueda está incompleta.",
+  "itemSearchLoading": "Cargando: {locations}",
+  "itemSearchUnavailable": "No se ha podido cargar: {locations}",
+  "itemSearchNoPermission": "No consultado (falta un permiso de la clave de API): {locations}",
+  "itemSearchMissingDetails": "Faltan detalles de algunos objetos. Búscalos por ID.",
+  "itemSearchQuantity": "Cantidad: {count}",
+  "unknownItem": "Objeto {id}",
+  "characterInventory": "{name}: inventario",
+  "characterEquipment": "{name}: equipamiento"
 }

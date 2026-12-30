@@ -37,6 +37,8 @@ App localization is being added incrementally. Translations are independent of A
 | Trading Post | German: Handelsposten; Spanish: Bazar; French: Comptoir; Chinese: 交易行 | Confirm the official localized game terminology and the shortened tab labels. |
 | Masteries / mastery points | German: Beherrschungen / Beherrschungspunkte; Spanish: dominios / puntos de dominio; French: maîtrises / points de maîtrise; Chinese: 专精 / 专精点数 | Confirm game terminology and natural usage. Expansion product names retain their existing spelling. |
 
+The item search strings (keys `searchItems`, `itemSearch*`, `unknownItem`, `characterInventory` and `characterEquipment`) are new drafts. Check the terms for bank, material storage, shared inventory and equipment.
+
 All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.
 
 The localized Astral Acclaim names were checked against public currency 63 in the GW2 API on 2026-12-30. This does not verify the surrounding translated wording.

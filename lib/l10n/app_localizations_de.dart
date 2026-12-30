@@ -617,4 +617,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keyInstructionsFinish => 'Kopiere den erstellten API-Schlüssel in die App oder scanne den QR-Code.';
+
+  @override
+  String get searchItems => 'Gegenstände suchen';
+
+  @override
+  String get itemSearchHint => 'Gegenstandsname oder ID';
+
+  @override
+  String get itemSearchPrompt => 'Gib einen Gegenstandsnamen oder eine ID ein, um Bank, Materialien und Charaktere zu durchsuchen.';
+
+  @override
+  String get itemSearchNoMatches => 'Keine passenden Gegenstände gefunden.';
+
+  @override
+  String get itemSearchNoMatchesIncomplete => 'Keine Treffer in den bisher durchsuchten Gegenständen. Die Suche ist unvollständig.';
+
+  @override
+  String itemSearchLoading(String locations) {
+    return 'Wird noch geladen: $locations';
+  }
+
+  @override
+  String itemSearchUnavailable(String locations) {
+    return 'Konnte nicht geladen werden: $locations';
+  }
+
+  @override
+  String itemSearchNoPermission(String locations) {
+    return 'Nicht durchsucht (fehlende API-Schlüssel-Berechtigung): $locations';
+  }
+
+  @override
+  String get itemSearchMissingDetails => 'Einige Gegenstandsdetails sind nicht verfügbar. Suche nach der ID, um diese Gegenstände zu finden.';
+
+  @override
+  String itemSearchQuantity(int count) {
+    return 'Anzahl: $count';
+  }
+
+  @override
+  String unknownItem(int id) {
+    return 'Gegenstand $id';
+  }
+
+  @override
+  String characterInventory(String name) {
+    return '$name: Inventar';
+  }
+
+  @override
+  String characterEquipment(String name) {
+    return '$name: Ausrüstung';
+  }
 }

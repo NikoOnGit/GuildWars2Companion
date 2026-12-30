@@ -617,4 +617,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get keyInstructionsFinish => 'Cuando hayas creado la clave de API, cópiala y pégala en la aplicación o escanea el código QR.';
+
+  @override
+  String get searchItems => 'Buscar objetos';
+
+  @override
+  String get itemSearchHint => 'Nombre o ID del objeto';
+
+  @override
+  String get itemSearchPrompt => 'Escribe el nombre o la ID de un objeto para buscarlo en el banco, los materiales y los personajes.';
+
+  @override
+  String get itemSearchNoMatches => 'No se han encontrado objetos.';
+
+  @override
+  String get itemSearchNoMatchesIncomplete => 'No hay coincidencias en los objetos consultados hasta ahora. La búsqueda está incompleta.';
+
+  @override
+  String itemSearchLoading(String locations) {
+    return 'Cargando: $locations';
+  }
+
+  @override
+  String itemSearchUnavailable(String locations) {
+    return 'No se ha podido cargar: $locations';
+  }
+
+  @override
+  String itemSearchNoPermission(String locations) {
+    return 'No consultado (falta un permiso de la clave de API): $locations';
+  }
+
+  @override
+  String get itemSearchMissingDetails => 'Faltan detalles de algunos objetos. Búscalos por ID.';
+
+  @override
+  String itemSearchQuantity(int count) {
+    return 'Cantidad: $count';
+  }
+
+  @override
+  String unknownItem(int id) {
+    return 'Objeto $id';
+  }
+
+  @override
+  String characterInventory(String name) {
+    return '$name: inventario';
+  }
+
+  @override
+  String characterEquipment(String name) {
+    return '$name: equipamiento';
+  }
 }
