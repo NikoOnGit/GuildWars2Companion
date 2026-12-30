@@ -237,6 +237,13 @@ void main() {
     expect(french.characterPlaytime(2), '2 heures de jeu');
   });
 
+  test('trading quantities can be reordered by locale', () {
+    final english = lookupAppLocalizations(const Locale('en'));
+    final chinese = lookupAppLocalizations(const Locale('zh'));
+    expect(english.quantityOrdered('12'), '12 Ordered');
+    expect(chinese.quantityOrdered('12'), '求购 12');
+  });
+
   testWidgets('home feature links show translated labels', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

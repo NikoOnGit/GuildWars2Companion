@@ -911,6 +911,42 @@ abstract class AppLocalizations {
   /// **'Item {id}\nQuantity: {count}\nDetails unavailable'**
   String deliveryItemUnavailable(int id, int count);
 
+  /// No description provided for @buyers.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers'**
+  String get buyers;
+
+  /// No description provided for @sellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers'**
+  String get sellers;
+
+  /// No description provided for @noOrdersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders found'**
+  String get noOrdersFound;
+
+  /// No description provided for @quantityOrdered.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} Ordered'**
+  String quantityOrdered(String quantity);
+
+  /// No description provided for @quantityAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} Available'**
+  String quantityAvailable(String quantity);
+
+  /// No description provided for @errorLoadingListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the listings'**
+  String get errorLoadingListings;
+
   /// No description provided for @enterKeyQr.
   ///
   /// In en, this message translates to:

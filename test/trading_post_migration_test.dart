@@ -189,6 +189,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('French listings identify buyers and empty offers', (
+    tester,
+  ) async {
+    final dio = Dio();
+    addTearDown(dio.close);
+    final items = _ItemService(dio);
+    final bloc = TradingPostBloc(
+      tradingPostRepository: TradingPostRepository(
+        tradingPostService: _TradingService(dio),
+        itemService: items,
+      ),
+    );
+    addTearDown(bloc.close);
+    final loaded = bloc.stream.firstWhere((s) => s is LoadedTradingPostState);
+    bloc.add(LoadTradingPostEvent());
+    await loaded;
+    bloc.add(LoadTradingPostListingsEvent(itemId: 42));
+    final item = (await items.getItems([42])).single;
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TradingPostItemPage(item: item),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Acheteurs'), findsOneWidget);
+    expect(find.text('Aucune commande trouvée'), findsOneWidget);
+    await tester.tap(find.text('Vendeurs'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aucun objet trouvé'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('current transactions and price offers retain optional fields', () {
     final current = transaction(1, 42);
     expect(current.purchased, isNull);
@@ -491,7 +532,15 @@ void main() {
         await tester.pumpWidget(
           BlocProvider.value(
             value: bloc,
-            child: MaterialApp(home: TradingPostItemPage(item: item)),
+            child: MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: [
+                ...GlobalMaterialLocalizations.delegates,
+                ...AppLocalizations.localizationsDelegates,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: TradingPostItemPage(item: item),
+            ),
           ),
         );
         await tester.pumpAndSettle();

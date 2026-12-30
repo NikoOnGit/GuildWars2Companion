@@ -34,7 +34,7 @@ The FAQ question and answer and scheduled-notification list, timing labels and r
 
 Cache settings labels, count states, explanatory text and confirmation are translated. Cache clearing was exercised only against test fakes; no emulator or user data was cleared.
 
-Trading Post overview tabs, unavailable-section notices, retries and the expandable delivery panel are translated. Individual listing details remain English; terminology for the Trading Post and shortened tabs needs review.
+Trading Post overview tabs, unavailable-section notices, retries, the expandable delivery panel and listing labels are translated. Item detail pages linked from listings remain to be translated; terminology for the Trading Post and shortened tabs needs review.
 
 ## Status
 

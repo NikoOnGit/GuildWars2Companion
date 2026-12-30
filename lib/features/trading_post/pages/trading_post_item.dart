@@ -12,6 +12,7 @@ import 'package:guildwars2_companion/features/item/pages/item.dart';
 import 'package:guildwars2_companion/features/trading_post/bloc/bloc.dart';
 import 'package:guildwars2_companion/features/trading_post/models/listing_offer.dart';
 import 'package:guildwars2_companion/features/trading_post/models/transaction.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class TradingPostItemPage extends StatelessWidget {
   final Item item;
@@ -21,6 +22,7 @@ class TradingPostItemPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -79,8 +81,18 @@ class TradingPostItemPage extends StatelessWidget {
                 unselectedLabelColor: Color(0xFFE0E0E0),
                 indicatorColor: Colors.white,
                 tabs: [
-                  Tab(child: Text('Buyers', style: TextStyle(fontSize: 16.0))),
-                  Tab(child: Text('Sellers', style: TextStyle(fontSize: 16.0))),
+                  Tab(
+                    child: Text(
+                      strings.buyers,
+                      style: TextStyle(fontSize: 16.0),
+                    ),
+                  ),
+                  Tab(
+                    child: Text(
+                      strings.sellers,
+                      style: TextStyle(fontSize: 16.0),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -91,6 +103,7 @@ class TradingPostItemPage extends StatelessWidget {
                     return Center(
                       child: CompanionError(
                         title: 'the listings',
+                        localizedMessage: strings.errorLoadingListings,
                         onTryAgain: () => _reloadListings(context),
                       ),
                     );
@@ -106,6 +119,7 @@ class TradingPostItemPage extends StatelessWidget {
                       return Center(
                         child: CompanionError(
                           title: 'the listings',
+                          localizedMessage: strings.errorLoadingListings,
                           onTryAgain: () => _reloadListings(context),
                         ),
                       );
@@ -114,6 +128,7 @@ class TradingPostItemPage extends StatelessWidget {
                       return Center(
                         child: CompanionError(
                           title: 'the listings',
+                          localizedMessage: strings.errorLoadingListings,
                           onTryAgain: () => BlocProvider.of<TradingPostBloc>(
                             context,
                           ).add(LoadTradingPostListingsEvent(itemId: item.id)),
@@ -125,15 +140,15 @@ class TradingPostItemPage extends StatelessWidget {
                         children: <Widget>[
                           _ListingTab(
                             offers: listing.buys,
-                            type: 'Ordered',
-                            errorMessage: 'No orders found',
+                            isBuy: true,
+                            errorMessage: strings.noOrdersFound,
                             item: item,
                             orderValue: orderValue,
                           ),
                           _ListingTab(
                             offers: listing.sells,
-                            type: 'Available',
-                            errorMessage: 'No items found',
+                            isBuy: false,
+                            errorMessage: strings.noItemsFound,
                             item: item,
                             orderValue: orderValue,
                           ),
@@ -174,19 +189,20 @@ class _ListingTab extends StatelessWidget {
   final List<ListingOffer> offers;
   final Item item;
   final int? orderValue;
-  final String type;
+  final bool isBuy;
   final String errorMessage;
 
   _ListingTab({
     required this.offers,
     required this.item,
     required this.orderValue,
-    required this.type,
+    required this.isBuy,
     required this.errorMessage,
   });
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     if (offers.isEmpty) {
       return RefreshIndicator(
         backgroundColor: Theme.of(context).colorScheme.secondary,
@@ -233,7 +249,13 @@ class _ListingTab extends StatelessWidget {
                     : null,
                 padding: EdgeInsets.symmetric(horizontal: 8.0),
                 child: CompanionInfoRow(
-                  header: '${GuildWarsUtil.intToString(o.quantity)} $type',
+                  header: isBuy
+                      ? strings.quantityOrdered(
+                          GuildWarsUtil.intToString(o.quantity),
+                        )
+                      : strings.quantityAvailable(
+                          GuildWarsUtil.intToString(o.quantity),
+                        ),
                   widget: CompanionCoin(o.unitPrice),
                 ),
               ),

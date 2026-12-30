@@ -464,6 +464,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get buyers => 'Buyers';
+
+  @override
+  String get sellers => 'Sellers';
+
+  @override
+  String get noOrdersFound => 'No orders found';
+
+  @override
+  String quantityOrdered(String quantity) {
+    return '$quantity Ordered';
+  }
+
+  @override
+  String quantityAvailable(String quantity) {
+    return '$quantity Available';
+  }
+
+  @override
+  String get errorLoadingListings => 'Something went wrong while loading the listings';
+
+  @override
   String get enterKeyQr => 'Enter Api Key by Qr Code';
 
   @override

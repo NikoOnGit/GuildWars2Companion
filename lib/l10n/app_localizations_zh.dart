@@ -446,6 +446,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get buyers => '买家';
+
+  @override
+  String get sellers => '卖家';
+
+  @override
+  String get noOrdersFound => '未找到订单';
+
+  @override
+  String quantityOrdered(String quantity) {
+    return '求购 $quantity';
+  }
+
+  @override
+  String quantityAvailable(String quantity) {
+    return '在售 $quantity';
+  }
+
+  @override
+  String get errorLoadingListings => '加载交易报价时出错';
+
+  @override
   String get enterKeyQr => '通过二维码输入 API 密钥';
 
   @override

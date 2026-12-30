@@ -464,6 +464,28 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get buyers => 'Käufer';
+
+  @override
+  String get sellers => 'Verkäufer';
+
+  @override
+  String get noOrdersFound => 'Keine Bestellungen gefunden';
+
+  @override
+  String quantityOrdered(String quantity) {
+    return '$quantity bestellt';
+  }
+
+  @override
+  String quantityAvailable(String quantity) {
+    return '$quantity verfügbar';
+  }
+
+  @override
+  String get errorLoadingListings => 'Beim Laden der Angebote ist ein Fehler aufgetreten';
+
+  @override
   String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
 
   @override
