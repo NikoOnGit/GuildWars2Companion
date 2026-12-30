@@ -196,4 +196,72 @@ class AppLocalizationsZh extends AppLocalizations {
   String inDays(int days) {
     return '$days 天后';
   }
+
+  @override
+  String get enterKeyQr => '通过二维码输入 API 密钥';
+
+  @override
+  String get enterKeyText => '以文本形式输入 API 密钥';
+
+  @override
+  String get getApiKey => '如何获取 API 密钥？';
+
+  @override
+  String get settings => '设置';
+
+  @override
+  String get addApiKeyTitle => '添加激战2 API 密钥';
+
+  @override
+  String get apiKey => 'API 密钥';
+
+  @override
+  String get add => '添加';
+
+  @override
+  String get noApiKeys => '未找到 API 密钥';
+
+  @override
+  String get addKeyHint => '使用右下角的按钮添加密钥。';
+
+  @override
+  String get scanQrCode => '扫描二维码';
+
+  @override
+  String get cameraWaiting => '等待时间过长？应用可能没有使用相机的权限。';
+
+  @override
+  String get cameraUnavailable => '相机不可用。请检查相机权限后重试。';
+
+  @override
+  String get checkingApiKey => '正在检查 API 密钥...';
+
+  @override
+  String get dateUnavailable => '日期不可用';
+
+  @override
+  String dateAdded(String date) {
+    return '添加日期：$date';
+  }
+
+  @override
+  String get keyInstructionsIntro => '使用激战2伴侣应用需要在 ArenaNet 网站上创建个人 API 密钥：';
+
+  @override
+  String get instructions => '操作说明';
+
+  @override
+  String get keyInstructionsCreate => '打开上方网站，点击“新建密钥”以创建密钥。';
+
+  @override
+  String get keyInstructionsPermissions => '在下一页输入密钥名称，并选择允许应用访问的信息。';
+
+  @override
+  String get keyInstructionsRecommendation => '为获得最佳体验，建议选择所有选项。';
+
+  @override
+  String get keyInstructionsPrivacy => '应用只能读取所选信息，无法修改你的账户。获取的信息会保留在手机上，不会被分享。';
+
+  @override
+  String get keyInstructionsFinish => '创建 API 密钥后，将其复制并粘贴到应用中，或扫描二维码。';
 }

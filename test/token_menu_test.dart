@@ -10,6 +10,7 @@ import 'package:guildwars2_companion/features/account/pages/token.dart';
 import 'package:guildwars2_companion/features/account/repositories/account.dart';
 import 'package:guildwars2_companion/features/account/services/account.dart';
 import 'package:guildwars2_companion/features/account/services/token.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'support/account_fixture.dart';
 import 'support/fake_mobile_scanner_platform.dart';
@@ -44,6 +45,48 @@ class _AccountRepository extends AccountRepository {
 }
 
 void main() {
+  testWidgets('French account menu and key guidance are localized', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final bloc = AccountBloc(accountRepository: _AccountRepository());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      BlocProvider<AccountBloc>.value(
+        value: bloc,
+        child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: const TextScaler.linear(1.2),
+            ),
+            child: child!,
+          ),
+          home: TokenPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Aucune clé API trouvée'), findsOneWidget);
+    await tester.tap(find.byType(AnimatedIcon));
+    await tester.pumpAndSettle();
+    expect(find.text('Saisir une clé API en texte'), findsOneWidget);
+    await tester.tap(find.text('Comment obtenir une clé API ?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Instructions'), findsOneWidget);
+    expect(find.textContaining('clé API personnelle'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('menu retains all actions and adds a manually entered key', (
     tester,
   ) async {
@@ -52,7 +95,15 @@ void main() {
     await tester.pumpWidget(
       BlocProvider<AccountBloc>.value(
         value: bloc,
-        child: MaterialApp(home: TokenPage()),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TokenPage(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -86,7 +137,15 @@ void main() {
     await tester.pumpWidget(
       BlocProvider<AccountBloc>.value(
         value: bloc,
-        child: MaterialApp(home: TokenPage()),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TokenPage(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -115,7 +174,15 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: bloc,
-        child: MaterialApp(home: TokenPage()),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TokenPage(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

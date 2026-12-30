@@ -11,6 +11,7 @@ import 'package:guildwars2_companion/features/account/pages/qr_code.dart';
 import 'package:guildwars2_companion/features/account/repositories/account.dart';
 import 'package:guildwars2_companion/features/account/services/account.dart';
 import 'package:guildwars2_companion/features/account/services/token.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'support/account_fixture.dart';
 import 'support/fake_mobile_scanner_platform.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -63,7 +64,15 @@ void main() {
     await tester.pumpWidget(
       BlocProvider<AccountBloc>.value(
         value: bloc,
-        child: MaterialApp(home: QrCodePage()),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: QrCodePage(),
+        ),
       ),
     );
     await tester.pump();
@@ -117,7 +126,15 @@ void main() {
     await tester.pumpWidget(
       BlocProvider<AccountBloc>.value(
         value: bloc,
-        child: MaterialApp(home: const Scaffold(body: Text('Accounts'))),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: Text('Accounts')),
+        ),
       ),
     );
     await tester.pump();

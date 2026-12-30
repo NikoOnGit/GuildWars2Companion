@@ -202,4 +202,72 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get enterKeyQr => 'Introducir clave de API mediante código QR';
+
+  @override
+  String get enterKeyText => 'Introducir clave de API como texto';
+
+  @override
+  String get getApiKey => '¿Cómo obtengo una clave de API?';
+
+  @override
+  String get settings => 'Configuración';
+
+  @override
+  String get addApiKeyTitle => 'Añade tu clave de API de Guild Wars 2';
+
+  @override
+  String get apiKey => 'Clave de API';
+
+  @override
+  String get add => 'Añadir';
+
+  @override
+  String get noApiKeys => 'No se han encontrado claves de API';
+
+  @override
+  String get addKeyHint => 'Añade una con el botón de la esquina inferior derecha.';
+
+  @override
+  String get scanQrCode => 'Escanea tu código QR';
+
+  @override
+  String get cameraWaiting => '¿Tarda demasiado? Es posible que la aplicación no tenga permiso para usar la cámara.';
+
+  @override
+  String get cameraUnavailable => 'La cámara no está disponible. Comprueba el permiso de cámara e inténtalo de nuevo.';
+
+  @override
+  String get checkingApiKey => 'Comprobando la clave de API...';
+
+  @override
+  String get dateUnavailable => 'Fecha no disponible';
+
+  @override
+  String dateAdded(String date) {
+    return 'Añadida: $date';
+  }
+
+  @override
+  String get keyInstructionsIntro => 'Para usar Guild Wars 2 Companion, debes generar una clave de API personal en el sitio web de ArenaNet:';
+
+  @override
+  String get instructions => 'Instrucciones';
+
+  @override
+  String get keyInstructionsCreate => 'En la página indicada, pulsa «Nueva clave» para generar una clave.';
+
+  @override
+  String get keyInstructionsPermissions => 'En la siguiente página, introduce un nombre para la clave y selecciona a qué información podrá acceder la aplicación.';
+
+  @override
+  String get keyInstructionsRecommendation => 'Recomendamos seleccionar todas las opciones para obtener la mejor experiencia.';
+
+  @override
+  String get keyInstructionsPrivacy => 'La aplicación solo puede consultar la información seleccionada. No puede modificar tu cuenta y la información obtenida permanecerá en tu teléfono sin compartirse.';
+
+  @override
+  String get keyInstructionsFinish => 'Cuando hayas creado la clave de API, cópiala y pégala en la aplicación o escanea el código QR.';
 }

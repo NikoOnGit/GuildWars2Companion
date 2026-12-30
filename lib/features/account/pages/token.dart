@@ -9,10 +9,12 @@ import 'package:guildwars2_companion/features/configuration/pages/configuration.
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/features/account/pages/how_to.dart';
 import 'package:guildwars2_companion/features/account/pages/qr_code.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class TokenPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Scaffold(
       body: BlocConsumer<AccountBloc, AccountState>(
         listenWhen: (previous, current) => current is UnauthenticatedState,
@@ -86,7 +88,7 @@ class TokenPage extends StatelessWidget {
                     size: 18.0,
                   ),
                   backgroundColor: backgroundColor,
-                  labelWidget: _SpeedDailLabel(label: 'Enter Api Key by Qr Code'),
+                  labelWidget: _SpeedDailLabel(label: strings.enterKeyQr),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (context) => QrCodePage()
                   )),
@@ -98,7 +100,7 @@ class TokenPage extends StatelessWidget {
                     size: 18.0,
                   ),
                   backgroundColor: backgroundColor,
-                  labelWidget: _SpeedDailLabel(label: 'Enter Api Key by text'),
+                  labelWidget: _SpeedDailLabel(label: strings.enterKeyText),
                   onTap: () => _addTokenByText(context),
                 ),
                 SpeedDialChild(
@@ -108,7 +110,7 @@ class TokenPage extends StatelessWidget {
                     size: 18.0,
                   ),
                   backgroundColor: backgroundColorAccent,
-                  labelWidget: _SpeedDailLabel(label: 'How do I get an Api Key?'),
+                  labelWidget: _SpeedDailLabel(label: strings.getApiKey),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (context) => HowToTokenPage()
                   )),
@@ -120,7 +122,7 @@ class TokenPage extends StatelessWidget {
                     size: 18.0,
                   ),
                   backgroundColor: backgroundColorAccent,
-                  labelWidget: _SpeedDailLabel(label: 'Settings'),
+                  labelWidget: _SpeedDailLabel(label: strings.settings),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (context) => ConfigurationPage()
                   )),
@@ -141,18 +143,19 @@ class TokenPage extends StatelessWidget {
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        final strings = AppLocalizations.of(context)!;
         return AlertDialog(
-          title: Text('Add your Guild Wars 2 Api Key'),
+          title: Text(strings.addApiKeyTitle),
           content: TextField(
             controller: tokenFieldController,
             decoration: InputDecoration(
-              hintText: 'Api Key',
+              hintText: strings.apiKey,
             ),
           ),
           actions: <Widget>[
             TextButton(
               child: Text(
-                'Cancel',
+                strings.cancel,
                 style: TextStyle(
                   fontSize: 18.0
                 ),
@@ -163,7 +166,7 @@ class TokenPage extends StatelessWidget {
             ),
             TextButton(
               child: Text(
-                'Add',
+                strings.add,
                 style: TextStyle(
                   fontSize: 18.0
                 ),
@@ -184,6 +187,7 @@ class TokenPage extends StatelessWidget {
 class _NoTokenWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Padding(
       padding: EdgeInsets.all(8.0),
       child: Column(
@@ -192,14 +196,14 @@ class _NoTokenWarning extends StatelessWidget {
           Column(
             children: <Widget>[
               Text(
-                'No Api Keys found',
+                strings.noApiKeys,
                 style: TextStyle(
                   fontSize: 24.0,
                   fontWeight: FontWeight.w500
                 ),
               ),
               Text(
-                'Add one using the button in the bottom right corner.',
+                strings.addKeyHint,
                 style: TextStyle(
                   fontSize: 18.0,
                   fontWeight: FontWeight.w300
@@ -222,20 +226,27 @@ class _SpeedDailLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      borderRadius: BorderRadius.circular(7.0),
-      elevation: 2.0,
-      child: Container(
-        padding: EdgeInsets.all(6.0),
-        margin: EdgeInsets.only(right: 16.0),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(6.0)
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            fontWeight: FontWeight.w500
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: (MediaQuery.sizeOf(context).width - 112).clamp(0.0, double.infinity),
+      ),
+      child: Material(
+        borderRadius: BorderRadius.circular(7.0),
+        elevation: 2.0,
+        child: Container(
+          padding: EdgeInsets.all(6.0),
+          margin: EdgeInsets.only(right: 16.0),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(6.0)
+          ),
+          child: Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w500
+            ),
           ),
         ),
       ),

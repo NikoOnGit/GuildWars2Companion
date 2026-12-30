@@ -202,4 +202,72 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get enterKeyQr => 'API-Schlüssel per QR-Code eingeben';
+
+  @override
+  String get enterKeyText => 'API-Schlüssel als Text eingeben';
+
+  @override
+  String get getApiKey => 'Wie erhalte ich einen API-Schlüssel?';
+
+  @override
+  String get settings => 'Einstellungen';
+
+  @override
+  String get addApiKeyTitle => 'Guild Wars 2 API-Schlüssel hinzufügen';
+
+  @override
+  String get apiKey => 'API-Schlüssel';
+
+  @override
+  String get add => 'Hinzufügen';
+
+  @override
+  String get noApiKeys => 'Keine API-Schlüssel gefunden';
+
+  @override
+  String get addKeyHint => 'Füge über die Schaltfläche unten rechts einen hinzu.';
+
+  @override
+  String get scanQrCode => 'QR-Code scannen';
+
+  @override
+  String get cameraWaiting => 'Dauert es zu lange? Die App hat möglicherweise keine Kameraberechtigung.';
+
+  @override
+  String get cameraUnavailable => 'Kamera nicht verfügbar. Prüfe die Kameraberechtigung und versuche es erneut.';
+
+  @override
+  String get checkingApiKey => 'API-Schlüssel wird geprüft...';
+
+  @override
+  String get dateUnavailable => 'Datum nicht verfügbar';
+
+  @override
+  String dateAdded(String date) {
+    return 'Hinzugefügt: $date';
+  }
+
+  @override
+  String get keyInstructionsIntro => 'Für die Guild Wars 2 Companion App benötigst du einen persönlichen API-Schlüssel von der ArenaNet-Webseite:';
+
+  @override
+  String get instructions => 'Anleitung';
+
+  @override
+  String get keyInstructionsCreate => 'Öffne die oben genannte Webseite und wähle „Neuer Schlüssel“, um einen Schlüssel zu erstellen.';
+
+  @override
+  String get keyInstructionsPermissions => 'Gib auf der nächsten Seite einen Namen für den Schlüssel ein und wähle die Daten aus, auf die die App zugreifen darf.';
+
+  @override
+  String get keyInstructionsRecommendation => 'Für das beste Nutzungserlebnis empfehlen wir, alle Optionen auszuwählen.';
+
+  @override
+  String get keyInstructionsPrivacy => 'Die App kann nur die ausgewählten Informationen abrufen. Sie kann keine Änderungen an deinem Konto vornehmen. Die abgerufenen Informationen bleiben auf deinem Telefon und werden nicht weitergegeben.';
+
+  @override
+  String get keyInstructionsFinish => 'Kopiere den erstellten API-Schlüssel in die App oder scanne den QR-Code.';
 }

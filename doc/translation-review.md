@@ -32,6 +32,7 @@ App localization is being added incrementally. Translations are independent of A
 | Mastery level | German: Beherrschung | Shortened to fit the existing statistics card; confirm that the label remains clear. |
 | Meta Events | Spanish: Metaeventos; French: Méta-événements; Chinese: 地图事件 | Confirm the terms match each language's Guild Wars 2 community usage. |
 | Next birthday / numbered birthday | Spanish: Próximo cumpleaños / Cumpleaños n.º {number}; French: Prochain anniversaire / Anniversaire n° {number}; Chinese: 下次生日 / 第 {number} 个生日 | Confirm wording and numbering are natural in the character context. |
+| Create a new API key | German: Neuer Schlüssel; Spanish: Nueva clave; French: Nouvelle clé; Chinese: 新建密钥 | Confirm the actual button wording on each localized ArenaNet account website. |
 
 All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.
 

@@ -454,6 +454,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days, plural, one{In 1 day} other{In {days} days}}'**
   String inDays(int days);
+
+  /// No description provided for @enterKeyQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Api Key by Qr Code'**
+  String get enterKeyQr;
+
+  /// No description provided for @enterKeyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Api Key by text'**
+  String get enterKeyText;
+
+  /// No description provided for @getApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I get an Api Key?'**
+  String get getApiKey;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @addApiKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your Guild Wars 2 Api Key'**
+  String get addApiKeyTitle;
+
+  /// No description provided for @apiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Api Key'**
+  String get apiKey;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @noApiKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'No Api Keys found'**
+  String get noApiKeys;
+
+  /// No description provided for @addKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one using the button in the bottom right corner.'**
+  String get addKeyHint;
+
+  /// No description provided for @scanQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your Qr Code'**
+  String get scanQrCode;
+
+  /// No description provided for @cameraWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking too long? The app might not have permission to use the camera.'**
+  String get cameraWaiting;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable. Check camera permission and try again.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @checkingApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking Api Key...'**
+  String get checkingApiKey;
+
+  /// No description provided for @dateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Date unavailable'**
+  String get dateUnavailable;
+
+  /// No description provided for @dateAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {date}'**
+  String dateAdded(String date);
+
+  /// No description provided for @keyInstructionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'To use the Guild Wars 2 Companion app, you need to generate a personal Api Key on the Arenanet website:'**
+  String get keyInstructionsIntro;
+
+  /// No description provided for @instructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get instructions;
+
+  /// No description provided for @keyInstructionsCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'After navigating to the above mentioned website, click on the \'New Key\' button to generate a new key.'**
+  String get keyInstructionsCreate;
+
+  /// No description provided for @keyInstructionsPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'On the next page, enter a name for the key and select which elements you want to app to have access to.'**
+  String get keyInstructionsPermissions;
+
+  /// No description provided for @keyInstructionsRecommendation.
+  ///
+  /// In en, this message translates to:
+  /// **'We recommend to select all the options to get the optimal experience.'**
+  String get keyInstructionsRecommendation;
+
+  /// No description provided for @keyInstructionsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in mind, the app can only retrieve the selected information. The app cannot make any changes to your account, and the retrieved information will stay on your phone and won\'t be shared.'**
+  String get keyInstructionsPrivacy;
+
+  /// No description provided for @keyInstructionsFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'After creating a new api key, copy and paste the key in the app, or scan the qr code.'**
+  String get keyInstructionsFinish;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

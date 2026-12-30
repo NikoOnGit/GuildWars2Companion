@@ -22,6 +22,8 @@ The home greeting, statistics and feature links, plus the progression heading an
 
 Character birthday labels and countdowns are translated, with date formatting based on the selected app language. The existing 365-day calculation, card layout and English ordinal behavior remain unchanged; non-English numbering is recorded for review. The previous birthday text-size adjustment remains deferred.
 
+Account onboarding menu labels, key-entry dialog, key-creation instructions, scanner messages and saved-key date labels are translated. API and account error messages produced by the account BLoC are not yet translated. A French narrow-screen widget test covers the menu and instructions; wording of the external account website's button needs review.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

@@ -202,4 +202,72 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get enterKeyQr => 'Enter Api Key by Qr Code';
+
+  @override
+  String get enterKeyText => 'Enter Api Key by text';
+
+  @override
+  String get getApiKey => 'How do I get an Api Key?';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get addApiKeyTitle => 'Add your Guild Wars 2 Api Key';
+
+  @override
+  String get apiKey => 'Api Key';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get noApiKeys => 'No Api Keys found';
+
+  @override
+  String get addKeyHint => 'Add one using the button in the bottom right corner.';
+
+  @override
+  String get scanQrCode => 'Scan your Qr Code';
+
+  @override
+  String get cameraWaiting => 'Taking too long? The app might not have permission to use the camera.';
+
+  @override
+  String get cameraUnavailable => 'Camera unavailable. Check camera permission and try again.';
+
+  @override
+  String get checkingApiKey => 'Checking Api Key...';
+
+  @override
+  String get dateUnavailable => 'Date unavailable';
+
+  @override
+  String dateAdded(String date) {
+    return 'Added: $date';
+  }
+
+  @override
+  String get keyInstructionsIntro => 'To use the Guild Wars 2 Companion app, you need to generate a personal Api Key on the Arenanet website:';
+
+  @override
+  String get instructions => 'Instructions';
+
+  @override
+  String get keyInstructionsCreate => 'After navigating to the above mentioned website, click on the \'New Key\' button to generate a new key.';
+
+  @override
+  String get keyInstructionsPermissions => 'On the next page, enter a name for the key and select which elements you want to app to have access to.';
+
+  @override
+  String get keyInstructionsRecommendation => 'We recommend to select all the options to get the optimal experience.';
+
+  @override
+  String get keyInstructionsPrivacy => 'Keep in mind, the app can only retrieve the selected information. The app cannot make any changes to your account, and the retrieved information will stay on your phone and won\'t be shared.';
+
+  @override
+  String get keyInstructionsFinish => 'After creating a new api key, copy and paste the key in the app, or scan the qr code.';
 }

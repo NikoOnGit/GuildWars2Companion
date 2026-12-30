@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class QrCodePage extends StatefulWidget {
   @override
@@ -15,8 +16,9 @@ class _QrCodePageState extends State<QrCodePage> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: CompanionAppBar(title: 'Scan your Qr Code', color: Colors.red),
+      appBar: CompanionAppBar(title: strings.scanQrCode, color: Colors.red),
       body: BlocListener<AccountBloc, AccountState>(
         listenWhen: (previous, current) =>
             current is UnauthenticatedState || current is LoadingAccountState,
@@ -59,7 +61,7 @@ class _QrCodePageState extends State<QrCodePage> {
                   Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Text(
-                      'Taking too long? The app might not have permission to use the camera.',
+                      strings.cameraWaiting,
                       style: Theme.of(context).textTheme.displayMedium,
                       textAlign: TextAlign.center,
                     ),
@@ -68,7 +70,7 @@ class _QrCodePageState extends State<QrCodePage> {
               ),
               errorBuilder: (context, error) => Center(
                 child: Text(
-                  'Camera unavailable. Check camera permission and try again.',
+                  strings.cameraUnavailable,
                   style:
                       Theme.of(context).textTheme.displayMedium?.copyWith(
                         color: Colors.white,
@@ -93,7 +95,7 @@ class _QrCodePageState extends State<QrCodePage> {
                         Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Text(
-                            'Checking Api Key...',
+                            strings.checkingApiKey,
                             style:
                                 Theme.of(context).textTheme.displayMedium
                                     ?.copyWith(color: Colors.white) ??
