@@ -38,6 +38,8 @@ class CompanionInfoBox extends StatelessWidget {
             header,
             style: TextStyle(color: textColor, fontSize: 12.0),
             textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
           if (loading)
             Container(

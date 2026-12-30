@@ -24,7 +24,10 @@ class ProgressionPage extends StatelessWidget {
     return CompanionAccent(
       lightColor: Colors.orange,
       child: Scaffold(
-        appBar: CompanionAppBar(title: 'Progression', color: Colors.orange),
+        appBar: CompanionAppBar(
+          title: AppLocalizations.of(context)!.progression,
+          color: Colors.orange,
+        ),
         body: Column(
           children: [
             _WizardsVaultButton(),
@@ -112,7 +115,7 @@ class _ProgressionButtonList extends StatelessWidget {
               builder: (context) => AchievementCategoriesPage(),
             ),
           ),
-          title: 'Achievements',
+          title: AppLocalizations.of(context)!.achievements,
           leading: Icon(
             GuildWarsIcons.achievement,
             size: 42.0,

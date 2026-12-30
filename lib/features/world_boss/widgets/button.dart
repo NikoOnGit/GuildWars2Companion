@@ -4,6 +4,7 @@ import 'package:guildwars2_companion/core/utils/assets.dart';
 import 'package:guildwars2_companion/core/widgets/button.dart';
 import 'package:guildwars2_companion/features/world_boss/bloc/world_boss_bloc.dart';
 import 'package:guildwars2_companion/features/world_boss/pages/world_bosses.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class WorldBossButton extends StatelessWidget {
   final bool hasPermission;
@@ -14,7 +15,7 @@ class WorldBossButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return CompanionButton(
       color: Colors.deepPurple,
-      title: 'World bosses',
+      title: AppLocalizations.of(context)!.worldBosses,
       onTap: () {
         BlocProvider.of<WorldBossBloc>(context).add(LoadWorldbossesEvent(true, hasPermission));
         Navigator.of(context).push(MaterialPageRoute(

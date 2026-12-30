@@ -364,6 +364,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In progress'**
   String get inProgress;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome '**
+  String get welcome;
+
+  /// No description provided for @playtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Playtime'**
+  String get playtime;
+
+  /// No description provided for @masteryLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery level'**
+  String get masteryLevel;
+
+  /// No description provided for @achievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievements;
+
+  /// No description provided for @wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get wallet;
+
+  /// No description provided for @worldBosses.
+  ///
+  /// In en, this message translates to:
+  /// **'World bosses'**
+  String get worldBosses;
+
+  /// No description provided for @metaEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Meta Events'**
+  String get metaEvents;
+
+  /// No description provided for @raids.
+  ///
+  /// In en, this message translates to:
+  /// **'Raids'**
+  String get raids;
+
+  /// No description provided for @dungeons.
+  ///
+  /// In en, this message translates to:
+  /// **'Dungeons'**
+  String get dungeons;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

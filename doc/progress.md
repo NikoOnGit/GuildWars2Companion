@@ -18,6 +18,8 @@ The first localization checkpoint adds Flutter localization resources and delega
 
 The next translation slice covers Wizard's Vault tabs, progress, reward labels and errors, while keeping API objective titles intact. Official currency names were checked against the public GW2 API; uncertain terms are recorded for review. Focused Vault, achievement recovery and localization tests passed (44 tests). Non-English emulator review remains open.
 
+The home greeting, statistics and feature links, plus the progression heading and achievement link, now use translated app strings. Long statistics headers are limited to two lines to avoid overflowing the existing fixed-size boxes; they can be ellipsized. Focused tests cover all five languages at normal text scale and the French home links. The full Flutter suite passed 316 tests; focused analysis reported two existing informational deprecations. Other screens and enlarged-text behavior remain to be reviewed.
+
 ## Status
 
 - [x] Inspect the project and create the initial plan and progress document.

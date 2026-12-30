@@ -29,6 +29,8 @@ App localization is being added incrementally. Translations are independent of A
 | Event timers | German: Event-Timer; Spanish: temporizadores de eventos; French: horaires des événements; Chinese: 事件计时信息 | Confirm the preferred game-community terminology. |
 | Wizard's Vault | Chinese: 巫师宝库 | Draft translation; confirm the official Chinese in-game name. German, Spanish and French names follow the [English wiki's language links](https://wiki.guildwars2.com/wiki/Wizard%27s_Vault). |
 | Claimed / Ready to claim | German: Abgeholt / Bereit zum Abholen; Spanish: Recogido / Listo para recoger; French: Récupéré / Prêt à récupérer; Chinese: 已领取 / 可领取 | Confirm these match the in-game reward-state terminology. |
+| Mastery level | German: Beherrschung | Shortened to fit the existing statistics card; confirm that the label remains clear. |
+| Meta Events | Spanish: Metaeventos; French: Méta-événements; Chinese: 地图事件 | Confirm the terms match each language's Guild Wars 2 community usage. |
 
 All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.
 

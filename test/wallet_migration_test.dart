@@ -13,6 +13,7 @@ import 'package:guildwars2_companion/features/wallet/pages/wallet.dart';
 import 'package:guildwars2_companion/features/wallet/repositories/wallet.dart';
 import 'package:guildwars2_companion/features/wallet/services/wallet.dart';
 import 'package:guildwars2_companion/features/wallet/widgets/button.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _WalletService extends WalletService {
@@ -327,7 +328,15 @@ void main() {
       await tester.pumpWidget(
         BlocProvider.value(
           value: bloc,
-          child: MaterialApp(home: Scaffold(body: WalletButton())),
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: WalletButton()),
+          ),
         ),
       );
       expect(find.byTooltip('Currency icon unavailable'), findsOneWidget);

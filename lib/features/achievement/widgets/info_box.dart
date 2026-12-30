@@ -4,6 +4,7 @@ import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/info_box.dart';
 import 'package:guildwars2_companion/features/account/models/account.dart';
 import 'package:guildwars2_companion/features/achievement/bloc/achievement_bloc.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class AchievementInfoBox extends StatelessWidget {
   // To get the daily and monthy achievement points
@@ -13,14 +14,15 @@ class AchievementInfoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return BlocBuilder<AchievementBloc, AchievementState>(
       builder: (context, state) {
         if (state is LoadedAchievementsState) {
           if (state.achievementStatus == ProgressionDataStatus.loading) {
-            return CompanionInfoBox(header: 'Achievements');
+            return CompanionInfoBox(header: strings.achievements);
           }
           return CompanionInfoBox(
-            header: 'Achievements',
+            header: strings.achievements,
             text: state.achievementPoints == null
                 ? '?'
                 : GuildWarsUtil.intToString(
@@ -33,10 +35,10 @@ class AchievementInfoBox extends StatelessWidget {
         }
 
         if (state is ErrorAchievementsState) {
-          return CompanionInfoBox(header: 'Achievements', loading: false);
+          return CompanionInfoBox(header: strings.achievements, loading: false);
         }
 
-        return CompanionInfoBox(header: 'Achievements');
+        return CompanionInfoBox(header: strings.achievements);
       },
     );
   }

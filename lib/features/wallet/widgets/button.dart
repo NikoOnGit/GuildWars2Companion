@@ -6,16 +6,18 @@ import 'package:guildwars2_companion/core/widgets/cached_image.dart';
 import 'package:guildwars2_companion/features/wallet/bloc/bloc.dart';
 import 'package:guildwars2_companion/features/wallet/pages/wallet.dart';
 import 'package:guildwars2_companion/features/wallet/models/currency.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class WalletButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return BlocBuilder<WalletBloc, WalletState>(
       builder: (BuildContext context, WalletState state) {
         if (state is LoadedWalletState) {
           return CompanionButton(
             color: Colors.orange,
-            title: 'Wallet',
+            title: strings.wallet,
             onTap: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (context) => WalletPage())),
@@ -113,7 +115,7 @@ class WalletButton extends StatelessWidget {
         if (state is ErrorWalletState) {
           return CompanionButton(
             color: Colors.orange,
-            title: 'Wallet',
+            title: strings.wallet,
             onTap: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (context) => WalletPage())),
@@ -127,7 +129,7 @@ class WalletButton extends StatelessWidget {
 
         return CompanionButton(
           color: Colors.orange,
-          title: 'Wallet',
+          title: strings.wallet,
           onTap: null,
           loading: true,
         );

@@ -16,10 +16,12 @@ import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/core/widgets/header.dart';
 import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/world_boss/widgets/button.dart';
+import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return BlocBuilder<AccountBloc, AccountState>(
       buildWhen: (_, current) => current is AuthenticatedState,
       builder: (context, state) {
@@ -30,8 +32,10 @@ class HomePage extends StatelessWidget {
               centerTitle: true,
               elevation: 0.0,
               title: RichText(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 text: TextSpan(
-                  text: 'Welcome ',
+                  text: strings.welcome,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 20.0,

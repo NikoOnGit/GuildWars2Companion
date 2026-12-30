@@ -43,5 +43,14 @@
   "astralTrack": "{track} - {amount} de reconocimiento astral",
   "claimed": "Recogido",
   "readyToClaim": "Listo para recoger",
-  "inProgress": "En curso"
+  "inProgress": "En curso",
+  "welcome": "Te damos la bienvenida, ",
+  "playtime": "Tiempo de juego",
+  "masteryLevel": "Nivel de dominio",
+  "achievements": "Logros",
+  "wallet": "Monedero",
+  "worldBosses": "Jefes de mundo",
+  "metaEvents": "Metaeventos",
+  "raids": "Incursiones",
+  "dungeons": "Mazmorras"
 }

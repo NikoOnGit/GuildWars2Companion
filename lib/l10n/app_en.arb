@@ -51,5 +51,14 @@
   "@astralTrack": { "placeholders": { "track": { "type": "String" }, "amount": { "type": "int" } } },
   "claimed": "Claimed",
   "readyToClaim": "Ready to claim",
-  "inProgress": "In progress"
+  "inProgress": "In progress",
+  "welcome": "Welcome ",
+  "playtime": "Playtime",
+  "masteryLevel": "Mastery level",
+  "achievements": "Achievements",
+  "wallet": "Wallet",
+  "worldBosses": "World bosses",
+  "metaEvents": "Meta Events",
+  "raids": "Raids",
+  "dungeons": "Dungeons"
 }

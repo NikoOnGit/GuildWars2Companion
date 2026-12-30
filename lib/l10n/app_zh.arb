@@ -43,5 +43,14 @@
   "astralTrack": "{track} - {amount} 星界赞誉",
   "claimed": "已领取",
   "readyToClaim": "可领取",
-  "inProgress": "进行中"
+  "inProgress": "进行中",
+  "welcome": "欢迎 ",
+  "playtime": "游戏时间",
+  "masteryLevel": "专精等级",
+  "achievements": "成就",
+  "wallet": "钱包",
+  "worldBosses": "世界首领",
+  "metaEvents": "地图事件",
+  "raids": "团队副本",
+  "dungeons": "地下城"
 }

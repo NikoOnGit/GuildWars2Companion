@@ -1,11 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guildwars2_companion/core/widgets/info_box.dart';
 import 'package:guildwars2_companion/features/configuration/bloc/configuration_bloc.dart';
 import 'package:guildwars2_companion/features/configuration/pages/language.dart';
 import 'package:guildwars2_companion/features/configuration/pages/theme.dart';
 import 'package:guildwars2_companion/features/configuration/repositories/configuration.dart';
 import 'package:guildwars2_companion/features/configuration/services/configuration.dart';
+import 'package:guildwars2_companion/features/dungeon/widgets/button.dart';
+import 'package:guildwars2_companion/features/meta_event/widgets/button.dart';
+import 'package:guildwars2_companion/features/raid/widgets/button.dart';
+import 'package:guildwars2_companion/features/world_boss/widgets/button.dart';
 import 'package:guildwars2_companion/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -104,6 +109,62 @@ void main() {
       expect(strings.reviewOnStore('Store'), contains('Store'));
       expect(strings.versionBuild('1', '2'), contains('1'));
       expect(strings.versionBuild('1', '2'), contains('2'));
+    }
+  });
+
+  testWidgets('home feature links show translated labels', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: [
+          ...GlobalMaterialLocalizations.delegates,
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ListView(
+            children: [
+              WorldBossButton(hasPermission: true),
+              MetaEventButton(),
+              RaidButton(hasPermission: true),
+              DungeonButton(hasPermission: true),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Boss mondiaux'), findsOneWidget);
+    expect(find.text('Méta-événements'), findsOneWidget);
+    expect(find.text('Raids'), findsOneWidget);
+    expect(find.text('Donjons'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('translated home statistics fit their existing cards', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final language in ['en', 'de', 'es', 'fr', 'zh']) {
+      final strings = lookupAppLocalizations(Locale(language));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Row(
+              children: [
+                CompanionInfoBox(header: strings.playtime, loading: false),
+                CompanionInfoBox(header: strings.masteryLevel, loading: false),
+                CompanionInfoBox(header: strings.achievements, loading: false),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: language);
     }
   });
 }

@@ -43,5 +43,14 @@
   "astralTrack": "{track} - {amount} acclamations astrales",
   "claimed": "Récupéré",
   "readyToClaim": "Prêt à récupérer",
-  "inProgress": "En cours"
+  "inProgress": "En cours",
+  "welcome": "Bienvenue ",
+  "playtime": "Temps de jeu",
+  "masteryLevel": "Niveau de maîtrise",
+  "achievements": "Succès",
+  "wallet": "Portefeuille",
+  "worldBosses": "Boss mondiaux",
+  "metaEvents": "Méta-événements",
+  "raids": "Raids",
+  "dungeons": "Donjons"
 }

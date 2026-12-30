@@ -43,5 +43,14 @@
   "astralTrack": "{track} - {amount} Astraler Ruhm",
   "claimed": "Abgeholt",
   "readyToClaim": "Bereit zum Abholen",
-  "inProgress": "In Bearbeitung"
+  "inProgress": "In Bearbeitung",
+  "welcome": "Willkommen ",
+  "playtime": "Spielzeit",
+  "masteryLevel": "Beherrschung",
+  "achievements": "Erfolge",
+  "wallet": "Geldbörse",
+  "worldBosses": "Weltbosse",
+  "metaEvents": "Meta-Events",
+  "raids": "Schlachtzüge",
+  "dungeons": "Verliese"
 }

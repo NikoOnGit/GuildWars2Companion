@@ -147,4 +147,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inProgress => 'En cours';
+
+  @override
+  String get welcome => 'Bienvenue ';
+
+  @override
+  String get playtime => 'Temps de jeu';
+
+  @override
+  String get masteryLevel => 'Niveau de maîtrise';
+
+  @override
+  String get achievements => 'Succès';
+
+  @override
+  String get wallet => 'Portefeuille';
+
+  @override
+  String get worldBosses => 'Boss mondiaux';
+
+  @override
+  String get metaEvents => 'Méta-événements';
+
+  @override
+  String get raids => 'Raids';
+
+  @override
+  String get dungeons => 'Donjons';
 }

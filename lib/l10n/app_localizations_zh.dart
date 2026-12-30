@@ -147,4 +147,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inProgress => '进行中';
+
+  @override
+  String get welcome => '欢迎 ';
+
+  @override
+  String get playtime => '游戏时间';
+
+  @override
+  String get masteryLevel => '专精等级';
+
+  @override
+  String get achievements => '成就';
+
+  @override
+  String get wallet => '钱包';
+
+  @override
+  String get worldBosses => '世界首领';
+
+  @override
+  String get metaEvents => '地图事件';
+
+  @override
+  String get raids => '团队副本';
+
+  @override
+  String get dungeons => '地下城';
 }

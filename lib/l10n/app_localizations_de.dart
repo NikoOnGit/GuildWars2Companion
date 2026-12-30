@@ -147,4 +147,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inProgress => 'In Bearbeitung';
+
+  @override
+  String get welcome => 'Willkommen ';
+
+  @override
+  String get playtime => 'Spielzeit';
+
+  @override
+  String get masteryLevel => 'Beherrschung';
+
+  @override
+  String get achievements => 'Erfolge';
+
+  @override
+  String get wallet => 'Geldbörse';
+
+  @override
+  String get worldBosses => 'Weltbosse';
+
+  @override
+  String get metaEvents => 'Meta-Events';
+
+  @override
+  String get raids => 'Schlachtzüge';
+
+  @override
+  String get dungeons => 'Verliese';
 }
