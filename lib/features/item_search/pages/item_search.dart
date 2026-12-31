@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
+import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/bank/bloc/bank_bloc.dart';
 import 'package:guildwars2_companion/features/bank/widgets/bank_item_box.dart';
@@ -135,7 +136,10 @@ class _ItemSearchPageState extends State<ItemSearchPage> {
         Expanded(
           child: ListView.builder(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: clearBottomInset(
+              context,
+              const EdgeInsets.only(bottom: 16),
+            ),
             itemCount: rows.length,
             itemBuilder: (context, index) => rows[index],
           ),

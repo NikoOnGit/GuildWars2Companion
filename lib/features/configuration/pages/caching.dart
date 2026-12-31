@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/utils/guild_wars.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
+import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/core/widgets/simple_button.dart';
 import 'package:guildwars2_companion/features/achievement/repositories/achievement.dart';
 import 'package:guildwars2_companion/features/build/repositories/build.dart';
@@ -56,7 +57,7 @@ class _CachingConfigurationPageState extends State<CachingConfigurationPage> {
       child: Scaffold(
         appBar: CompanionAppBar(title: strings.caching, color: Colors.blue),
         body: ListView(
-          padding: EdgeInsets.all(8.0),
+          padding: clearBottomInset(context, const EdgeInsets.all(8.0)),
           children: <Widget>[
             _CachedDisplay(
               future: _cachedAchievementsFuture,

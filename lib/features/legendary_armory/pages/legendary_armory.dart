@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
+import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
@@ -142,7 +143,9 @@ class LegendaryArmoryView extends StatelessWidget {
               ),
             ],
           ),
-        const SliverPadding(padding: EdgeInsets.only(bottom: 16)),
+        SliverPadding(
+          padding: clearBottomInset(context, const EdgeInsets.only(bottom: 16)),
+        ),
       ],
     );
   }

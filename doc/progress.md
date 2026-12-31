@@ -38,6 +38,13 @@ Trading Post overview tabs, unavailable-section notices, retries, the expandable
 
 Mastery headings, detail labels, missing-track notices and progress retry messages are translated. Info-row headers can wrap when translated labels are long. API-provided track and level text remains unchanged; expansion product names and unknown region identifiers retain their existing values. Other progression and achievement text remains incomplete.
 
+## Android navigation buttons covering list ends
+
+Branch `fix/bottom-insets`: a `ListView` or `SingleChildScrollView` with its own
+padding drops the system bottom inset, so the last entry sat behind the soft
+keys. Those pages now use `clearBottomInset`, matching the behaviour of the bank
+and inventory lists. Covered by a widget test on the armory; not device-tested.
+
 ## Legendary armory
 
 `feature/legendary-armory` adds a Legendary armory page, opened from the Bank tab, showing owned legendaries in color and missing ones greyed out. The full Flutter suite passed 351 tests and analysis reported 26 informational notices, the same number as before. Not checked on a device or with a real account. Decisions are in [future-feature-plans.md](future-feature-plans.md).

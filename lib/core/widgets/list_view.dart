@@ -1,5 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+/// [padding] with enough room at the bottom to clear the system navigation,
+/// for scroll views that set their own padding.
+EdgeInsets clearBottomInset(BuildContext context, EdgeInsets padding) {
+  final inset = MediaQuery.paddingOf(context).bottom;
+  return inset > padding.bottom ? padding.copyWith(bottom: inset) : padding;
+}
+
 class CompanionListView extends StatelessWidget {
   final List<Widget> children;
 

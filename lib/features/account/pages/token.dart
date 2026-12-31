@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/account/widgets/layout.dart';
 import 'package:guildwars2_companion/features/account/widgets/token_button.dart';
@@ -53,7 +54,10 @@ class TokenPage extends StatelessWidget {
               child: state.tokens.isEmpty
                 ? _NoTokenWarning()
                 : ListView(
-                  padding: Theme.of(context).brightness == Brightness.light ? EdgeInsets.zero : EdgeInsets.only(top: 6.0),
+                  padding: clearBottomInset(
+                    context,
+                    Theme.of(context).brightness == Brightness.light ? EdgeInsets.zero : EdgeInsets.only(top: 6.0),
+                  ),
                   children: state.tokens
                     .map((t) => AccountTokenButton(token: t))
                     .toList(),

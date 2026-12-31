@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guildwars2_companion/features/event/models/event_segment.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
+import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/core/widgets/tip.dart';
 import 'package:guildwars2_companion/core/widgets/warning.dart';
 import 'package:guildwars2_companion/features/event/models/notification.dart';
@@ -33,6 +34,7 @@ class _ScheduleNotificationTypePageState
         ),
         body: Center(
           child: SingleChildScrollView(
+            padding: clearBottomInset(context, EdgeInsets.zero),
             child: Column(
               children: [
                 ...NotificationType.values

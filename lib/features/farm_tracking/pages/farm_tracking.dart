@@ -4,6 +4,7 @@ import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
 import 'package:guildwars2_companion/core/widgets/cached_image.dart';
 import 'package:guildwars2_companion/core/widgets/coin.dart';
+import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/bank/widgets/bank_item_box.dart';
 import 'package:guildwars2_companion/features/farm_tracking/bloc/farm_tracking_cubit.dart';
@@ -60,7 +61,10 @@ class FarmTrackingPage extends StatelessWidget {
     final comparison = state.comparison;
 
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: clearBottomInset(
+        context,
+        const EdgeInsets.symmetric(vertical: 8),
+      ),
       children: [
         _message(strings.farmIntro),
         if (start != null) _message(strings.farmStartedAt(time(start.takenAt))),

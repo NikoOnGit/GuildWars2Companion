@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/utils/urls.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
+import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/core/widgets/simple_button.dart';
 import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
@@ -14,7 +15,7 @@ class HowToTokenPage extends StatelessWidget {
         color: Colors.red,
       ),
       body: ListView(
-        padding: EdgeInsets.all(8.0),
+        padding: clearBottomInset(context, const EdgeInsets.all(8.0)),
         children: <Widget>[
           Text(
             strings.keyInstructionsIntro,

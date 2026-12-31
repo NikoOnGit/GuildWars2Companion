@@ -79,6 +79,8 @@ void main() {
   ) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
+    // Stands in for the Android navigation buttons.
+    tester.view.padding = const FakeViewPadding(bottom: 100);
     addTearDown(tester.view.reset);
     final api = _api()..statusCodes['/account/legendaryarmory'] = 403;
     final cubit = LegendaryArmoryCubit(
@@ -127,6 +129,13 @@ void main() {
     );
     await tester.scrollUntilVisible(find.text('1/2'), 100);
     expect(find.text('1/2'), findsOneWidget);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      tester.getRect(find.byType(LegendaryTile).last).bottom,
+      lessThanOrEqualTo(640 - 100),
+    );
     expect(tester.takeException(), isNull);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:guildwars2_companion/core/widgets/accent.dart';
 import 'package:guildwars2_companion/core/widgets/appbar.dart';
+import 'package:guildwars2_companion/core/widgets/list_view.dart';
 import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class FaqPage extends StatelessWidget {
@@ -12,7 +13,7 @@ class FaqPage extends StatelessWidget {
       child: Scaffold(
         appBar: CompanionAppBar(title: strings.faq, color: Colors.blue),
         body: ListView(
-          padding: EdgeInsets.all(8.0),
+          padding: clearBottomInset(context, const EdgeInsets.all(8.0)),
           children: <Widget>[
             Text(
               strings.faqProgressQuestion,
