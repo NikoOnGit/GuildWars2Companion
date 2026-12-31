@@ -227,5 +227,9 @@
   "legendaryBackItems": "背部物品",
   "legendaryTrinkets": "饰品",
   "legendaryUpgrades": "符文、法印和圣物",
-  "legendaryOther": "其他"
+  "legendaryOther": "其他",
+  "legendarySourceWvw": "世界之战",
+  "legendarySourcePvp": "PvP",
+  "legendarySourceOpenWorld": "开放世界",
+  "legendarySourceFractals": "碎层"
 }

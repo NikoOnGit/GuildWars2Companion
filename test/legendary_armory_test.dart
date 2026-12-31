@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guildwars2_companion/features/item/models/item.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
 import 'package:guildwars2_companion/features/legendary_armory/bloc/legendary_armory_cubit.dart';
+import 'package:guildwars2_companion/features/legendary_armory/models/armor_source.dart';
 import 'package:guildwars2_companion/features/legendary_armory/models/legendary_armory.dart';
 import 'package:guildwars2_companion/features/legendary_armory/pages/legendary_armory.dart';
 import 'package:guildwars2_companion/features/legendary_armory/repositories/legendary_armory.dart';
@@ -72,6 +73,36 @@ void main() {
       },
     );
     expect(armory.missingDetails, isTrue);
+  });
+
+  test('orders armor by where it is earned, then tier, then slot', () {
+    LegendaryEntry armor(int id, String slot) => LegendaryEntry(
+      id: id,
+      maxCount: 1,
+      count: 0,
+      item: _item(id, slot, 'Armor', {'type': slot, 'weight_class': 'Heavy'}),
+    );
+    // Unlisted, PvP, WvW second tier, WvW first tier (boots, helm), raids.
+    final armory = LegendaryArmory([
+      armor(9, 'Helm'),
+      armor(82334, 'Helm'),
+      armor(82348, 'Helm'),
+      armor(84176, 'Boots'),
+      armor(82196, 'Helm'),
+      armor(80384, 'Helm'),
+    ]);
+
+    expect(
+      [for (final entry in armory.entries) (entry.id, entry.armorSource)],
+      [
+        (80384, ArmorSource.raids),
+        (82196, ArmorSource.wvw),
+        (84176, ArmorSource.wvw),
+        (82348, ArmorSource.wvw),
+        (82334, ArmorSource.pvp),
+        (9, ArmorSource.other),
+      ],
+    );
   });
 
   testWidgets('shows missing items greyed out and recovers from errors', (

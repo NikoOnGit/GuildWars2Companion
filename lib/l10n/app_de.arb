@@ -227,5 +227,9 @@
   "legendaryBackItems": "Rückengegenstände",
   "legendaryTrinkets": "Schmuckstücke",
   "legendaryUpgrades": "Runen, Sigille und Relikte",
-  "legendaryOther": "Sonstiges"
+  "legendaryOther": "Sonstiges",
+  "legendarySourceWvw": "WvW",
+  "legendarySourcePvp": "PvP",
+  "legendarySourceOpenWorld": "Offene Welt",
+  "legendarySourceFractals": "Fraktale"
 }

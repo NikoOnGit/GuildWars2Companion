@@ -92,6 +92,12 @@ Decisions to review:
 - Only items added to the armory are counted, so an unused legendary elsewhere on the account appears as missing.
 - Data loads when the page opens and on pull to refresh; it is not part of the account-wide loading.
 
+Armor source grouping (`feature/legendary-armor-sets`):
+
+- Inside each weight class, armor is grouped by where it is earned, with its own count: raids (Envoy, 6 per weight), WvW (Triumphant tiers, 12), PvP (Glorious tiers, 18), open world (Obsidian and the Selachimorpha aquatic helm, 7), fractals (Eikasia, 1). Within a source the order is tier, then head to toe.
+- The API has no source field, so the mapping is a hardcoded list of item IDs in `armor_source.dart`. All 132 armory armor IDs were matched to API names on 2026-12-31; the sources themselves are from the wiki. Armor added later shows under "Other" until listed.
+- Weapons, back items and trinkets are not grouped by source.
+
 ## Suggestions (not planned)
 
 Data the API offers and the app does not use (checked 2026-12-31). Nothing here is approved for implementation.

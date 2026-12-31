@@ -227,5 +227,9 @@
   "legendaryBackItems": "Objetos de espalda",
   "legendaryTrinkets": "Abalorios",
   "legendaryUpgrades": "Runas, sellos y reliquias",
-  "legendaryOther": "Otros"
+  "legendaryOther": "Otros",
+  "legendarySourceWvw": "McM",
+  "legendarySourcePvp": "JcJ",
+  "legendarySourceOpenWorld": "Mundo abierto",
+  "legendarySourceFractals": "Fractales"
 }

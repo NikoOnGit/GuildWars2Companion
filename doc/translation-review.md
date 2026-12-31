@@ -43,6 +43,8 @@ The farm tracking strings (keys `farm*`) are new drafts. Check the wording for "
 
 The legendary armory strings (keys `legendary*` and `errorLoadingLegendaryArmory`) are new drafts. Check the armory name (German "Legendäre Rüstkammer", Spanish "Armería legendaria", French "Arsenal légendaire", Chinese "传说军械库") and the terms for weight classes, trinkets, sigils and relics against the in-game wording.
 
+Armor source headings (`legendarySource*`) need the same check, especially WvW and PvP (French and Spanish "McM" and "JcJ", Chinese "世界之战") and Chinese "碎层" for fractals.
+
 All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.
 
 The localized Astral Acclaim names were checked against public currency 63 in the GW2 API on 2026-12-30. This does not verify the surrounding translated wording.

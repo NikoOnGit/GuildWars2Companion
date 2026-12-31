@@ -227,5 +227,9 @@
   "legendaryBackItems": "Objets de dos",
   "legendaryTrinkets": "Colifichets",
   "legendaryUpgrades": "Runes, cachets et reliques",
-  "legendaryOther": "Autres"
+  "legendaryOther": "Autres",
+  "legendarySourceWvw": "McM",
+  "legendarySourcePvp": "JcJ",
+  "legendarySourceOpenWorld": "Monde ouvert",
+  "legendarySourceFractals": "Fractales"
 }

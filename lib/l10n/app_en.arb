@@ -263,5 +263,9 @@
   "legendaryBackItems": "Back items",
   "legendaryTrinkets": "Trinkets",
   "legendaryUpgrades": "Runes, sigils and relics",
-  "legendaryOther": "Other"
+  "legendaryOther": "Other",
+  "legendarySourceWvw": "WvW",
+  "legendarySourcePvp": "PvP",
+  "legendarySourceOpenWorld": "Open world",
+  "legendarySourceFractals": "Fractals"
 }

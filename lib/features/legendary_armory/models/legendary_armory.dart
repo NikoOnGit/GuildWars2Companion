@@ -1,4 +1,5 @@
 import 'package:guildwars2_companion/features/item/models/item.dart';
+import 'package:guildwars2_companion/features/legendary_armory/models/armor_source.dart';
 
 enum LegendaryGroup {
   weapons,
@@ -27,6 +28,9 @@ class LegendaryEntry {
   });
 
   bool get unlocked => count > 0;
+
+  /// Only meaningful for the armor groups.
+  ArmorSource get armorSource => armorSet(id).source;
 
   LegendaryGroup get group {
     final item = this.item;
@@ -76,7 +80,11 @@ class LegendaryArmory {
   bool get missingDetails => entries.any((entry) => entry.item == null);
 
   static int _compare(LegendaryEntry a, LegendaryEntry b) {
-    var result = _slot(a).compareTo(_slot(b));
+    final setA = armorSet(a.id);
+    final setB = armorSet(b.id);
+    var result = setA.source.index.compareTo(setB.source.index);
+    if (result == 0) result = setA.tier.compareTo(setB.tier);
+    if (result == 0) result = _slot(a).compareTo(_slot(b));
     if (result == 0) {
       result = (a.item?.name ?? '').compareTo(b.item?.name ?? '');
     }

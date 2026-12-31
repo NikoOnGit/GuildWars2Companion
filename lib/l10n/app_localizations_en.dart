@@ -773,4 +773,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendaryOther => 'Other';
+
+  @override
+  String get legendarySourceWvw => 'WvW';
+
+  @override
+  String get legendarySourcePvp => 'PvP';
+
+  @override
+  String get legendarySourceOpenWorld => 'Open world';
+
+  @override
+  String get legendarySourceFractals => 'Fractals';
 }

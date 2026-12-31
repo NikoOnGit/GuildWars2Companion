@@ -47,6 +47,8 @@ and inventory lists. Covered by a widget test on the armory; not device-tested.
 
 ## Legendary armory
 
+`feature/legendary-armor-sets` groups armor by source (raids, WvW, PvP, open world, fractals) inside each weight class. The full suite passes 352 tests; analysis is unchanged at 26 informational notices. Not device-tested.
+
 `feature/legendary-armory` adds a Legendary armory page, opened from the Bank tab, showing owned legendaries in color and missing ones greyed out. The full Flutter suite passed 351 tests and analysis reported 26 informational notices, the same number as before. Not checked on a device or with a real account. Decisions are in [future-feature-plans.md](future-feature-plans.md).
 
 Progression navigation, the favorite and category headings, and the general mastery/achievement outage messages are translated. Detailed achievement warnings and screens remain incomplete.

@@ -6,6 +6,7 @@ import 'package:guildwars2_companion/features/account/bloc/account_bloc.dart';
 import 'package:guildwars2_companion/features/error/widgets/error.dart';
 import 'package:guildwars2_companion/features/item/widgets/item_box.dart';
 import 'package:guildwars2_companion/features/legendary_armory/bloc/legendary_armory_cubit.dart';
+import 'package:guildwars2_companion/features/legendary_armory/models/armor_source.dart';
 import 'package:guildwars2_companion/features/legendary_armory/models/legendary_armory.dart';
 import 'package:guildwars2_companion/features/legendary_armory/repositories/legendary_armory.dart';
 import 'package:guildwars2_companion/l10n/app_localizations.dart';
@@ -130,17 +131,15 @@ class LegendaryArmoryView extends StatelessWidget {
                   ),
                 ),
               ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                sliver: SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 68,
-                  ),
-                  itemCount: items.length,
-                  itemBuilder: (context, index) =>
-                      LegendaryTile(entry: items[index]),
-                ),
-              ),
+              if (_isArmor(group))
+                for (final source in ArmorSource.values)
+                  ..._armorSource(
+                    context,
+                    source,
+                    items.where((e) => e.armorSource == source).toList(),
+                  )
+              else
+                _grid(items),
             ],
           ),
         SliverPadding(
@@ -149,6 +148,58 @@ class LegendaryArmoryView extends StatelessWidget {
       ],
     );
   }
+
+  bool _isArmor(LegendaryGroup group) => switch (group) {
+    LegendaryGroup.heavyArmor ||
+    LegendaryGroup.mediumArmor ||
+    LegendaryGroup.lightArmor => true,
+    _ => false,
+  };
+
+  List<Widget> _armorSource(
+    BuildContext context,
+    ArmorSource source,
+    List<LegendaryEntry> items,
+  ) {
+    if (items.isEmpty) return const [];
+    final theme = Theme.of(context);
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          child: Text(
+            '${_sourceName(AppLocalizations.of(context)!, source)} '
+            '(${items.where((e) => e.unlocked).length}/${items.length})',
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+      _grid(items),
+    ];
+  }
+
+  Widget _grid(List<LegendaryEntry> items) => SliverPadding(
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    sliver: SliverGrid.builder(
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 68,
+      ),
+      itemCount: items.length,
+      itemBuilder: (context, index) => LegendaryTile(entry: items[index]),
+    ),
+  );
+
+  String _sourceName(AppLocalizations strings, ArmorSource source) =>
+      switch (source) {
+        ArmorSource.raids => strings.raids,
+        ArmorSource.wvw => strings.legendarySourceWvw,
+        ArmorSource.pvp => strings.legendarySourcePvp,
+        ArmorSource.openWorld => strings.legendarySourceOpenWorld,
+        ArmorSource.fractals => strings.legendarySourceFractals,
+        ArmorSource.other => strings.legendaryOther,
+      };
 
   String _groupName(AppLocalizations strings, LegendaryGroup group) =>
       switch (group) {

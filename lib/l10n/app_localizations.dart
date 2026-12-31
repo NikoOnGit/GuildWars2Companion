@@ -1468,6 +1468,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get legendaryOther;
+
+  /// No description provided for @legendarySourceWvw.
+  ///
+  /// In en, this message translates to:
+  /// **'WvW'**
+  String get legendarySourceWvw;
+
+  /// No description provided for @legendarySourcePvp.
+  ///
+  /// In en, this message translates to:
+  /// **'PvP'**
+  String get legendarySourcePvp;
+
+  /// No description provided for @legendarySourceOpenWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Open world'**
+  String get legendarySourceOpenWorld;
+
+  /// No description provided for @legendarySourceFractals.
+  ///
+  /// In en, this message translates to:
+  /// **'Fractals'**
+  String get legendarySourceFractals;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

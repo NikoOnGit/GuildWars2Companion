@@ -755,4 +755,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legendaryOther => '其他';
+
+  @override
+  String get legendarySourceWvw => '世界之战';
+
+  @override
+  String get legendarySourcePvp => 'PvP';
+
+  @override
+  String get legendarySourceOpenWorld => '开放世界';
+
+  @override
+  String get legendarySourceFractals => '碎层';
 }
