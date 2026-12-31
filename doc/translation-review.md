@@ -41,6 +41,8 @@ The item search strings (keys `searchItems`, `itemSearch*`, `unknownItem`, `char
 
 The farm tracking strings (keys `farm*`) are new drafts. Check the wording for "farming session" and "net change" (German title: Farm-Verfolgung). The currency additions include wording for wallet and Trading Post earnings (German "Geldbörse" and "Handelsposten", Spanish "bazar", French "comptoir", Chinese "钱包" and "交易所"); check these against the in-game terms.
 
+The legendary armory strings (keys `legendary*` and `errorLoadingLegendaryArmory`) are new drafts. Check the armory name (German "Legendäre Rüstkammer", Spanish "Armería legendaria", French "Arsenal légendaire", Chinese "传说军械库") and the terms for weight classes, trinkets, sigils and relics against the in-game wording.
+
 All non-English translations are draft translations and need native-speaker review, including grammar, game-specific terminology and text length.
 
 The localized Astral Acclaim names were checked against public currency 63 in the GW2 API on 2026-12-30. This does not verify the surrounding translated wording.

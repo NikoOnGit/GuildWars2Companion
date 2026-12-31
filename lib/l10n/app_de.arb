@@ -211,5 +211,21 @@
   "farmNoPermission": "Für die Farm-Verfolgung benötigt dein API-Schlüssel die Berechtigung „inventories“.",
   "farmCurrencies": "Währungen",
   "farmItems": "Gegenstände",
-  "farmUnknownCurrency": "Währung {id}"
+  "farmUnknownCurrency": "Währung {id}",
+  "legendaryArmory": "Legendäre Rüstkammer",
+  "legendaryArmoryUnlocked": "{unlocked} von {total} freigeschaltet",
+  "legendaryArmoryHint": "Nur Legendäre, die der Rüstkammer hinzugefügt wurden, gelten als freigeschaltet.",
+  "legendaryArmoryNoPermission": "Die Legendäre Rüstkammer benötigt die Berechtigungen „inventories“ und „unlocks“ für deinen API-Schlüssel.",
+  "errorLoadingLegendaryArmory": "Beim Laden der Legendären Rüstkammer ist ein Fehler aufgetreten",
+  "legendaryArmoryMissingDetails": "Einige Gegenstandsdetails sind nicht verfügbar.",
+  "legendaryUnlocked": "Freigeschaltet",
+  "legendaryMissing": "Nicht freigeschaltet",
+  "legendaryWeapons": "Waffen",
+  "legendaryHeavyArmor": "Schwere Rüstung",
+  "legendaryMediumArmor": "Mittlere Rüstung",
+  "legendaryLightArmor": "Leichte Rüstung",
+  "legendaryBackItems": "Rückengegenstände",
+  "legendaryTrinkets": "Schmuckstücke",
+  "legendaryUpgrades": "Runen, Sigille und Relikte",
+  "legendaryOther": "Sonstiges"
 }

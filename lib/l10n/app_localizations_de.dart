@@ -723,4 +723,54 @@ class AppLocalizationsDe extends AppLocalizations {
   String farmUnknownCurrency(int id) {
     return 'Währung $id';
   }
+
+  @override
+  String get legendaryArmory => 'Legendäre Rüstkammer';
+
+  @override
+  String legendaryArmoryUnlocked(int unlocked, int total) {
+    return '$unlocked von $total freigeschaltet';
+  }
+
+  @override
+  String get legendaryArmoryHint => 'Nur Legendäre, die der Rüstkammer hinzugefügt wurden, gelten als freigeschaltet.';
+
+  @override
+  String get legendaryArmoryNoPermission => 'Die Legendäre Rüstkammer benötigt die Berechtigungen „inventories“ und „unlocks“ für deinen API-Schlüssel.';
+
+  @override
+  String get errorLoadingLegendaryArmory => 'Beim Laden der Legendären Rüstkammer ist ein Fehler aufgetreten';
+
+  @override
+  String get legendaryArmoryMissingDetails => 'Einige Gegenstandsdetails sind nicht verfügbar.';
+
+  @override
+  String get legendaryUnlocked => 'Freigeschaltet';
+
+  @override
+  String get legendaryMissing => 'Nicht freigeschaltet';
+
+  @override
+  String get legendaryWeapons => 'Waffen';
+
+  @override
+  String get legendaryHeavyArmor => 'Schwere Rüstung';
+
+  @override
+  String get legendaryMediumArmor => 'Mittlere Rüstung';
+
+  @override
+  String get legendaryLightArmor => 'Leichte Rüstung';
+
+  @override
+  String get legendaryBackItems => 'Rückengegenstände';
+
+  @override
+  String get legendaryTrinkets => 'Schmuckstücke';
+
+  @override
+  String get legendaryUpgrades => 'Runen, Sigille und Relikte';
+
+  @override
+  String get legendaryOther => 'Sonstiges';
 }

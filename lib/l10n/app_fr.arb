@@ -211,5 +211,21 @@
   "farmCurrencies": "Monnaies",
   "farmItems": "Objets",
   "farmUnknownCurrency": "Monnaie {id}",
-  "characterEquipment": "{name} : équipement"
+  "characterEquipment": "{name} : équipement",
+  "legendaryArmory": "Arsenal légendaire",
+  "legendaryArmoryUnlocked": "{unlocked} sur {total} débloqués",
+  "legendaryArmoryHint": "Seuls les objets légendaires ajoutés à l'arsenal comptent comme débloqués.",
+  "legendaryArmoryNoPermission": "L'arsenal légendaire nécessite les permissions « inventories » et « unlocks » sur votre clé API.",
+  "errorLoadingLegendaryArmory": "Une erreur s'est produite lors du chargement de l'arsenal légendaire",
+  "legendaryArmoryMissingDetails": "Certains détails d'objets sont indisponibles.",
+  "legendaryUnlocked": "Débloqué",
+  "legendaryMissing": "Non débloqué",
+  "legendaryWeapons": "Armes",
+  "legendaryHeavyArmor": "Armure lourde",
+  "legendaryMediumArmor": "Armure intermédiaire",
+  "legendaryLightArmor": "Armure légère",
+  "legendaryBackItems": "Objets de dos",
+  "legendaryTrinkets": "Colifichets",
+  "legendaryUpgrades": "Runes, cachets et reliques",
+  "legendaryOther": "Autres"
 }

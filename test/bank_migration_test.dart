@@ -123,6 +123,13 @@ Widget _localizedApp(Widget home, {Locale locale = const Locale('en')}) =>
       home: home,
     );
 
+// Keeps every bank menu button built in the lazy list.
+void _useTallSurface(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   testWidgets('French bank errors retry without losing available data', (
     tester,
@@ -682,6 +689,7 @@ void main() {
   testWidgets('build storage failure leaves bank available and can retry', (
     tester,
   ) async {
+    _useTallSurface(tester);
     final api = _api();
     addTearDown(api.dio.close);
     api.responses[Urls.buildStorageUrl] = [];
@@ -719,6 +727,7 @@ void main() {
   testWidgets('bank metadata failure leaves build storage available', (
     tester,
   ) async {
+    _useTallSurface(tester);
     final api = _api();
     addTearDown(api.dio.close);
     final bloc = BankBloc(

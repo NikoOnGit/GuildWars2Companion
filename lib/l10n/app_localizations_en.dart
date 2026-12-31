@@ -723,4 +723,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String farmUnknownCurrency(int id) {
     return 'Currency $id';
   }
+
+  @override
+  String get legendaryArmory => 'Legendary armory';
+
+  @override
+  String legendaryArmoryUnlocked(int unlocked, int total) {
+    return '$unlocked of $total unlocked';
+  }
+
+  @override
+  String get legendaryArmoryHint => 'Only legendaries added to the armory count as unlocked.';
+
+  @override
+  String get legendaryArmoryNoPermission => 'The legendary armory needs the inventories and unlocks permissions on your API key.';
+
+  @override
+  String get errorLoadingLegendaryArmory => 'Something went wrong while loading the legendary armory';
+
+  @override
+  String get legendaryArmoryMissingDetails => 'Some item details are unavailable.';
+
+  @override
+  String get legendaryUnlocked => 'Unlocked';
+
+  @override
+  String get legendaryMissing => 'Not unlocked';
+
+  @override
+  String get legendaryWeapons => 'Weapons';
+
+  @override
+  String get legendaryHeavyArmor => 'Heavy armor';
+
+  @override
+  String get legendaryMediumArmor => 'Medium armor';
+
+  @override
+  String get legendaryLightArmor => 'Light armor';
+
+  @override
+  String get legendaryBackItems => 'Back items';
+
+  @override
+  String get legendaryTrinkets => 'Trinkets';
+
+  @override
+  String get legendaryUpgrades => 'Runes, sigils and relics';
+
+  @override
+  String get legendaryOther => 'Other';
 }

@@ -211,5 +211,21 @@
   "farmCurrencies": "货币",
   "farmItems": "物品",
   "farmUnknownCurrency": "货币 {id}",
-  "characterEquipment": "{name}：装备"
+  "characterEquipment": "{name}：装备",
+  "legendaryArmory": "传说军械库",
+  "legendaryArmoryUnlocked": "已解锁 {unlocked}/{total}",
+  "legendaryArmoryHint": "只有放入军械库的传说物品才算作已解锁。",
+  "legendaryArmoryNoPermission": "传说军械库需要 API 密钥具有 inventories 和 unlocks 权限。",
+  "errorLoadingLegendaryArmory": "加载传说军械库时出错",
+  "legendaryArmoryMissingDetails": "部分物品详情不可用。",
+  "legendaryUnlocked": "已解锁",
+  "legendaryMissing": "未解锁",
+  "legendaryWeapons": "武器",
+  "legendaryHeavyArmor": "重型护甲",
+  "legendaryMediumArmor": "中型护甲",
+  "legendaryLightArmor": "轻型护甲",
+  "legendaryBackItems": "背部物品",
+  "legendaryTrinkets": "饰品",
+  "legendaryUpgrades": "符文、法印和圣物",
+  "legendaryOther": "其他"
 }

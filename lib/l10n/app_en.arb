@@ -246,5 +246,22 @@
   "farmCurrencies": "Currencies",
   "farmItems": "Items",
   "farmUnknownCurrency": "Currency {id}",
-  "@farmUnknownCurrency": { "placeholders": { "id": { "type": "int" } } }
+  "@farmUnknownCurrency": { "placeholders": { "id": { "type": "int" } } },
+  "legendaryArmory": "Legendary armory",
+  "legendaryArmoryUnlocked": "{unlocked} of {total} unlocked",
+  "@legendaryArmoryUnlocked": { "placeholders": { "unlocked": { "type": "int" }, "total": { "type": "int" } } },
+  "legendaryArmoryHint": "Only legendaries added to the armory count as unlocked.",
+  "legendaryArmoryNoPermission": "The legendary armory needs the inventories and unlocks permissions on your API key.",
+  "errorLoadingLegendaryArmory": "Something went wrong while loading the legendary armory",
+  "legendaryArmoryMissingDetails": "Some item details are unavailable.",
+  "legendaryUnlocked": "Unlocked",
+  "legendaryMissing": "Not unlocked",
+  "legendaryWeapons": "Weapons",
+  "legendaryHeavyArmor": "Heavy armor",
+  "legendaryMediumArmor": "Medium armor",
+  "legendaryLightArmor": "Light armor",
+  "legendaryBackItems": "Back items",
+  "legendaryTrinkets": "Trinkets",
+  "legendaryUpgrades": "Runes, sigils and relics",
+  "legendaryOther": "Other"
 }

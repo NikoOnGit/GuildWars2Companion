@@ -211,5 +211,21 @@
   "farmCurrencies": "Monedas",
   "farmItems": "Objetos",
   "farmUnknownCurrency": "Moneda {id}",
-  "characterEquipment": "{name}: equipamiento"
+  "characterEquipment": "{name}: equipamiento",
+  "legendaryArmory": "Armería legendaria",
+  "legendaryArmoryUnlocked": "{unlocked} de {total} desbloqueados",
+  "legendaryArmoryHint": "Solo los objetos legendarios añadidos a la armería cuentan como desbloqueados.",
+  "legendaryArmoryNoPermission": "La armería legendaria necesita los permisos «inventories» y «unlocks» en tu clave de API.",
+  "errorLoadingLegendaryArmory": "Se ha producido un error al cargar la armería legendaria",
+  "legendaryArmoryMissingDetails": "Algunos detalles de objetos no están disponibles.",
+  "legendaryUnlocked": "Desbloqueado",
+  "legendaryMissing": "No desbloqueado",
+  "legendaryWeapons": "Armas",
+  "legendaryHeavyArmor": "Armadura pesada",
+  "legendaryMediumArmor": "Armadura intermedia",
+  "legendaryLightArmor": "Armadura ligera",
+  "legendaryBackItems": "Objetos de espalda",
+  "legendaryTrinkets": "Abalorios",
+  "legendaryUpgrades": "Runas, sellos y reliquias",
+  "legendaryOther": "Otros"
 }

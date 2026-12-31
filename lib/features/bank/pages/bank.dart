@@ -13,6 +13,7 @@ import 'package:guildwars2_companion/features/bank/pages/generic_bank.dart';
 import 'package:guildwars2_companion/features/bank/pages/material.dart';
 import 'package:guildwars2_companion/features/farm_tracking/pages/farm_tracking.dart';
 import 'package:guildwars2_companion/features/item_search/pages/item_search.dart';
+import 'package:guildwars2_companion/features/legendary_armory/pages/legendary_armory.dart';
 import 'package:guildwars2_companion/l10n/app_localizations.dart';
 
 class BankPage extends StatelessWidget {
@@ -130,6 +131,23 @@ class BankPage extends StatelessWidget {
                         leading: Icon(
                           GuildWarsIcons.inventory,
                           size: 48.0,
+                          color: Colors.white,
+                        ),
+                      ),
+                    if (state.bankRequested)
+                      CompanionButton(
+                        color: Colors.deepPurple,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const LegendaryArmoryPage(),
+                            ),
+                          );
+                        },
+                        title: strings.legendaryArmory,
+                        leading: FaIcon(
+                          FontAwesomeIcons.crown,
+                          size: 36.0,
                           color: Colors.white,
                         ),
                       ),

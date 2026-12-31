@@ -35,6 +35,7 @@ import 'package:guildwars2_companion/features/event/repositories/notification.da
 import 'package:guildwars2_companion/features/event/services/notification.dart';
 import 'package:guildwars2_companion/features/item/repositories/item.dart';
 import 'package:guildwars2_companion/features/item/services/item.dart';
+import 'package:guildwars2_companion/features/legendary_armory/repositories/legendary_armory.dart';
 import 'package:guildwars2_companion/features/meta_event/bloc/event_bloc.dart';
 import 'package:guildwars2_companion/features/meta_event/repositories/event.dart';
 import 'package:guildwars2_companion/features/meta_event/services/event.dart';
@@ -209,6 +210,12 @@ class _RepositoryProviders extends StatelessWidget {
             characterService: companionFactory.characterService,
             itemService: companionFactory.itemService,
             walletService: companionFactory.walletService,
+          ),
+        ),
+        RepositoryProvider<LegendaryArmoryRepository>(
+          create: (BuildContext context) => LegendaryArmoryRepository(
+            dio: companionFactory.bankService.dio,
+            itemService: companionFactory.itemService,
           ),
         ),
         RepositoryProvider<MetaEventRepository>(

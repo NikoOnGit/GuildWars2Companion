@@ -705,4 +705,54 @@ class AppLocalizationsZh extends AppLocalizations {
   String farmUnknownCurrency(int id) {
     return '货币 $id';
   }
+
+  @override
+  String get legendaryArmory => '传说军械库';
+
+  @override
+  String legendaryArmoryUnlocked(int unlocked, int total) {
+    return '已解锁 $unlocked/$total';
+  }
+
+  @override
+  String get legendaryArmoryHint => '只有放入军械库的传说物品才算作已解锁。';
+
+  @override
+  String get legendaryArmoryNoPermission => '传说军械库需要 API 密钥具有 inventories 和 unlocks 权限。';
+
+  @override
+  String get errorLoadingLegendaryArmory => '加载传说军械库时出错';
+
+  @override
+  String get legendaryArmoryMissingDetails => '部分物品详情不可用。';
+
+  @override
+  String get legendaryUnlocked => '已解锁';
+
+  @override
+  String get legendaryMissing => '未解锁';
+
+  @override
+  String get legendaryWeapons => '武器';
+
+  @override
+  String get legendaryHeavyArmor => '重型护甲';
+
+  @override
+  String get legendaryMediumArmor => '中型护甲';
+
+  @override
+  String get legendaryLightArmor => '轻型护甲';
+
+  @override
+  String get legendaryBackItems => '背部物品';
+
+  @override
+  String get legendaryTrinkets => '饰品';
+
+  @override
+  String get legendaryUpgrades => '符文、法印和圣物';
+
+  @override
+  String get legendaryOther => '其他';
 }

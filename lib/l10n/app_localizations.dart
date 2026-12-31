@@ -1372,6 +1372,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Currency {id}'**
   String farmUnknownCurrency(int id);
+
+  /// No description provided for @legendaryArmory.
+  ///
+  /// In en, this message translates to:
+  /// **'Legendary armory'**
+  String get legendaryArmory;
+
+  /// No description provided for @legendaryArmoryUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{unlocked} of {total} unlocked'**
+  String legendaryArmoryUnlocked(int unlocked, int total);
+
+  /// No description provided for @legendaryArmoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only legendaries added to the armory count as unlocked.'**
+  String get legendaryArmoryHint;
+
+  /// No description provided for @legendaryArmoryNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'The legendary armory needs the inventories and unlocks permissions on your API key.'**
+  String get legendaryArmoryNoPermission;
+
+  /// No description provided for @errorLoadingLegendaryArmory.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while loading the legendary armory'**
+  String get errorLoadingLegendaryArmory;
+
+  /// No description provided for @legendaryArmoryMissingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Some item details are unavailable.'**
+  String get legendaryArmoryMissingDetails;
+
+  /// No description provided for @legendaryUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get legendaryUnlocked;
+
+  /// No description provided for @legendaryMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not unlocked'**
+  String get legendaryMissing;
+
+  /// No description provided for @legendaryWeapons.
+  ///
+  /// In en, this message translates to:
+  /// **'Weapons'**
+  String get legendaryWeapons;
+
+  /// No description provided for @legendaryHeavyArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy armor'**
+  String get legendaryHeavyArmor;
+
+  /// No description provided for @legendaryMediumArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium armor'**
+  String get legendaryMediumArmor;
+
+  /// No description provided for @legendaryLightArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Light armor'**
+  String get legendaryLightArmor;
+
+  /// No description provided for @legendaryBackItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Back items'**
+  String get legendaryBackItems;
+
+  /// No description provided for @legendaryTrinkets.
+  ///
+  /// In en, this message translates to:
+  /// **'Trinkets'**
+  String get legendaryTrinkets;
+
+  /// No description provided for @legendaryUpgrades.
+  ///
+  /// In en, this message translates to:
+  /// **'Runes, sigils and relics'**
+  String get legendaryUpgrades;
+
+  /// No description provided for @legendaryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get legendaryOther;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

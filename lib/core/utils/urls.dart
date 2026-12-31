@@ -48,6 +48,8 @@ class Urls {
   static final String bankUrl = '/account/bank';
   static final String materialUrl = '/account/materials';
   static final String materialCategoryUrl = '/materials?ids=all';
+  static final String legendaryArmoryUrl = '/legendaryarmory?ids=all';
+  static final String accountLegendaryArmoryUrl = '/account/legendaryarmory';
 
   static final String tradingPostPriceUrl = '/commerce/prices/';
   static final String tradingPostDeliveryUrl = '/commerce/delivery';

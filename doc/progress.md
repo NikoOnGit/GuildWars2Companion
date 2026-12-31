@@ -38,6 +38,10 @@ Trading Post overview tabs, unavailable-section notices, retries, the expandable
 
 Mastery headings, detail labels, missing-track notices and progress retry messages are translated. Info-row headers can wrap when translated labels are long. API-provided track and level text remains unchanged; expansion product names and unknown region identifiers retain their existing values. Other progression and achievement text remains incomplete.
 
+## Legendary armory
+
+`feature/legendary-armory` adds a Legendary armory page, opened from the Bank tab, showing owned legendaries in color and missing ones greyed out. The full Flutter suite passed 351 tests and analysis reported 26 informational notices, the same number as before. Not checked on a device or with a real account. Decisions are in [future-feature-plans.md](future-feature-plans.md).
+
 Progression navigation, the favorite and category headings, and the general mastery/achievement outage messages are translated. Detailed achievement warnings and screens remain incomplete.
 
 The progression navigation change broke three achievement availability tests, because their test app had no localization setup. It was pushed without a full test run; the tests are fixed now.

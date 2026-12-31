@@ -80,6 +80,18 @@ The existing app must work the same after each step, with saved data untouched.
 
 **Considerations:** separate apps have separate storage, so users add their API key in each one. The project is GPL v3, so apps reusing this code must be GPL v3 with their source available. Extract further packages only once a second app is decided.
 
+## Legendary armory
+
+Implemented on `feature/legendary-armory`; not yet checked on a device or with a real account. Opened from a button in the Bank tab. It shows every item in `/v2/legendaryarmory`, with the account's counts from `/v2/account/legendaryarmory`.
+
+Decisions to review:
+
+- Groups: weapons, heavy, medium and light armor, back items, trinkets, runes/sigils/relics, and "other" for items without details. Armor is ordered head to toe; other groups by type, then name.
+- Missing items are greyed out and faded but still open the item detail page. Items that can be owned more than once show "owned/maximum".
+- The key needs the `inventories` and `unlocks` permissions; the page explains this when they are missing.
+- Only items added to the armory are counted, so an unused legendary elsewhere on the account appears as missing.
+- Data loads when the page opens and on pull to refresh; it is not part of the account-wide loading.
+
 ## Suggestions (not planned)
 
 Data the API offers and the app does not use (checked 2026-12-31). Nothing here is approved for implementation.
