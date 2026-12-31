@@ -56,6 +56,34 @@ Incremental plans for new features. Item search and farm tracking have first imp
 
 **Decisions for review:** Begin with manual snapshots, not continuous tracking, event identification or automatic profit estimates. Quantity changes are net changes between snapshots, not proof of farm drops: purchases, spending and transfers can affect them. Trading-post pricing and currency valuation are separate future decisions. Prefer an in-memory first version until persistence is designed.
 
+## Fractal view
+
+**Goal:** make the Fractals today/tomorrow view reachable again. It still works with a current endpoint, but hiding the old Daily achievements menu entry also hid it.
+
+- [ ] Add a menu entry that opens the existing Fractals view without the retired daily categories.
+- [ ] Remove the two retired daily achievement requests that are still sent when achievements load.
+- [ ] Compare today's and tomorrow's rotation with the game on a device, including a UTC reset. Completion stays hidden until it is validated.
+
+## Suggestions (not planned)
+
+Data the API offers and the app does not use (checked 2026-12-31). Nothing here is approved for implementation.
+
+| Suggestion | Endpoints |
+|---|---|
+| Daily crafting done today | `account/dailycrafting` |
+| Meta-event Hero's Chests opened today | `account/mapchests` |
+| Wizard's Vault shop | `account/wizardsvault/listings` |
+| Gold and gem exchange rate | `commerce/exchange` |
+| Legendary armory and account luck | `account/legendaryarmory`, `account/luck` |
+| Collections (skins, dyes, minis, mounts and more) | `account/skins`, `account/dyes`, `account/minis`, `account/mounts/*` |
+| Crafting with material costs | `recipes`, `account/recipes`, `commerce/prices` |
+| WvW | `wvw/*`, `account/wvw` |
+| Guild | `guild/:id/*` |
+| Home instance and homestead | `account/home/*`, `account/homestead/*` |
+| PvP leaderboards, story progress, account progression | `pvp/seasons/:id/leaderboards`, `stories`, `account/progression` |
+
+**Idea, undecided:** split some of these features into a separate, new app instead of adding them here.
+
 ## Order and dependencies
 
 Item search and farm tracking may share a verified inventory collection layer, but neither should depend on the other's UI. Investigate existing data and failure handling before extracting shared code. Both were implemented under the autonomous-work authorization without a review against a live account; that review is still open.
