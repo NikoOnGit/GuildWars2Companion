@@ -38,6 +38,10 @@ Trading Post overview tabs, unavailable-section notices, retries, the expandable
 
 Mastery headings, detail labels, missing-track notices and progress retry messages are translated. Info-row headers can wrap when translated labels are long. API-provided track and level text remains unchanged; expansion product names and unknown region identifiers retain their existing values. Other progression and achievement text remains incomplete.
 
+## Achievements not loading
+
+Branch `fix/achievement-loading`. The data itself loaded without errors, but about 8,600 definitions were requested in 52 calls one after another, and only saved after the last one. With a slow API a live run took 113 seconds, and closing the app early restarted from zero. The shared cache service now sends one request first, then up to 8 at a time, and saves each chunk as it arrives; the same live run took 9–12 seconds. This also applies to the item, skin, mini, skill and trait caches. The full suite passes 353 tests; analysis is unchanged at 26 notices. Not device-tested.
+
 ## Android navigation buttons covering list ends
 
 Branch `fix/bottom-insets`: a `ListView` or `SingleChildScrollView` with its own

@@ -907,6 +907,46 @@ void main() {
     },
   );
 
+  test(
+    'batches load in parallel and are saved before the slowest one ends',
+    () async {
+      final pending = <String, void Function()>{};
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            final ids = options.uri.queryParameters['ids']!.split(',');
+            void respond() => handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: [
+                  {'id': int.parse(ids.first), 'name': 'Entry'},
+                ],
+              ),
+            );
+            ids.first == '1' ? respond() : pending[ids.first] = respond;
+          },
+        ),
+      );
+      final cache = createCache();
+      await cache.load();
+      final result = cache.getData(List.generate(301, (i) => i + 1));
+
+      Future<void> waitFor(Future<bool> Function() condition) async {
+        for (var i = 0; i < 200 && !await condition(); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        expect(await condition(), isTrue);
+      }
+
+      await waitFor(() async => pending.length == 2);
+      pending['301']!();
+      await waitFor(() async => await cache.count() == 2);
+      pending['151']!();
+      expect((await result).map((entry) => entry['id']), [1, 151, 301]);
+    },
+  );
+
   test('rate limiting stops further requests and remains retryable', () async {
     final errors = <Object>[];
     var requests = 0;
