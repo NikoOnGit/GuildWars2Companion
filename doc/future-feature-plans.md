@@ -64,6 +64,22 @@ Incremental plans for new features. Item search and farm tracking have first imp
 - [ ] Remove the two retired daily achievement requests that are still sent when achievements load.
 - [ ] Compare today's and tomorrow's rotation with the game on a device, including a UTC reset. Completion stays hidden until it is validated.
 
+## Next big feature: shared components for more apps
+
+**Goal:** make parts of this app reusable for separate apps, for example a WvW app and a legendary armor tracking app. Start after the open feature branches are tested.
+
+One repository with several apps and shared local packages (a [pub workspace](https://dart.dev/tools/pub/workspaces)). Proposed packages: API requests and models, accounts and permissions, UI widgets and theme, game data (items, wallet, inventory).
+
+- [ ] Make `lib/core` independent of all features.
+- [ ] Extract the API package.
+- [ ] Extract accounts and UI. Each app registers its own cleanup for removed keys (accounts currently depend on farm tracking).
+- [ ] Split the translations.
+- [ ] Extract items, inventory and wallet. Item code currently depends on Trading Post.
+
+The existing app must work the same after each step, with saved data untouched.
+
+**Considerations:** separate apps have separate storage, so users add their API key in each one. The project is GPL v3, so apps reusing this code must be GPL v3 with their source available. Extract further packages only once a second app is decided.
+
 ## Suggestions (not planned)
 
 Data the API offers and the app does not use (checked 2026-12-31). Nothing here is approved for implementation.
